@@ -53,6 +53,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.UnknownNullability;
@@ -79,6 +80,7 @@ public class TileEntityHeatGenerator extends TileEntityGenerator {
     private int producingEnergy = 0;
     private double lastTransferLoss;
     private double lastEnvironmentLoss;
+    private final PartialEnergyJournal partialEnergy = new PartialEnergyJournal();
 
     @UnknownNullability//Initialized via getInitialHeatCapacitors
     @WrappingComputerMethod(wrapper = ComputerHeatCapacitorWrapper.class, methodNames = {"getTemperature", "getHeatCapacity"}, docPlaceholder = "generator")
@@ -198,8 +200,20 @@ public class TileEntityHeatGenerator extends TileEntityGenerator {
         double carnotEfficiency = 1 - Math.min(ambientTemp, temp) / Math.max(ambientTemp, temp);
         double heatLost = THERMAL_EFFICIENCY * (temp - ambientTemp);
         heatCapacitor.handleHeat(-heatLost, transaction);
-        int energyFromHeat = MathUtils.clampToInt(Math.abs(heatLost) * carnotEfficiency);
-        energyContainer().insert(Math.min(energyFromHeat, MAX_PRODUCTION.getAsInt()), transaction, AutomationType.INTERNAL);
+        int maxProduction = MAX_PRODUCTION.getAsInt();
+        double energy = Math.min(Math.abs(heatLost) * carnotEfficiency, maxProduction);
+        if (energy > 0 && !EnergyHandlerUtil.isFull(energyContainer())) {
+            double totalEnergy = partialEnergy.get() + energy;
+            int energyFromHeat = Math.min(MathUtils.clampToInt(totalEnergy), maxProduction);
+            double remainder = energyFromHeat == maxProduction ? 0 : totalEnergy - energyFromHeat;
+            if (energyFromHeat > 0) {
+                int inserted = energyContainer().insert(energyFromHeat, transaction, AutomationType.INTERNAL);
+                if (inserted < energyFromHeat) {
+                    remainder = 0;
+                }
+            }
+            partialEnergy.set(remainder, transaction);
+        }
         return super.simulate(transaction);
     }
 
@@ -256,6 +270,32 @@ public class TileEntityHeatGenerator extends TileEntityGenerator {
         @Override
         public double getInverseInsulation() {
             return HeatAPI.DEFAULT_INVERSE_INSULATION;
+        }
+    }
+
+    private static class PartialEnergyJournal extends SnapshotJournal<Double> {
+
+        private double partialEnergy;
+
+        public double get() {
+            return partialEnergy;
+        }
+
+        public void set(double value, TransactionContext transaction) {
+            if (value != partialEnergy) {
+                updateSnapshots(transaction);
+                partialEnergy = value;
+            }
+        }
+
+        @Override
+        protected Double createSnapshot() {
+            return partialEnergy;
+        }
+
+        @Override
+        protected void revertToSnapshot(Double snapshot) {
+            partialEnergy = snapshot;
         }
     }
 }
