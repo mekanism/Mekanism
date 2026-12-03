@@ -33,6 +33,7 @@ import mekanism.common.inventory.container.MekanismContainer;
 import mekanism.common.inventory.container.sync.SyncableDouble;
 import mekanism.common.inventory.container.sync.SyncableInt;
 import mekanism.common.inventory.slot.EnergyInventorySlot;
+import mekanism.common.lib.transaction.SimpleDoubleJournal;
 import mekanism.common.util.EnumUtils;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.WorldUtils;
@@ -53,7 +54,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.UnknownNullability;
@@ -80,7 +80,7 @@ public class TileEntityHeatGenerator extends TileEntityGenerator {
     private int producingEnergy = 0;
     private double lastTransferLoss;
     private double lastEnvironmentLoss;
-    private final PartialEnergyJournal partialEnergy = new PartialEnergyJournal();
+    private final SimpleDoubleJournal partialEnergy = new SimpleDoubleJournal();
 
     @UnknownNullability//Initialized via getInitialHeatCapacitors
     @WrappingComputerMethod(wrapper = ComputerHeatCapacitorWrapper.class, methodNames = {"getTemperature", "getHeatCapacity"}, docPlaceholder = "generator")
@@ -203,7 +203,7 @@ public class TileEntityHeatGenerator extends TileEntityGenerator {
         int maxProduction = MAX_PRODUCTION.getAsInt();
         double energy = Math.min(Math.abs(heatLost) * carnotEfficiency, maxProduction);
         if (energy > 0 && !EnergyHandlerUtil.isFull(energyContainer())) {
-            double totalEnergy = partialEnergy.get() + energy;
+            double totalEnergy = partialEnergy.value + energy;
             int energyFromHeat = Math.min(MathUtils.clampToInt(totalEnergy), maxProduction);
             double remainder = energyFromHeat == maxProduction ? 0 : totalEnergy - energyFromHeat;
             if (energyFromHeat > 0) {
@@ -270,32 +270,6 @@ public class TileEntityHeatGenerator extends TileEntityGenerator {
         @Override
         public double getInverseInsulation() {
             return HeatAPI.DEFAULT_INVERSE_INSULATION;
-        }
-    }
-
-    private static class PartialEnergyJournal extends SnapshotJournal<Double> {
-
-        private double partialEnergy;
-
-        public double get() {
-            return partialEnergy;
-        }
-
-        public void set(double value, TransactionContext transaction) {
-            if (value != partialEnergy) {
-                updateSnapshots(transaction);
-                partialEnergy = value;
-            }
-        }
-
-        @Override
-        protected Double createSnapshot() {
-            return partialEnergy;
-        }
-
-        @Override
-        protected void revertToSnapshot(Double snapshot) {
-            partialEnergy = snapshot;
         }
     }
 }
