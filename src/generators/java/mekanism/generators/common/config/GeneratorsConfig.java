@@ -214,7 +214,7 @@ public class GeneratorsConfig extends BaseMekanismConfig {
             energyPerFusionFuel = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_FUEL_ENERGY.applyToBuilder(builder)
                   .defineInRange("fuelEnergy", 10_000_000, 0, Integer.MAX_VALUE));
             fusionThermocoupleEfficiency = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_THERMOCOUPLE_EFFICIENCY.applyToBuilder(builder)
-                  .defineInRange("thermocoupleEfficiency", 0.05D, 0D, 1D));
+                  .defineInRange("thermocoupleEfficiency", 0.02D, 0D, 1D));
             fusionCasingThermalConductivity = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_THERMAL_CONDUCTIVITY.applyToBuilder(builder)
                   .defineInRange("casingThermalConductivity", 0.1D, 0.001D, 1D));
             fusionWaterHeatingRatio = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_HEATING_RATE.applyToBuilder(builder)

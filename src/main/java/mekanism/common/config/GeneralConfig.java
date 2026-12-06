@@ -142,7 +142,7 @@ public class GeneralConfig extends BaseMekanismConfig {
         fuelwoodTickMultiplier = CachedIntValue.wrap(this, MekanismConfigTranslations.GENERAL_FUELWOOD_DURATION.applyToBuilder(builder)
               .defineInRange("fuelwoodTickMultiplier", 1, 1, 1_000));
         resistiveHeaterEfficiency = CachedDoubleValue.wrap(this, MekanismConfigTranslations.GENERAL_RESISTIVE_EFFICIENCY.applyToBuilder(builder)
-              .defineInRange("resistiveEfficiency", 0.6, 0, 1));
+              .defineInRange("resistiveEfficiency", 0.24, 0, 1));
         builder.pop();
 
         MekanismConfigTranslations.GENERAL_CARDBOARD.applyToBuilder(builder).push("cardboard_box");
