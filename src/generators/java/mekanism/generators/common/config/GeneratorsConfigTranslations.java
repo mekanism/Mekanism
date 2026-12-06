@@ -90,6 +90,7 @@ public enum GeneratorsConfigTranslations implements IConfigTranslation {
 
     SERVER_FUSION("server.fusion", "Fusion Reactor", "Settings for configuring Fusion Reactors", "Edit Reactor Settings"),
     SERVER_FUSION_FUEL_ENERGY("server.fusion.fuel_energy", "Energy Per D-T Fuel", "Affects the Injection Rate, Max Temp, and Ignition Temp."),
+    SERVER_FUSION_FUEL_BURN_TEMP("server.fusion.fuel_burn_temp", "Fuel Burn Temperature", "The temperature which fuel starts burning at. Should be 10x Energy Per D-T Fuel. Affects the Injection Rate, Max Temp, and Ignition Temp."),
     SERVER_FUSION_THERMOCOUPLE_EFFICIENCY("server.fusion.thermocouple_efficiency", "Thermocouple Efficiency",
           "The fraction of the heat dissipated from the case that is converted to Joules."),
     SERVER_FUSION_THERMAL_CONDUCTIVITY("server.fusion.casing_thermal_conductivity", "Casing Thermal Conductivity",

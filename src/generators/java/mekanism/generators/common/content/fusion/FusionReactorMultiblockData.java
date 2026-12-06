@@ -81,7 +81,6 @@ public class FusionReactorMultiblockData extends MultiblockData {
     public static final int MAX_INJECTION = 98;//this is the effective cap in the GUI, as text field is limited to 2 chars
     public static final boolean DEFAULT_BURNING = false;
     //Reaction characteristics
-    public static final double BURN_TEMPERATURE = 100_000_000;
     private static final double BURN_RATIO = 1;
     //Thermal characteristics
     private static final long PLASMA_HEAT_CAPACITY = 100;
@@ -178,6 +177,10 @@ public class FusionReactorMultiblockData extends MultiblockData {
         }, itemType -> itemType.has(GeneratorsDataComponents.REACTION_STARTER), this, 85, 39));
     }
 
+    public static double burnTemperature() {
+        return MekanismGeneratorsConfig.generators.fusionFuelBurnTemp.get();
+    }
+
     @Override
     public IEnergyContainer energyContainer() {
         return energyContainer;
@@ -232,7 +235,7 @@ public class FusionReactorMultiblockData extends MultiblockData {
         try (Transaction transaction = Transaction.openRoot()) {
             RegistryAccess registryAccess = world.registryAccess();
             //Only thermal transfer happens unless we're hot enough to burn.
-            if (getPlasmaTemp() >= BURN_TEMPERATURE) {
+            if (getPlasmaTemp() >= burnTemperature()) {
                 ChemicalResource fusionFuel = ChemicalUtils.getResource(registryAccess, ChemicalIds.FUSION_FUEL);
                 if (!fusionFuel.isEmpty()) {
                     //If we're not burning, yet we need a hohlraum to ignite
@@ -357,7 +360,7 @@ public class FusionReactorMultiblockData extends MultiblockData {
             //Nothing to burn
             return 0;
         }
-        int fuelBurned = Math.clamp(MathUtils.clampToInt((getPlasmaTemp() - BURN_TEMPERATURE) * BURN_RATIO), 0, fuelTank.amountAsInt());
+        int fuelBurned = Math.clamp(MathUtils.clampToInt((getPlasmaTemp() - burnTemperature()) * BURN_RATIO), 0, fuelTank.amountAsInt());
         int fuelUsed = fuelTank.extract(fuel, fuelBurned, transaction, AutomationType.INTERNAL);
         if (fuelUsed < fuelBurned) {//Failed to actually burn anything
             return 0;
@@ -499,7 +502,7 @@ public class FusionReactorMultiblockData extends MultiblockData {
     public int getMinInjectionRate(boolean active) {
         double k = active ? MekanismGeneratorsConfig.generators.fusionWaterHeatingRatio.get() : 0;
         double caseAirConductivity = MekanismGeneratorsConfig.generators.fusionCasingThermalConductivity.get();
-        double aMin = BURN_TEMPERATURE * BURN_RATIO * PLASMA_CASE_CONDUCTIVITY * (k + caseAirConductivity) /
+        double aMin = burnTemperature() * BURN_RATIO * PLASMA_CASE_CONDUCTIVITY * (k + caseAirConductivity) /
                       (MekanismGeneratorsConfig.generators.energyPerFusionFuel.get() * BURN_RATIO * (PLASMA_CASE_CONDUCTIVITY + k + caseAirConductivity) -
                        PLASMA_CASE_CONDUCTIVITY * (k + caseAirConductivity));
         return 2 * Mth.ceil(aMin / 2D);
@@ -527,7 +530,7 @@ public class FusionReactorMultiblockData extends MultiblockData {
         double k = active ? MekanismGeneratorsConfig.generators.fusionWaterHeatingRatio.get() : 0;
         double caseAirConductivity = MekanismGeneratorsConfig.generators.fusionCasingThermalConductivity.get();
         double energyPerFusionFuel = MekanismGeneratorsConfig.generators.energyPerFusionFuel.get();
-        return BURN_TEMPERATURE * energyPerFusionFuel * BURN_RATIO * (PLASMA_CASE_CONDUCTIVITY + k + caseAirConductivity) /
+        return burnTemperature() * energyPerFusionFuel * BURN_RATIO * (PLASMA_CASE_CONDUCTIVITY + k + caseAirConductivity) /
                (energyPerFusionFuel * BURN_RATIO * (PLASMA_CASE_CONDUCTIVITY + k + caseAirConductivity) - PLASMA_CASE_CONDUCTIVITY * (k + caseAirConductivity));
     }
 

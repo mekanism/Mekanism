@@ -20,6 +20,7 @@ public class GeneratorsConfig extends BaseMekanismConfig {
 
     public static final int DEFAULT_BLADES_PER_COIL = 4;
     public static final int DEFAULT_ENERGY_PER_TURBINE_COIL = Math.toIntExact(Math.round(Math.ceil(1000.0 / ((double) TurbineValidator.MAX_BLADES / DEFAULT_BLADES_PER_COIL))));//total max of 1000ish for max number of (default) coils.
+    private static final int DEFAULT_FUSION_BURN_TEMP = 100_000_000;
     private final ModConfigSpec configSpec;
 
     public final CachedIntValue advancedSolarGeneration;
@@ -46,6 +47,7 @@ public class GeneratorsConfig extends BaseMekanismConfig {
     public final CachedIntValue turbineEnergyPerCoil;
 
     public final CachedIntValue energyPerFusionFuel;
+    public final CachedDoubleValue fusionFuelBurnTemp;
     public final CachedIntValue windGenerationMin;
     public final CachedIntValue windGenerationMax;
     public final CachedIntValue windGenerationMinY;
@@ -212,7 +214,9 @@ public class GeneratorsConfig extends BaseMekanismConfig {
         GeneratorsConfigTranslations.SERVER_FUSION.applyToBuilder(builder).push("fusion_reactor");
         {
             energyPerFusionFuel = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_FUEL_ENERGY.applyToBuilder(builder)
-                  .defineInRange("fuelEnergy", 10_000_000, 0, Integer.MAX_VALUE));
+                  .defineInRange("fuelEnergy", DEFAULT_FUSION_BURN_TEMP / 10, 0, Integer.MAX_VALUE));
+            fusionFuelBurnTemp = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_FUEL_BURN_TEMP.applyToBuilder(builder)
+                  .defineInRange("fuelBurnTemp", (double) DEFAULT_FUSION_BURN_TEMP, 1, Integer.MAX_VALUE));
             fusionThermocoupleEfficiency = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_THERMOCOUPLE_EFFICIENCY.applyToBuilder(builder)
                   .defineInRange("thermocoupleEfficiency", 0.02D, 0D, 1D));
             fusionCasingThermalConductivity = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_THERMAL_CONDUCTIVITY.applyToBuilder(builder)
