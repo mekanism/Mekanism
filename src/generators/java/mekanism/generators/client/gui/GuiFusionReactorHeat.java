@@ -31,6 +31,10 @@ public class GuiFusionReactorHeat extends GuiFusionReactorInfo {
         super(container, inv, title);
     }
 
+    private double maxHeat() {
+        return tile.getMultiblock().getMaxPlasmaTemperature(false);
+    }
+
     @Override
     protected void addGuiElements() {
         super.addGuiElements();
@@ -47,7 +51,7 @@ public class GuiFusionReactorHeat extends GuiFusionReactorInfo {
 
             @Override
             public double getScaledLevel() {
-                return Math.min(1, getLevel() / MAX_LEVEL);
+                return Math.min(1, getLevel() / maxHeat());
             }
 
             @Override
@@ -72,7 +76,7 @@ public class GuiFusionReactorHeat extends GuiFusionReactorInfo {
 
             @Override
             public double getScaledLevel() {
-                return Math.min(1, getLevel() / MAX_LEVEL);
+                return Math.min(1, getLevel() / maxHeat());
             }
 
             @Override
