@@ -1,0 +1,11 @@
+{
+  "athena:loader": "athena:ctm",
+  "connect_to": {
+    "type": "tag",
+    "tag": "mekanism:connected_texture_connection/boiler"
+  },
+  "ctm_blocking_mode": "occupied",
+  "ctm_textures": {
+    "default": "mekanism:athena/ctm_full/boiler_casing"
+  }
+}

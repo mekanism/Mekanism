@@ -1,0 +1,17 @@
+{
+  "athena:loader": "athena:ctm",
+  "connect_to": {
+    "type": "tag",
+    "tag": "mekanismgenerators:connected_texture_connection/fusion"
+  },
+  "ctm_blocking_mode": "occupied",
+  "ctm_textures": {
+    "default": {
+      "center": "mekanismgenerators:athena/ctm/fusion_reactor_logic_adapter/center",
+      "empty": "mekanismgenerators:athena/ctm/fusion_reactor_logic_adapter/empty",
+      "horizontal": "mekanismgenerators:athena/ctm/fusion_reactor_logic_adapter/horizontal",
+      "particle": "mekanismgenerators:block/fusion_reactor_logic_adapter",
+      "vertical": "mekanismgenerators:athena/ctm/fusion_reactor_logic_adapter/vertical"
+    }
+  }
+}

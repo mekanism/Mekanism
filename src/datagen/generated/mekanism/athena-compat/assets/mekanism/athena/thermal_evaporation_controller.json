@@ -1,0 +1,233 @@
+{
+  "athena:loader": "athena:variants",
+  "variants": {
+    "active=false,facing=east": {
+      "athena:loader": "athena:ctm",
+      "connect_to": {
+        "type": "tag",
+        "tag": "mekanism:connected_texture_connection/tep"
+      },
+      "ctm_blocking_mode": "occupied",
+      "ctm_textures": {
+        "default": "mekanism:athena/ctm_full/thermal_evaporation_block",
+        "east": {
+          "center": "mekanism:athena/ctm/thermal_evaporation_controller/center",
+          "empty": "mekanism:athena/ctm/thermal_evaporation_controller/empty",
+          "horizontal": "mekanism:athena/ctm/thermal_evaporation_controller/horizontal",
+          "particle": "mekanism:block/thermal_evaporation_controller",
+          "vertical": "mekanism:athena/ctm/thermal_evaporation_controller/vertical"
+        }
+      }
+    },
+    "active=false,facing=north": {
+      "athena:loader": "athena:ctm",
+      "connect_to": {
+        "type": "tag",
+        "tag": "mekanism:connected_texture_connection/tep"
+      },
+      "ctm_blocking_mode": "occupied",
+      "ctm_textures": {
+        "default": "mekanism:athena/ctm_full/thermal_evaporation_block",
+        "north": {
+          "center": "mekanism:athena/ctm/thermal_evaporation_controller/center",
+          "empty": "mekanism:athena/ctm/thermal_evaporation_controller/empty",
+          "horizontal": "mekanism:athena/ctm/thermal_evaporation_controller/horizontal",
+          "particle": "mekanism:block/thermal_evaporation_controller",
+          "vertical": "mekanism:athena/ctm/thermal_evaporation_controller/vertical"
+        }
+      }
+    },
+    "active=false,facing=south": {
+      "athena:loader": "athena:ctm",
+      "connect_to": {
+        "type": "tag",
+        "tag": "mekanism:connected_texture_connection/tep"
+      },
+      "ctm_blocking_mode": "occupied",
+      "ctm_textures": {
+        "default": "mekanism:athena/ctm_full/thermal_evaporation_block",
+        "south": {
+          "center": "mekanism:athena/ctm/thermal_evaporation_controller/center",
+          "empty": "mekanism:athena/ctm/thermal_evaporation_controller/empty",
+          "horizontal": "mekanism:athena/ctm/thermal_evaporation_controller/horizontal",
+          "particle": "mekanism:block/thermal_evaporation_controller",
+          "vertical": "mekanism:athena/ctm/thermal_evaporation_controller/vertical"
+        }
+      }
+    },
+    "active=false,facing=west": {
+      "athena:loader": "athena:ctm",
+      "connect_to": {
+        "type": "tag",
+        "tag": "mekanism:connected_texture_connection/tep"
+      },
+      "ctm_blocking_mode": "occupied",
+      "ctm_textures": {
+        "default": "mekanism:athena/ctm_full/thermal_evaporation_block",
+        "west": {
+          "center": "mekanism:athena/ctm/thermal_evaporation_controller/center",
+          "empty": "mekanism:athena/ctm/thermal_evaporation_controller/empty",
+          "horizontal": "mekanism:athena/ctm/thermal_evaporation_controller/horizontal",
+          "particle": "mekanism:block/thermal_evaporation_controller",
+          "vertical": "mekanism:athena/ctm/thermal_evaporation_controller/vertical"
+        }
+      }
+    },
+    "active=true,facing=east": {
+      "athena:loader": "athena:composite",
+      "models": [
+        {
+          "athena:loader": "athena:ctm",
+          "connect_to": {
+            "type": "tag",
+            "tag": "mekanism:connected_texture_connection/tep"
+          },
+          "ctm_blocking_mode": "occupied",
+          "ctm_textures": {
+            "default": "mekanism:athena/ctm_full/thermal_evaporation_block",
+            "east": {
+              "center": "mekanism:athena/ctm/thermal_evaporation_controller/center",
+              "empty": "mekanism:athena/ctm/thermal_evaporation_controller/empty",
+              "horizontal": "mekanism:athena/ctm/thermal_evaporation_controller/horizontal",
+              "particle": "mekanism:block/thermal_evaporation_controller",
+              "vertical": "mekanism:athena/ctm/thermal_evaporation_controller/vertical"
+            }
+          }
+        },
+        {
+          "athena:loader": "mekanism:single_face_ctm",
+          "connect_to": {
+            "type": "tag",
+            "tag": "mekanism:connected_texture_connection/tep"
+          },
+          "ctm_texture": {
+            "center": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/center",
+            "empty": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/empty",
+            "horizontal": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/horizontal",
+            "particle": "mekanism:block/thermal_evaporation_controller_on_led",
+            "vertical": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/vertical"
+          },
+          "direction": "east",
+          "light_emission": 15
+        }
+      ]
+    },
+    "active=true,facing=north": {
+      "athena:loader": "athena:composite",
+      "models": [
+        {
+          "athena:loader": "athena:ctm",
+          "connect_to": {
+            "type": "tag",
+            "tag": "mekanism:connected_texture_connection/tep"
+          },
+          "ctm_blocking_mode": "occupied",
+          "ctm_textures": {
+            "default": "mekanism:athena/ctm_full/thermal_evaporation_block",
+            "north": {
+              "center": "mekanism:athena/ctm/thermal_evaporation_controller/center",
+              "empty": "mekanism:athena/ctm/thermal_evaporation_controller/empty",
+              "horizontal": "mekanism:athena/ctm/thermal_evaporation_controller/horizontal",
+              "particle": "mekanism:block/thermal_evaporation_controller",
+              "vertical": "mekanism:athena/ctm/thermal_evaporation_controller/vertical"
+            }
+          }
+        },
+        {
+          "athena:loader": "mekanism:single_face_ctm",
+          "connect_to": {
+            "type": "tag",
+            "tag": "mekanism:connected_texture_connection/tep"
+          },
+          "ctm_texture": {
+            "center": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/center",
+            "empty": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/empty",
+            "horizontal": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/horizontal",
+            "particle": "mekanism:block/thermal_evaporation_controller_on_led",
+            "vertical": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/vertical"
+          },
+          "direction": "north",
+          "light_emission": 15
+        }
+      ]
+    },
+    "active=true,facing=south": {
+      "athena:loader": "athena:composite",
+      "models": [
+        {
+          "athena:loader": "athena:ctm",
+          "connect_to": {
+            "type": "tag",
+            "tag": "mekanism:connected_texture_connection/tep"
+          },
+          "ctm_blocking_mode": "occupied",
+          "ctm_textures": {
+            "default": "mekanism:athena/ctm_full/thermal_evaporation_block",
+            "south": {
+              "center": "mekanism:athena/ctm/thermal_evaporation_controller/center",
+              "empty": "mekanism:athena/ctm/thermal_evaporation_controller/empty",
+              "horizontal": "mekanism:athena/ctm/thermal_evaporation_controller/horizontal",
+              "particle": "mekanism:block/thermal_evaporation_controller",
+              "vertical": "mekanism:athena/ctm/thermal_evaporation_controller/vertical"
+            }
+          }
+        },
+        {
+          "athena:loader": "mekanism:single_face_ctm",
+          "connect_to": {
+            "type": "tag",
+            "tag": "mekanism:connected_texture_connection/tep"
+          },
+          "ctm_texture": {
+            "center": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/center",
+            "empty": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/empty",
+            "horizontal": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/horizontal",
+            "particle": "mekanism:block/thermal_evaporation_controller_on_led",
+            "vertical": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/vertical"
+          },
+          "direction": "south",
+          "light_emission": 15
+        }
+      ]
+    },
+    "active=true,facing=west": {
+      "athena:loader": "athena:composite",
+      "models": [
+        {
+          "athena:loader": "athena:ctm",
+          "connect_to": {
+            "type": "tag",
+            "tag": "mekanism:connected_texture_connection/tep"
+          },
+          "ctm_blocking_mode": "occupied",
+          "ctm_textures": {
+            "default": "mekanism:athena/ctm_full/thermal_evaporation_block",
+            "west": {
+              "center": "mekanism:athena/ctm/thermal_evaporation_controller/center",
+              "empty": "mekanism:athena/ctm/thermal_evaporation_controller/empty",
+              "horizontal": "mekanism:athena/ctm/thermal_evaporation_controller/horizontal",
+              "particle": "mekanism:block/thermal_evaporation_controller",
+              "vertical": "mekanism:athena/ctm/thermal_evaporation_controller/vertical"
+            }
+          }
+        },
+        {
+          "athena:loader": "mekanism:single_face_ctm",
+          "connect_to": {
+            "type": "tag",
+            "tag": "mekanism:connected_texture_connection/tep"
+          },
+          "ctm_texture": {
+            "center": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/center",
+            "empty": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/empty",
+            "horizontal": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/horizontal",
+            "particle": "mekanism:block/thermal_evaporation_controller_on_led",
+            "vertical": "mekanism:athena/ctm/thermal_evaporation_controller_on_led/vertical"
+          },
+          "direction": "west",
+          "light_emission": 15
+        }
+      ]
+    }
+  }
+}

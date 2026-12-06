@@ -1,0 +1,17 @@
+{
+  "athena:loader": "athena:ctm",
+  "connect_to": {
+    "type": "tag",
+    "tag": "mekanismgenerators:connected_texture_connection/turbine"
+  },
+  "ctm_blocking_mode": "occupied",
+  "ctm_textures": {
+    "default": {
+      "center": "mekanismgenerators:athena/ctm/turbine_casing/center",
+      "empty": "mekanismgenerators:athena/ctm/turbine_casing/empty",
+      "horizontal": "mekanismgenerators:athena/ctm/turbine_casing/horizontal",
+      "particle": "mekanismgenerators:block/turbine_casing",
+      "vertical": "mekanismgenerators:athena/ctm/turbine_casing/vertical"
+    }
+  }
+}

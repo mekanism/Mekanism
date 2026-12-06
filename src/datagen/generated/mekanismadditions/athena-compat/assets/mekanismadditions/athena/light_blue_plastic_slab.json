@@ -1,0 +1,18 @@
+{
+  "athena:loader": "mekanism:block_slab_stairs_ctm",
+  "connect_to": {
+    "type": "tag",
+    "tag": "mekanismadditions:connected_texture_connection/light_blue/plastic"
+  },
+  "ctm_blocking_mode": "occupied",
+  "ctm_textures": {
+    "default": {
+      "center": "mekanismadditions:athena/ctm/plastic_block/center",
+      "empty": "mekanismadditions:athena/ctm/plastic_block/empty",
+      "horizontal": "mekanismadditions:athena/ctm/plastic_block/horizontal",
+      "particle": "mekanismadditions:block/plastic_block",
+      "vertical": "mekanismadditions:athena/ctm/plastic_block/vertical"
+    }
+  },
+  "tint": 0
+}

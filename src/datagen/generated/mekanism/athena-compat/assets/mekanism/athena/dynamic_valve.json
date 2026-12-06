@@ -1,0 +1,17 @@
+{
+  "athena:loader": "athena:ctm",
+  "connect_to": {
+    "type": "tag",
+    "tag": "mekanism:connected_texture_connection/tank"
+  },
+  "ctm_blocking_mode": "occupied",
+  "ctm_textures": {
+    "default": {
+      "center": "mekanism:athena/ctm/dynamic_valve/center",
+      "empty": "mekanism:athena/ctm/dynamic_valve/empty",
+      "horizontal": "mekanism:athena/ctm/dynamic_valve/horizontal",
+      "particle": "mekanism:block/dynamic_valve",
+      "vertical": "mekanism:athena/ctm/dynamic_valve/vertical"
+    }
+  }
+}
