@@ -2,6 +2,7 @@ package mekanism.generators.common.tile.fusion;
 
 import mekanism.api.lasers.ILaserReceptor;
 import mekanism.common.lib.transaction.TransactionHelper;
+import mekanism.generators.common.config.MekanismGeneratorsConfig;
 import mekanism.generators.common.content.fusion.FusionReactorMultiblockData;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import net.minecraft.core.BlockPos;
@@ -34,7 +35,7 @@ public class TileEntityLaserFocusMatrix extends TileEntityFusionReactorBlock imp
             FusionReactorMultiblockData multiblock = getMultiblock();
             if (multiblock.isFormed()) {
                 try (Transaction transaction = TransactionHelper.openTransactionSafe()) {
-                    multiblock.setPlasmaTemp(10 * FusionReactorMultiblockData.burnTemperature(), transaction);
+                    multiblock.setPlasmaTemp(multiblock.getInjectionRate() * MekanismGeneratorsConfig.generators.energyPerFusionFuel.get() + FusionReactorMultiblockData.burnTemperature(), transaction);
                     transaction.commit();
                 }
                 return InteractionResult.SUCCESS_SERVER;
