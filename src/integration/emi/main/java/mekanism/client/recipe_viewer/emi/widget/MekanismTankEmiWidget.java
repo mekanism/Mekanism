@@ -68,7 +68,7 @@ public class MekanismTankEmiWidget extends SlotWidget {
             int y = bounds.y() + 1;
             int width = bounds.width() - 2;
             int height = bounds.height() - 2;
-            int desiredHeight = MathUtils.clampToInt(height * (double) ingredient.getAmount() / capacity);
+            int desiredHeight = MathUtils.clampToInt(height * MathUtils.divideToLevel(ingredient.getAmount(), capacity));
             desiredHeight = Math.clamp(desiredHeight, 1, height);
             //Tile upwards and to the right as the majority of things we render are gauges which look better when tiling upwards
             GuiUtils.drawTiledSprite(graphics, x, y, height, width, desiredHeight, sprite, TilingDirection.UP_RIGHT, color);

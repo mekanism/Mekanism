@@ -5,6 +5,7 @@ import mekanism.api.chemical.IChemicalTank;
 import mekanism.api.fluid.IFluidTank;
 import mekanism.api.heat.IHeatCapacitor;
 import mekanism.api.inventory.IInventorySlot;
+import mekanism.api.math.MathUtils;
 import mekanism.api.resource.LargeResourceStack;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod.WrappingComputerMethodHelp;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod.WrappingComputerMethodIndex;
@@ -39,7 +40,7 @@ public class SpecialComputerMethodWrapper {
         @WrappingComputerMethodIndex(3)
         @WrappingComputerMethodHelp("Get the filled percentage of the %s.")
         public static double getFilledPercentage(IChemicalTank tank) {
-            return tank.amountAsLong() / (double) tank.capacityAsLong(tank.resource());
+            return MathUtils.divideToLevel(tank.amountAsLong(), tank.capacityAsLong(tank.resource()));
         }
     }
 
@@ -67,7 +68,7 @@ public class SpecialComputerMethodWrapper {
         @WrappingComputerMethodIndex(3)
         @WrappingComputerMethodHelp("Get the filled percentage of the %s.")
         public static double getFilledPercentage(IFluidTank tank) {
-            return tank.amountAsLong() / (double) tank.capacityAsLong(tank.resource());
+            return MathUtils.divideToLevel(tank.amountAsLong(), tank.capacityAsLong(tank.resource()));
         }
     }
 

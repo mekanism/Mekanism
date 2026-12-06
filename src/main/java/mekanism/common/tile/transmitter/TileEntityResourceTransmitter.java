@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Collections;
 import java.util.List;
 import mekanism.api.SerializationConstants;
+import mekanism.api.math.MathUtils;
 import mekanism.api.resource.IResourceContainer;
 import mekanism.api.resource.LargeResourceStack;
 import mekanism.common.capabilities.MultiTypeCapability;
@@ -135,7 +136,7 @@ public abstract class TileEntityResourceTransmitter<RESOURCE extends Resource, C
 
     @ComputerMethod
     double getFilledPercentage() {
-        return getBuffer().amount() / (double) getCapacity();
+        return MathUtils.divideToLevel(getBuffer().amount(), getCapacity());
     }
     //End methods IComputerTile
 }

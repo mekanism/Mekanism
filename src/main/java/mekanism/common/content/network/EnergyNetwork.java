@@ -46,7 +46,7 @@ public class EnergyNetwork extends DynamicBufferedNetwork<EnergyHandler, EnergyN
     @Override
     protected void forceScaleUpdate() {
         if (!energyContainer.isEmpty() && getCapacity() > 0) {
-            currentScale = (float) Math.min(1, energyContainer.getAmountAsLong() / (double) getCapacity());
+            currentScale = (float) MathUtils.divideToLevel(energyContainer.getAmountAsLong(), getCapacity());
         } else {
             currentScale = 0;
         }
@@ -60,7 +60,7 @@ public class EnergyNetwork extends DynamicBufferedNetwork<EnergyHandler, EnergyN
         long ourScale = currentScale == 0 ? 0L : (long) (oldCapacity * currentScale);
         long theirScale = net.currentScale == 0 ? 0L : (long) (net.getCapacity() * net.currentScale);
         long capacity = getCapacity();
-        currentScale = (float) Math.min(1, capacity == 0L ? 0D : (ourScale + theirScale) / (double) capacity);
+        currentScale = (float) Math.min(1, capacity == 0L ? 0D : MathUtils.divideToLevel(ourScale + theirScale, capacity));
         if (!isClientSide() && !net.energyContainer.isEmpty()) {
             energyContainer.setEnergy(MathUtils.addClamped(energyContainer.getAmountAsLong(), net.getBuffer()), null);
             net.energyContainer.setEnergy(0, null);

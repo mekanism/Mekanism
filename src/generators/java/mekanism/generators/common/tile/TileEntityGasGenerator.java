@@ -88,7 +88,7 @@ public class TileEntityGasGenerator extends TileEntityGenerator {
             }
             if (availableFuel > 0) {
                 //how full the tank is, poor-man's "pressure" measurement
-                double fullness = fuelTank.amountAsLong() / (double) fuelTank.capacityAsLong(fuel);
+                double fullness = MathUtils.divideToLevel(fuelTank.amountAsLong(), fuelTank.capacityAsLong(fuel));
                 int energyDensity = cachedFuel.energyDensity();
                 //maximum amount that can be produced AND stored
                 int maxEnergyThisTick = MathUtils.multiplyClamped(energyDensity, Math.min(Mth.ceil(cachedFuel.maxBurnPerTick() * fullness), availableFuel));

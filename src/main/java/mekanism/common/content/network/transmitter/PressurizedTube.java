@@ -6,6 +6,7 @@ import java.util.UUID;
 import mekanism.api.chemical.BasicChemicalTank;
 import mekanism.api.chemical.ChemicalResource;
 import mekanism.api.chemical.IChemicalTank;
+import mekanism.api.math.MathUtils;
 import mekanism.api.resource.LargeResourceStack;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.capabilities.Capabilities;
@@ -77,7 +78,7 @@ public class PressurizedTube extends BufferedResourceTransmitter<ChemicalResourc
         IChemicalTank chemicalTank = getContainer();
         ChemicalResource resource = chemicalTank.resource();
         if (!resource.isEmpty() && resource.isRadioactive(level.registryAccess())) {
-            return chemicalTank.amountAsLong() / (float) chemicalTank.capacityAsLong(resource);
+            return (float) MathUtils.divideToLevel(chemicalTank.amountAsLong(), chemicalTank.capacityAsLong(resource));
         }
         return 0;
     }

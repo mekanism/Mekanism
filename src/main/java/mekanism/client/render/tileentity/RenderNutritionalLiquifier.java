@@ -7,6 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import mekanism.api.math.MathUtils;
 import mekanism.client.model.MekanismModelCache;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.FluidTextureType;
@@ -67,7 +68,7 @@ public class RenderNutritionalLiquifier extends MekanismTileEntityRenderer<TileE
         super.extractRenderState(liquifier, state, partialTick, cameraPosition, breakProgress);
         if (!liquifier.fluidTank.isEmpty()) {
             FluidResource paste = liquifier.fluidTank.resource();
-            float fluidScale = liquifier.fluidTank.amountAsLong() / (float) liquifier.fluidTank.capacityAsLong(paste);
+            float fluidScale = (float) MathUtils.divideToLevel(liquifier.fluidTank.amountAsLong(), liquifier.fluidTank.capacityAsLong(paste));
             state.pasteTint = MekanismRenderer.getColorARGB(paste, fluidScale);
             state.stage = ModelRenderer.getStage(paste, stages, fluidScale);
             state.pasteTexture = MekanismRenderer.getSinglePicker(MekanismRenderer.getFluidTexture(paste, FluidTextureType.STILL));

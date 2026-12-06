@@ -49,7 +49,7 @@ public class ChemicalStackRenderer implements IIngredientRenderer<ChemicalStack>
     @Override
     public void render(GuiGraphicsExtractor guiGraphics, ChemicalStack stack) {
         if (!stack.isEmpty()) {
-            int desiredHeight = MathUtils.clampToInt(height * (double) stack.amount() / capacityMb);
+            int desiredHeight = MathUtils.clampToInt(height * MathUtils.divideToLevel(stack.amount(), capacityMb));
             desiredHeight = Math.clamp(desiredHeight, MIN_CHEMICAL_HEIGHT, height);
             //Tile upwards and to the right as the majority of things we render are gauges which look better when tiling upwards
             GuiUtils.drawTiledSprite(guiGraphics, 0, height - desiredHeight, width, desiredHeight, MekanismRenderer.getChemicalTexture(stack),

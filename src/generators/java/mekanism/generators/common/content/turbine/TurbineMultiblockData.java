@@ -152,7 +152,7 @@ public class TurbineMultiblockData extends MultiblockData {
         int flow = 0;
         if (stored > 0) {
             try (Transaction transaction = Transaction.openRoot()) {
-                double steamFilledRatio = stored / (double) chemicalTank.capacityAsLong(chemicalTank.resource());
+                double steamFilledRatio = MathUtils.divideToLevel(stored, chemicalTank.capacityAsLong(chemicalTank.resource()));
                 double maxFlowRate = getMaxFlowRateDouble();
                 double mbToProcess = Math.min(stored, maxFlowRate) * steamFilledRatio;
                 if (mbToProcess >= 1) {

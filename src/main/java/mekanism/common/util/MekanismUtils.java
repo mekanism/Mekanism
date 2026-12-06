@@ -252,7 +252,7 @@ public final class MekanismUtils {
     }
 
     public static float getScale(float prevScale, long stored, long capacity, boolean empty) {
-        return getScale(prevScale, capacity == 0 ? 0 : (float) (stored / (double) capacity), empty, stored == capacity);
+        return getScale(prevScale, capacity == 0 ? 0 : (float) MathUtils.divideToLevel(stored, capacity), empty, stored >= capacity);
     }
 
     public static float getScale(float prevScale, IEnergyContainer container) {
@@ -263,9 +263,9 @@ public final class MekanismUtils {
             //If something went wrong just treat it as zero for the scale
             targetScale = 0;
         } else {
-            targetScale = (float) ((double) stored / capacity);
+            targetScale = (float) MathUtils.divideToLevel(stored, capacity);
         }
-        return getScale(prevScale, targetScale, container.isEmpty(), stored == capacity);
+        return getScale(prevScale, targetScale, container.isEmpty(), stored >= capacity);
     }
 
     public static float getScale(float prevScale, float targetScale, boolean empty, boolean full) {
@@ -478,7 +478,7 @@ public final class MekanismUtils {
     ///
     /// @return A redstone level based on the percentage of the amount stored.
     public static int redstoneLevelFromContents(long amount, long capacity) {
-        double fractionFull = capacity <= 0 ? 0 : ((double) amount / capacity);
+        double fractionFull = capacity <= 0 ? 0 : MathUtils.divideToLevel(amount, capacity);
         return Mth.lerpDiscrete((float) fractionFull, Redstone.SIGNAL_NONE, Redstone.SIGNAL_MAX);
     }
 

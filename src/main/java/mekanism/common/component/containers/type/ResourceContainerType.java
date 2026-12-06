@@ -319,7 +319,7 @@ public abstract class ResourceContainerType<RESOURCE extends Resource, CONTAINER
                 long containerFill = container.amountAsLong();
                 if (containerFill > 0) {
                     //Clamp to 1 to avoid overfilled slots increasing the signal strength beyond 15
-                    proportion += Math.min(1, (float) containerFill / capacity);
+                    proportion += (float) MathUtils.divideToLevel(containerFill, capacity);
                 }
                 sampleCount++;
             }
@@ -346,7 +346,7 @@ public abstract class ResourceContainerType<RESOURCE extends Resource, CONTAINER
             long capacity = container.capacityAsLong(container.resource());
             if (capacity > 0) {
                 //Clamp to 1 to avoid overfilled slots increasing the signal strength beyond 15
-                float proportion = Math.min(1, (float) containerFill / capacity);
+                float proportion = (float) MathUtils.divideToLevel(containerFill, capacity);
                 return Mth.lerpDiscrete(proportion, Redstone.SIGNAL_NONE, Redstone.SIGNAL_MAX);
             }
         }

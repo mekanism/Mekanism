@@ -678,7 +678,7 @@ public class FissionReactorMultiblockData extends MultiblockData implements IVal
 
     @ComputerMethod
     double getCoolantFilledPercentage() {
-        return coolantTank.getCurrentContainer().amountAsLong() / (double) cooledCoolantCapacity;
+        return MathUtils.divideToLevel(coolantTank.getCurrentContainer().amountAsLong(), cooledCoolantCapacity);
     }
     //End computer related methods
 }

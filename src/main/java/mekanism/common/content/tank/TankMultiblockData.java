@@ -10,6 +10,7 @@ import mekanism.api.chemical.IChemicalTank;
 import mekanism.api.fluid.IFluidTank;
 import mekanism.api.functions.ConstantPredicates;
 import mekanism.api.inventory.IInventorySlot;
+import mekanism.api.math.MathUtils;
 import mekanism.api.resource.IMekanismResourceHandler;
 import mekanism.api.resource.LargeResourceStack;
 import mekanism.common.capabilities.chemical.VariableCapacityChemicalTank;
@@ -212,7 +213,7 @@ public class TankMultiblockData extends MultiblockData implements IValveHandler 
 
     @ComputerMethod
     double getFilledPercentage() {
-        return getStoredAmount() / (double) getTankCapacity();
+        return MathUtils.divideToLevel(getStoredAmount(), getTankCapacity());
     }
     //End computer related methods
 }

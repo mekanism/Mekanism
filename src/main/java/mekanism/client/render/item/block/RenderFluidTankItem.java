@@ -3,6 +3,7 @@ package mekanism.client.render.item.block;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import java.util.function.Consumer;
+import mekanism.api.math.MathUtils;
 import mekanism.client.ModelUtil;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.RenderResizableCuboid;
@@ -67,7 +68,7 @@ public class RenderFluidTankItem implements SpecialModelRenderer<RenderFluidTank
         if (handler != null) {
             FluidResource fluid = handler.getResource(0);
             if (!fluid.isEmpty()) {
-                float fluidScale = (float) handler.getAmountAsLong(0) / handler.getCapacityAsLong(0, fluid);
+                float fluidScale = (float) MathUtils.divideToLevel(handler.getAmountAsLong(0), handler.getCapacityAsLong(0, fluid));
                 contentsMaxY = fluidScale > 0 ? RenderFluidTank.contentsMaxY(fluidScale, MekanismUtils.lighterThanAirGas(fluid)) : 0;
                 fluidLight = fluid.getFluidType().getLightLevel();
                 fluidColor = MekanismRenderer.getColorARGB(fluid, fluidScale);

@@ -1,6 +1,7 @@
 package mekanism.generators.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import mekanism.api.math.MathUtils;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.FluidTextureType;
 import mekanism.client.render.ModelRenderer;
@@ -46,7 +47,7 @@ public class RenderBioGenerator extends MekanismTileEntityRenderer<TileEntityBio
           ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         super.extractRenderState(generator, state, partialTick, cameraPosition, breakProgress);
         FluidResource fluid = generator.bioFuelTank.resource();
-        float fluidScale = generator.bioFuelTank.amountAsLong() / (float) generator.bioFuelTank.capacityAsLong(fluid);
+        float fluidScale = (float) MathUtils.divideToLevel(generator.bioFuelTank.amountAsLong(), generator.bioFuelTank.capacityAsLong(fluid));
         state.maxY = MODEL_MIN_Y_PAD + MODEL_Y_STAGE_FRACTION * getFluidStagePercent(fluidScale, MekanismUtils.lighterThanAirGas(fluid));
         switch (generator.getDirection()) {
             case NORTH -> {

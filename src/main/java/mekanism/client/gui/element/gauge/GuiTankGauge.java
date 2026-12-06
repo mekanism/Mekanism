@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import mekanism.api.math.MathUtils;
 import mekanism.api.resource.IResourceContainer;
 import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.IGuiWrapper;
@@ -139,7 +140,7 @@ public abstract class GuiTankGauge<RESOURCE extends Resource, CONTAINER extends 
         } else if (stored == Long.MAX_VALUE) {
             return height - 2;
         }
-        return getScaledLevel(stored / (double) capacity);
+        return getScaledLevel(MathUtils.divideToLevel(stored, capacity));
     }
 
     protected int getScaledLevel(double scale) {

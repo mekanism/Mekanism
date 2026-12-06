@@ -7,6 +7,7 @@ import java.util.function.IntFunction;
 import mekanism.api.IContentsListener;
 import mekanism.api.SerializationConstants;
 import mekanism.api.inventory.IInventorySlot;
+import mekanism.api.math.MathUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.capabilities.holder.container.IContainerHolder;
 import mekanism.common.capabilities.holder.container.MekContainerHelper;
@@ -194,7 +195,7 @@ public class TileEntityQIODriveArray extends TileEntityQIOComponent implements I
     @ComputerMethod(methodDescription = "Requires a frequency to be selected")
     double getFrequencyItemPercentage() throws ComputerException {
         QIOFrequency frequency = computerGetFrequency();
-        return frequency.getTotalItemCount() / (double) frequency.getTotalItemCountCapacity();
+        return MathUtils.divideToLevel(frequency.getTotalItemCount(), frequency.getTotalItemCountCapacity());
     }
 
     @ComputerMethod(methodDescription = "Requires a frequency to be selected")
@@ -210,7 +211,7 @@ public class TileEntityQIODriveArray extends TileEntityQIOComponent implements I
     @ComputerMethod(methodDescription = "Requires a frequency to be selected")
     double getFrequencyItemTypePercentage() throws ComputerException {
         QIOFrequency frequency = computerGetFrequency();
-        return frequency.getTotalItemTypes(false) / (double) frequency.getTotalItemTypeCapacity();
+        return MathUtils.divideToLevel(frequency.getTotalItemTypes(false), frequency.getTotalItemTypeCapacity());
     }
     //End methods IComputerTile
 

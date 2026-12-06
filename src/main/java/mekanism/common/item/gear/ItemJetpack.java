@@ -5,6 +5,7 @@ import java.util.Locale;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalIds;
 import mekanism.api.chemical.ChemicalResource;
+import mekanism.api.math.MathUtils;
 import mekanism.api.text.EnumColor;
 import mekanism.common.MekanismLang;
 import mekanism.common.capabilities.Capabilities;
@@ -90,7 +91,7 @@ public class ItemJetpack extends ItemChemicalArmor implements IItemHUDProvider, 
                 stored = handler.getAmountAsLong(0);
                 capacity = handler.getCapacityAsLong(0, handler.getResource(0));
             }
-            list.add(MekanismLang.JETPACK_STORED.translateColored(EnumColor.DARK_GRAY, EnumColor.ORANGE, stored, String.format(Locale.ROOT, "%.0f", 100.0 * stored / capacity)));
+            list.add(MekanismLang.JETPACK_STORED.translateColored(EnumColor.DARK_GRAY, EnumColor.ORANGE, stored, String.format(Locale.ROOT, "%.0f", 100.0 * MathUtils.divideToLevel(stored, capacity))));
         }
     }
 
