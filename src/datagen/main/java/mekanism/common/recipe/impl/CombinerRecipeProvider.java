@@ -19,7 +19,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.Tags;
 
-class CombinerRecipeProvider extends BaseSubRecipeProvider {
+public class CombinerRecipeProvider extends BaseSubRecipeProvider {
+
+    /// Mirror the amount vanilla considers small for basic things like smelting sand to glass or stone to smooth stone
+    private static final float DECORATIVE_CONVERSION_EXP = 0.1F;
+    public static final float DYE_COMBINING_EXP = 0.1F;
 
     CombinerRecipeProvider(HolderGetter<Item> items, HolderGetter<Fluid> fluids, HolderGetter<Chemical> chemicals) {
         super(items, fluids, chemicals);
@@ -38,6 +42,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
                     template(BlockItemIds.GRAVEL)
               ).category(CombiningBookCategory.BUILDING)
               .unlockedBy(hasCriterion(ItemIds.FLINT))
+              .experience(DECORATIVE_CONVERSION_EXP)
               .save(output, basePath + "gravel");
         //Obsidian
         CombinerRecipeBuilder.combining(
@@ -46,6 +51,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
                     template(BlockItemIds.OBSIDIAN)
               ).category(CombiningBookCategory.BUILDING)
               .unlockedBy("has_obsidian", has(MekanismTags.Items.DUSTS_OBSIDIAN))
+              .experience(DECORATIVE_CONVERSION_EXP)
               .save(output, basePath + "obsidian");
         //Rooted Dirt
         CombinerRecipeBuilder.combining(
@@ -54,6 +60,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
                     template(BlockItemIds.ROOTED_DIRT)
               ).category(CombiningBookCategory.BUILDING)
               .unlockedBy(hasCriterion(BlockItemIds.DIRT))
+              .experience(DECORATIVE_CONVERSION_EXP)
               .save(output, basePath + "rooted_dirt");
         //Packed mud
         CombinerRecipeBuilder.combining(
@@ -62,6 +69,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
                     template(BlockItemIds.PACKED_MUD)
               ).category(CombiningBookCategory.BUILDING)
               .unlockedBy(hasCriterion(BlockItemIds.MUD))
+              .experience(DECORATIVE_CONVERSION_EXP)
               .save(output, basePath + "packed_mud");
         //Muddy mangrove roots
         CombinerRecipeBuilder.combining(
@@ -70,6 +78,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
                     template(BlockItemIds.MUDDY_MANGROVE_ROOTS)
               ).category(CombiningBookCategory.BUILDING)
               .unlockedBy(hasCriterion(BlockItemIds.MUD))
+              .experience(DECORATIVE_CONVERSION_EXP)
               .save(output, basePath + "muddy_mangrove_roots");
     }
 
@@ -83,6 +92,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
               .group(ItemIds.DYE.lightGray())
               .unlockedBy("has_black_dye", has(Tags.Items.DYES_BLACK))
               .unlockedBy("has_white_dye", has(Tags.Items.DYES_WHITE))
+              .experience(DYE_COMBINING_EXP)
               .save(output, basePath + "black_to_light_gray");
         //Blue + green -> cyan
         CombinerRecipeBuilder.combining(
@@ -93,6 +103,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
               .group(ItemIds.DYE.cyan())
               .unlockedBy("has_blue_dye", has(Tags.Items.DYES_BLUE))
               .unlockedBy("has_green_dye", has(Tags.Items.DYES_GREEN))
+              .experience(DYE_COMBINING_EXP)
               .save(output, basePath + "cyan");
         //Gray + white -> light gray
         CombinerRecipeBuilder.combining(
@@ -103,6 +114,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
               .group(ItemIds.DYE.lightGray())
               .unlockedBy("has_gray_dye", has(Tags.Items.DYES_GRAY))
               .unlockedBy("has_white_dye", has(Tags.Items.DYES_WHITE))
+              .experience(DYE_COMBINING_EXP)
               .save(output, basePath + "gray_to_light_gray");
         //Blue + white -> light blue
         CombinerRecipeBuilder.combining(
@@ -113,6 +125,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
               .group(ItemIds.DYE.lightBlue())
               .unlockedBy("has_blueu_dye", has(Tags.Items.DYES_BLUE))
               .unlockedBy("has_white_dye", has(Tags.Items.DYES_WHITE))
+              .experience(DYE_COMBINING_EXP)
               .save(output, basePath + "light_blue");
         //Green + white -> lime
         CombinerRecipeBuilder.combining(
@@ -123,6 +136,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
               .group(ItemIds.DYE.lime())
               .unlockedBy("has_green_dye", has(Tags.Items.DYES_GREEN))
               .unlockedBy("has_white_dye", has(Tags.Items.DYES_WHITE))
+              .experience(DYE_COMBINING_EXP)
               .save(output, basePath + "lime");
         //Purple + pink -> magenta
         CombinerRecipeBuilder.combining(
@@ -133,6 +147,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
               .group(ItemIds.DYE.magenta())
               .unlockedBy("has_purple_dye", has(Tags.Items.DYES_PURPLE))
               .unlockedBy("has_pink_dye", has(Tags.Items.DYES_PINK))
+              .experience(DYE_COMBINING_EXP)
               .save(output, basePath + "magenta");
         //Red + yellow -> orange
         CombinerRecipeBuilder.combining(
@@ -143,6 +158,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
               .group(ItemIds.DYE.orange())
               .unlockedBy("has_red_dye", has(Tags.Items.DYES_RED))
               .unlockedBy("has_yellow_dye", has(Tags.Items.DYES_YELLOW))
+              .experience(DYE_COMBINING_EXP)
               .save(output, basePath + "orange");
         //Red + white -> pink
         CombinerRecipeBuilder.combining(
@@ -153,6 +169,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
               .group(ItemIds.DYE.pink())
               .unlockedBy("has_red_dye", has(Tags.Items.DYES_RED))
               .unlockedBy("has_white_dye", has(Tags.Items.DYES_WHITE))
+              .experience(DYE_COMBINING_EXP)
               .save(output, basePath + "pink");
         //Blue + red -> purple
         CombinerRecipeBuilder.combining(
@@ -163,6 +180,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
               .group(ItemIds.DYE.purple())
               .unlockedBy("has_blue_dye", has(Tags.Items.DYES_BLUE))
               .unlockedBy("has_red_dye", has(Tags.Items.DYES_RED))
+              .experience(DYE_COMBINING_EXP)
               .save(output, basePath + "purple");
     }
 
@@ -174,6 +192,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
                     glow,
                     template(BlockItemIds.GLOW_BERRY_CROP)
               ).unlockedBy("has_glowstone", has(Tags.Items.DUSTS_GLOWSTONE))
+              .experience(0.1F)
               .save(output, basePath + "berries");
         //Ink Sac -> Glow Ink Sac
         CombinerRecipeBuilder.combining(
@@ -181,6 +200,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
                     glow,
                     template(ItemIds.GLOW_INK_SAC)
               ).unlockedBy("has_glowstone", has(Tags.Items.DUSTS_GLOWSTONE))
+              .experience(0.1F)
               .save(output, basePath + "ink_sac");
         //Item Frame -> Glow Item Frame
         CombinerRecipeBuilder.combining(
@@ -188,6 +208,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
                     glow,
                     template(ItemIds.GLOW_ITEM_FRAME)
               ).unlockedBy("has_glowstone", has(Tags.Items.DUSTS_GLOWSTONE))
+              .experience(0.1F)
               .save(output, basePath + "item_frame");
     }
 
@@ -215,6 +236,7 @@ class CombinerRecipeProvider extends BaseSubRecipeProvider {
                   ).category(CombiningBookCategory.BUILDING)
                   .group(group)
                   .unlockedBy("has_wax", has(ItemIds.HONEYCOMB))
+                  .experience(DECORATIVE_CONVERSION_EXP)
                   .save(output, basePath + path);
         }
     }

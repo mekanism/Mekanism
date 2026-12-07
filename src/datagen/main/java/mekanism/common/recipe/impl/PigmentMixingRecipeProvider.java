@@ -81,7 +81,7 @@ class PigmentMixingRecipeProvider extends BaseSubRecipeProvider {
                     IngredientCreatorAccess.chemicalStack().from(chemicals, ChemicalIds.SIMPLE_PIGMENTS.pick(rightInput), rightInputAmount),
                     chemicalTemplate(ChemicalIds.SIMPLE_PIGMENTS.pick(output), leftInputAmount + rightInputAmount)
               ).group(Mekanism.rl(output.getRegistryPrefix()))
-              .minisculeExperience(0.1F);
+              .minisculeExperience(CombinerRecipeProvider.DYE_COMBINING_EXP);
         unlockedByDye(builder, leftInput.getDyeColor());
         unlockedByDye(builder, rightInput.getDyeColor());
         builder.save(consumer, basePath + leftInput.getRegistryPrefix() + "_" + rightInput.getRegistryPrefix() + "_to_" + output.getRegistryPrefix());

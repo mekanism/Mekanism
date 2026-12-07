@@ -168,7 +168,7 @@ public abstract class BaseAthenaModelProvider extends AthenaModelProvider {
         }
         return new ConnectedBlockModel(new DirectionalCtmProviders(ctmProviderType), connectTo, attributes, blockingMode);
     }
-\
+
     protected AthenaBlockModel unconnected(String texture, int lightLevel) {
         return new ConnectedBlockModel(new DirectionalCtmProviders(new SingleSpriteCtmProvider.Type(modTexture(texture))), False.INSTANCE,
               new AthenaModelAttributes(Optional.empty(), lightLevel), BlockingMode.IGNORE);
