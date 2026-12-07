@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -66,6 +67,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
@@ -75,6 +77,8 @@ import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.registries.holdersets.AnyHolderSet;
@@ -87,6 +91,9 @@ import org.jspecify.annotations.Nullable;
 
 public class ItemAtomicDisassembler extends ItemEnergized implements IItemHUDProvider, IRadialModeItem<DisassemblerMode>, IHasConditionalAttributes {
 
+    //All basic dig actions except shears
+    public static final Set<ItemAbility> ALWAYS_SUPPORTED_ACTIONS = Set.of(ItemAbilities.AXE_DIG, ItemAbilities.HOE_DIG, ItemAbilities.SHOVEL_DIG,
+          ItemAbilities.PICKAXE_DIG, ItemAbilities.SWORD_DIG);
     public static final float DISABLES_BLOCKING_FOR_SECONDS = Weapon.AXE_DISABLES_BLOCKING_FOR_SECONDS / 2;
     private static final Lazy<RadialData<DisassemblerMode>> LAZY_RADIAL_DATA = Lazy.of(() ->
           IRadialDataHelper.INSTANCE.dataForEnum(Mekanism.rl("disassembler_mode"), DisassemblerMode.NORMAL));
@@ -123,6 +130,30 @@ public class ItemAtomicDisassembler extends ItemEnergized implements IItemHUDPro
                 transaction.commit();
             }
         }
+    }
+
+    @Override
+    public boolean canPerformAction(ItemInstance instance, ItemAbility action) {
+        if (ALWAYS_SUPPORTED_ACTIONS.contains(action)) {
+            DisassemblerMode mode = getMode(instance);
+            if (mode == DisassemblerMode.OFF) {
+                //No-op when off
+                return false;
+            }
+            EnergyHandler energyHandler = AutomatedEnergyHandler.manual(Capabilities.ENERGY.getCapability(ItemAccessUtils.sideEffectFreeAccess(instance, 1)));
+            if (energyHandler == null) {
+                return false;
+            }
+            //Protect against any mods that might be doing transactional logic, such as if an auto clicker validates it has enough energy before calling this method
+            try (Transaction simulation = TransactionHelper.openTransactionSafe()) {
+                //Note: We use a hardness of zero here as that will get the minimum potential destroy energy required
+                // as that is the best guess we can currently give whether the corresponding dig action is supported
+                int energyRequired = getDestroyEnergy(mode.getEnergyUsage(), 0);
+                //If we don't have enough energy to break at full speed check if the reduced speed could actually mine
+                return energyHandler.extract(energyRequired, simulation) > 0;
+            }
+        }
+        return super.canPerformAction(instance, action);
     }
 
     @Override

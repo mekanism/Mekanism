@@ -1,6 +1,7 @@
 package mekanism.tools.common.registries;
 
 import java.util.stream.Stream;
+import mekanism.api.MekanismItemAbilities;
 import mekanism.common.registration.impl.ItemDeferredRegister;
 import mekanism.common.registration.impl.ItemRegistryObject;
 import mekanism.tools.common.MekanismTools;
@@ -17,8 +18,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.component.BlockTransformers;
 import net.minecraft.world.item.context.UseOnContext;
+import net.neoforged.neoforge.common.ItemAbility;
 
 public class ToolsItems {
 
@@ -97,6 +100,11 @@ public class ToolsItems {
                 return shovel.value().transformBlock(context, shovel);
             }
             return result;
+        }
+
+        @Override
+        public boolean canPerformAction(ItemInstance instance, ItemAbility action) {
+            return action == MekanismItemAbilities.PAXEL_DIG || super.canPerformAction(instance, action);
         }
     }
 }

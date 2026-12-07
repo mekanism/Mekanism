@@ -84,6 +84,7 @@ import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import org.jspecify.annotations.Nullable;
 
 public class ItemMekaTool extends ItemEnergized implements IRadialModuleContainerItem, IBlastingItem {
 
@@ -109,19 +110,54 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
     @Override
     public boolean canPerformAction(ItemInstance instance, ItemAbility action) {
         IModuleContainer container = moduleContainer(instance);
-        if (container != null) {
-            for (IModule<?> module : container.modules()) {
-                if (module.isEnabled() && canPerformAction(module, container, instance, action)) {
-                    return true;
-                }
+        if (container == null) {
+            return false;
+        }
+        if (ItemAtomicDisassembler.ALWAYS_SUPPORTED_ACTIONS.contains(action)) {
+            return hasEnergyForDigAction(container, AutomatedEnergyHandler.manual(Capabilities.ENERGY.getCapability(ItemAccessUtils.sideEffectFreeAccess(instance, 1))));
+        }
+        for (IModule<?> module : container.modules()) {
+            if (module.isEnabled() && canPerformAction(module, container, instance, action)) {
+                return true;
             }
         }
-        return false;
+        return super.canPerformAction(instance, action);
     }
 
     private <ITEM extends TypedInstance<Item> & DataComponentGetter, MODULE extends ICustomModule<MODULE>> boolean canPerformAction(IModule<MODULE> module,
           IModuleContainer moduleContainer, ITEM instance, ItemAbility action) {
         return module.getCustomInstance().canPerformAction(module, moduleContainer, instance, action);
+    }
+
+    public static boolean hasEnergyForDigAction(IModuleContainer container, @Nullable EnergyHandler energyHandler) {
+        if (energyHandler == null) {
+            return false;
+        }
+        IModule<ModuleExcavationEscalationUnit> module = container.getIfEnabled(MekanismModules.EXCAVATION_ESCALATION_UNIT);
+        ExcavationMode mode = module == null ? ExcavationMode.NORMAL : module.getCustomInstance().excavationMode();
+        if (mode == ExcavationMode.OFF) {
+            //Short circuit
+            return false;
+        }
+        //Protect against any mods that might be doing transactional logic, such as if an auto clicker validates it has enough energy before calling this method
+        try (Transaction simulation = TransactionHelper.openTransactionSafe()) {
+            //Use raw hardness to get the best guess of if it is zero or not
+            if (container.hasEnabled(MekanismModules.SILK_TOUCH_UNIT)) {
+                int silkEnergy = MekanismConfig.gear.mekaToolEnergyUsageSilk.get();
+                if (energyHandler.extract(silkEnergy, simulation) < silkEnergy) {
+                    //We require at least the amount of energy necessary to process it as silk touch, otherwise we mark it as we don't have enough energy to mine
+                    return false;
+                } else if (silkEnergy > 0) {
+                    //Short circuit
+                    return true;
+                }
+            }
+            //Note: We use a hardness of zero here as that will get the minimum potential destroy energy required
+            // as that is the best guess we can currently give whether the corresponding dig action is supported
+            int energyRequired = getDestroyEnergy(container, 0);
+            //If we don't have enough energy to break at full speed check if the reduced speed could actually mine
+            return energyHandler.extract(energyRequired, simulation) > 0;
+        }
     }
 
     public static int getDestroyEnergy(IModuleContainer container, float hardness) {
