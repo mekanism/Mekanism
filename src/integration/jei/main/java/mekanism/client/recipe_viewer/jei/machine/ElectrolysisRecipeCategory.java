@@ -14,6 +14,8 @@ import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.tile.component.config.DataType;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.placement.HorizontalAlignment;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -48,5 +50,10 @@ public class ElectrolysisRecipeCategory extends HolderRecipeCategory<Electrolysi
         SlotDisplay.Composite outputDisplay = recipe.getOutputDisplay();
         initChemical(builder, RecipeIngredientRole.OUTPUT, leftOutput, outputDisplay.contents().getFirst());
         initChemical(builder, RecipeIngredientRole.OUTPUT, rightOutput, outputDisplay.contents().getLast());
+    }
+
+    @Override
+    protected void addExperienceText(IRecipeExtrasBuilder builder, float experience) {
+        setExperienceTextPosition(builder.addCookingExperienceText(experience, 43, 10).setTextAlignment(HorizontalAlignment.RIGHT), 118, 10);
     }
 }

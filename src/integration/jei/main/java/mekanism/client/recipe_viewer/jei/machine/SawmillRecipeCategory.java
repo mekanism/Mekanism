@@ -57,4 +57,9 @@ public class SawmillRecipeCategory extends HolderRecipeCategory<SawmillRecipe> {
         initItem(builder, RecipeIngredientRole.OUTPUT, output.getX() + 4, output.getY() + 4, decomposed.mainOutput());
         initItem(builder, RecipeIngredientRole.OUTPUT, output.getX() + 20, output.getY() + 4, decomposed.secondaryOutput());
     }
+
+    @Override
+    protected void addExperienceText(IRecipeExtrasBuilder builder, float experience) {
+        setExperienceTextPosition(builder.addCookingExperienceText(experience, 42, 10).setTextAlignment(HorizontalAlignment.RIGHT), 112, 21);
+    }
 }

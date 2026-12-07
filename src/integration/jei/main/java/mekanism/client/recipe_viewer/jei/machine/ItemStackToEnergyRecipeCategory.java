@@ -15,6 +15,8 @@ import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.placement.HorizontalAlignment;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -36,6 +38,11 @@ public class ItemStackToEnergyRecipeCategory extends HolderRecipeCategory<ItemSt
         gauge = addElement(GuiEnergyGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT), this, 133, 13));
         input = addSlot(SlotType.INPUT, 26, 36);
         addConstantProgress(ProgressType.LARGE_RIGHT, 64, 40);
+    }
+
+    @Override
+    protected void addExperienceText(IRecipeExtrasBuilder builder, float experience) {
+        setExperienceTextPosition(builder.addCookingExperienceText(experience, ProgressType.LARGE_RIGHT.getWidth(), 10).setTextAlignment(HorizontalAlignment.CENTER), 64, 30);
     }
 
     @Override

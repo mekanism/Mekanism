@@ -22,6 +22,8 @@ import mekanism.common.tile.machine.TileEntityAntiprotonicNucleosynthesizer;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.placement.HorizontalAlignment;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -41,7 +43,9 @@ public class NucleosynthesizingRecipeCategory extends HolderRecipeCategory<Nucle
         extra = addSlot(SlotType.EXTRA, 6, 69);
         output = addSlot(SlotType.OUTPUT, 152, 40);
         addSlot(SlotType.POWER, 173, 69).with(SlotOverlay.POWER);
-        addElement(new GuiInnerScreen(this, 45, 18, 104, 68));
+        //Note: Shrink the screen so there is room for the xp text
+        int xpTextHeight = 10;
+        addElement(new GuiInnerScreen(this, 45, 18 + xpTextHeight, 104, 68 - xpTextHeight));
         GaugeType type = GaugeType.SMALL_MED.with(DataType.INPUT);
         inputChemical = addElement(GuiChemicalGauge.getDummy(type, this, 5, 18));
         addElement(new GuiEnergyGauge(IEnergyInfoHandler.ALWAYS_FULL, GaugeType.SMALL_MED, this, 172, 18));
@@ -67,5 +71,10 @@ public class NucleosynthesizingRecipeCategory extends HolderRecipeCategory<Nucle
         initChemical(builder, RecipeIngredientRole.INPUT, inputChemical, chemicalInput);
         initItem(builder, RecipeIngredientRole.OUTPUT, output, recipe.getOutputDisplay());
         initItem(builder, RecipeIngredientRole.CRAFTING_STATION, extra, RecipeViewerUtils.getStacksFor(recipe.getChemicalInput(), true));
+    }
+
+    @Override
+    protected void addExperienceText(IRecipeExtrasBuilder builder, float experience) {
+        setExperienceTextPosition(builder.addCookingExperienceText(experience, 48, 10).setTextAlignment(HorizontalAlignment.RIGHT), 122, 18);
     }
 }

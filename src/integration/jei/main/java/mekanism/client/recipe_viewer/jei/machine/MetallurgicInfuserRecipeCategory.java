@@ -16,6 +16,8 @@ import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.tile.machine.TileEntityMetallurgicInfuser;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.placement.HorizontalAlignment;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -50,5 +52,10 @@ public class MetallurgicInfuserRecipeCategory extends HolderRecipeCategory<ItemS
         initChemical(builder, RecipeIngredientRole.INPUT, infusionBar, chemicalInput);
         initItem(builder, RecipeIngredientRole.OUTPUT, output, recipe.getOutputDisplay());
         initItem(builder, RecipeIngredientRole.CRAFTING_STATION, extra, RecipeViewerUtils.getStacksFor(recipe.getChemicalInput(), true));
+    }
+
+    @Override
+    protected void addExperienceText(IRecipeExtrasBuilder builder, float experience) {
+        setExperienceTextPosition(builder.addCookingExperienceText(experience, 76, 10).setTextAlignment(HorizontalAlignment.CENTER), 51, 33);
     }
 }

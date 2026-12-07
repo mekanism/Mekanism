@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.function.ToIntFunction;
 import mekanism.api.IMekanismAccess;
 import mekanism.api.chemical.ChemicalStack;
+import mekanism.api.recipes.MekanismRecipe;
 import mekanism.api.recipes.ingredients.chemical.display.ChemicalStackContentsFactory;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
@@ -34,6 +35,7 @@ import mezz.jei.api.gui.drawable.TilingDirection;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
+import mezz.jei.api.gui.widgets.ITextWidget;
 import mezz.jei.api.helpers.ICodecHelper;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.ingredients.IIngredientType;
@@ -52,6 +54,7 @@ import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.display.DisplayContentsFactory;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -126,6 +129,16 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
             //TODO: Only add this for ones that we actually have interaction behavior for?
             builder.addGuiEventListener(new MekJeiWidget(guiElement));
         }
+        if (recipe instanceof RecipeHolder<?> holder && holder.value() instanceof MekanismRecipe<?, ?, ?> mekRecipe && mekRecipe.experience() > 0) {
+            addExperienceText(builder, mekRecipe.experience());
+        }
+    }
+
+    protected void addExperienceText(IRecipeExtrasBuilder builder, float experience) {
+    }
+
+    protected final void setExperienceTextPosition(ITextWidget experienceText, int x, int y) {
+        experienceText.setPosition(x + getLeftPos(), y + getTopPos());
     }
 
     /// @apiNote x and y are based on the values set in the tile, as the GUI then shifts the slots by one to account for the border. This method is mostly meant as a

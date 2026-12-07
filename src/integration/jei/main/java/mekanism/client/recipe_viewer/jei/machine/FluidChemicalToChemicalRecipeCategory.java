@@ -13,6 +13,8 @@ import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.tile.component.config.DataType;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.placement.HorizontalAlignment;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -42,5 +44,10 @@ public class FluidChemicalToChemicalRecipeCategory<BOOK_CATEGORY extends Mekanis
         initFluid(builder, RecipeIngredientRole.INPUT, fluidInput, recipe.getFluidInput().display());
         initChemical(builder, RecipeIngredientRole.INPUT, chemicalInput, recipe.getChemicalInput().display());
         initChemical(builder, RecipeIngredientRole.OUTPUT, output, recipe.getOutputDisplay());
+    }
+
+    @Override
+    protected void addExperienceText(IRecipeExtrasBuilder builder, float experience) {
+        setExperienceTextPosition(builder.addCookingExperienceText(experience, ProgressType.LARGE_RIGHT.getWidth(), 10).setTextAlignment(HorizontalAlignment.CENTER), 64, 29);
     }
 }

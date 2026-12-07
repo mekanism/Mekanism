@@ -20,6 +20,8 @@ import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.placement.HorizontalAlignment;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -47,6 +49,11 @@ public class ChemicalCrystallizerRecipeCategory extends HolderRecipeCategory<Che
         output = addSlot(SlotType.OUTPUT, 129, 57);
         addSimpleProgress(ProgressType.LARGE_RIGHT, 53, 61);
         screen = addElement(new GuiCrystallizerScreen(this, 31, 13, 115, 42, oreInfo));
+    }
+
+    @Override
+    protected void addExperienceText(IRecipeExtrasBuilder builder, float experience) {
+        setExperienceTextPosition(builder.addCookingExperienceText(experience, ProgressType.LARGE_RIGHT.getWidth(), 10).setTextAlignment(HorizontalAlignment.CENTER), 53, 72);
     }
 
     @Override

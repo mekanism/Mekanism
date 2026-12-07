@@ -15,6 +15,8 @@ import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.tile.component.config.DataType;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.placement.HorizontalAlignment;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -53,5 +55,10 @@ public class PressurizedReactionRecipeCategory extends HolderRecipeCategory<Pres
         SlotDisplay outputDisplay = recipe.getOutputDisplay();
         initItem(builder, RecipeIngredientRole.OUTPUT, outputItem, outputDisplay);
         initChemical(builder, RecipeIngredientRole.OUTPUT, outputChemical, outputDisplay);
+    }
+
+    @Override
+    protected void addExperienceText(IRecipeExtrasBuilder builder, float experience) {
+        setExperienceTextPosition(builder.addCookingExperienceText(experience, 57, 10).setTextAlignment(HorizontalAlignment.RIGHT), 77, 22);
     }
 }

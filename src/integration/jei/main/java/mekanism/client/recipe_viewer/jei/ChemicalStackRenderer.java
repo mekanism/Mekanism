@@ -11,6 +11,7 @@ import mekanism.client.render.MekanismRenderer;
 import mekanism.common.MekanismLang;
 import mekanism.common.util.text.TextUtils;
 import mezz.jei.api.ingredients.IIngredientRenderer;
+import mezz.jei.api.ingredients.rendering.IIngredientRenderContext;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.fluids.FluidType;
+import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
 
 public class ChemicalStackRenderer implements IIngredientRenderer<ChemicalStack> {
@@ -47,13 +49,23 @@ public class ChemicalStackRenderer implements IIngredientRenderer<ChemicalStack>
     }
 
     @Override
+    @Deprecated(since = "JEI 31.18.0", forRemoval = true)
     public void render(GuiGraphicsExtractor guiGraphics, ChemicalStack stack) {
+        render(guiGraphics, stack, 0, 0, IIngredientRenderContext.INGREDIENT);
+    }
+
+    @Override
+    public void render(GuiGraphicsExtractor guiGraphics, ChemicalStack stack, int posX, int posY, IIngredientRenderContext context) {
         if (!stack.isEmpty()) {
+            Matrix3x2fStack poseStack = guiGraphics.pose();
+            poseStack.pushMatrix();
+            poseStack.translate(posX, posY);
             int desiredHeight = MathUtils.clampToInt(height * MathUtils.divideToLevel(stack.amount(), capacityMb));
             desiredHeight = Math.clamp(desiredHeight, MIN_CHEMICAL_HEIGHT, height);
             //Tile upwards and to the right as the majority of things we render are gauges which look better when tiling upwards
             GuiUtils.drawTiledSprite(guiGraphics, 0, height - desiredHeight, width, desiredHeight, MekanismRenderer.getChemicalTexture(stack),
                   GuiUtils.TilingDirection.UP_RIGHT, MekanismRenderer.color(stack));
+            poseStack.popMatrix();
         }
     }
 
