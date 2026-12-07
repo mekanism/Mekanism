@@ -48,7 +48,13 @@ public class SyncableStreamCodec<OBJECT extends @Nullable Object> implements ISy
                     type.streamCodec().encode(output, value);
                 }
             }
-        }, getter, setter);
+        }, getter, setter) {
+            @Override
+            protected int getValueHashCode() {
+                FREQUENCY value = get();
+                return value == null ? 0 : value.getSyncHash();
+            }
+        };
     }
 
     public static SyncableStreamCodec<Object2IntMap<Holder<Upgrade>>> upgradeMap(Supplier<Object2IntMap<Holder<Upgrade>>> getter,

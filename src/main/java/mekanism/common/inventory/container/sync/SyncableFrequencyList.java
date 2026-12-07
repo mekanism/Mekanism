@@ -35,6 +35,7 @@ public class SyncableFrequencyList<FREQUENCY extends Frequency> extends Syncable
         // implement it directly here
         int hashCode = 1;
         for (FREQUENCY frequency : get()) {
+            //Note: We use hashCode over getSyncHash as we only care about syncing the name data here
             hashCode = 31 * hashCode + frequency.hashCode();
         }
         return hashCode;
