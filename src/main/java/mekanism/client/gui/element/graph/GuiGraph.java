@@ -10,7 +10,6 @@ import mekanism.client.gui.element.graph.GuiGraph.GraphDataHandler;
 import mekanism.client.gui.tooltip.TooltipUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
@@ -24,8 +23,6 @@ public abstract class GuiGraph<COLLECTION extends Collection<?>, HANDLER extends
     private Component lastInfo = null;
     @Nullable
     private Tooltip lastTooltip;
-    @Nullable
-    private ScreenRectangle cachedTooltipRect;
 
     protected boolean fixedScale = false;
 
@@ -64,11 +61,6 @@ public abstract class GuiGraph<COLLECTION extends Collection<?>, HANDLER extends
     protected abstract Component getDataDisplay(int hoverIndex);
 
     @Override
-    protected ScreenRectangle getTooltipRectangle(int mouseX, int mouseY) {
-        return cachedTooltipRect == null ? super.getTooltipRectangle(mouseX, mouseY) : cachedTooltipRect;
-    }
-
-    @Override
     public void updateTooltip(int mouseX, int mouseY) {
         int hoverIndex = mouseX - getX();
         if (hoverIndex >= 0 && hoverIndex < graphData.size()) {
@@ -77,11 +69,9 @@ public abstract class GuiGraph<COLLECTION extends Collection<?>, HANDLER extends
                 lastInfo = info;
                 lastTooltip = TooltipUtils.create(info);
             }
-            cachedTooltipRect = new ScreenRectangle(getX(), getGuiTop() + getButtonY(), 1, getButtonHeight());
         } else {
             lastInfo = null;
             lastTooltip = null;
-            cachedTooltipRect = null;
         }
         setTooltip(lastTooltip);
     }
