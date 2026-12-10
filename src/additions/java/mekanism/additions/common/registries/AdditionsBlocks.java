@@ -14,6 +14,7 @@ import mekanism.additions.common.block.plastic.BlockPlasticStairs;
 import mekanism.additions.common.block.plastic.BlockPlasticTransparent;
 import mekanism.additions.common.block.plastic.BlockPlasticTransparentSlab;
 import mekanism.additions.common.block.plastic.BlockPlasticTransparentStairs;
+import mekanism.api.MekanismDispenseBehaviorIds;
 import mekanism.api.functions.ConstantPredicates;
 import mekanism.api.text.EnumColor;
 import mekanism.api.text.EnumColorCollection;
@@ -32,7 +33,9 @@ public class AdditionsBlocks {
 
     public static final BlockDeferredRegister BLOCKS = new BlockDeferredRegister(MekanismAdditions.MODID);
 
-    public static final BlockRegistryObject<BlockObsidianTNT, BlockItem> OBSIDIAN_TNT = BLOCKS.register("obsidian_tnt", BlockObsidianTNT::new);
+    public static final BlockRegistryObject<BlockObsidianTNT, BlockItem> OBSIDIAN_TNT = BLOCKS.registerSimpleItem("obsidian_tnt", BlockObsidianTNT::new, properties -> properties
+          .dispensed(MekanismDispenseBehaviorIds.OBSIDIAN_TNT)
+    );
 
     public static final EnumColorCollection<BlockRegistryObject<BlockGlowPanel, BlockItem>> GLOW_PANELS = EnumColorCollection.VALUES
           .map(color -> registerColoredBlock(BlockGlowPanel::new, "_glow_panel", color));

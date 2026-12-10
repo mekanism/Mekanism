@@ -32,6 +32,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -77,8 +78,8 @@ public class TileEntityModificationStation extends TileEntityMekanism implements
     @Override
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSide(facingSupplier);
-        builder.addContainer(moduleSlot = InputInventorySlot.at(itemType -> itemType.has(IModuleHelper.INSTANCE.dataComponent()), listener, 35, 118));
-        builder.addContainer(containerSlot = InputInventorySlot.at(1, IModuleHelper.INSTANCE::isModuleContainer, listener, 125, 118));
+        builder.addContainer(moduleSlot = InputInventorySlot.at(itemType -> itemType.has(IModuleHelper.INSTANCE.dataComponent()), listener, 35, 118, Slot.Section.INPUT));
+        builder.addContainer(containerSlot = InputInventorySlot.at(1, IModuleHelper.INSTANCE::isModuleContainer, listener, 125, 118, Slot.Section.SECOND_INPUT));
         moduleSlot.setSlotType(ContainerSlotType.NORMAL);
         moduleSlot.setSlotOverlay(SlotOverlay.MODULE);
         containerSlot.setSlotType(ContainerSlotType.NORMAL);

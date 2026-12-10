@@ -9,7 +9,7 @@
   "experience": 0.005,
   "fluid_input": {
     "amount": 10,
-    "ingredient": "#minecraft:water"
+    "ingredient": "minecraft:water"
   },
   "group": "hydrogen",
   "item_input": {

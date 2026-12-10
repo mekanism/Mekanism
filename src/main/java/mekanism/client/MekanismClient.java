@@ -2,10 +2,20 @@ package mekanism.client;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 import mekanism.client.model.robit.RobitSkinManager;
 import mekanism.client.recipe_viewer.RVTransferUtils;
+import mekanism.client.registries.MekanismBlockEntityRenderers;
+import mekanism.client.registries.MekanismBlockStateModels;
+import mekanism.client.registries.MekanismConditionalItemModelPropertyTypes;
+import mekanism.client.registries.MekanismEntityRenderers;
+import mekanism.client.registries.MekanismItemModelTypes;
+import mekanism.client.registries.MekanismItemTintSourceTypes;
+import mekanism.client.registries.MekanismMenuScreens;
+import mekanism.client.registries.MekanismModelLoaders;
+import mekanism.client.registries.MekanismParticleProviders;
+import mekanism.client.registries.MekanismSelectItemModelPropertyTypes;
+import mekanism.client.registries.MekanismSpecialModelRendererTypes;
 import mekanism.client.render.RenderTickHandler;
 import mekanism.client.render.tileentity.RenderSPS;
 import mekanism.client.render.transmitter.TransmitterContentsManager;
@@ -19,12 +29,10 @@ import mekanism.common.lib.transmitter.TransmitterNetworkRegistry;
 import mekanism.common.network.PacketUtils;
 import mekanism.common.network.to_server.PacketKey;
 import mekanism.common.recipe.MekanismRecipeType;
-import mekanism.common.util.MekanismUtils;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.Connection;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
@@ -38,7 +46,6 @@ import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.modlist.ModDisplayInfo;
-import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
 @Mod(value = Mekanism.MODID, dist = Dist.CLIENT)
@@ -56,6 +63,17 @@ public class MekanismClient {
         modEventBus.register(TransmitterContentsManager.class);
         modEventBus.register(RobitSpriteUploader.class);
         modEventBus.register(RobitSkinManager.class);
+        MekanismBlockEntityRenderers.RENDERERS.register(modEventBus);
+        MekanismBlockStateModels.MODELS.register(modEventBus);
+        MekanismConditionalItemModelPropertyTypes.PROPERTY_TYPES.register(modEventBus);
+        MekanismEntityRenderers.RENDERERS.register(modEventBus);
+        MekanismItemModelTypes.MODEL_TYPES.register(modEventBus);
+        MekanismItemTintSourceTypes.TINT_SOURCE_TYPES.register(modEventBus);
+        MekanismMenuScreens.SCREENS.register(modEventBus);
+        MekanismModelLoaders.LOADERS.register(modEventBus);
+        MekanismParticleProviders.PROVIDERS.register(modEventBus);
+        MekanismSelectItemModelPropertyTypes.PROPERTY_TYPES.register(modEventBus);
+        MekanismSpecialModelRendererTypes.RENDERER_TYPES.register(modEventBus);
     }
 
     public static void updateKey(KeyMapping key, int type) {
@@ -129,14 +147,6 @@ public class MekanismClient {
         if (event.getOldPlayer().level() != event.getNewPlayer().level()) {
             resetDimensionChange();
         }
-    }
-
-    public static String getModId(ItemStack stack) {
-        return MekanismUtils.getModId(Objects.requireNonNull(Minecraft.getInstance().level, "No active Level").registryAccess(), stack);
-    }
-
-    public static String getModId(ItemResource item) {
-        return getModId(item.toStack());
     }
 
     @SubscribeEvent

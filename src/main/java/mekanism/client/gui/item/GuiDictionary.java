@@ -12,10 +12,10 @@ import mekanism.common.MekanismLang;
 import mekanism.common.inventory.GuiComponents.IDropdownEnum;
 import mekanism.common.inventory.container.item.DictionaryContainer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -55,22 +55,22 @@ public class GuiDictionary extends GuiMekanism<DictionaryContainer> {
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
         if (target == null) {
             renderTitleText(guiGraphics);
         } else {
             renderTitleTextWithOffset(guiGraphics, target.getRelativeRight());
         }
         renderInventoryTextAndOther(guiGraphics, MekanismLang.DICTIONARY_TAG_TYPE.translate(), imageWidth - DROPDOWN_X - 5);
-        super.drawForegroundText(guiGraphics, mouseX, mouseY, partialTicks);
+        super.drawForegroundText(guiGraphics);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.hasShiftDown() && target != null && !target.hasTarget()) {
-            Slot slot = getHoveredSlot();
+            SlotWidget slot = getHoveredSlot();
             if (slot != null) {
-                ItemStack stack = slot.getItem();
+                ItemStack stack = slot.slot().getItem();
                 if (!stack.isEmpty()) {
                     target.setTargetSlot(stack);
                     return true;

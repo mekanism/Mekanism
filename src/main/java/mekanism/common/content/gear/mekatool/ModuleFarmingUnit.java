@@ -276,8 +276,10 @@ public record ModuleFarmingUnit(FarmingRadius farmingRadius) implements ICustomM
         BlockState updatedShape = transformData.updateFromNeighbors() ? Block.updateFromNeighbourShapes(newBlockState, level, pos) : newBlockState;
         //Replace the block. Note it just directly sets it (in the same way the normal tools do).
         level.setBlock(pos, updatedShape, Block.UPDATE_ALL_IMMEDIATE);
-        //Note: Change player to be explicitly null so that the server sends it to the client as we don't run this on the client side
-        level.playSound(null, pos, transformData.sound().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        if (transformData.sound().isPresent()) {
+            //Note: Change player to be explicitly null so that the server sends it to the client as we don't run this on the client side
+            level.playSound(null, pos, transformData.sound().get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
         //Note: Change player to be explicitly null so that the server sends it to the client as we don't run this on the client side
         transformData.particle().send(level, null, pos);
         level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, updatedShape));

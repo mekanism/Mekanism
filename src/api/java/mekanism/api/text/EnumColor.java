@@ -78,7 +78,7 @@ public enum EnumColor implements IIncrementalEnum<EnumColor>, SupportsColorMap, 
     private int argb;
 
     EnumColor(DyeColor dyeColor, String englishName, int rgb) {
-        this(dyeColor.getName(), englishName, rgb, dyeColor.getMapColor(), dyeColor);
+        this(dyeColor.getName(), englishName, rgb, MapColor.DYE_TO_DEFAULT_COLOR.pick(dyeColor), dyeColor);
     }
 
     EnumColor(String registryPrefix, String englishName, int rgb, MapColor mapColor) {

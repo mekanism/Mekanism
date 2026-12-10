@@ -6,8 +6,8 @@ import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.registries.MekanismSounds;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -32,18 +32,18 @@ public class RadioButton extends MekanismButton {
         this.toggled = toggled;
         this.toggledComponent = TooltipUtils.create(toggledComponent);
         this.altComponent = TooltipUtils.create(altComponent);
-        this.clickSound = () -> this.toggled.getAsBoolean() ? MekanismSounds.BEEP_OFF.get() : MekanismSounds.BEEP_ON.get();
+        this.clickSound = () -> this.toggled.getAsBoolean() ? MekanismSounds.BEEP_OFF : MekanismSounds.BEEP_ON;
         this.clickVolume = 1.0F;
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
         if (toggled.getAsBoolean()) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SELECTED, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, SELECTED, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
         } else {
-            Identifier sprite = checkWindows(mouseX, mouseY, isHoveredOrFocused()) ? HOVERED : BASE;
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+            Identifier sprite = checkWindows(guiGraphics.mouseX(), guiGraphics.mouseY(), isHighlighted()) ? HOVERED : BASE;
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, sprite, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
         }
     }
 

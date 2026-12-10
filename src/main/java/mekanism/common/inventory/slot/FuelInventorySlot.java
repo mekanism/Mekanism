@@ -10,6 +10,7 @@ import mekanism.api.transaction.RateLimitTracker;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -27,7 +28,7 @@ public class FuelInventorySlot extends BasicInventorySlot {
 
     private FuelInventorySlot(BiPredicate<ItemResource, AutomationType> canExtract, BiPredicate<ItemResource, AutomationType> canInsert, Predicate<ItemResource> validator,
           @Nullable RateLimitTracker insertionRateLimiter, @Nullable RateLimitTracker extractionRateLimiter, @Nullable IContentsListener listener, int x, int y) {
-        super(canExtract, canInsert, validator, insertionRateLimiter, extractionRateLimiter, listener, x, y);
+        super(canExtract, canInsert, validator, insertionRateLimiter, extractionRateLimiter, listener, x, y, Slot.Section.FUEL);
     }
 
     public int burn(ServerLevel level, BlockEntity blockEntity, @Nullable TransactionContext transaction) {

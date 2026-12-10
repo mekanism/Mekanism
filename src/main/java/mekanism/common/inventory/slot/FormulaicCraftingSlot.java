@@ -5,6 +5,7 @@ import java.util.function.BooleanSupplier;
 import mekanism.api.IContentsListener;
 import mekanism.api.functions.ConstantPredicates;
 import mekanism.common.inventory.container.slot.ContainerSlotType;
+import net.minecraft.world.inventory.Slot;
 import org.jspecify.annotations.Nullable;
 
 public class FormulaicCraftingSlot extends BasicInventorySlot {
@@ -16,7 +17,7 @@ public class FormulaicCraftingSlot extends BasicInventorySlot {
 
     private FormulaicCraftingSlot(BooleanSupplier autoModeSupplier, @Nullable IContentsListener listener, int x, int y) {
         super(ConstantPredicates.alwaysTrueBi(), (_, automationType) -> automationType.isInternal() || !autoModeSupplier.getAsBoolean(),
-              ConstantPredicates.alwaysTrue(), null, null, listener, x, y);
+              ConstantPredicates.alwaysTrue(), null, null, listener, x, y, Slot.Section.INPUT);
         setSlotType(ContainerSlotType.VALIDITY);
     }
 }

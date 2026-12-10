@@ -5,8 +5,8 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiInnerScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
@@ -34,14 +34,14 @@ public class GuiEntityPreview extends GuiElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, GuiInnerScreen.SCREEN, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiInnerScreen.SCREEN, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
         LivingEntityRenderState preview = this.preview.get();
         //Apply our rotation to the render state (copied from InventoryScreen#renderEntityInInventory)
         preview.bodyRot = Mth.wrapDegrees(180.0F + rotation * 20.0F);

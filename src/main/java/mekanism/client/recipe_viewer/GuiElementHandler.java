@@ -26,7 +26,7 @@ public class GuiElementHandler {
     public static List<Rect2i> getAreasFor(int parentX, int parentY, int parentWidth, int parentHeight, Collection<? extends GuiEventListener> children) {
         List<Rect2i> areas = new ArrayList<>();
         for (GuiEventListener child : children) {
-            if (child instanceof AbstractWidget widget && widget.visible) {
+            if (child instanceof AbstractWidget widget && widget.isVisible()) {
                 if (areaSticksOut(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight(), parentX, parentY, parentWidth, parentHeight)) {
                     //If the element sticks out at all add it
                     areas.add(new Rect2i(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight()));
@@ -85,7 +85,7 @@ public class GuiElementHandler {
           BiFunction<IRecipeViewerIngredientHelper, Object, @Nullable INGREDIENT> ingredientWrapper) {
         for (GuiEventListener child : children) {
             if (child instanceof AbstractWidget widget) {
-                if (!widget.visible) {
+                if (!widget.isVisible()) {
                     //Skip this child if it isn't visible
                     continue;
                 }

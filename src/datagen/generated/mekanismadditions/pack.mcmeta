@@ -9,11 +9,8 @@
           }
         ],
         "directory": "athena-compat",
-        "max_format": 97,
-        "min_format": [
-          97,
-          1
-        ]
+        "max_format": 104,
+        "min_format": 104
       }
     ]
   },
@@ -21,7 +18,7 @@
     "description": {
       "translate": "constants.mekanismadditions.pack_description"
     },
-    "max_format": 121,
-    "min_format": 121
+    "max_format": 129,
+    "min_format": 129
   }
 }

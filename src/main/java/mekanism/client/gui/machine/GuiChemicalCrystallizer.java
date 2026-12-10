@@ -50,9 +50,9 @@ public class GuiChemicalCrystallizer extends GuiConfigurableTile<TileEntityChemi
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
         renderTitleTextWithOffset(guiGraphics, inputGauge == null ? 0 : inputGauge.getRelativeRight(), tile.getEnergySlotX());
-        super.drawForegroundText(guiGraphics, mouseX, mouseY, partialTicks);
+        super.drawForegroundText(guiGraphics);
     }
 
     private class OreInfo implements IOreInfo {

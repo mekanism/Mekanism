@@ -2,7 +2,6 @@ package mekanism.client.gui.element.window;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import mekanism.api.text.EnumColor;
@@ -23,13 +22,13 @@ import mekanism.common.lib.Color;
 import mekanism.common.util.text.InputValidator;
 import mekanism.common.util.text.TextUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.resources.Identifier;
@@ -131,8 +130,8 @@ public class GuiColorWindow extends GuiWindow {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
         drawTitleText(guiGraphics, MekanismLang.COLOR_PICKER.translate(), 6);
         ILangEntry entry = handlesAlpha ? MekanismLang.RGBA : MekanismLang.RGB;
         drawScrollingString(guiGraphics, entry.translate(), 2, height - 18, TextAlignment.RIGHT, titleTextColor(), textField.getRelativeX() - relativeX - 2, 2, false);
@@ -188,7 +187,7 @@ public class GuiColorWindow extends GuiWindow {
 
     private void drawTransparencyGrid(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
         if (handlesAlpha) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TRANSPARENCY_GRID, x, y, width, height);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, TRANSPARENCY_GRID, x, y, width, height);
         }
     }
 
@@ -241,8 +240,8 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-            super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+        public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+            super.drawBackground(guiGraphics);
             drawTransparencyGrid(guiGraphics, relativeX, relativeY, width, height);
             GuiUtils.fill(guiGraphics, relativeX, relativeY, width, height, getColor().argb());
         }
@@ -279,8 +278,8 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-            super.renderBackgroundOverlay(guiGraphics, mouseX, mouseY);
+        public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics) {
+            super.renderBackgroundOverlay(guiGraphics);
             drawTiledGradient(guiGraphics, relativeX, relativeY, width, height);
             int posX = relativeX + Math.round(GuiColorWindow.this.saturation * width) - 2;
             int posY = relativeY + Math.round((1 - GuiColorWindow.this.value) * height) - 2;
@@ -336,8 +335,8 @@ public class GuiColorWindow extends GuiWindow {
             }
 
             @Override
-            public RenderPipeline pipeline() {
-                return RenderPipelines.GUI;
+            public GuiPipeline pipeline() {
+                return GuiPipeline.DEFAULT;
             }
 
             @Override
@@ -354,12 +353,12 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-            super.renderBackgroundOverlay(guiGraphics, mouseX, mouseY);
+        public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics) {
+            super.renderBackgroundOverlay(guiGraphics);
             drawColorBar(guiGraphics, relativeX, relativeY, width, height);
             //Draw selector
             int posX = Math.round((GuiColorWindow.this.hue / 360F) * (width - 3));
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HUE_PICKER, relativeX - 2 + posX, relativeY - 2, 7, 12);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, HUE_PICKER, relativeX - 2 + posX, relativeY - 2, 7, 12);
             //Note: This is needed as we want to draw same color in all three pixels instead of each having their own
             GuiUtils.fill(guiGraphics, relativeX + posX, relativeY, 3, 8, Color.hsv(GuiColorWindow.this.hue, 1, 1).argb());
         }
@@ -386,20 +385,20 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-            super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+        public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+            super.drawBackground(guiGraphics);
             //Draw transparency checkerboard
             drawTransparencyGrid(guiGraphics, relativeX, relativeY, width, height);
         }
 
         @Override
-        public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-            super.renderBackgroundOverlay(guiGraphics, mouseX, mouseY);
+        public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics) {
+            super.renderBackgroundOverlay(guiGraphics);
             //Draw alpha bar
             drawAlphaBar(guiGraphics, relativeX, relativeY, width, height);
             //Draw selector
             int posX = Math.round(GuiColorWindow.this.alpha * (width - 3));
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HUE_PICKER, relativeX - 2 + posX, relativeY - 2, 7, 12);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, HUE_PICKER, relativeX - 2 + posX, relativeY - 2, 7, 12);
             //Note: This is needed as we want to draw same color in all three pixels instead of each having their own
             //Draw transparency checkerboard on the selector
             drawTransparencyGrid(guiGraphics, relativeX + posX, relativeY, 3, 8);

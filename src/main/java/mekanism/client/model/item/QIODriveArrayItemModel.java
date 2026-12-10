@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import mekanism.api.resource.LargeResourceStack;
 import mekanism.client.model.blockstate.QIODriveArrayBlockStateModel;
+import mekanism.client.registries.MekanismItemModelTypes;
 import mekanism.common.component.FrequencyAware;
 import mekanism.common.component.containers.type.ContainerType;
 import mekanism.common.component.qio.DriveMetadata;
@@ -164,7 +165,6 @@ public record QIODriveArrayItemModel(
     }
 
     public record Unbaked(CuboidItemModelWrapper.Unbaked cuboidUnbaked) implements ItemModel.Unbaked {
-        public static final MapCodec<Unbaked> MAP_CODEC = CuboidItemModelWrapper.Unbaked.MAP_CODEC.xmap(Unbaked::new, Unbaked::cuboidUnbaked);
 
         @Override
         public void resolveDependencies(ResolvableModel.Resolver resolver) {
@@ -184,7 +184,7 @@ public record QIODriveArrayItemModel(
 
         @Override
         public MapCodec<Unbaked> type() {
-            return MAP_CODEC;
+            return MekanismItemModelTypes.QIO_DRIVE_ITEM.value();
         }
     }
 }

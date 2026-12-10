@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 import mekanism.common.registration.impl.BlockRegistryObject;
 import mekanism.common.registration.impl.FluidDeferredRegister;
+import mekanism.common.registration.impl.FluidRegistryObject;
 import mekanism.common.util.RegistryUtils;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -30,7 +31,6 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -155,16 +155,11 @@ public abstract class BaseModelProvider extends ModelProvider {
     }
 
     protected void registerFluidBlockStates(BlockModelGenerators blockModels, FluidDeferredRegister register) {
-        for (DeferredHolder<Block, ? extends Block> blockEntry : register.getBlockEntries()) {
-            //Note: We expect this to always be the case
-            if (blockEntry.value() instanceof LiquidBlock block && block.fluid.getFluidType() instanceof FluidDeferredRegister.MekanismFluidType fluidType) {
-                blockModels.createTrivialBlock(block, _ -> new TexturedModel(
-                      TextureMapping.particle(
-                            new Material(fluidType.stillTexture)
-                      ),
-                      ModelTemplates.PARTICLE_ONLY
-                ));
-            }
+        for (FluidRegistryObject<?, ?, ?> entry : register.getEntries()) {
+            blockModels.createTrivialBlock(entry.getBlock(), _ -> new TexturedModel(
+                  TextureMapping.particle(new Material(entry.stillTexture())),
+                  ModelTemplates.PARTICLE_ONLY
+            ));
         }
     }
 

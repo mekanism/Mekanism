@@ -19,15 +19,15 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipProvider;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.Nullable;
 
 public enum FluidTankTier implements IStorageTier, TooltipProvider {
-    BASIC(BaseTier.BASIC, 32L * FluidType.BUCKET_VOLUME, FluidType.BUCKET_VOLUME),
-    ADVANCED(BaseTier.ADVANCED, 64L * FluidType.BUCKET_VOLUME, 4 * FluidType.BUCKET_VOLUME),
-    ELITE(BaseTier.ELITE, 128L * FluidType.BUCKET_VOLUME, 16 * FluidType.BUCKET_VOLUME),
-    ULTIMATE(BaseTier.ULTIMATE, 256L * FluidType.BUCKET_VOLUME, 64 * FluidType.BUCKET_VOLUME),
+    BASIC(BaseTier.BASIC, 32L * FluidInstance.BUCKET_VOLUME, FluidInstance.BUCKET_VOLUME),
+    ADVANCED(BaseTier.ADVANCED, 64L * FluidInstance.BUCKET_VOLUME, 4 * FluidInstance.BUCKET_VOLUME),
+    ELITE(BaseTier.ELITE, 128L * FluidInstance.BUCKET_VOLUME, 16 * FluidInstance.BUCKET_VOLUME),
+    ULTIMATE(BaseTier.ULTIMATE, 256L * FluidInstance.BUCKET_VOLUME, 64 * FluidInstance.BUCKET_VOLUME),
     CREATIVE(BaseTier.CREATIVE, Long.MAX_VALUE, Integer.MAX_VALUE);
 
     /// Cached value of [FluidTankTier#values()].

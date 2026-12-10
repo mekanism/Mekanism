@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 import mekanism.api.robit.RobitSkin;
 import mekanism.client.model.robit.RobitSkinManager;
 import mekanism.client.model.robit.RobitSkinManager.BakeResult;
+import mekanism.client.registries.MekanismSpecialModelRendererTypes;
 import mekanism.client.render.entity.RenderRobit;
 import mekanism.common.Mekanism;
 import mekanism.common.registries.MekanismDataComponents;
@@ -69,7 +70,6 @@ public class RenderRobitItem implements SpecialModelRenderer<BakeResult> {
     public static class Unbaked implements SpecialModelRenderer.Unbaked<BakeResult> {
 
         public static final Unbaked INSTANCE = new Unbaked();
-        public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(INSTANCE);
 
         private Unbaked(){}
 
@@ -81,7 +81,7 @@ public class RenderRobitItem implements SpecialModelRenderer<BakeResult> {
 
         @Override
         public MapCodec<Unbaked> type() {
-            return MAP_CODEC;
+            return MekanismSpecialModelRendererTypes.ROBIT.value();
         }
     }
 }

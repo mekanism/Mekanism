@@ -33,9 +33,9 @@ public class GuiCombiner extends GuiConfigurableTile<TileEntityCombiner, Mekanis
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics, mouseX, mouseY, partialTicks);
+        super.drawForegroundText(guiGraphics);
     }
 }

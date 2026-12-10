@@ -6,9 +6,10 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import mekanism.common.Mekanism;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.Permissions;
 import net.neoforged.neoforge.server.permission.PermissionAPI;
 import net.neoforged.neoforge.server.permission.events.PermissionGatherEvent;
 import net.neoforged.neoforge.server.permission.nodes.PermissionDynamicContext;
@@ -22,15 +23,16 @@ import org.jspecify.annotations.Nullable;
 public class MekanismPermissions {
 
     private static final List<PermissionNode<?>> NODES_TO_REGISTER = new ArrayList<>();
-    private static final PermissionResolver<Boolean> PLAYER_IS_OP = (player, _, _) -> player != null && Commands.LEVEL_GAMEMASTERS.check(player.permissions());
+    private static final PermissionResolver<Boolean> PLAYER_IS_OP = (player, _, _) -> player != null && player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
     private static final PermissionResolver<Boolean> ALWAYS_TRUE = (_, _, _) -> true;
+    private static final Permission COMMANDS_ALL = new Permission.HasCommandLevel(PermissionLevel.ALL);
 
     public static final PermissionNode<Boolean> BYPASS_SECURITY = node("bypass_security", PermissionTypes.BOOLEAN,
           (player, _, _) -> player != null && player.level().getServer().getPlayerList().isOp(player.nameAndId()));
 
     //Commands
     public static final CommandPermissionNode COMMAND = new CommandPermissionNode(node("command", PermissionTypes.BOOLEAN,
-          (player, _, _) -> player != null && Commands.LEVEL_ALL.check(player.permissions())), Commands.LEVEL_ALL);
+          (player, _, _) -> player != null && player.permissions().hasPermission(COMMANDS_ALL)), COMMANDS_ALL);
 
     public static final CommandPermissionNode COMMAND_BUILD = nodeOpCommand("build");
     public static final CommandPermissionNode COMMAND_BUILD_REMOVE = nodeSubCommand(COMMAND_BUILD, "remove");
@@ -64,7 +66,7 @@ public class MekanismPermissions {
 
     private static CommandPermissionNode nodeOpCommand(String nodeName) {
         PermissionNode<Boolean> node = node("command." + nodeName, PermissionTypes.BOOLEAN, PLAYER_IS_OP);
-        return new CommandPermissionNode(node, Commands.LEVEL_GAMEMASTERS);
+        return new CommandPermissionNode(node, Permissions.COMMANDS_GAMEMASTER);
     }
 
     private static CommandPermissionNode nodeSubCommand(CommandPermissionNode parent, String nodeName) {
@@ -111,13 +113,13 @@ public class MekanismPermissions {
         return PermissionAPI.getPermission(player, node, context);
     }
 
-    public record CommandPermissionNode(PermissionNode<Boolean> node, PermissionCheck fallbackLevel) implements Predicate<CommandSourceStack> {
+    public record CommandPermissionNode(PermissionNode<Boolean> node, Permission fallbackLevel) implements Predicate<CommandSourceStack> {
 
         @Override
         public boolean test(CommandSourceStack source) {
             //See https://github.com/MinecraftForge/MinecraftForge/commit/f7eea35cb9b043aae0a3866a9578724aa7560585 for details on why
             // has permission is checked first and the implications
-            return fallbackLevel.check(source.permissions()) || source.source instanceof ServerPlayer player && PermissionAPI.getPermission(player, node);
+            return source.permissions().hasPermission(fallbackLevel) || source.source instanceof ServerPlayer player && PermissionAPI.getPermission(player, node);
         }
     }
 

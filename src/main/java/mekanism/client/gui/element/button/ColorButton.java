@@ -26,7 +26,7 @@ public class ColorButton extends MekanismButton {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
         EnumColor color = colorSupplier.get();
         if (color != null) {
             guiGraphics.fill(getButtonX(), getButtonY(), getButtonX() + getButtonWidth(), getButtonY() + getButtonHeight(), color.getPackedColor());

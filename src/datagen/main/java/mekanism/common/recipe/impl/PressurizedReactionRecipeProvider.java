@@ -12,10 +12,10 @@ import mekanism.common.tags.MekanismTags;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.references.BlockItemIds;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidIds;
 import net.neoforged.neoforge.common.Tags;
 
 class PressurizedReactionRecipeProvider extends BaseSubRecipeProvider {
@@ -39,7 +39,7 @@ class PressurizedReactionRecipeProvider extends BaseSubRecipeProvider {
                           Tags.BlockItems.STORAGE_BLOCKS_COAL.item(),
                           MekanismTags.BlockItems.STORAGE_BLOCKS_CHARCOAL.item()
                     )),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 1_000),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 1_000),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.OXYGEN, 1_000),
                     900,
                     MekanismItems.SULFUR_DUST.asTemplate(9),
@@ -53,7 +53,7 @@ class PressurizedReactionRecipeProvider extends BaseSubRecipeProvider {
         //Coals
         PressurizedReactionRecipeBuilder.reaction(
                     IngredientCreatorAccess.item().from(this.items, ItemTags.COALS),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 100),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 100),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.OXYGEN, 100),
                     100,
                     MekanismItems.SULFUR_DUST.asTemplate(),
@@ -69,7 +69,7 @@ class PressurizedReactionRecipeProvider extends BaseSubRecipeProvider {
                           MekanismTags.Items.DUSTS_COAL,
                           MekanismTags.Items.DUSTS_CHARCOAL
                     )),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 100),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 100),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.OXYGEN, 100),
                     100,
                     MekanismItems.SULFUR_DUST.asTemplate(),
@@ -88,7 +88,7 @@ class PressurizedReactionRecipeProvider extends BaseSubRecipeProvider {
         //Dusts, each worth a 32th of a log.
         PressurizedReactionRecipeBuilder.reaction(
                     IngredientCreatorAccess.item().from(this.items, MekanismTags.Items.DUSTS_WOOD, 8),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 25),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 25),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.OXYGEN, 25),
                     37,
                     chemicalTemplate(ChemicalIds.HYDROGEN, 25)
@@ -100,7 +100,7 @@ class PressurizedReactionRecipeProvider extends BaseSubRecipeProvider {
         //Logs, each worth one log.
         PressurizedReactionRecipeBuilder.reaction(
                     IngredientCreatorAccess.item().from(this.items, ItemTags.LOGS_THAT_BURN, 4),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 400),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 400),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.OXYGEN, 400),
                     600,
                     MekanismItems.CHARCOAL_DUST.asTemplate(),
@@ -118,7 +118,7 @@ class PressurizedReactionRecipeProvider extends BaseSubRecipeProvider {
                           //Allow mosaic as it can be smelted, so it makes sense it can be used in wood gasification
                           BlockItemIds.BAMBOO_MOSAIC.item()
                     ), 20),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 400),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 400),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.OXYGEN, 400),
                     600,
                     MekanismItems.CHARCOAL_DUST.asTemplate(),
@@ -132,7 +132,7 @@ class PressurizedReactionRecipeProvider extends BaseSubRecipeProvider {
         //Rods, each worth a 30th of a log.
         PressurizedReactionRecipeBuilder.reaction(
                     IngredientCreatorAccess.item().from(this.items, Tags.Items.RODS_WOODEN, 3),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 10),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 10),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.OXYGEN, 10),
                     15,
                     chemicalTemplate(ChemicalIds.HYDROGEN, 10)
@@ -149,7 +149,7 @@ class PressurizedReactionRecipeProvider extends BaseSubRecipeProvider {
                           //Allow mosaic as it can be smelted, so it makes sense it can be used in wood gasification
                           BlockItemIds.BAMBOO_MOSAIC_SLAB.item()
                     )),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 10),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 10),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.OXYGEN, 10),
                     15,
                     chemicalTemplate(ChemicalIds.HYDROGEN, 10)
@@ -167,7 +167,7 @@ class PressurizedReactionRecipeProvider extends BaseSubRecipeProvider {
                           //Allow mosaic as it can be smelted, so it makes sense it can be used in wood gasification
                           BlockItemIds.BAMBOO_MOSAIC_STAIRS.item()
                     )),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 15),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 15),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.OXYGEN, 15),
                     22,
                     chemicalTemplate(ChemicalIds.HYDROGEN, 15)
@@ -194,7 +194,7 @@ class PressurizedReactionRecipeProvider extends BaseSubRecipeProvider {
         //Water + ethene
         PressurizedReactionRecipeBuilder.reaction(
                     IngredientCreatorAccess.item().fromHolder(MekanismItems.SUBSTRATE),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 200),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 200),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.ETHENE, 100),
                     400,
                     MekanismItems.SUBSTRATE.asTemplate(8),
@@ -208,7 +208,7 @@ class PressurizedReactionRecipeProvider extends BaseSubRecipeProvider {
         //Water + hydrogen
         PressurizedReactionRecipeBuilder.reaction(
                     IngredientCreatorAccess.item().from(this.items, MekanismTags.Items.FUELS_BIO, 2),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 10),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 10),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.HYDROGEN, 100),
                     100,
                     MekanismItems.SUBSTRATE.asTemplate(),

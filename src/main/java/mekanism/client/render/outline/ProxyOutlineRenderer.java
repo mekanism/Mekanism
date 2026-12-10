@@ -37,7 +37,7 @@ public class ProxyOutlineRenderer implements CustomBlockOutlineRenderer {
             poseStack.pushPose();
             poseStack.translate(pos.getX() - cameraPos.x, pos.getY() - cameraPos.y, pos.getZ() - cameraPos.z);
             if (state.highContrast()) {
-                nodeCollector.submitShapeOutline(poseStack, state.shape(), RenderTypes.secondaryBlockOutline(), CommonColors.BLACK, 7.0F, state.isTranslucent());
+                nodeCollector.submitShapeOutline(poseStack, state.shape(), RenderTypes.lines(), CommonColors.BLACK, 7.0F, state.isTranslucent());
             }
 
             GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;

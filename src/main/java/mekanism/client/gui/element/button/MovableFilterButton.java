@@ -58,26 +58,26 @@ public class MovableFilterButton extends FilterButton {
     }
 
     @Override
-    protected void setVisibility(boolean visible) {
-        super.setVisibility(visible);
+    public void setVisible(boolean visible) {
+        super.setVisible(visible);
         if (visible) {
             updateButtonVisibility(getFilter());
         } else {
             //Ensure the subcomponents are not marked as visible
-            upButton.visible = false;
-            downButton.visible = false;
+            upButton.setVisible(false);
+            downButton.setVisible(false);
         }
     }
 
     private void updateButtonVisibility(@Nullable IFilter<?> filter) {
         int index = getActualIndex();
-        upButton.visible = filter != null && index > 0;
-        downButton.visible = filter != null && index < filterManager.count() - 1;
+        upButton.setVisible(filter != null && index > 0);
+        downButton.setVisible(filter != null && index < filterManager.count() - 1);
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
         IFilter<?> filter = getFilter();
         EnumColor color = switch (filter) {
             case IItemStackFilter<?> _ -> EnumColor.INDIGO;

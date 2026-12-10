@@ -2,6 +2,8 @@ package mekanism.common.registration.impl;
 
 import mekanism.api.text.IHasTranslationKey;
 import mekanism.common.registration.MekanismDeferredHolder;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 
@@ -9,8 +11,8 @@ public class SoundEventRegistryObject<SOUND extends SoundEvent> extends Mekanism
 
     private final String translationKey;
 
-    public SoundEventRegistryObject(ResourceKey<SoundEvent> key) {
-        super(key);
+    public SoundEventRegistryObject(ResourceKey<? extends Registry<SoundEvent>> registryKey, Identifier name) {
+        super(registryKey, name);
         translationKey = getId().toLanguageKey("sound_event");
     }
 

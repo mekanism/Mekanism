@@ -55,7 +55,7 @@ public class RenderMechanicalPipe extends RenderTransmitterBase<TileEntityMechan
 
         int stage = Math.max(3, ModelRenderer.getStage(fluidType, STAGES, network.currentScale));
         state.stage = stage;
-        state.lightCoords = LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, fluidType.getFluidType().getLightLevel());
+        state.lightCoords = LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, fluidType.getFluid().getLightEmission());
 
         ConnectionType[] connectionContents = new ConnectionType[EnumUtils.DIRECTIONS.length];
         boolean[] renderSides = new boolean[6];

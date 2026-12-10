@@ -21,6 +21,7 @@ import net.minecraft.core.TypedInstance;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -49,6 +50,7 @@ public class ItemFreeRunners extends ItemSpecialArmor implements IItemHUDProvide
     public ItemFreeRunners(Item.Properties properties, ResourceKey<EquipmentAsset> markerAsset) {
         super(properties.stacksTo(1).rarity(Rarity.RARE)
               .component(MekanismDataComponents.FREE_RUNNER_MODE, FreeRunnerMode.NORMAL)
+              .dispensed(DispenseBehaviorIds.EQUIPMENT)
               .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.FEET).setAsset(markerAsset).build())
         );
     }

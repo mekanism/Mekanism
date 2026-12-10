@@ -53,8 +53,8 @@ import net.minecraft.world.level.block.entity.trialspawner.TrialSpawnerStateData
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jspecify.annotations.Nullable;
 
 public record BlockData(BlockState blockState, @Nullable CompoundTag blockEntityTag) implements TooltipProvider {
@@ -66,7 +66,7 @@ public record BlockData(BlockState blockState, @Nullable CompoundTag blockEntity
           CompoundTag.CODEC.optionalFieldOf(SerializationConstants.BLOCK_ENTITY_TAG).forGetter(data -> Optional.ofNullable(data.blockEntityTag))
     ).apply(instance, (state, tag) -> new BlockData(state, tag.orElse(null))));
     public static final StreamCodec<ByteBuf, BlockData> STREAM_CODEC = StreamCodec.composite(
-          ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), BlockData::blockState,
+          ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY::byId, Block.BLOCK_STATE_REGISTRY::getId), BlockData::blockState,
           ByteBufCodecs.optional(ByteBufCodecs.TRUSTED_COMPOUND_TAG), data -> Optional.ofNullable(data.blockEntityTag()),
           (state, tag) -> new BlockData(state, tag.orElse(null))
     );
@@ -95,12 +95,11 @@ public record BlockData(BlockState blockState, @Nullable CompoundTag blockEntity
         }
 
         FluidState fluidState = adjustedState.getFluidState();
-        FluidType fluidType = fluidState.getFluidType();
         //Note: Doesn't support nbt
-        FluidStack fluid = new FluidStack(fluidState.getType(), FluidType.BUCKET_VOLUME);
+        FluidStack fluid = new FluidStack(fluidState.typeHolder(), FluidInstance.BUCKET_VOLUME);
         BucketPickup tryPickup = null;
         //Do our best effort to support to not allow water to be placed into the nether
-        if (fluidType.isVaporizedOnPlacement(level, pos, fluid)) {
+        if (fluidState.getType().isVaporizedOnPlacement(level, pos, fluid)) {
             if (!MekanismConfig.general.strictUnboxing.get() && adjustedState.getBlock() instanceof BucketPickup pickup) {
                 tryPickup = pickup;
             } else {
@@ -127,7 +126,7 @@ public record BlockData(BlockState blockState, @Nullable CompoundTag blockEntity
         }
         if (tryPickup != null) {
             if (!tryPickup.pickupBlock(player, level, pos, adjustedState).isEmpty()) {
-                fluidType.onVaporize(null, level, pos, fluid);
+                fluidState.getType().onVaporize(null, level, pos, fluid);
             }
         }
         return true;

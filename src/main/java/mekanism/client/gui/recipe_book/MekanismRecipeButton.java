@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.recipes.ingredients.chemical.display.ChemicalStackContentsFactory;
@@ -16,25 +17,32 @@ import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.FluidTextureType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookPage;
 import net.minecraft.client.gui.screens.recipebook.RecipeButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.client.gui.screens.recipebook.SlotSelectTime;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import net.minecraft.world.item.crafting.display.SlotDisplay.ItemStackContentsFactory;
 import net.neoforged.neoforge.client.ClientTooltipFlag;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.display.FluidStackContentsFactory;
+import org.jspecify.annotations.Nullable;
 
 public class MekanismRecipeButton extends RecipeButton implements IRecipeViewerIngredientHelper {
 
@@ -43,13 +51,13 @@ public class MekanismRecipeButton extends RecipeButton implements IRecipeViewerI
 
     private List<ResolvedEntry> selectedEntries = Collections.emptyList();
 
-    public MekanismRecipeButton(SlotSelectTime slotSelectTime) {
+    public MekanismRecipeButton(SlotSelectTime slotSelectTime, RecipeBookComponent.RecipePlacer recipePlacer, Predicate<RecipeButton> tryOpenOverlay) {
         this.slotSelectTime = slotSelectTime;
-        super(slotSelectTime);
+        super(slotSelectTime, recipePlacer, tryOpenOverlay);
     }
 
     @Override
-    public void init(RecipeCollection collection, boolean isFiltering, RecipeBookPage page, ContextMap resolutionContext) {
+    public void update(RecipeCollection collection, boolean isFiltering, RecipeBookPage page, ContextMap resolutionContext) {
         this.collection = collection;
         List<RecipeDisplayEntry> fittingRecipes = collection.getSelectedRecipes(isFiltering ? RecipeCollection.CraftableStatus.CRAFTABLE : RecipeCollection.CraftableStatus.ANY);
         this.selectedEntries = fittingRecipes.stream().map(entry -> new ResolvedEntry(entry.id(), Stream.concat(
@@ -108,7 +116,7 @@ public class MekanismRecipeButton extends RecipeButton implements IRecipeViewerI
     }
 
     @Override
-    protected void extractDisplayRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, boolean displayMultiple) {
+    protected void extractDisplayRenderState(GuiGraphicsExtractor graphics, boolean displayMultiple) {
         switch (getGeneralDisplayStack()) {
             case ItemStack currentItemStack -> {
                 int offset = 4;
@@ -167,30 +175,55 @@ public class MekanismRecipeButton extends RecipeButton implements IRecipeViewerI
         return this.selectedEntries.get(index).id;
     }
 
-    public List<Component> getTooltipText(FluidStack stack) {
-        Minecraft minecraft = Minecraft.getInstance();
-        List<Component> texts = new ArrayList<>(stack.getTooltipLines(
-              Item.TooltipContext.of(minecraft.level, minecraft.player),
-              minecraft.player,
-              ClientTooltipFlag.of(minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL)
-        ));
-        if (hasMultipleRecipes()) {
-            texts.add(MORE_RECIPES_TOOLTIP);
-        }
-        return texts;
+    private Component getMoreRecipesTooltip() {
+        return isHovered() ? MORE_RECIPES_TOOLTIP_MOUSE : MORE_RECIPES_TOOLTIP_KEYBOARD;
     }
 
-    public List<Component> getTooltipText(ChemicalStack stack) {
+    @Override
+    protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics) {
+        setTooltip(isHighlighted() ? switch (getGeneralDisplayStack()) {
+            case ItemStack stack -> createTooltip(stack, getMoreRecipesTooltip());
+            case FluidStack stack -> createTooltip(stack, getMoreRecipesTooltip());
+            case ChemicalStack stack -> createTooltip(stack, getMoreRecipesTooltip());
+            default -> null;
+        } : null);
+        this.tooltip.refreshTooltipForNextRenderPass(graphics, graphics.mouseX(), graphics.mouseY(), isHovered(), isFocused(), getRectangle());
+    }
+
+    @Nullable
+    private Tooltip createTooltip(FluidStack stack, Component moreRecipesTooltip) {
+        if (stack.isEmpty()) {
+            return null;
+        }
         Minecraft minecraft = Minecraft.getInstance();
-        List<Component> texts = new ArrayList<>(stack.getTooltipLines(
+        List<Component> lines = new ArrayList<>(stack.getTooltipLines(
               Item.TooltipContext.of(minecraft.level, minecraft.player),
               minecraft.player,
               ClientTooltipFlag.of(minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL)
         ));
+        Component narration = lines.size() > 1 ? CommonComponents.joinLines(lines.subList(1, lines.size())) : null;
         if (hasMultipleRecipes()) {
-            texts.add(MORE_RECIPES_TOOLTIP);
+            lines.add(moreRecipesTooltip);
         }
-        return texts;
+        return Tooltip.createForFluid(lines, narration, stack);
+    }
+
+    @Nullable
+    private Tooltip createTooltip(ChemicalStack stack, Component moreRecipesTooltip) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        List<Component> lines = new ArrayList<>(stack.getTooltipLines(
+              Item.TooltipContext.of(minecraft.level, minecraft.player),
+              minecraft.player,
+              ClientTooltipFlag.of(minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL)
+        ));
+        Component narration = lines.size() > 1 ? CommonComponents.joinLines(lines.subList(1, lines.size())) : null;
+        if (hasMultipleRecipes()) {
+            lines.add(moreRecipesTooltip);
+        }
+        return Tooltip.createForObject(lines, narration, ItemStack.EMPTY, Optional.empty(), null, TooltipDisplay.DEFAULT);
     }
 
     @Override

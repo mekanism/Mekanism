@@ -63,6 +63,6 @@ public interface MekanismBookCategory extends StringRepresentable {
         if (key == null) {
             return null;
         }
-        return DeferredHolder.create(key);
+        return DeferredHolder.create(Registries.ITEM, key);
     }
 }

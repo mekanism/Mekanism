@@ -1,5 +1,6 @@
 package mekanism.common.registration;
 
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.Registry;
@@ -9,14 +10,14 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class MekanismDeferredRegister<T> extends DeferredRegister<T> {
 
-    private final Function<ResourceKey<T>, ? extends MekanismDeferredHolder<T, ?>> holderCreator;
+    private final BiFunction<ResourceKey<? extends Registry<T>>, Identifier, ? extends MekanismDeferredHolder<T, ?>> holderCreator;
 
     public MekanismDeferredRegister(ResourceKey<? extends Registry<T>> registryKey, String namespace) {
         this(registryKey, namespace, MekanismDeferredHolder::new);
     }
 
     public MekanismDeferredRegister(ResourceKey<? extends Registry<T>> registryKey, String namespace,
-          Function<ResourceKey<T>, ? extends MekanismDeferredHolder<T, ? extends T>> holderCreator) {
+          BiFunction<ResourceKey<? extends Registry<T>>, Identifier, ? extends MekanismDeferredHolder<T, ?>> holderCreator) {
         super(registryKey, namespace);
         this.holderCreator = holderCreator;
     }
@@ -36,6 +37,6 @@ public class MekanismDeferredRegister<T> extends DeferredRegister<T> {
     @Override
     @SuppressWarnings("unchecked")
     protected <I extends T> MekanismDeferredHolder<T, I> createHolder(ResourceKey<? extends Registry<T>> registryKey, Identifier key) {
-        return (MekanismDeferredHolder<T, I>) holderCreator.apply(ResourceKey.create(registryKey, key));
+        return (MekanismDeferredHolder<T, I>) holderCreator.apply(registryKey, key);
     }
 }

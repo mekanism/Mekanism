@@ -31,8 +31,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.level.material.FluidIds;
 import org.jspecify.annotations.Nullable;
 
 //If null -> coolant is water
@@ -49,7 +49,7 @@ public record FissionRecipeViewerRecipe(Identifier id, @Nullable ChemicalStackIn
           new FissionRecipeViewerRecipe(id, inputCoolant.orElse(null), fuel, outputCoolant, waste)));
 
     public FluidStackIngredient waterInput() {
-        return IngredientCreatorAccess.fluid().from(BuiltInRegistries.FLUID, FluidTags.WATER, outputCoolant().amount());
+        return IngredientCreatorAccess.fluid().from(BuiltInRegistries.FLUID, FluidIds.WATER, outputCoolant().amount());
     }
 
     public static List<FissionRecipeViewerRecipe> getFissionRecipes(HolderLookup.Provider registries) {

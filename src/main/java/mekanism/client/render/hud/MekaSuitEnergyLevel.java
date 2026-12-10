@@ -6,19 +6,18 @@ import mekanism.client.gui.element.bar.GuiBar;
 import mekanism.client.gui.element.bar.GuiHorizontalPowerBar;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.config.MekanismConfig;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.HudLayer;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.LivingEntityEquipmentWrapper;
 
-public class MekaSuitEnergyLevel implements GuiLayer {
+public class MekaSuitEnergyLevel implements HudLayer {
 
     public static final MekaSuitEnergyLevel INSTANCE = new MekaSuitEnergyLevel();
 
@@ -26,7 +25,7 @@ public class MekaSuitEnergyLevel implements GuiLayer {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+    public void render(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!minecraft.gameMode.canHurtPlayer() || minecraft.gui.hud.isHidden() || !MekanismConfig.client.hudRenderMekaSuitEnergyBar.get()) {
             //canHurtPlayer is a copy of vanilla check for if the armor level can render
@@ -48,8 +47,8 @@ public class MekaSuitEnergyLevel implements GuiLayer {
             int x = graphics.guiWidth() / 2 - 91;
             int y = graphics.guiHeight() - minecraft.gui.hud.leftHeight + 2;
             int length = (int) Math.round(MathUtils.divideToLevel(stored, capacity) * 79);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, GuiBar.BAR, x, y, 81, 6);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, GuiHorizontalPowerBar.ENERGY_BAR, x + 1, y + 1, length, 4);
+            graphics.blitSprite(GuiPipeline.TEXTURED, GuiBar.BAR, x, y, 81, 6);
+            graphics.blitSprite(GuiPipeline.TEXTURED, GuiHorizontalPowerBar.ENERGY_BAR, x + 1, y + 1, length, 4);
             minecraft.gui.hud.leftHeight += 8;
         }
     }

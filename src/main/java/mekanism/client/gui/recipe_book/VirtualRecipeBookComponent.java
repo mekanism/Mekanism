@@ -2,44 +2,36 @@ package mekanism.client.gui.recipe_book;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
-import mekanism.api.chemical.ChemicalStack;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
 import mekanism.common.inventory.container.slot.InventoryContainerSlot;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
-import net.minecraft.client.gui.screens.recipebook.RecipeBookTabButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
-import net.minecraft.client.gui.screens.recipebook.SearchRecipeBookCategory;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.ExtendedRecipeBookCategory;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
-import net.neoforged.neoforge.client.RecipeBookManager;
 import net.neoforged.neoforge.client.recipebook.RecipeOverlayButtonCreator;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.jspecify.annotations.Nullable;
 
 //TODO - 26.4: Double check nothing changed that might have broken this, the overlay, or the ghost slots
+//TODO - 26.4: Clean up access necessary ATs
 public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> extends RecipeBookComponent<MENU> implements IRecipeViewerIngredientHelper {
 
-    private final Supplier<Font> fontSupplier;
+    private boolean initializing;
     private int x;
     private int y;
 
-    public VirtualRecipeBookComponent(MENU menu, Supplier<Font> fontSupplier, List<RecipeBookComponent.TabInfo> tabInfos, @Nullable RecipeOverlayButtonCreator overlayButtonCreator) {
-        this.fontSupplier = fontSupplier;
+    public VirtualRecipeBookComponent(MENU menu, List<RecipeBookComponent.TabInfo> tabInfos, @Nullable RecipeOverlayButtonCreator overlayButtonCreator) {
         super(menu, tabInfos, MekanismRecipeButton::new, overlayButtonCreator);
     }
 
@@ -49,30 +41,8 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
     }
 
     @Override
-    protected MekanismRecipeBookTabButton createTabButton(int x, int y, RecipeBookComponent.TabInfo tabInfo, Button.OnPress onPress) {
-        return new MekanismRecipeBookTabButton(x, y, tabInfo, onPress);
-    }
-
-    @Override
-    public void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, @Nullable Slot hoveredSlot) {
-        if (isVisible()) {
-            //Reimplementation of relevant recipe book page tooltip rendering
-            if (this.minecraft.gui.screen() != null && this.recipeBookPage.hoveredButton instanceof MekanismRecipeButton recipeButton && !this.recipeBookPage.overlay.isVisible()) {
-                switch (recipeButton.getGeneralDisplayStack()) {
-                    case ItemStack stack -> {
-                        Identifier tooltipStyle = stack.get(DataComponents.TOOLTIP_STYLE);
-                        graphics.setComponentTooltipForNextFrame(fontSupplier.get(), recipeButton.getTooltipText(stack), mouseX, mouseY, stack, tooltipStyle);
-                    }
-                    case FluidStack stack -> {
-                        Identifier tooltipStyle = stack.get(DataComponents.TOOLTIP_STYLE);
-                        graphics.setComponentTooltipForNextFrame(fontSupplier.get(), recipeButton.getTooltipText(stack), mouseX, mouseY, tooltipStyle);
-                    }
-                    case ChemicalStack stack -> graphics.setComponentTooltipForNextFrame(fontSupplier.get(), recipeButton.getTooltipText(stack), mouseX, mouseY);
-                    default -> {
-                    }
-                }
-            }
-        }
+    protected MekanismRecipeBookTabButton.Builder createTabButton(TabManager tabManager, RecipeBookComponent.TabInfo tabInfo, WidgetSprites tabSprites) {
+        return new MekanismRecipeBookTabButton.Builder(tabManager, tabInfo, tabSprites);
     }
 
     protected void clearGhostValues() {
@@ -86,35 +56,54 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
     }
 
     @Override
-    public void slotClicked(@Nullable Slot slot) {
-        if (slot != null && this.isCraftingSlot(slot)) {
+    public void slotClicked(@Nullable SlotWidget slotWidget) {
+        if (slotWidget != null && this.isCraftingSlot(slotWidget.slot())) {
             clearGhostValues();
-            super.slotClicked(slot);
+            super.slotClicked(slotWidget);
         }
     }
 
     @Override
-    protected boolean tryPlaceRecipe(RecipeCollection recipeCollection, RecipeDisplayId recipe, boolean useMaxItems) {
-        if (super.tryPlaceRecipe(recipeCollection, recipe, useMaxItems)) {
-            clearGhostValues();
-            return true;
+    public int getX() {
+        return x;
+    }
+
+    @Override
+    public int getY() {
+        return y;
+    }
+
+    @Override
+    protected void initVisuals() {
+        initializing = true;
+        super.initVisuals();
+    }
+
+    @Override
+    public void setPosition(int x, int y) {
+        if (initializing) {
+            initializing = false;
+        } else {
+            super.setPosition(x, y);
         }
-        return false;
+    }
+
+    @Override
+    protected void tryPlaceRecipe(RecipeCollection recipeCollection, RecipeDisplayId recipe, boolean useMaxItems) {
+        if (recipeCollection.isCraftable(recipe) || !recipe.equals(this.lastPlacedRecipe)) {
+            clearGhostValues();
+            super.tryPlaceRecipe(recipeCollection, recipe, useMaxItems);
+        }
     }
 
     public boolean isMouseOverTab(double mouseX, double mouseY) {
-        for (RecipeBookTabButton tabButton : this.tabButtons) {
-            //Note: is mouse over checks that it is visible
-            if (tabButton.isMouseOver(mouseX, mouseY)) {
-                return true;
-            }
-        }
-        return false;
+        return tabBar != null && tabBar.isMouseOver(mouseX, mouseY);
     }
 
     @Override
     public Optional<?> getIngredient(double mouseX, double mouseY) {
-        if (this.minecraft.gui.screen() != null && this.recipeBookPage.hoveredButton instanceof MekanismRecipeButton recipeButton && !this.recipeBookPage.overlay.isVisible()) {
+        //TODO - 26.4: Re-evaluate this getOpener check
+        if (this.minecraft.gui.screen() != null && this.overlay.getOpener() instanceof MekanismRecipeButton recipeButton && !this.overlay.isVisible()) {
             return recipeButton.getIngredient(mouseX, mouseY);
         }
         return Optional.empty();
@@ -122,7 +111,8 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
 
     @Override
     public Rect2i getIngredientBounds(double mouseX, double mouseY) {
-        if (this.minecraft.gui.screen() != null && this.recipeBookPage.hoveredButton instanceof MekanismRecipeButton recipeButton && !this.recipeBookPage.overlay.isVisible()) {
+        //TODO - 26.4: Re-evaluate this getOpener check
+        if (this.minecraft.gui.screen() != null && this.overlay.getOpener() instanceof MekanismRecipeButton recipeButton && !this.overlay.isVisible()) {
             return recipeButton.getIngredientBounds(mouseX, mouseY);
         }
         //Note: This should never be the case as we validated we had an ingredient but if it is just return the entire gui portion
@@ -130,17 +120,7 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
     }
 
     public void init(Minecraft minecraft) {
-        init(0, 0, minecraft, false);
-    }
-
-    @Override
-    public int getXOrigin() {
-        return x;
-    }
-
-    @Override
-    public int getYOrigin() {
-        return y;
+        init(0, 0, minecraft);
     }
 
     public void adoptPosition(int x, int y) {
@@ -149,73 +129,40 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
         setVisible(true);
     }
 
+    //TODO - 26.4: Should we implement IMoveableWidget?
     public void move(int changeX, int changeY) {
         x += changeX;
         y += changeY;
 
-        if (searchBox != null) {
-            searchBox.setPosition(searchBox.getX() + changeX, searchBox.getY() + changeY);
-        }
+        //TODO - 26.4: Should we just call initVisuals?
         if (magnifierIconPlacement != null) {
             magnifierIconPlacement = new ScreenRectangle(new ScreenPosition(
                   magnifierIconPlacement.left() + changeX,
                   magnifierIconPlacement.top() + changeY
             ), magnifierIconPlacement.width(), magnifierIconPlacement.height());
         }
-        recipeBookPage.init(minecraft, x, y);
+        recipeBookPage.init(minecraft);
         recipeBookPage.updateArrowButtons();
-        filterButton.setPosition(filterButton.getX() + changeX, filterButton.getY() + changeY);
-        for (RecipeBookTabButton tabButton : this.tabButtons) {
-            if (tabButton.visible) {
-                tabButton.setPosition(tabButton.getX() + changeX, tabButton.getY() + changeY);
+        for (AbstractWidget child : this.children) {
+            if (child.isVisible()) {
+                child.setPosition(child.getX() + changeX, child.getY() + changeY);
             }
         }
     }
 
     @Override
-    protected void updateTabs(boolean isFiltering) {
-        //Like super except adjusts these two variables to be set from the origin methods
-        int xPosTab = getXOrigin() - 30;
-        int yPosTab = getYOrigin() + 3;
-        int yOffset = 27;
-        int index = 0;
-
-        for (RecipeBookTabButton tabButton : this.tabButtons) {
-            ExtendedRecipeBookCategory category = tabButton.getCategory();
-            if (category instanceof SearchRecipeBookCategory || RecipeBookManager.getSearchCategories().containsKey(category)) {
-                tabButton.visible = true;
-                tabButton.setPosition(xPosTab, yPosTab + yOffset * index++);
-            } else if (tabButton.updateVisibility(this.book)) {
-                tabButton.setPosition(xPosTab, yPosTab + yOffset * index++);
-                tabButton.startAnimation(this.book, isFiltering);
-            }
-        }
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         //Copy of super but only renders a smaller part of the background so that it doesn't render the hard outside borders, and so it makes use of the origin methods
-        if (isVisible()) {
-            if (!this.minecraft.hasControlDown()) {
-                this.time += a;
-            }
-
-            int xo = this.getXOrigin();
-            int yo = this.getYOrigin();
-            int offset = 7;
-            //Modified call to include an offset so that the full texture doesn't get rendered
-            graphics.blit(RenderPipelines.GUI_TEXTURED, RECIPE_BOOK_LOCATION, xo + offset, yo + offset, 1 + offset, 1 + offset,
-                  IMAGE_WIDTH - 2 * offset, IMAGE_HEIGHT - 2 * offset, 256, 256);
-            if (this.searchBox != null) {
-                this.searchBox.extractRenderState(graphics, mouseX, mouseY, a);
-            }
-
-            for (RecipeBookTabButton tabButton : this.tabButtons) {
-                tabButton.extractRenderState(graphics, mouseX, mouseY, a);
-            }
-
-            this.filterButton.extractRenderState(graphics, mouseX, mouseY, a);
-            this.recipeBookPage.extractRenderState(graphics, xo, yo, mouseX, mouseY, a);
+        int offset = 7;
+        //Modified call to include an offset so that the full texture doesn't get rendered
+        graphics.blit(GuiPipeline.TEXTURED, RECIPE_BOOK_LOCATION, getX() + offset, getY() + offset, 1 + offset, 1 + offset,
+              IMAGE_WIDTH - 2 * offset, IMAGE_HEIGHT - 2 * offset, 256, 256);
+        if (this.overlay.isVisible()) {
+            graphics.extractWithoutMouse(() -> this.children.forEach(child -> child.extractRenderState(graphics)));
+        } else {
+            this.children.forEach(child -> child.extractRenderState(graphics));
         }
+        graphics.nextStratum();
+        this.overlay.extractRenderState(graphics);
     }
 }

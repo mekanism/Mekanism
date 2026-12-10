@@ -1,10 +1,15 @@
 package mekanism.additions.common.block;
 
+import com.mojang.serialization.MapCodec;
 import mekanism.additions.common.entity.EntityObsidianTNT;
+import mekanism.additions.common.registries.AdditionsDispenseBehaviors;
 import mekanism.common.block.states.BlockStateHelper;
 import mekanism.common.util.VoxelShapeUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.SpawnTNTDispenseBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -21,6 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -116,7 +122,7 @@ public class BlockObsidianTNT extends TntBlock implements SimpleWaterloggedBlock
 
     @Override
     protected FluidState getFluidState(BlockState state) {
-        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override
@@ -128,7 +134,7 @@ public class BlockObsidianTNT extends TntBlock implements SimpleWaterloggedBlock
         return super.updateShape(state, level, ticks, currentPos, facing, facingPos, facingState, random);
     }
 
-    public static boolean createAndAddEntity(Level world, BlockPos pos, @Nullable LivingEntity igniter) {
+    private static boolean createAndAddEntity(Level world, BlockPos pos, @Nullable LivingEntity igniter) {
         PrimedTnt tnt = new EntityObsidianTNT(world, pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F, igniter);
         if (world.addFreshEntity(tnt)) {
             world.playSound(null, tnt.getX(), tnt.getY(), tnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS);
@@ -136,4 +142,36 @@ public class BlockObsidianTNT extends TntBlock implements SimpleWaterloggedBlock
         }
         return false;
     }
+
+    /// Based on [SpawnTNTDispenseBehavior]
+    public static class SpawnObsidianTNTDispenseBehavior implements DispenseBehavior {
+
+        public static final SpawnObsidianTNTDispenseBehavior INSTANCE = new SpawnObsidianTNTDispenseBehavior();
+
+        private SpawnObsidianTNTDispenseBehavior() {
+        }
+
+        @Override
+        public DispenseBehavior.DispenseResult execute(BlockSource source, ItemStack dispensed) {
+            ServerLevel level = source.level();
+            if (!level.getGameRules().get(GameRules.TNT_EXPLODES)) {
+                return DispenseBehavior.DispenseResult.failure();
+            }
+
+            BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+            if (!createAndAddEntity(level, target, null)) {
+                //Something went horribly wrong
+                return DispenseResult.stoppingFailure();
+            }
+            level.gameEvent(null, GameEvent.ENTITY_PLACE, target);
+            dispensed.shrink(1);
+            return DispenseBehavior.DispenseResult.success(dispensed);
+        }
+
+        @Override
+        public MapCodec<SpawnObsidianTNTDispenseBehavior> codec() {
+            return AdditionsDispenseBehaviors.OBSIDIAN_TNT.value();
+        }
+    }
+
 }

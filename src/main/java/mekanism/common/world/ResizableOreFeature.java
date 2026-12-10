@@ -73,14 +73,6 @@ public class ResizableOreFeature extends AbstractOreFeature {
         return this.discardChanceOnAirExposure.getAsFloat();
     }
 
-    @Override
-    public boolean canPlaceOre(BlockState state, Function<BlockPos, BlockState> blockGetter, RandomSource random, BlockReplacement targetState, BlockPos.MutableBlockPos orePos) {
-        if (!targetState.target().test(state, orePos, random)) {
-            return false;
-        }
-        return shouldSkipAirCheck(random, discardChanceOnAirExposure()) || !isAdjacentToAir(blockGetter, orePos);
-    }
-
     /// Copy of [net.minecraft.world.level.levelgen.feature.OreFeature#place] but modified to query our adjustable size and heightmap
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
@@ -157,6 +149,7 @@ public class ResizableOreFeature extends AbstractOreFeature {
         }
 
         try (BulkSectionAccess sectionGetter = new BulkSectionAccess(level)) {
+            Function<BlockPos, BlockState> getBlockState = sectionGetter::getBlockState;
             for (int i = 0; i < size; i++) {
                 double r = data[i * 4 + 3];
                 if (!(r < 0.0)) {
@@ -192,10 +185,12 @@ public class ResizableOreFeature extends AbstractOreFeature {
                                                         BlockState blockState = section.getBlockState(sectionRelativeX, sectionRelativeY, sectionRelativeZ);
 
                                                         for (BlockReplacement targetState : this.targetStates) {
-                                                            if (canPlaceOre(blockState, sectionGetter::getBlockState, random, targetState, orePos)) {
-                                                                section.setBlockState(sectionRelativeX, sectionRelativeY, sectionRelativeZ, targetState.state(), false);
-                                                                placed++;
-                                                                break;
+                                                            if (targetState.target().test(blockState, orePos, random)) {
+                                                                if (checkAirExposure(getBlockState, random, orePos)) {
+                                                                    section.setBlockState(sectionRelativeX, sectionRelativeY, sectionRelativeZ, targetState.state(), false);
+                                                                    placed++;
+                                                                    break;
+                                                                }
                                                             }
                                                         }
                                                     }

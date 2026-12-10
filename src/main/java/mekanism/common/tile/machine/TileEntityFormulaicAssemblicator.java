@@ -65,6 +65,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -164,7 +165,7 @@ public class TileEntityFormulaicAssemblicator extends TileEntityConfigurableMach
 
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSideWithItemConfig(this);
         //If the formula slot changes we want to make sure to recheck the recipe
-        builder.addContainer(formulaSlot = BasicInventorySlot.at(1, FORMULA_SLOT_VALIDATOR, listenAndRecheckRecipe, 6, 26))
+        builder.addContainer(formulaSlot = BasicInventorySlot.at(1, FORMULA_SLOT_VALIDATOR, listenAndRecheckRecipe, 6, 26, Slot.Section.SECOND_INPUT))
               .setSlotOverlay(SlotOverlay.FORMULA);
         for (int slotY = 0; slotY < 2; slotY++) {
             for (int slotX = 0; slotX < 9; slotX++) {
@@ -182,7 +183,7 @@ public class TileEntityFormulaicAssemblicator extends TileEntityConfigurableMach
                         }
                     }
                     return formula.isValidIngredient(level, itemType);
-                }, ConstantPredicates.alwaysTrue(), inputSlotChanged, 8 + slotX * 18, 98 + slotY * 18)));
+                }, ConstantPredicates.alwaysTrue(), inputSlotChanged, 8 + slotX * 18, 98 + slotY * 18, Slot.Section.CONTAINER)));
             }
         }
         for (int slotY = 0; slotY < 3; slotY++) {
@@ -193,7 +194,7 @@ public class TileEntityFormulaicAssemblicator extends TileEntityConfigurableMach
         }
         for (int slotY = 0; slotY < 3; slotY++) {
             for (int slotX = 0; slotX < 2; slotX++) {
-                outputSlots.add(builder.addContainer(OutputInventorySlot.at(listener, 116 + slotX * 18, 17 + slotY * 18)));
+                outputSlots.add(builder.addContainer(OutputInventorySlot.at(listener, 116 + slotX * 18, 17 + slotY * 18, Slot.Section.RESULT)));
             }
         }
         //Add the energy slot after adding the other slots so that it has the lowest priority in shift clicking

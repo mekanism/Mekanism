@@ -38,7 +38,7 @@ public class GenericBarDecorator implements IItemDecorator {
     }
 
     @Override
-    public boolean render(GuiGraphicsExtractor guiGraphics, Font font, ItemStack stack, int xOffset, int yOffset) {
+    public void extractMainDecorations(GuiGraphicsExtractor graphics, Font font, ItemStack stack, int xOffset, int yOffset) {
         if (horizontal) {
             yOffset += 12;
         } else {
@@ -48,7 +48,7 @@ public class GenericBarDecorator implements IItemDecorator {
         boolean multipleBars = renderers.size() > 1;
         boolean isFirstBar = true;
         for (BarRenderer renderer : renderers) {
-            if (renderer.renderBar(guiGraphics, xOffset, yOffset, horizontal, itemAccess, multipleBars, isFirstBar)) {
+            if (renderer.renderBar(graphics, xOffset, yOffset, horizontal, itemAccess, multipleBars, isFirstBar)) {
                 if (horizontal) {
                     yOffset--;
                 } else {
@@ -57,10 +57,9 @@ public class GenericBarDecorator implements IItemDecorator {
                 isFirstBar = false;
             }
         }
-        return true;
     }
 
-    protected static <RESOURCE extends Resource> boolean renderBar(GuiGraphicsExtractor guiGraphics, int xOffset, int yOffset, boolean horizontal,
+    protected static <RESOURCE extends Resource> boolean renderBar(GuiGraphicsExtractor graphics, int xOffset, int yOffset, boolean horizontal,
           ResourceHandler<RESOURCE> handler, int index, boolean multipleBars, boolean isFirstBar, ToIntFunction<RESOURCE> color) {
         if (index != -1) {
             long amount = handler.getAmountAsLong(index);
@@ -69,23 +68,23 @@ public class GenericBarDecorator implements IItemDecorator {
                 return false;
             }
             RESOURCE resource = handler.getResource(index);
-            renderBar(guiGraphics, xOffset, yOffset, horizontal, handler.getAmountAsLong(index), handler.getCapacityAsLong(index, resource), color.applyAsInt(resource), isFirstBar);
+            renderBar(graphics, xOffset, yOffset, horizontal, handler.getAmountAsLong(index), handler.getCapacityAsLong(index, resource), color.applyAsInt(resource), isFirstBar);
         } else if (handler.size() == 0) {
-            renderBar(guiGraphics, xOffset, yOffset, horizontal, 0, 1, CommonColors.WHITE, isFirstBar);
+            renderBar(graphics, xOffset, yOffset, horizontal, 0, 1, CommonColors.WHITE, isFirstBar);
         } else {
             return false;
         }
         return true;
     }
 
-    private static void renderBar(GuiGraphicsExtractor guiGraphics, int xOffset, int yOffset, boolean horizontal, long amount, long capacity, int color, boolean isFirstBar) {
+    private static void renderBar(GuiGraphicsExtractor graphics, int xOffset, int yOffset, boolean horizontal, long amount, long capacity, int color, boolean isFirstBar) {
         int barSize = StorageUtils.getBarWidth(MathUtils.divideToLevel(amount, capacity));
         if (horizontal) {
-            GuiUtils.fill(guiGraphics, xOffset + 2, yOffset, Item.MAX_BAR_WIDTH, isFirstBar ? 2 : 1, CommonColors.BLACK);
-            GuiUtils.fill(guiGraphics, xOffset + 2, yOffset, barSize, 1, ARGB.opaque(color));
+            GuiUtils.fill(graphics, xOffset + 2, yOffset, Item.MAX_BAR_WIDTH, isFirstBar ? 2 : 1, CommonColors.BLACK);
+            GuiUtils.fill(graphics, xOffset + 2, yOffset, barSize, 1, ARGB.opaque(color));
         } else {
-            GuiUtils.fill(guiGraphics, xOffset, yOffset + 2, 2, Item.MAX_BAR_WIDTH, CommonColors.BLACK);
-            GuiUtils.fill(guiGraphics, xOffset, yOffset + 2 + Item.MAX_BAR_WIDTH - barSize, 1, barSize, ARGB.opaque(color));
+            GuiUtils.fill(graphics, xOffset, yOffset + 2, 2, Item.MAX_BAR_WIDTH, CommonColors.BLACK);
+            GuiUtils.fill(graphics, xOffset, yOffset + 2 + Item.MAX_BAR_WIDTH - barSize, 1, barSize, ARGB.opaque(color));
         }
     }
 

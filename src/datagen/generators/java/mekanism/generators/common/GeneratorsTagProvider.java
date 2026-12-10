@@ -88,10 +88,10 @@ public class GeneratorsTagProvider extends BaseTagProvider {
 
     private void addFluids() {
         addToGenericFluidTags(GeneratorsFluids.FLUIDS);
-        addToTag(GeneratorTags.Fluids.BIOETHANOL, GeneratorsFluids.BIOETHANOL);
-        addToTag(GeneratorTags.Fluids.DEUTERIUM, GeneratorsFluids.DEUTERIUM);
-        addToTag(GeneratorTags.Fluids.FUSION_FUEL, GeneratorsFluids.FUSION_FUEL);
-        addToTag(GeneratorTags.Fluids.TRITIUM, GeneratorsFluids.TRITIUM);
+        getBuilder(GeneratorTags.Fluids.BIOETHANOL).add(GeneratorsFluids.BIOETHANOL);
+        getBuilder(GeneratorTags.Fluids.DEUTERIUM).add(GeneratorsFluids.DEUTERIUM);
+        getBuilder(GeneratorTags.Fluids.FUSION_FUEL).add(GeneratorsFluids.FUSION_FUEL);
+        getBuilder(GeneratorTags.Fluids.TRITIUM).add(GeneratorsFluids.TRITIUM);
     }
 
     private void addGases() {

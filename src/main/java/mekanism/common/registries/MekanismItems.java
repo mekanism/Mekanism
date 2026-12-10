@@ -55,6 +55,7 @@ import mekanism.common.resource.MiscResource;
 import mekanism.common.resource.PrimaryResource;
 import mekanism.common.resource.ResourceType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -265,6 +266,7 @@ public class MekanismItems {
           .durability(648)
           .rarity(Rarity.EPIC)
           .component(DataComponents.GLIDER, Unit.INSTANCE)
+          .dispensed(DispenseBehaviorIds.EQUIPMENT)
           .component(
                 DataComponents.EQUIPPABLE,
                 Equippable.builder(EquipmentSlot.CHEST)

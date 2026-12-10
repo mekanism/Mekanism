@@ -26,22 +26,20 @@ public class MekaSuitBarDecorator implements IItemDecorator {
     }
 
     @Override
-    public boolean render(GuiGraphicsExtractor guiGraphics, Font font, ItemStack stack, int xOffset, int yOffset) {
-        if (!(stack.getItem() instanceof ItemMekaSuitArmor armor)) {
-            return false;
-        }
-        yOffset += 12;
+    public void extractMainDecorations(GuiGraphicsExtractor graphics, Font font, ItemStack stack, int xOffset, int yOffset) {
+        if (stack.getItem() instanceof ItemMekaSuitArmor armor) {
+            yOffset += 12;
 
-        ItemAccess itemAccess = ItemAccessUtils.sideEffectFreeAccess(stack, 1);
-        if (tryRender(guiGraphics, itemAccess, xOffset, yOffset, ContainerType.CHEMICAL, armor.getChemicalTankSpecs())) {
-            yOffset--;
-        }
+            ItemAccess itemAccess = ItemAccessUtils.sideEffectFreeAccess(stack, 1);
+            if (tryRender(graphics, itemAccess, xOffset, yOffset, ContainerType.CHEMICAL, armor.getChemicalTankSpecs())) {
+                yOffset--;
+            }
 
-        tryRender(guiGraphics, itemAccess, xOffset, yOffset, ContainerType.FLUID, armor.getFluidTankSpecs());
-        return true;
+            tryRender(graphics, itemAccess, xOffset, yOffset, ContainerType.FLUID, armor.getFluidTankSpecs());
+        }
     }
 
-    private <RESOURCE extends Resource> boolean tryRender(GuiGraphicsExtractor guiGraphics, ItemAccess itemAccess, int xOffset, int yOffset,
+    private <RESOURCE extends Resource> boolean tryRender(GuiGraphicsExtractor graphics, ItemAccess itemAccess, int xOffset, int yOffset,
           ResourceContainerType<RESOURCE, ?> containerType, List<GenericTankSpec<RESOURCE>> tankSpecs) {
         if (!tankSpecs.isEmpty()) {
             //Note: We just directly query the stored contents of the containers and don't care about the size of the item access
@@ -50,7 +48,7 @@ public class MekaSuitBarDecorator implements IItemDecorator {
                 return false;
             }
             int tank = getDisplayTank(tankSpecs, itemAccess.getResource(), handler.size());
-            return GenericBarDecorator.renderBar(guiGraphics, xOffset, yOffset, true, handler, tank, true, false, containerType::getRGBDurabilityForDisplay);
+            return GenericBarDecorator.renderBar(graphics, xOffset, yOffset, true, handler, tank, true, false, containerType::getRGBDurabilityForDisplay);
         }
         return false;
     }

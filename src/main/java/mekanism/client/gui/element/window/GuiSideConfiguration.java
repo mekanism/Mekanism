@@ -154,7 +154,7 @@ public class GuiSideConfiguration<TILE extends TileEntityMekanism & ISideConfigu
     public void updateTabs() {
         //Hide the current tab and make the others visible
         for (GuiConfigTypeTab tab : configTabs) {
-            tab.visible = currentType != tab.getTransmissionType();
+            tab.setVisible(currentType != tab.getTransmissionType());
         }
         //Disable or enable the eject button based on if the transmission type supports ejecting
         ConfigInfo config = getCurrentConfig();
@@ -172,8 +172,8 @@ public class GuiSideConfiguration<TILE extends TileEntityMekanism & ISideConfigu
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
         drawTitleText(guiGraphics, MekanismLang.CONFIG_TYPE.translate(currentType), 5);
         drawScrollingString(guiGraphics, MekanismLang.SLOTS.translate(), 0, 120, TextAlignment.CENTER, subheadingTextColor(), 4, false);
     }

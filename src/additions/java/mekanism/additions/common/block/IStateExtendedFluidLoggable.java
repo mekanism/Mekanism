@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
@@ -23,8 +24,8 @@ public interface IStateExtendedFluidLoggable extends IStateFluidLoggable {
     EnumProperty<ExtendedFluidLogType> FLUID_LOGGED = EnumProperty.create("fluid_logged_extension", ExtendedFluidLogType.class);
 
     @Override
-    default boolean isValidFluid(Fluid fluid) {
-        return fluid == Fluids.WATER || IStateFluidLoggable.super.isValidFluid(fluid);
+    default boolean isValidFluid(FluidState state) {
+        return state.is(FluidIds.WATER) || IStateFluidLoggable.super.isValidFluid(state);
     }
 
     @Override
@@ -41,16 +42,16 @@ public interface IStateExtendedFluidLoggable extends IStateFluidLoggable {
     }
 
     @Override
-    default boolean canPlaceLiquid(@Nullable LivingEntity owner, BlockGetter world, BlockPos pos, BlockState state, Fluid fluid) {
-        return !state.getValue(BlockStateProperties.WATERLOGGED) && IStateFluidLoggable.super.canPlaceLiquid(owner, world, pos, state, fluid);
+    default boolean canPlaceLiquid(@Nullable LivingEntity owner, BlockGetter world, BlockPos pos, BlockState state, FluidState fluidState) {
+        return !state.getValue(BlockStateProperties.WATERLOGGED) && IStateFluidLoggable.super.canPlaceLiquid(owner, world, pos, state, fluidState);
     }
 
     @Override
     default boolean placeLiquid(LevelAccessor world, BlockPos pos, BlockState state, FluidState fluidState) {
-        Fluid fluid = fluidState.getType();
-        if (canPlaceLiquid(null, world, pos, state, fluid)) {
+        if (canPlaceLiquid(null, world, pos, state, fluidState)) {
             if (!world.isClientSide()) {
-                if (fluid == Fluids.WATER) {
+                Fluid fluid = fluidState.getType();
+                if (fluidState.is(FluidIds.WATER)) {
                     world.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, true), Block.UPDATE_ALL);
                 } else {
                     world.setBlock(pos, setState(state, fluid), Block.UPDATE_ALL);

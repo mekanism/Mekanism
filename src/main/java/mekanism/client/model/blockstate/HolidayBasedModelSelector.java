@@ -1,9 +1,8 @@
 package mekanism.client.model.blockstate;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
+import mekanism.client.registries.MekanismBlockStateModels;
 import mekanism.common.base.holiday.Holiday;
 import mekanism.common.base.holiday.HolidayManager;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -17,16 +16,9 @@ import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
 
 public record HolidayBasedModelSelector(Variant defaultModel, Map<Holiday, Identifier> holidayVariants) implements CustomUnbakedBlockStateModel {
 
-    public static final MapCodec<HolidayBasedModelSelector> MAP_CODEC = RecordCodecBuilder.mapCodec(instance ->
-          instance.group(
-                Variant.MAP_CODEC.forGetter(HolidayBasedModelSelector::defaultModel),
-                Codec.unboundedMap(Holiday.CODEC, Identifier.CODEC).fieldOf("holidays").forGetter(HolidayBasedModelSelector::holidayVariants)
-          ).apply(instance, HolidayBasedModelSelector::new)
-    );
-
     @Override
     public MapCodec<HolidayBasedModelSelector> codec() {
-        return MAP_CODEC;
+        return MekanismBlockStateModels.HOLIDAY_SELECTOR.value();
     }
 
     @Override

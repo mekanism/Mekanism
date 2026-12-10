@@ -1,14 +1,13 @@
 package mekanism.additions.common;
 
 import mekanism.additions.client.AdditionsClient;
-import mekanism.additions.common.block.BlockObsidianTNT;
 import mekanism.additions.common.config.MekanismAdditionsConfig;
-import mekanism.additions.common.item.ItemBalloon;
 import mekanism.additions.common.registries.AdditionsBiomeModifierSerializers;
 import mekanism.additions.common.registries.AdditionsBlocks;
 import mekanism.additions.common.registries.AdditionsCreativeTabs;
 import mekanism.additions.common.registries.AdditionsDataComponents;
 import mekanism.additions.common.registries.AdditionsDatapackRegistries;
+import mekanism.additions.common.registries.AdditionsDispenseBehaviors;
 import mekanism.additions.common.registries.AdditionsEntityTypes;
 import mekanism.additions.common.registries.AdditionsIntProviderTypes;
 import mekanism.additions.common.registries.AdditionsItems;
@@ -16,21 +15,11 @@ import mekanism.additions.common.registries.AdditionsSounds;
 import mekanism.additions.common.registries.AdditionsStructureModifierSerializers;
 import mekanism.additions.common.voice.VoiceServerManager;
 import mekanism.api.MekanismAPI;
-import mekanism.api.text.EnumColorCollection;
 import mekanism.common.Mekanism;
 import mekanism.common.base.IModModule;
 import mekanism.common.lib.Version;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
-import net.minecraft.core.dispenser.SulfurCubeBlockDispenseItemBehavior;
 import net.minecraft.network.Connection;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -73,6 +62,7 @@ public class MekanismAdditions implements IModModule {
         AdditionsItems.ITEMS.register(modEventBus);
         AdditionsBlocks.BLOCKS.register(modEventBus);
         AdditionsCreativeTabs.CREATIVE_TABS.register(modEventBus);
+        AdditionsDispenseBehaviors.BEHAVIORS.register(modEventBus);
         AdditionsEntityTypes.ENTITY_TYPES.register(modEventBus);
         AdditionsIntProviderTypes.INT_PROVIDER_TYPES.register(modEventBus);
         AdditionsSounds.SOUND_EVENTS.register(modEventBus);
@@ -105,31 +95,6 @@ public class MekanismAdditions implements IModModule {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> {
-            //Dispenser behavior
-            DispenserBlock.registerBehavior(AdditionsBlocks.OBSIDIAN_TNT, new OptionalDispenseItemBehavior() {
-                @Override
-                protected ItemStack execute(BlockSource source, ItemStack dispensed) {
-                    //Based heavily on vanilla's tnt dispense behavior
-                    ServerLevel level = source.level();
-                    if (!level.getGameRules().get(GameRules.TNT_EXPLODES)) {
-                        setSuccess(false);
-                        return dispensed;
-                    }
-                    BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-                    if (SulfurCubeBlockDispenseItemBehavior.dispenseBlock(level, target, dispensed)) {
-                        return dispensed;
-                    }
-                    if (BlockObsidianTNT.createAndAddEntity(source.level(), target, null)) {
-                        level.gameEvent(null, GameEvent.ENTITY_PLACE, target);
-                        dispensed.shrink(1);
-                        setSuccess(true);
-                    }
-                    return dispensed;
-                }
-            });
-            EnumColorCollection.zipApply(EnumColorCollection.VALUES, AdditionsItems.BALLOONS, (color, balloon) -> DispenserBlock.registerBehavior(balloon, new ItemBalloon.DispenserBehavior(color)));
-        });
         Mekanism.logger.info("Loaded 'Mekanism: Additions' module.");
     }
 

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import mekanism.api.MekanismAPITags;
+import mekanism.api.MekanismDispenseBehaviorIds;
 import mekanism.api.chemical.ChemicalIds;
 import mekanism.api.chemical.ChemicalResource;
 import mekanism.api.datamaps.IMekanismDataMapTypes;
@@ -103,6 +104,7 @@ public class ItemMekaSuitArmor extends ItemSpecialArmor implements IModuleContai
 
     public ItemMekaSuitArmor(ArmorType armorType, Item.Properties properties) {
         super(IModuleHelper.INSTANCE.applyModuleContainerProperties(properties.stacksTo(1).rarity(Rarity.EPIC)
+              .dispensed(MekanismDispenseBehaviorIds.MEKASUIT)
               .attributes(MekanismArmorMaterials.mekaSuit(armorType))
               .component(DataComponents.EQUIPPABLE, Equippable.builder(armorType.getSlot()).setAsset(MekanismEquipmentAssets.MEKASUIT).build())
               //Each piece lowers by 10%, for a total of about 35% if all pieces are equipped

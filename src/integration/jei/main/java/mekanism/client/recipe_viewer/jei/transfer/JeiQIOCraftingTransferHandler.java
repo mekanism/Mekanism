@@ -59,14 +59,6 @@ public class JeiQIOCraftingTransferHandler<CONTAINER extends QIOItemViewerContai
 
     @Nullable
     @Override
-    @Deprecated(since = "JEI 30.30.0", forRemoval = true)
-    public IRecipeTransferError transferRecipe(CONTAINER container, RecipeHolder<CraftingRecipe> recipeHolder, IRecipeSlotsView recipeSlots, Player player,
-          boolean maxTransfer, boolean doTransfer) {
-        throw new UnsupportedOperationException("Use transferRecipe(IRecipeTransferContext, boolean) instead");
-    }
-
-    @Nullable
-    @Override
     public IRecipeTransferError transferRecipe(IRecipeTransferContext<RecipeHolder<CraftingRecipe>, CONTAINER> context, boolean doTransfer) {
         IRecipeTransferError error = QIOCraftingTransferHandler.transferRecipe(new JeiRecipeInfo(context, handlerHelper, stackHelper), doTransfer, context.getTransferId(),
               successful -> context.completeRecipeTransfer(successful ? RecipeTransferResult.SUCCESS : RecipeTransferResult.REJECTED));

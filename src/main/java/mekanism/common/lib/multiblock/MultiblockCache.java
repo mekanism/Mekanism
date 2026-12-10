@@ -118,7 +118,7 @@ public class MultiblockCache<T extends MultiblockData> implements IMultiblockCon
     public static final CacheSubstance<IInventorySlot> ITEMS = new CacheListSubstance<>(ContainerType.ITEM) {
         @Override
         protected void defaultPrefab(MultiblockCache<?> cache) {
-            cache.inventorySlots.add(BasicInventorySlot.at(null, 0, 0));
+            cache.inventorySlots.add(BasicInventorySlot.at(null, 0, 0, null));
         }
 
         @Override

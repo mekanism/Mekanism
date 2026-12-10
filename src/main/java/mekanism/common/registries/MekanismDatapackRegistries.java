@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.booleans.Boolean2ObjectFunction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import mekanism.api.MekanismDispenseBehaviorIds;
 import mekanism.api.MekanismRegistries;
 import mekanism.api.chemical.BasicChemical;
 import mekanism.api.chemical.Chemical;
@@ -21,7 +22,9 @@ import mekanism.common.Mekanism;
 import mekanism.common.chemical.EnumColorPigment;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.config.WorldConfig.OreVeinConfig;
+import mekanism.common.content.gear.ModuleDispenseBehavior;
 import mekanism.common.entity.RobitPrideSkinData;
+import mekanism.common.item.block.ItemBlockFluidTank.FluidTankItemDispenseBehavior;
 import mekanism.common.registration.impl.MekanismDamageType;
 import mekanism.common.resource.PrimaryResource;
 import mekanism.common.resource.ore.OreBlockType;
@@ -40,6 +43,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.dispenser.DropItemDispenseBehavior;
+import net.minecraft.core.dispenser.EquipDispenseBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
@@ -79,9 +84,9 @@ public class MekanismDatapackRegistries {
 
     public static void register(GatherDataRegistryEntriesEvent event) {
         event.add(Registries.FEATURE, context -> {
-                  RuleTest stoneOreReplaceables = RuleTest.either(new TagMatchTest(BlockTags.HEIGHT_SPECIFIC_ORE_REPLACEABLES), HeightMatchTest.min(0),
+                  RuleTest stoneOreReplaceables = RuleTest.anyOf(new TagMatchTest(BlockTags.HEIGHT_SPECIFIC_ORE_REPLACEABLES), HeightMatchTest.min(0),
                         new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES));
-                  RuleTest deepslateOreReplaceables = RuleTest.either(new TagMatchTest(BlockTags.HEIGHT_SPECIFIC_ORE_REPLACEABLES), HeightMatchTest.max(8),
+                  RuleTest deepslateOreReplaceables = RuleTest.anyOf(new TagMatchTest(BlockTags.HEIGHT_SPECIFIC_ORE_REPLACEABLES), HeightMatchTest.max(8),
                         new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES));
                   for (OreType type : OreType.VALUES) {
                       int features = type.getBaseConfigs().size();
@@ -222,7 +227,7 @@ public class MekanismDatapackRegistries {
                   DatapackRegistryUtils.registerTrimMaterial(context, MekanismTrimMaterials.TIN, 0xAA7AEAD);
                   DatapackRegistryUtils.registerTrimMaterial(context, MekanismTrimMaterials.URANIUM, 0x76B36A);
               })
-        .add(Registries.CONTEXT_INT_PROVIDER, context -> {
+              .add(Registries.CONTEXT_INT_PROVIDER, context -> {
                   HolderGetter<LootItemCondition> predicates = context.lookup(Registries.PREDICATE);
 
                   Holder.Reference<ContextIntProvider> normalBurnTime = context.register(ContextIntProviders.COOKING_NORMAL_BURN_TIME_REDUCTION_FACTOR, new ConstantValue(1));
@@ -233,6 +238,11 @@ public class MekanismDatapackRegistries {
                   //Note: Similar to how vanilla handles coal -> coal block burn times, we multiply by 10 instead of by 9
                   // so that you get a little bit more bang for your buck
                   context.register(MekanismContextIntProviders.COOKING_TIME_BIO_FUEL_BLOCK, DatapackRegistryUtils.cooking(predicates, normalBurnTime, fastBurnTime, 10 * bioFuelBurnTime));
+              })
+              .add(Registries.DISPENSE_BEHAVIOR, context -> {
+                  context.register(MekanismDispenseBehaviorIds.FLUID_TANK, List.of(FluidTankItemDispenseBehavior.INSTANCE, DropItemDispenseBehavior.INSTANCE));
+                  context.register(MekanismDispenseBehaviorIds.MODULES, List.of(ModuleDispenseBehavior.INSTANCE, DropItemDispenseBehavior.INSTANCE));
+                  context.register(MekanismDispenseBehaviorIds.MEKASUIT, List.of(EquipDispenseBehavior.INSTANCE, ModuleDispenseBehavior.INSTANCE, DropItemDispenseBehavior.INSTANCE));
               })
         ;
     }

@@ -6,6 +6,7 @@ import mekanism.common.capabilities.radiation.item.RadiationShieldingHandler;
 import mekanism.common.registries.MekanismEquipmentAssets;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -20,6 +21,7 @@ public class ItemHazmatSuitArmor extends Item implements ICapabilityAware {
 
     public ItemHazmatSuitArmor(ArmorType armorType, Item.Properties properties) {
         super(properties.stacksTo(1).rarity(Rarity.UNCOMMON)
+              .dispensed(DispenseBehaviorIds.EQUIPMENT)
               .component(DataComponents.EQUIPPABLE, Equippable.builder(armorType.getSlot()).setAsset(MekanismEquipmentAssets.HAZMAT).build())
         );
         this.armorType = armorType;

@@ -45,13 +45,13 @@ import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -100,7 +100,7 @@ public class TileEntityHeatGenerator extends TileEntityGenerator {
     protected IContainerHolder<IFluidTank> getInitialFluidTanks(IContentsListener listener) {
         MekContainerHelper<IFluidTank> builder = MekContainerHelper.forSide(facingSupplier);
         builder.addContainer(lavaTank = VariableCapacityFluidTank.input(MekanismGeneratorsConfig.generators.heatTankCapacity,
-                    fluidStack -> fluidStack.is(FluidTags.LAVA), listener), RelativeSide.LEFT, RelativeSide.RIGHT, RelativeSide.BACK,
+                    fluid -> fluid.is(FluidIds.LAVA), listener), RelativeSide.LEFT, RelativeSide.RIGHT, RelativeSide.BACK,
               RelativeSide.TOP, RelativeSide.BOTTOM);
         return builder.build();
     }
@@ -110,7 +110,7 @@ public class TileEntityHeatGenerator extends TileEntityGenerator {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSide(facingSupplier);
         //Divide the burn time by 20 as that is the ratio of how much a bucket of lava would burn for
         builder.addContainer(fuelSlot = FluidFuelInventorySlot.forFuel(lavaTank, (serverLevel, be, itemType) ->
-                    FluidType.BUCKET_VOLUME * MekanismUtils.getBurnTime(serverLevel, be, itemType) /
+                    FluidInstance.BUCKET_VOLUME * MekanismUtils.getBurnTime(serverLevel, be, itemType) /
                     MekanismUtils.getBurnTime(serverLevel, be, new ItemStack(Items.LAVA_BUCKET)), itemType -> itemType.has(DataComponents.COOKING_FUEL),
               Fluids.LAVA.builtInRegistryHolder(), listener, 17, 35
         ), RelativeSide.FRONT, RelativeSide.LEFT, RelativeSide.BACK, RelativeSide.TOP, RelativeSide.BOTTOM);
@@ -173,14 +173,15 @@ public class TileEntityHeatGenerator extends TileEntityGenerator {
             //Only check and add loaded neighbors to the which sides have lava on them
             MutableBlockPos mutable = new MutableBlockPos();
             int lavaSides = 0;
+            //TODO - 26.4: Make this based off of the fluid temperature?
             for (Direction dir : EnumUtils.DIRECTIONS) {
                 //Only check and add loaded neighbors to the which sides have lava on them
                 mutable.setWithOffset(worldPosition, dir);
-                if (WorldUtils.getFluidState(level, mutable).filter(state -> state.is(FluidTags.LAVA)).isPresent()) {
+                if (WorldUtils.getFluidState(level, mutable).filter(state -> state.is(FluidIds.LAVA)).isPresent()) {
                     lavaSides++;
                 }
             }
-            if (getBlockState().getFluidState().is(FluidTags.LAVA)) {
+            if (getBlockState().getFluidState().is(FluidIds.LAVA)) {
                 //If the heat generator is lava-logged then add it as another side that is adjacent to lava for the heat calculations
                 lavaSides++;
             }

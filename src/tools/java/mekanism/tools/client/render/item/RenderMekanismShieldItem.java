@@ -2,9 +2,8 @@ package mekanism.tools.client.render.item;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
-import mekanism.tools.common.MekanismTools;
+import mekanism.tools.client.registries.ToolsSpecialModelRendererTypes;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.equipment.ShieldModel;
 import net.minecraft.client.renderer.Sheets;
@@ -31,7 +30,7 @@ public class RenderMekanismShieldItem extends ShieldSpecialRenderer {
     private final SpriteGetter sprites;
     private final SpriteId sprite;
 
-    public RenderMekanismShieldItem(ShieldModel model, SpriteGetter sprites, SpriteId sprite) {
+    private RenderMekanismShieldItem(ShieldModel model, SpriteGetter sprites, SpriteId sprite) {
         super(sprites, model);
         this.model = model;
         this.sprites = sprites;
@@ -65,11 +64,6 @@ public class RenderMekanismShieldItem extends ShieldSpecialRenderer {
 
     public record UnbakedShield(Identifier texture) implements SpecialModelRenderer.Unbaked<DataComponentMap> {
 
-        public static final Identifier ID = MekanismTools.rl("shield");
-        public static final MapCodec<UnbakedShield> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-              Identifier.CODEC.fieldOf("texture").forGetter(UnbakedShield::texture)
-        ).apply(i, UnbakedShield::new));
-
         @Override
         public RenderMekanismShieldItem bake(BakingContext context) {
             SpriteId fullTexture = Sheets.SHIELD_MAPPER.apply(this.texture);
@@ -78,7 +72,7 @@ public class RenderMekanismShieldItem extends ShieldSpecialRenderer {
 
         @Override
         public MapCodec<UnbakedShield> type() {
-            return MAP_CODEC;
+            return ToolsSpecialModelRendererTypes.SHIELD.value();
         }
     }
 }

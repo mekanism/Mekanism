@@ -115,9 +115,9 @@ public class GuiModuleScrollList extends GuiInstallableScrollList<ModuleData<?>>
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
         recheckItem();
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+        super.renderForeground(guiGraphics);
     }
 
     @Override

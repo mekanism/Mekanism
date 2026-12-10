@@ -1,7 +1,6 @@
 package mekanism.client.gui;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -12,7 +11,7 @@ import mekanism.api.radial.RadialData;
 import mekanism.api.radial.mode.INestedRadialMode;
 import mekanism.api.radial.mode.IRadialMode;
 import mekanism.api.text.EnumColor;
-import mekanism.client.render.MekanismRenderPipelines;
+import mekanism.client.render.MekanismGuiPipelines;
 import mekanism.client.render.lib.ScrollIncrementer;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
@@ -23,12 +22,12 @@ import mekanism.common.network.to_server.PacketRadialModeChange;
 import mekanism.common.util.StatUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -69,14 +68,14 @@ public class GuiRadialSelector extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         // center of screen
         float centerX = guiGraphics.guiWidth() / 2F;
         float centerY = guiGraphics.guiHeight() / 2F;
-        render(guiGraphics, mouseX, mouseY, centerX, centerY, radialData);
+        render(guiGraphics, centerX, centerY, radialData);
     }
 
-    private <MODE extends IRadialMode> void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float centerX, float centerY, RadialData<MODE> radialData) {
+    private <MODE extends IRadialMode> void render(GuiGraphicsExtractor guiGraphics, float centerX, float centerY, RadialData<MODE> radialData) {
         // Calculate number of available modes to switch between
         List<MODE> modes = radialData.getModes();
         int activeModes = modes.size();
@@ -124,8 +123,8 @@ public class GuiRadialSelector extends Screen {
         }
 
         // Draw current hovered selection and selection highlighter
-        double xDiff = mouseX - centerX;
-        double yDiff = mouseY - centerY;
+        double xDiff = guiGraphics.mouseX() - centerX;
+        double yDiff = guiGraphics.mouseY() - centerY;
         double distanceFromCenter = Mth.length(xDiff, yDiff);
         if (distanceFromCenter > (parents.isEmpty() ? SELECT_RADIUS : SELECT_RADIUS_WITH_PARENT)) {
             // draw mouse selection highlight
@@ -154,7 +153,7 @@ public class GuiRadialSelector extends Screen {
                 drawTorus(guiGraphics, centerX, centerY, 0, 360, 0, SELECT_RADIUS_WITH_PARENT, 0.3F, 0.3F, 0.3F, 0.5F);
             }
             // draw icon
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACK_BUTTON, -12, -18, 24, 24);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, BACK_BUTTON, -12, -18, 24, 24);
             textToDraw.add(new PositionedText(0, 0, MekanismLang.BACK.translate()));
         } else {
             overBackButton = false;
@@ -168,7 +167,7 @@ public class GuiRadialSelector extends Screen {
             float x = Mth.cos(angle) * MIDDLE_DISTANCE;
             float y = Mth.sin(angle) * MIDDLE_DISTANCE;
             // draw icon
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, mode.icon(), Math.round(x - 12), Math.round(y - 20), 24, 24);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, mode.icon(), Math.round(x - 12), Math.round(y - 20), 24, 24);
             // queue label
             textToDraw.add(new PositionedText(x, y, mode.sliceName()));
         }
@@ -380,8 +379,8 @@ public class GuiRadialSelector extends Screen {
         }
 
         @Override
-        public RenderPipeline pipeline() {
-            return MekanismRenderPipelines.GUI_TRIANGLE_STRIP;
+        public GuiPipeline pipeline() {
+            return MekanismGuiPipelines.GUI_TRIANGLE_STRIP;
         }
 
         @Override

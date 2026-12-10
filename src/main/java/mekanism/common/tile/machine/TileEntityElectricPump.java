@@ -54,6 +54,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -68,8 +69,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueOutput.TypedOutputList;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -81,7 +82,7 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
 
     /// How many ticks it takes to run an operation.
     public static final int BASE_TICKS_REQUIRED = 19;
-    public static final long MAX_FLUID = 10L * FluidType.BUCKET_VOLUME;
+    public static final long MAX_FLUID = 10L * FluidInstance.BUCKET_VOLUME;
     private static final int BASE_OUTPUT_RATE = 256;
 
     /// This pump's tank
@@ -135,8 +136,8 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
     @Override
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSide(facingSupplier);
-        builder.addContainer(inputSlot = FluidInventorySlot.drain(fluidTank, listener, 28, 20), RelativeSide.TOP);
-        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 28, 51), RelativeSide.BOTTOM);
+        builder.addContainer(inputSlot = FluidInventorySlot.drain(fluidTank, listener, 28, 20, Slot.Section.INPUT), RelativeSide.TOP);
+        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 28, 51, Slot.Section.RESULT), RelativeSide.BOTTOM);
         builder.addContainer(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 143, 35), RelativeSide.BACK);
         return builder.build();
     }
@@ -196,7 +197,7 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
     }
 
     public int estimateIncrementAmount() {
-        return fluidTank.resource().is(MekanismFluids.HEAVY_WATER) ? MekanismConfig.general.pumpHeavyWaterAmount.get() : FluidType.BUCKET_VOLUME;
+        return fluidTank.resource().is(MekanismFluids.HEAVY_WATER) ? MekanismConfig.general.pumpHeavyWaterAmount.get() : FluidInstance.BUCKET_VOLUME;
     }
 
     private boolean suck(ServerLevel level, TransactionContext transaction) {
@@ -244,6 +245,7 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
             return false;
         }
         boolean pickedUpFluid = false;
+        //TODO - 26.4: Ask apex how his fluid works and how to make sure we construct the fluid stack correctly
         Fluid sourceFluid = fluidState.getType();
         try (Transaction subTransaction = Transaction.open(transaction)) {
             FluidStack fluidStack = getOutput(sourceFluid, hasFilter);
@@ -316,6 +318,7 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
                 //If we don't pump infinite sources, only pump it if lava conversion is turned off
                 return level.getGameRules().get(GameRules.LAVA_SOURCE_CONVERSION);
             }
+            //TODO - 26.4: FlowingFluid#canConvertToSource?
         }
         return false;
     }
@@ -324,7 +327,7 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
         if (hasFilter && sourceFluid == Fluids.WATER) {
             return MekanismFluids.HEAVY_WATER.asStack(MekanismConfig.general.pumpHeavyWaterAmount.get());
         }
-        return new FluidStack(sourceFluid, FluidType.BUCKET_VOLUME);
+        return new FluidStack(sourceFluid, FluidInstance.BUCKET_VOLUME);
     }
 
     private void suck(ServerLevel level, FluidResource fluidType, BlockPos pos, boolean addRecurring) {

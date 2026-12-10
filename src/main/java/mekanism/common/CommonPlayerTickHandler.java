@@ -46,7 +46,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -297,8 +297,10 @@ public class CommonPlayerTickHandler {
                         player.playStepSound(posOn, stateOn);
                     } else {
                         //Fallback to default implementation
-                        SoundType soundtype = stateOn.getSoundType(entity.level(), posOn, entity);
-                        entity.playSound(soundtype.getStepSound(), soundtype.getVolume() * 0.15F, soundtype.getPitch());
+                        BlockSoundSet soundtype = stateOn.getSounds(entity.level(), posOn, entity);
+                        if (soundtype.stepSound().isPresent()) {
+                            entity.playSound(soundtype.stepSound().get(), soundtype.volume() * 0.15F, soundtype.pitch());
+                        }
                     }
                 } else {
                     float distanceRemaining = (float) (damageRemaining / damageMultiplier);

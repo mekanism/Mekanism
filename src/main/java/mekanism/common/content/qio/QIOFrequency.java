@@ -18,7 +18,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Objects;
 import java.util.SequencedMap;
 import java.util.Set;
 import java.util.UUID;
@@ -49,7 +48,6 @@ import mekanism.common.network.to_client.qio.PacketUpdateItemViewer;
 import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
@@ -122,7 +120,6 @@ public class QIOFrequency extends Frequency implements IColorableFrequency, IQIO
     private int totalTypeCapacity;
     // only used on client side, for server side we can just look at itemDataMap.size()
     private int clientTypes;
-    private HolderLookup.@Nullable Provider registries = null;//set by update
 
     private EnumColor color = EnumColor.INDIGO;
 
@@ -196,7 +193,7 @@ public class QIOFrequency extends Frequency implements IColorableFrequency, IQIO
                 failedWildcardTags.clear();
             }
         }
-        String modID = MekanismUtils.getModId(registries(), type);
+        String modID = type.toStack().getCreatorModId();
         Set<ItemResource> modItems = modIDLookupMap.get(modID);
         if (modItems == null) {
             //If we added a new modid to the lookup map we also want to make sure that we clear our modid wildcard cache
@@ -252,7 +249,7 @@ public class QIOFrequency extends Frequency implements IColorableFrequency, IQIO
                 return true;
             }
         }
-        return modIDLookupMap.getOrDefault(MekanismUtils.getModId(registries(), itemType), Collections.emptySet()).contains(itemType);
+        return modIDLookupMap.getOrDefault(itemType.toStack().getCreatorModId(), Collections.emptySet()).contains(itemType);
     }
 
     @Override
@@ -290,7 +287,7 @@ public class QIOFrequency extends Frequency implements IColorableFrequency, IQIO
             tagWildcardCache.clear();
             //Note: We don't need to clear the failed wildcard tags as if we are removing tags they still won't have any matches
         }
-        String modID = MekanismUtils.getModId(registries(), type);
+        String modID = type.toStack().getCreatorModId();
         Set<ItemResource> itemsForMod = modIDLookupMap.get(modID);
         //In theory if we are removing an item, and it existed we should have a set corresponding to it,
         // but double check that it is not null just in case
@@ -531,18 +528,8 @@ public class QIOFrequency extends Frequency implements IColorableFrequency, IQIO
         return changedData;
     }
 
-    @VisibleForTesting
-    public void setRegistries(HolderLookup.@Nullable Provider registries) {
-        this.registries = registries;
-        }
-
-    private HolderLookup.Provider registries() {
-        return Objects.requireNonNull(registries);
-    }
-
     @Override
     public boolean update(Level level, BlockEntity tile) {
-        setRegistries(level.registryAccess());
         boolean changedData = super.update(level, tile);
         if (tile instanceof IQIODriveHolder holder && driveHolders.add(holder)) {
             List<QIODriveSlot> driveSlots = holder.getDriveSlots();

@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -113,7 +114,7 @@ public class BlockStateHelper {
             FluidState fluidState = world.getFluidState(pos);
             state = fluidLoggable.setState(state, fluidState.getType());
         } else if (state.getBlock() instanceof SimpleWaterloggedBlock) {
-            if (world.getFluidState(pos).is(Fluids.WATER)) {
+            if (world.getFluidState(pos).is(FluidIds.WATER)) {
                 state = state.setValue(BlockStateProperties.WATERLOGGED, true);
             }
         }
@@ -144,7 +145,7 @@ public class BlockStateHelper {
                 //Try to set the new state to the same as the old one had if the old one was not empty
                 newState = newFluidLoggable.setState(newState, oldFluidState.getType());
             }
-        } else if (newBlock instanceof SimpleWaterloggedBlock && oldState.getFluidState().is(Fluids.WATER)) {
+        } else if (newBlock instanceof SimpleWaterloggedBlock && oldState.getFluidState().is(FluidIds.WATER)) {
             newState = newState.setValue(BlockStateProperties.WATERLOGGED, true);
         }
         return newState;

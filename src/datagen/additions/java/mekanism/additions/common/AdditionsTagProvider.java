@@ -112,7 +112,7 @@ public class AdditionsTagProvider extends BaseTagProvider {
         getBuilder(AdditionsTags.Entities.STRAY)
               .add(EntityTypeIds.STRAY)
               .add(AdditionsEntityTypes.BABY_STRAY);
-        getBuilder(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(AdditionsEntityTypes.BABY_STRAY);
+        getBuilder(EntityTypeTags.IMMUNE_TO_FREEZING).add(AdditionsEntityTypes.BABY_STRAY);
         getBuilder(EntityTypeTags.BURN_IN_DAYLIGHT).add(
               AdditionsEntityTypes.BABY_SKELETON,
               AdditionsEntityTypes.BABY_STRAY,

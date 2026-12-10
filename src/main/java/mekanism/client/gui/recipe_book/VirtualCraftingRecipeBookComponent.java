@@ -1,14 +1,10 @@
 package mekanism.client.gui.recipe_book;
 
 import java.util.List;
-import java.util.Optional;
-import java.util.function.Supplier;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.GhostSlots;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
-import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.recipebook.PlaceRecipeHelper;
 import net.minecraft.util.context.ContextMap;
@@ -22,8 +18,8 @@ import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 /// Copied from [CraftingRecipeBookComponent] but made to extend [VirtualRecipeBookComponent] as to support being part of a GUI window
 public class VirtualCraftingRecipeBookComponent extends VirtualRecipeBookComponent<AbstractCraftingMenu> {
 
-    public VirtualCraftingRecipeBookComponent(AbstractCraftingMenu menu, Supplier<Font> fontSupplier) {
-        super(menu, fontSupplier, CraftingRecipeBookComponent.TABS, null);
+    public VirtualCraftingRecipeBookComponent(AbstractCraftingMenu menu) {
+        super(menu, CraftingRecipeBookComponent.TABS, null);
     }
 
     @Override

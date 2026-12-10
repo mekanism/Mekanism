@@ -17,6 +17,7 @@ import mekanism.common.inventory.container.slot.InventoryContainerSlot;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.warning.ISupportsWarning;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
@@ -31,38 +32,40 @@ public class BasicInventorySlot extends BasicResourceContainer<ItemResource> imp
 
     public static final Supplier<@Nullable Level> NO_LEVEL = () -> null;
 
-    public static BasicInventorySlot at(@Nullable IContentsListener listener, int x, int y) {
-        return at(ConstantPredicates.alwaysTrue(), listener, x, y);
+    public static BasicInventorySlot at(@Nullable IContentsListener listener, int x, int y, Slot.@Nullable Section section) {
+        return at(ConstantPredicates.alwaysTrue(), listener, x, y, section);
     }
 
-    public static BasicInventorySlot at(Predicate<ItemResource> validator, @Nullable IContentsListener listener, int x, int y) {
-        return at(ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrueBi(), validator, listener, x, y);
+    public static BasicInventorySlot at(Predicate<ItemResource> validator, @Nullable IContentsListener listener, int x, int y, Slot.@Nullable Section section) {
+        return at(ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrueBi(), validator, listener, x, y, section);
     }
 
-    public static BasicInventorySlot at(@Range(from = 1, to = Long.MAX_VALUE) long capacity, Predicate<ItemResource> validator, @Nullable IContentsListener listener, int x, int y) {
+    public static BasicInventorySlot at(@Range(from = 1, to = Long.MAX_VALUE) long capacity, Predicate<ItemResource> validator, @Nullable IContentsListener listener,
+          int x, int y, Slot.@Nullable Section section) {
         Objects.requireNonNull(validator, "Item validity check cannot be null");
         if (capacity < 1) {
             throw new IllegalArgumentException("Slots with a custom capacity must allow at least one item");
         }
-        return new BasicInventorySlot(capacity, ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrueBi(), validator, null, null, listener, x, y);
+        return new BasicInventorySlot(capacity, ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrueBi(), validator, null, null, listener, x, y, section);
     }
 
     public static BasicInventorySlot at(BiPredicate<ItemResource, AutomationType> canExtract, BiPredicate<ItemResource, AutomationType> canInsert,
-          @Nullable IContentsListener listener, int x, int y) {
-        return at(canExtract, canInsert, ConstantPredicates.alwaysTrue(), listener, x, y);
+          @Nullable IContentsListener listener, int x, int y, Slot.@Nullable Section section) {
+        return at(canExtract, canInsert, ConstantPredicates.alwaysTrue(), listener, x, y, section);
     }
 
     public static BasicInventorySlot at(BiPredicate<ItemResource, AutomationType> canExtract, BiPredicate<ItemResource, AutomationType> canInsert,
-          Predicate<ItemResource> validator, @Nullable IContentsListener listener, int x, int y) {
+          Predicate<ItemResource> validator, @Nullable IContentsListener listener, int x, int y, Slot.@Nullable Section section) {
         Objects.requireNonNull(canExtract, "Extraction validity check cannot be null");
         Objects.requireNonNull(canInsert, "Insertion validity check cannot be null");
         Objects.requireNonNull(validator, "Item validity check cannot be null");
-        return new BasicInventorySlot(canExtract, canInsert, validator, null, null, listener, x, y);
+        return new BasicInventorySlot(canExtract, canInsert, validator, null, null, listener, x, y, section);
     }
 
     private final ItemAccess itemAccess = new InventorySlotItemAccess(this, AutomationType.INTERNAL);
     private final int x;
     private final int y;
+    private final Slot.@Nullable Section section;
     protected boolean obeyStackLimit = true;
     private ContainerSlotType slotType = ContainerSlotType.NORMAL;
     @Nullable
@@ -73,16 +76,17 @@ public class BasicInventorySlot extends BasicResourceContainer<ItemResource> imp
 
     protected BasicInventorySlot(BiPredicate<ItemResource, AutomationType> canExtract, BiPredicate<ItemResource, AutomationType> canInsert,
           Predicate<ItemResource> validator, @Nullable RateLimitTracker insertionRateLimiter, @Nullable RateLimitTracker extractionRateLimiter,
-          @Nullable IContentsListener listener, int x, int y) {
-        this(Item.ABSOLUTE_MAX_STACK_SIZE, canExtract, canInsert, validator, insertionRateLimiter, extractionRateLimiter, listener, x, y);
+          @Nullable IContentsListener listener, int x, int y, Slot.@Nullable Section section) {
+        this(Item.ABSOLUTE_MAX_STACK_SIZE, canExtract, canInsert, validator, insertionRateLimiter, extractionRateLimiter, listener, x, y, section);
     }
 
     protected BasicInventorySlot(@Range(from = 0, to = Long.MAX_VALUE) long capacity, BiPredicate<ItemResource, AutomationType> canExtract,
           BiPredicate<ItemResource, AutomationType> canInsert, Predicate<ItemResource> validator, @Nullable RateLimitTracker insertionRateLimiter,
-          @Nullable RateLimitTracker extractionRateLimiter, @Nullable IContentsListener listener, int x, int y) {
-        super(capacity, canExtract, canInsert, validator, insertionRateLimiter, extractionRateLimiter, listener);
+          @Nullable RateLimitTracker extractionRateLimiter, @Nullable IContentsListener listener, int x, int y, Slot.@Nullable Section section) {
         this.x = x;
         this.y = y;
+        this.section = section;
+        super(capacity, canExtract, canInsert, validator, insertionRateLimiter, extractionRateLimiter, listener);
     }
 
     public int getGuiX() {
@@ -104,6 +108,9 @@ public class BasicInventorySlot extends BasicResourceContainer<ItemResource> imp
     @Nullable
     @Override
     public InventoryContainerSlot createContainerSlot(Player player) {
+        if (section == null) {
+            return null;
+        }
         return new InventoryContainerSlot(this, x, y, slotType, slotOverlay, warningAdder);
     }
 
@@ -137,6 +144,10 @@ public class BasicInventorySlot extends BasicResourceContainer<ItemResource> imp
 
     public boolean isRecipeCraftingSlot() {
         return isRecipeCraftingSlot;
+    }
+
+    public final Slot.Section getSection() {
+        return Objects.requireNonNull(section);
     }
 
     @Nullable

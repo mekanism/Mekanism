@@ -76,8 +76,6 @@ public class MekanismGenerators implements IModModule {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            //Register dispenser behaviors
-            GeneratorsFluids.FLUIDS.registerBucketDispenserBehavior();
             //Register extended build commands (in enqueue as it is not thread safe)
             BuildCommand.register("turbine", GeneratorsLang.TURBINE, new TurbineBuilder());
             BuildCommand.register("turbine-mini", GeneratorsLang.TURBINE, new TurbineBuilder(5, 5));

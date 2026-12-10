@@ -227,7 +227,7 @@ public class EntityBalloon extends Entity implements IEntityWithComplexSpawn {
     }
 
     private void pop() {
-        playSound(AdditionsSounds.POP.get(), 1, 1);
+        playSound(AdditionsSounds.POP, 1, 1);
         if (!level().isClientSide()) {
             DustParticleOptions redstoneParticleData = new DustParticleOptions(color.getPackedColor(), 1.0F);
             Vec3 center = getBoundingBox().getCenter();

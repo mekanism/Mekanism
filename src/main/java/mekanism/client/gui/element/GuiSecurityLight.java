@@ -4,7 +4,7 @@ import java.util.function.Supplier;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public class GuiSecurityLight extends GuiTexturedElement {
@@ -17,9 +17,9 @@ public class GuiSecurityLight extends GuiTexturedElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, lightSupplier.get().texture(), relativeX + 1, relativeY + 1, width - 2, height - 2);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, lightSupplier.get().texture(), relativeX + 1, relativeY + 1, width - 2, height - 2);
     }
 
     public enum SecurityLight {

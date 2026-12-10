@@ -1,0 +1,49 @@
+{
+  "values": {
+    "mekanism:chlorine": {
+      "temperature": 207
+    },
+    "mekanism:ethene": {
+      "temperature": 169
+    },
+    "mekanism:hydrofluoric_acid": {
+      "temperature": 190
+    },
+    "mekanism:hydrogen": {
+      "temperature": 20
+    },
+    "mekanism:hydrogen_chloride": {
+      "temperature": 188
+    },
+    "mekanism:lithium": {
+      "temperature": 454
+    },
+    "mekanism:oxygen": {
+      "temperature": 90
+    },
+    "mekanism:sodium": {
+      "temperature": 371
+    },
+    "mekanism:steam": {
+      "temperature": 373
+    },
+    "mekanism:sulfur_dioxide": {
+      "temperature": 263
+    },
+    "mekanism:sulfur_trioxide": {
+      "temperature": 318
+    },
+    "mekanism:sulfuric_acid": {
+      "temperature": 300
+    },
+    "mekanism:superheated_sodium": {
+      "temperature": 2000
+    },
+    "mekanism:uranium_hexafluoride": {
+      "temperature": 337
+    },
+    "mekanism:uranium_oxide": {
+      "temperature": 3138
+    }
+  }
+}

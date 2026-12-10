@@ -9,11 +9,11 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 public class MekanismDeferredHolder<R, T extends R> extends DeferredHolder<R, T> implements INamedEntry {
 
     public MekanismDeferredHolder(ResourceKey<? extends Registry<R>> registryKey, Identifier valueName) {
-        this(ResourceKey.create(registryKey, valueName));
+        this(registryKey, ResourceKey.create(registryKey, valueName));
     }
 
-    public MekanismDeferredHolder(ResourceKey<R> key) {
-        super(key);
+    public MekanismDeferredHolder(ResourceKey<? extends Registry<R>> registryKey, ResourceKey<R> valueKey) {
+        super(registryKey, valueKey);
     }
 
     @Override

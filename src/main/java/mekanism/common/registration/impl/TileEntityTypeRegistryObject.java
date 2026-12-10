@@ -3,6 +3,8 @@ package mekanism.common.registration.impl;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import mekanism.common.registration.MekanismDeferredHolder;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -22,8 +24,8 @@ public class TileEntityTypeRegistryObject<BE extends BlockEntity> extends Mekani
     @Nullable
     private BlockEntityTicker<BE> serverTicker;
 
-    public TileEntityTypeRegistryObject(ResourceKey<BlockEntityType<?>> key) {
-        super(key);
+    public TileEntityTypeRegistryObject(ResourceKey<? extends Registry<BlockEntityType<?>>> registryKey, Identifier name) {
+        super(registryKey, name);
     }
 
     @Nullable

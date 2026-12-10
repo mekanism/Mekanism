@@ -5,6 +5,7 @@ import mekanism.api.text.ILangEntry;
 public enum MekanismLang implements ILangEntry {
     //Vanilla lang strings we use, for purposes of not having to have them copy-pasted all over the place
     REPAIR_COST("container.repair.cost"),
+    NARRATE_RECIPE("narration.recipe"),
     //Gui lang strings
     MEKANISM("constants", "mod_name"),
     DEBUG_TITLE("constants", "debug_title"),

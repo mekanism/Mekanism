@@ -10,6 +10,7 @@ import mekanism.client.ModelUtil;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.item.block.FoilableBlockModelRenderState;
 import mekanism.generators.client.model.GeneratorsModelCache;
+import mekanism.generators.client.registries.GeneratorsSpecialModelRendererTypes;
 import mekanism.generators.client.render.RenderWindGenerator;
 import mekanism.generators.client.render.item.RenderWindGeneratorItem.GeneratorState;
 import mekanism.generators.common.registries.GeneratorsBlocks;
@@ -106,7 +107,6 @@ public class RenderWindGeneratorItem implements SpecialModelRenderer<GeneratorSt
     public static class Unbaked implements SpecialModelRenderer.Unbaked<GeneratorState> {
 
         public static final Unbaked INSTANCE = new Unbaked();
-        public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(INSTANCE);
 
         @Nullable
         @Override
@@ -116,7 +116,7 @@ public class RenderWindGeneratorItem implements SpecialModelRenderer<GeneratorSt
 
         @Override
         public MapCodec<Unbaked> type() {
-            return MAP_CODEC;
+            return GeneratorsSpecialModelRendererTypes.WIND_GENERATOR.value();
         }
     }
 }

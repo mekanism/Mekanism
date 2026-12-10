@@ -3,7 +3,7 @@ package mekanism.client.gui.element.button;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.Identifier;
 
@@ -26,9 +26,9 @@ public class FilterSelectButton extends MekanismButton {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        Identifier sprite = isMouseOverCheckWindows(mouseX, mouseY) ? hoveredTexture : texture;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        Identifier sprite = isMouseOverCheckWindows(guiGraphics.mouseX(), guiGraphics.mouseY()) ? hoveredTexture : texture;
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, sprite, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
     }
 
     @Override

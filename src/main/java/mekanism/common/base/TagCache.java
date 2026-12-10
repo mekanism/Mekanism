@@ -31,6 +31,7 @@ import net.minecraft.references.BlockItemIds;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay.ItemSlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay.TagSlotDisplay;
@@ -179,7 +180,7 @@ public final class TagCache {
                       }
                       //Note: We get the modid based on the stack so that if there is a mod that has a different modid for an item
                       // that isn't based on NBT it can properly change the modid (this is unlikely to happen, but you never know)
-                      return WildcardMatcher.matches(modName, MekanismUtils.getModId(registries, element));
+                      return WildcardMatcher.matches(modName, new ItemStack(element).getCreatorModId());
                   }).<SlotDisplay>map(ItemSlotDisplay::new)
                   .toList();
             if (modItems.isEmpty()) {

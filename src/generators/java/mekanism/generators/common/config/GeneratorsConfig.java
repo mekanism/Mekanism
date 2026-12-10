@@ -14,7 +14,7 @@ import mekanism.generators.common.content.turbine.TurbineValidator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.neoforged.fml.config.ModConfig.Type;
 import net.neoforged.neoforge.common.ModConfigSpec;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 
 public class GeneratorsConfig extends BaseMekanismConfig {
 
@@ -122,7 +122,7 @@ public class GeneratorsConfig extends BaseMekanismConfig {
             heatGenerationNether = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_GENERATOR_HEAT_GEN_NETHER.applyToBuilder(builder)
                   .defineInRange("heatGenerationNether", 10, 0, Integer.MAX_VALUE));
             heatTankCapacity = CachedLongValue.wrap(this, GeneratorsConfigTranslations.SERVER_GENERATOR_HEAT_TANK_CAPACITY.applyToBuilder(builder)
-                  .defineInRange("tankCapacity", FluidType.BUCKET_VOLUME, 1, Long.MAX_VALUE));
+                  .defineInRange("tankCapacity", FluidInstance.BUCKET_VOLUME, 1, Long.MAX_VALUE));
             heatGenerationFluidRate = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_GENERATOR_HEAT_FLUID_RATE.applyToBuilder(builder)
                   .define("heatGenerationFluidRate", 100, value -> value instanceof Integer i && i > 0 && i <= heatTankCapacity.getOrDefault()));
         }
@@ -131,7 +131,7 @@ public class GeneratorsConfig extends BaseMekanismConfig {
         GeneratorsConfigTranslations.SERVER_GENERATOR_GAS.applyToBuilder(builder).push("gas_generator");
         {
             gbgTankCapacity = CachedLongValue.wrap(this, GeneratorsConfigTranslations.SERVER_GENERATOR_GAS_TANK_CAPACITY.applyToBuilder(builder)
-                  .defineInRange("tankCapacity", FluidType.BUCKET_VOLUME, 1, Long.MAX_VALUE));
+                  .defineInRange("tankCapacity", FluidInstance.BUCKET_VOLUME, 1, Long.MAX_VALUE));
         }
         builder.pop();
 
@@ -156,17 +156,17 @@ public class GeneratorsConfig extends BaseMekanismConfig {
             turbineBladesPerCoil = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_TURBINE_BLADES.applyToBuilder(builder)
                   .defineInRange("bladesPerCoil", DEFAULT_BLADES_PER_COIL, 1, 12));
             turbineVentChemicalFlow = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_TURBINE_RATE_VENT.applyToBuilder(builder)
-                  .defineInRange("ventChemicalFlow", 32D * FluidType.BUCKET_VOLUME, 0.1, 1_024 * FluidType.BUCKET_VOLUME));
+                  .defineInRange("ventChemicalFlow", 32D * FluidInstance.BUCKET_VOLUME, 0.1, 1_024 * FluidInstance.BUCKET_VOLUME));
             turbineDisperserChemicalFlow = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_TURBINE_RATE_DISPERSER.applyToBuilder(builder)
-                  .defineInRange("disperserChemicalFlow", 1_280D, 0.1, 1_024 * FluidType.BUCKET_VOLUME));
+                  .defineInRange("disperserChemicalFlow", 1_280D, 0.1, 1_024 * FluidInstance.BUCKET_VOLUME));
             condenserRate = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_TURBINE_RATE_CONDENSER.applyToBuilder(builder)
-                  .defineInRange("condenserRate", 64 * FluidType.BUCKET_VOLUME, 1, 2_000 * FluidType.BUCKET_VOLUME));
+                  .defineInRange("condenserRate", 64 * FluidInstance.BUCKET_VOLUME, 1, 2_000 * FluidInstance.BUCKET_VOLUME));
             turbineEnergyCapacityPerVolume = CachedLongValue.define(this, builder, GeneratorsConfigTranslations.SERVER_TURBINE_ENERGY_CAPACITY,
                   "energyCapacityPerVolume", 100, 1L, 1_000_000_000_000L);
             //Note: We use maxVolume as it still is a large number, and we have no reason to go higher even if some things we technically could
             int maxTurbine = TurbineValidator.MAX_BASE * TurbineValidator.MAX_BASE * CuboidStructureValidator.MAX_SIZE;
             turbineChemicalPerTank = CachedLongValue.wrap(this, GeneratorsConfigTranslations.SERVER_TURBINE_CHEMICAL_CAPACITY.applyToBuilder(builder)
-                  .defineInRange("chemicalPerTank", 64L * FluidType.BUCKET_VOLUME, 1, Long.MAX_VALUE / maxTurbine));
+                  .defineInRange("chemicalPerTank", 64L * FluidInstance.BUCKET_VOLUME, 1, Long.MAX_VALUE / maxTurbine));
             turbineEnergyPerCoil = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_TURBINE_ENERGY_PER_COIL.applyToBuilder(builder)
                   .defineInRange("energyPerCoil", DEFAULT_ENERGY_PER_TURBINE_COIL, 0, Integer.MAX_VALUE));
         }
@@ -185,12 +185,12 @@ public class GeneratorsConfig extends BaseMekanismConfig {
             burnPerAssembly = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_FISSION_BURN_PER_ASSEMBLY.applyToBuilder(builder)
                   .defineInRange("burnPerAssembly", 1, 1, 1_000_000));
             maxFuelPerAssembly = CachedLongValue.wrap(this, GeneratorsConfigTranslations.SERVER_FISSION_FUEL_CAPACITY.applyToBuilder(builder)
-                  .defineInRange("maxFuelPerAssembly", 8L * FluidType.BUCKET_VOLUME, 1, Long.MAX_VALUE / 4_096));
+                  .defineInRange("maxFuelPerAssembly", 8L * FluidInstance.BUCKET_VOLUME, 1, Long.MAX_VALUE / 4_096));
             int maxVolume = CuboidStructureValidator.MAX_SIZE * CuboidStructureValidator.MAX_SIZE * CuboidStructureValidator.MAX_SIZE;
             fissionCooledCoolantPerTank = CachedLongValue.wrap(this, GeneratorsConfigTranslations.SERVER_FISSION_COOLED_COOLANT_CAPACITY.applyToBuilder(builder)
-                  .defineInRange("cooledCoolantPerTank", 100L * FluidType.BUCKET_VOLUME, 1, Integer.MAX_VALUE / maxVolume));
+                  .defineInRange("cooledCoolantPerTank", 100L * FluidInstance.BUCKET_VOLUME, 1, Integer.MAX_VALUE / maxVolume));
             fissionHeatedCoolantPerTank = CachedLongValue.wrap(this, GeneratorsConfigTranslations.SERVER_FISSION_HEATED_COOLANT_CAPACITY.applyToBuilder(builder)
-                  .defineInRange("heatedCoolantPerTank", 1_000L * FluidType.BUCKET_VOLUME, 1_000, Long.MAX_VALUE / maxVolume));
+                  .defineInRange("heatedCoolantPerTank", 1_000L * FluidInstance.BUCKET_VOLUME, 1_000, Long.MAX_VALUE / maxVolume));
             fissionExcessWasteRatio = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_FISSION_EXCESS_WASTE.applyToBuilder(builder)
                   .defineInRange("excessWaste", 0.9D, 0.001D, 1D));
 
@@ -224,10 +224,10 @@ public class GeneratorsConfig extends BaseMekanismConfig {
             fusionWaterHeatingRatio = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_HEATING_RATE.applyToBuilder(builder)
                   .defineInRange("waterHeatingRatio", 0.3D, 0D, 1D));
             fusionFuelCapacity = CachedLongValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_FUEL_CAPACITY.applyToBuilder(builder)
-                  .defineInRange("fuelCapacity", FluidType.BUCKET_VOLUME, 2, 1_000L * FluidType.BUCKET_VOLUME));
+                  .defineInRange("fuelCapacity", FluidInstance.BUCKET_VOLUME, 2, 1_000L * FluidInstance.BUCKET_VOLUME));
             fusionEnergyCapacity = CachedLongValue.define(this, builder, GeneratorsConfigTranslations.SERVER_FUSION_ENERGY_CAPACITY,
                   "energyCapacity", 1_000_000_000, 1, Long.MAX_VALUE);
-            long baseMaxWater = 1_000L * FluidType.BUCKET_VOLUME;
+            long baseMaxWater = 1_000L * FluidInstance.BUCKET_VOLUME;
             fusionWaterPerInjection = CachedLongValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_WATER_INJECTION.applyToBuilder(builder)
                   .defineInRange("waterPerInjection", baseMaxWater, 1, Long.MAX_VALUE / FusionReactorMultiblockData.MAX_INJECTION));
             fusionSteamPerInjection = CachedLongValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_STEAM_INJECTION.applyToBuilder(builder)

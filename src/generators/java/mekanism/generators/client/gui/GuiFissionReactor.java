@@ -78,19 +78,19 @@ public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorC
               (element, _, _) -> PacketUtils.sendToServer(new PacketGeneratorsGuiInteract(GeneratorsGuiInteraction.FISSION_ACTIVE,
                     ((GuiFissionReactor) element.gui()).tile, 1)), () -> EnumColor.DARK_GREEN) {
             @Override
-            public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-                super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+            public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+                super.renderForeground(guiGraphics);
                 if (!active && tile.getMultiblock().isForceDisabled()) {
                     active = true;
                     //Temporarily set active to true, so we can easily check if the mouse is over the button
                     // Note: We can't just use the delayed tooltip rendering as it doesn't work for inactive buttons
-                    if (isMouseOverCheckWindows(mouseX, mouseY)) {
+                    if (isMouseOverCheckWindows(guiGraphics.mouseX(), guiGraphics.mouseY())) {
                         Matrix3x2fStack matrix = guiGraphics.pose();
                         matrix.pushMatrix();
                         //Offset to fix rendering position
                         matrix.translate(-getGuiLeft(), -getGuiTop());
                         //Tooltip.MAX_WIDTH = 170
-                        guiGraphics.setTooltipForNextFrame(font, font.split(GeneratorsLang.FISSION_FORCE_DISABLED.translate(), 170), mouseX, mouseY);
+                        guiGraphics.setTooltipForNextFrame(font, font.split(GeneratorsLang.FISSION_FORCE_DISABLED.translate(), 170), guiGraphics.mouseX(), guiGraphics.mouseY());
                         matrix.popMatrix();
                     }
                     active = false;
@@ -122,12 +122,12 @@ public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorC
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics);
         drawScrollingString(guiGraphics, MekanismLang.TEMPERATURE_LONG.translate(""), 0, 93, TextAlignment.LEFT, titleTextColor(), 5, false);
         drawScrollingString(guiGraphics, GeneratorsLang.FISSION_HEAT_GRAPH.translate(), 0, 114, TextAlignment.LEFT, titleTextColor(), 5, false);
-        super.drawForegroundText(guiGraphics, mouseX, mouseY, partialTicks);
+        super.drawForegroundText(guiGraphics);
     }
 
     @Override

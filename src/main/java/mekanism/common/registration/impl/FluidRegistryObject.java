@@ -2,42 +2,36 @@ package mekanism.common.registration.impl;
 
 import mekanism.api.text.IHasTextComponent;
 import mekanism.api.text.IHasTranslationKey;
+import mekanism.common.Mekanism;
 import mekanism.common.registration.MekanismDeferredHolder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidStackTemplate;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
-public class FluidRegistryObject<TYPE extends FluidType, STILL extends Fluid, FLOWING extends Fluid, BLOCK extends LiquidBlock, BUCKET extends BucketItem>
-    extends MekanismDeferredHolder<Fluid, STILL> implements IHasTextComponent, IHasTranslationKey {
+public class FluidRegistryObject<FLUID extends Fluid, BLOCK extends LiquidBlock, BUCKET extends BucketItem> extends MekanismDeferredHolder<Fluid, FLUID>
+      implements IHasTextComponent, IHasTranslationKey {
 
-    private final DeferredHolder<FluidType, TYPE> fluidType;
-    private final DeferredHolder<Fluid, FLOWING> flowing;
+    private static final Identifier LIQUID = Mekanism.rl("mek_liquid/liquid");
+    private static final Identifier LIQUID_FLOW = Mekanism.rl("mek_liquid/liquid_flow");
+
     private final ItemRegistryObject<BUCKET> bucket;
     private final DeferredHolder<Block, BLOCK> block;
+    private final int tint;
+    private Identifier stillTexture = LIQUID;
+    private Identifier flowingTexture = LIQUID_FLOW;
 
-    FluidRegistryObject(DeferredHolder<FluidType, TYPE> fluidType, DeferredHolder<Fluid, STILL> still, DeferredHolder<Fluid, FLOWING> flowing,
-          ItemRegistryObject<BUCKET> bucket, DeferredHolder<Block, BLOCK> block) {
-        //Default our fluid to being the still variant
-        super(still.key());
-        this.fluidType = fluidType;
-        this.flowing = flowing;
+    FluidRegistryObject(DeferredHolder<Fluid, FLUID> fluid, ItemRegistryObject<BUCKET> bucket, DeferredHolder<Block, BLOCK> block, int tint) {
+        super(fluid.key().registryKey(), fluid.key().identifier());
         this.bucket = bucket;
         this.block = block;
-    }
-
-    public TYPE getFluidType() {
-        return fluidType.get();
-    }
-
-    public DeferredHolder<Fluid, FLOWING> getFlowingFluid() {
-        return flowing;
+        this.tint = tint;
     }
 
     public BLOCK getBlock() {
@@ -62,11 +56,33 @@ public class FluidRegistryObject<TYPE extends FluidType, STILL extends Fluid, FL
 
     @Override
     public Component getTextComponent() {
-        return getFluidType().getDescription(asStack(1));
+        return value().getDescription(asStack(1));
     }
 
     @Override
     public String getTranslationKey() {
-        return getFluidType().getDescriptionId();
+        return value().getDescriptionId();
+    }
+
+    public final FluidRegistryObject<FLUID, BLOCK, BUCKET> textured(Identifier stillTexture) {
+        return textured(stillTexture, stillTexture.withSuffix("_flow"));
+    }
+
+    public final FluidRegistryObject<FLUID, BLOCK, BUCKET> textured(Identifier stillTexture, Identifier flowingTexture) {
+        this.stillTexture = stillTexture;
+        this.flowingTexture = flowingTexture;
+        return this;
+    }
+
+    public Identifier stillTexture() {
+        return this.stillTexture;
+    }
+
+    public Identifier flowingTexture() {
+        return this.flowingTexture;
+    }
+
+    public int color() {
+        return this.tint;
     }
 }

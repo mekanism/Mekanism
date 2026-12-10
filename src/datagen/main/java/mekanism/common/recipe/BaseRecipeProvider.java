@@ -95,7 +95,7 @@ public abstract class BaseRecipeProvider extends RecipeProvider {
     }
 
     protected RecipeCriterion hasCriterion(Holder<? extends ItemLike> item) {
-        return new RecipeCriterion(getHasName(item.value()), has(item));
+        return new RecipeCriterion(getHasName(item.value()), has(item.value()));
     }
 
     protected RecipeCriterion hasCriterion(BlockItemId item) {
@@ -116,10 +116,6 @@ public abstract class BaseRecipeProvider extends RecipeProvider {
 
     protected Criterion<TriggerInstance> has(BlockRegistryObject<?, ?> item) {
         return has(item.getItemHolder());
-    }
-
-    protected Criterion<TriggerInstance> has(Holder<? extends ItemLike> item) {
-        return has(item.value());
     }
 
     protected Criterion<TriggerInstance> has(BlockItemTagId tag) {

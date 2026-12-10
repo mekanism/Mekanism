@@ -29,6 +29,7 @@ import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.display.FurnaceRecipeDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
@@ -55,16 +56,20 @@ public class MekanismRecipeBookComponent<MENU extends RecipeBookMenu> extends Vi
         );
         //Note: Cache index doesn't matter here as the point is to just figure out how many inputs there are
         RecipeContainers recipeContainers = recipeLookup.getRecipeContainers(0);
-        RecipeOverlayButtonCreator buttonCreator = (parent, x, y, id, recipe, context, isCraftable) ->
-              MekanismOverlayRecipeButton.construct(parent, x, y, id, recipe, context, isCraftable, fontSupplier, recipeContainers.inputs());
-        super(menu, fontSupplier, Stream.concat(
+        RecipeOverlayButtonCreator buttonCreator = (parent, x, y, id, recipe, context, isCraftable, selectTime) ->
+              MekanismOverlayRecipeButton.construct(parent, x, y, id, recipe, context, isCraftable, selectTime, fontSupplier, recipeContainers.inputs());
+        super(menu, Stream.concat(
               //Append the category as the first tab in the same way TabInfo(SearchRecipeBookCategory category) would construct it
-              Stream.of(new RecipeBookComponent.TabInfo(new ItemStack(Items.COMPASS), Optional.empty(), bookCategories)),
-              bookCategories.categories().stream().map(category -> new RecipeBookComponent.TabInfo(
-                    convertIconToPlaceholder(category.getPrimaryIcon(holderLookup)),
-                    category.getSecondaryIcon(holderLookup).map(MekanismRecipeBookComponent::convertIconToPlaceholder),
-                    category.toRecipeBookCategory()
-              ))
+              Stream.of(new RecipeBookComponent.TabInfo(new ItemStack(Items.COMPASS), Optional.empty(), bookCategories, Component.translatable("gui.recipebook.tab.all"))),
+              bookCategories.categories().stream().map(category -> {
+                  RecipeBookCategory recipeBookCategory = category.toRecipeBookCategory();
+                  return new RecipeBookComponent.TabInfo(
+                        convertIconToPlaceholder(category.getPrimaryIcon(holderLookup)),
+                        category.getSecondaryIcon(holderLookup).map(MekanismRecipeBookComponent::convertIconToPlaceholder),
+                        recipeBookCategory,
+                        RecipeBookComponent.TabInfo.categoryName(recipeBookCategory)
+                  );
+              })
         ).toList(), buttonCreator);
     }
 
@@ -173,7 +178,7 @@ public class MekanismRecipeBookComponent<MENU extends RecipeBookMenu> extends Vi
         } else {
             return;
         }
-        SlotSelectTime slotSelectTime = this.recipeBookPage.overlay.slotSelectTime;
+        SlotSelectTime slotSelectTime = this.overlay.slotSelectTime;
         Iterable<SlotDisplay> recipeContext = Iterables.concat(inputIngredients, outputDisplays);
         //TODO: Improve how we handle the cache index so that we can support more than just the first index?
         int cacheIndex = 0;

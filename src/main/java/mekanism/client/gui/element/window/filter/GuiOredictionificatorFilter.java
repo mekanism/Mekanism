@@ -113,7 +113,7 @@ public class GuiOredictionificatorFilter extends GuiTextFilter<Oredictionificato
         if (filter.hasFilter()) {
             ItemStack renderStack = slotDisplay.getRenderStack();
             if (!renderStack.isEmpty()) {
-                list.add(MekanismLang.GENERIC_WITH_PARENTHESIS.translate(renderStack, MekanismClient.getModId(renderStack)));
+                list.add(MekanismLang.GENERIC_WITH_PARENTHESIS.translate(renderStack, renderStack.getCreatorModId()));
             }
             list.add(TextComponentUtil.getString(filter.getFilterText()));
         }

@@ -16,6 +16,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -66,7 +67,7 @@ public class FluidFuelInventorySlot extends FluidInventorySlot {
 
     private FluidFuelInventorySlot(IFluidTank fluidTank, Holder<Fluid> fuelType, FluidFuelCalculator fuelValue, BiPredicate<ItemResource, AutomationType> canExtract,
           BiPredicate<ItemResource, AutomationType> canInsert, @Nullable IContentsListener listener, int x, int y) {
-        super(fluidTank, canExtract, canInsert, null, null, listener, x, y);
+        super(fluidTank, canExtract, canInsert, null, null, listener, x, y, Slot.Section.FUEL);
         this.fuelType = fuelType;
         this.fuelValue = fuelValue;
     }

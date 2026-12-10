@@ -1,7 +1,10 @@
 package mekanism.additions.common.item;
 
+import com.mojang.serialization.MapCodec;
 import java.util.List;
+import java.util.function.Predicate;
 import mekanism.additions.common.entity.EntityBalloon;
+import mekanism.additions.common.registries.AdditionsDispenseBehaviors;
 import mekanism.api.text.EnumColor;
 import mekanism.api.text.TextComponentUtil;
 import mekanism.common.util.MekanismUtils;
@@ -9,7 +12,7 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -133,60 +136,56 @@ public class ItemBalloon extends Item {
         return InteractionResult.PASS;
     }
 
-    public static class DispenserBehavior extends DefaultDispenseItemBehavior {
+    public record BalloonDispenserBehavior(EnumColor color) implements DispenseBehavior {
 
-        private final EnumColor color;
+        private static final Predicate<LivingEntity> HAS_NO_BALLOON = entity -> {
+            if (entity.isSpectator()) {
+                return false;
+            }
+            AABB bound = new AABB(entity.getX() - 0.2, entity.getY() - 0.5, entity.getZ() - 0.2,
+                  entity.getX() + 0.2, entity.getY() + entity.getBbHeight() + 4, entity.getZ() + 0.2);
+            for (EntityBalloon balloon : entity.level().getEntitiesOfClass(EntityBalloon.class, bound)) {
+                if (balloon.isLatchedTo(entity)) {
+                    return false;
+                }
+            }
+            return true;
+        };
 
-        public DispenserBehavior(EnumColor color) {
-            this.color = color;
+        @Override
+        public DispenseBehavior.DispenseResult execute(BlockSource source, ItemStack dispensed) {
+            Direction side = source.state().getValue(DispenserBlock.FACING);
+            BlockPos sourcePos = source.pos();
+            ServerLevel level = source.level();
+            for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(sourcePos.relative(side)), HAS_NO_BALLOON)) {
+                EntityBalloon balloon = EntityBalloon.create(entity, color);
+                if (balloon != null) {
+                    level.addFreshEntity(balloon);
+                    dispensed.shrink(1);
+                    return DispenseBehavior.DispenseResult.success(dispensed);
+                }
+            }
+            Vec3 pos = Vec3.atLowerCornerOf(sourcePos).add(0, -0.5, 0);
+            switch (side) {
+                case DOWN -> pos = pos.add(0, -3.5, 0);
+                case NORTH -> pos = pos.add(0, -1, -0.5);
+                case SOUTH -> pos = pos.add(0, -1, 0.5);
+                case WEST -> pos = pos.add(-0.5, -1, 0);
+                case EAST -> pos = pos.add(0.5, -1, 0);
+            }
+            EntityBalloon balloon = EntityBalloon.create(level, pos.x(), pos.y(), pos.z(), color);
+            if (balloon != null) {
+                level.addFreshEntity(balloon);
+                level.gameEvent(null, GameEvent.ENTITY_PLACE, pos);
+                dispensed.shrink(1);
+                return DispenseBehavior.DispenseResult.success(dispensed);
+            }
+            return DispenseBehavior.DispenseResult.failure();
         }
 
         @Override
-        public ItemStack execute(BlockSource source, ItemStack stack) {
-            Direction side = source.state().getValue(DispenserBlock.FACING);
-            BlockPos sourcePos = source.pos();
-            BlockPos offsetPos = sourcePos.relative(side);
-            ServerLevel level = source.level();
-            List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, new AABB(offsetPos));
-            boolean latched = false;
-
-            for (LivingEntity entity : entities) {
-                AABB bound = new AABB(entity.getX() - 0.2, entity.getY() - 0.5, entity.getZ() - 0.2,
-                      entity.getX() + 0.2, entity.getY() + entity.getBbHeight() + 4, entity.getZ() + 0.2);
-                boolean hasBalloon = false;
-                for (EntityBalloon balloon : level.getEntitiesOfClass(EntityBalloon.class, bound)) {
-                    if (balloon.isLatchedTo(entity)) {
-                        hasBalloon = true;
-                        break;
-                    }
-                }
-                if (!hasBalloon) {
-                    EntityBalloon balloon = EntityBalloon.create(entity, color);
-                    if (balloon != null) {
-                        level.addFreshEntity(balloon);
-                    }
-                    latched = true;
-                }
-            }
-            if (!latched) {
-                Vec3 pos = Vec3.atLowerCornerOf(sourcePos).add(0, -0.5, 0);
-                switch (side) {
-                    case DOWN -> pos = pos.add(0, -3.5, 0);
-                    case NORTH -> pos = pos.add(0, -1, -0.5);
-                    case SOUTH -> pos = pos.add(0, -1, 0.5);
-                    case WEST -> pos = pos.add(-0.5, -1, 0);
-                    case EAST -> pos = pos.add(0.5, -1, 0);
-                }
-                if (!level.isClientSide()) {
-                    EntityBalloon balloon = EntityBalloon.create(level, pos.x(), pos.y(), pos.z(), color);
-                    if (balloon != null) {
-                        level.addFreshEntity(balloon);
-                        level.gameEvent(null, GameEvent.ENTITY_PLACE, pos);
-                    }
-                }
-            }
-            stack.shrink(1);
-            return stack;
+        public MapCodec<? extends DispenseBehavior> codec() {
+            return AdditionsDispenseBehaviors.BALLOON.value();
         }
     }
 }

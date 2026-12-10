@@ -1,4 +1,4 @@
-// 26.3	2026-12-07T13:31:32.1686873	Registries for Reloadable (mekanism[0]): [mekanism]
+// 26.4	2026-12-10T17:26:50.7225487	Registries for Reloadable (mekanism[0]): [mekanism]
 cc0f85f030befc152798d57b040f40fe7b1e67be data/mekanism/advancement/advanced_control_circuit.json
 e00a71a74d7c77c23cd21bbb6af2460c9035af75 data/mekanism/advancement/advanced_qio_drive.json
 c6b503463ec0aa67902a2d9e498b907d2d1702aa data/mekanism/advancement/alarm.json
@@ -2808,7 +2808,7 @@ c6022a2326dff96b32366fc63d2a16183344d896 data/mekanism/recipe/enriching/hdpe_she
 ad4d7c7727949abb2e1230649182e075630c79da data/mekanism/recipe/enriching/salt.json
 ce069406d22768281e6855d36cb6072fb2480914 data/mekanism/recipe/enriching/string.json
 5092ea47f1ab411aad6bd955a3c0721fc9301792 data/mekanism/recipe/enrichment_chamber.json
-26405cf47b43a7f1eae54d9741623257cbabaf42 data/mekanism/recipe/evaporating/brine.json
+a0ac5fa962c68175cdc7285d4ce8d792fab0566a data/mekanism/recipe/evaporating/brine.json
 d102c6ec48591237e12a61df4b1a9430d3dfea7e data/mekanism/recipe/evaporating/lithium.json
 54046938a44db49893a3fc7b43fa1b82415c0ed3 data/mekanism/recipe/excavation_escalation_unit.json
 0f3d457e9b5a55e52d72792c8e61bdac63d9a43d data/mekanism/recipe/factory/advanced/combining.json
@@ -3680,7 +3680,7 @@ d7903a92651c9b901bf9be2711971ac296ed9681 data/mekanism/recipe/processing/copper/
 a41d538ca6b27f55a5d26aaa9d998e1ad5a3e30f data/mekanism/recipe/processing/copper/shard/from_ore.json
 2ba9d8666f2898d5cffb9d2372bbb3c8943feb25 data/mekanism/recipe/processing/copper/shard/from_raw_block.json
 e2f625318c6033f85ebd80511f121a60d2c8549b data/mekanism/recipe/processing/copper/shard/from_raw_ore.json
-3a2e51d6142892c5e0da3c5510184702298f4548 data/mekanism/recipe/processing/copper/slurry/clean.json
+99f009699f5b0a1b73d6c97e35b3d15f1795bd92 data/mekanism/recipe/processing/copper/slurry/clean.json
 d49bee44e05b1d22578c41e1ed8e049018491f4c data/mekanism/recipe/processing/copper/slurry/dirty/from_ore.json
 faee256eaeb06eca4a03749580343296e47760bd data/mekanism/recipe/processing/copper/slurry/dirty/from_raw_block.json
 18ba236020a59f9888019325afcf9c22f18d7b13 data/mekanism/recipe/processing/copper/slurry/dirty/from_raw_ore.json
@@ -3724,7 +3724,7 @@ ae9cceaf41fbc3fc58b5c11e2365968f65410994 data/mekanism/recipe/processing/gold/or
 f3e8a599a63f9d27c4591cc8759213b2b1fd6829 data/mekanism/recipe/processing/gold/shard/from_ore.json
 6b9e774e466dcf5b376ac380abcc8b65fd5a42bc data/mekanism/recipe/processing/gold/shard/from_raw_block.json
 8202d8850ca96513156af59f9ade9e3dfc34c15b data/mekanism/recipe/processing/gold/shard/from_raw_ore.json
-e86a361afb5a827f427d2fd39510694bcf27133d data/mekanism/recipe/processing/gold/slurry/clean.json
+6283b5e9b5f587a56a03d371f4905652a1bf47ab data/mekanism/recipe/processing/gold/slurry/clean.json
 583f69aabd54ca93f294cabaf145319c3d159651 data/mekanism/recipe/processing/gold/slurry/dirty/from_ore.json
 b3251e819fe9b8a7ddee52fbddd2bc41a56107a3 data/mekanism/recipe/processing/gold/slurry/dirty/from_raw_block.json
 a46c92a8eb4a7d309c9ce97f4b9ac81e2d7a12fc data/mekanism/recipe/processing/gold/slurry/dirty/from_raw_ore.json
@@ -3749,7 +3749,7 @@ cb4a02b0eb36346f448928a513d17617a9b27b52 data/mekanism/recipe/processing/iron/or
 439ab01203856c07fd65827f2707d1fd75c369b9 data/mekanism/recipe/processing/iron/shard/from_ore.json
 283ba4bf9f4407810bc108ef7ca57c0752e82565 data/mekanism/recipe/processing/iron/shard/from_raw_block.json
 bee6ff27be1dc3f3897265b5ef949b3f83508f33 data/mekanism/recipe/processing/iron/shard/from_raw_ore.json
-5351fce91607f14d638a922d92cb52dcbd00f5fb data/mekanism/recipe/processing/iron/slurry/clean.json
+17253a51345c8efe119ee6eb633fcc8720b6e044 data/mekanism/recipe/processing/iron/slurry/clean.json
 b1323babbf033678ac7867d184afefcf6aac78c9 data/mekanism/recipe/processing/iron/slurry/dirty/from_ore.json
 8b5f0d5ccadeaa4c44758a672bd5b995e9e25a26 data/mekanism/recipe/processing/iron/slurry/dirty/from_raw_block.json
 68886393dba36b70fc7775ac1c6af006ac382b39 data/mekanism/recipe/processing/iron/slurry/dirty/from_raw_ore.json
@@ -3761,9 +3761,9 @@ e1004f25ba317d9870d1724b8f36f026c6b0745e data/mekanism/recipe/processing/lapis_l
 acff31b955c15921a6c232189b1c112cea3e5442 data/mekanism/recipe/processing/lategame/antimatter/from_pellet.json
 462ab04769327db0ba490729ff09a9dd29fee306 data/mekanism/recipe/processing/lategame/antimatter_pellet/from_gas.json
 3458ca37b277b66e4a0d17b6a757391875c3c530 data/mekanism/recipe/processing/lategame/plutonium.json
-feb410545bdb46a6be0e5ae90b99921ab5af8d09 data/mekanism/recipe/processing/lategame/plutonium_pellet/from_reaction.json
+8fe55b047090ba4858bea5fce1c93833b9a42a40 data/mekanism/recipe/processing/lategame/plutonium_pellet/from_reaction.json
 33f8361f55f506b644e9428f3d3501be98511a9f data/mekanism/recipe/processing/lategame/polonium.json
-7e9a8893e64ecea7cca88c7eb0745bf87deedba2 data/mekanism/recipe/processing/lategame/polonium_pellet/from_reaction.json
+0d2dea358d104d491d1584f07ff81c861e8c95e7 data/mekanism/recipe/processing/lategame/polonium_pellet/from_reaction.json
 7d3f1a5ad12f4291540baafdbea7a837ee4a507a data/mekanism/recipe/processing/lead/clump/from_ore.json
 1e9a1120f7e05206b5445483b1d7c9bc0f2db771 data/mekanism/recipe/processing/lead/clump/from_raw_block.json
 977151b17cfea7a6455f8a0ca00c990a24ae5ee3 data/mekanism/recipe/processing/lead/clump/from_raw_ore.json
@@ -3794,7 +3794,7 @@ fa4a69cfa5c3f174309f8b23c0b6f343ee4bed14 data/mekanism/recipe/processing/lead/or
 f00449a93513fb7b0cea5e6c228e1bd128cb67c6 data/mekanism/recipe/processing/lead/shard/from_ore.json
 53aaac2c442668abc385301a1c2dcd08535beed6 data/mekanism/recipe/processing/lead/shard/from_raw_block.json
 37cf9da51b7a6ab5dabb5eaef6a1b7a3243f7d21 data/mekanism/recipe/processing/lead/shard/from_raw_ore.json
-ab5cce876c3faa8a5d6039cafa58df3d3e87faf6 data/mekanism/recipe/processing/lead/slurry/clean.json
+a9ace4b81772cc69da9b87d9d151329c829c82c6 data/mekanism/recipe/processing/lead/slurry/clean.json
 37d272b0561c2313a4815712564b6e4ce7ee4cbc data/mekanism/recipe/processing/lead/slurry/dirty/from_ore.json
 5da9e63eb369d8def52b6789a7e9d9e0372e3f39 data/mekanism/recipe/processing/lead/slurry/dirty/from_raw_block.json
 07b215264a20afa5de4b724e7c41b3bccb084a44 data/mekanism/recipe/processing/lead/slurry/dirty/from_raw_ore.json
@@ -3837,7 +3837,7 @@ f88556b858b6d17922c174fc33e85531d5a727f1 data/mekanism/recipe/processing/osmium/
 6b3f845a13c9b8f25ac3f4bdfd70b0a681b525e6 data/mekanism/recipe/processing/osmium/shard/from_ore.json
 37cb0bf58b7ed457ae8c3f63164dcb456b76a189 data/mekanism/recipe/processing/osmium/shard/from_raw_block.json
 339aeb322554796af1e62835c68a0f4de660c5d4 data/mekanism/recipe/processing/osmium/shard/from_raw_ore.json
-067eb0cbbcf005addf2b6985ba2288a4e0400876 data/mekanism/recipe/processing/osmium/slurry/clean.json
+f77e9a369d1593839e5ccf9eb17134c9c3bbc2c1 data/mekanism/recipe/processing/osmium/slurry/clean.json
 8402f8e75b4ef4945e037746764df96c7edb8d38 data/mekanism/recipe/processing/osmium/slurry/dirty/from_ore.json
 e2b865f0d2e0f86590bdbcb95ce96ea16e03befe data/mekanism/recipe/processing/osmium/slurry/dirty/from_raw_block.json
 d95df5b4ca07eeead01893c44d101ed1725219a2 data/mekanism/recipe/processing/osmium/slurry/dirty/from_raw_ore.json
@@ -3894,7 +3894,7 @@ b49e6be3a23ee42fd9809b4edc7a1eb11d40323c data/mekanism/recipe/processing/tin/raw
 c1592c3587e9e13a4c480556de5fbb6e3412881c data/mekanism/recipe/processing/tin/shard/from_ore.json
 46de21ca85f3538f9aac68d1c494dbc8f09ab441 data/mekanism/recipe/processing/tin/shard/from_raw_block.json
 c54a4faa565129b38502542ab3761c3b5b522f8a data/mekanism/recipe/processing/tin/shard/from_raw_ore.json
-32ea2b610d8ef7a0605fc2e5349174c03367aa01 data/mekanism/recipe/processing/tin/slurry/clean.json
+4275e2a53179495ccb39125edd783a373e6ae8f3 data/mekanism/recipe/processing/tin/slurry/clean.json
 3a194a84e76a2f021d91d61e9414eedf145d8b6a data/mekanism/recipe/processing/tin/slurry/dirty/from_ore.json
 1bfee6946871e24ff78aac407e5584884585029c data/mekanism/recipe/processing/tin/slurry/dirty/from_raw_block.json
 3e2ac4f763449db921632af2cdf49dd09f3ad80c data/mekanism/recipe/processing/tin/slurry/dirty/from_raw_ore.json
@@ -3934,7 +3934,7 @@ abf63425f527ec50fbf968ceae1665b6b92706c5 data/mekanism/recipe/processing/uranium
 7c8baedd0561c78ac0f8a2efe819c3db78028c12 data/mekanism/recipe/processing/uranium/shard/from_ore.json
 2c4a6ba58897ce3d6b6330836aab53a80f1c9760 data/mekanism/recipe/processing/uranium/shard/from_raw_block.json
 884617787c7e8140814f6415ece4d35af8742027 data/mekanism/recipe/processing/uranium/shard/from_raw_ore.json
-5ea51d0643480631aebc08b252cca5cdc72e6793 data/mekanism/recipe/processing/uranium/slurry/clean.json
+3dd0f944d589bf1d3ef424114c5c3f9e45f421d5 data/mekanism/recipe/processing/uranium/slurry/clean.json
 c9720bbe89ea56da8b29cc4ecc5c80d71b301a87 data/mekanism/recipe/processing/uranium/slurry/dirty/from_ore.json
 dd562ab69092b4030ebb2ebfcbe852417aec21f7 data/mekanism/recipe/processing/uranium/slurry/dirty/from_raw_block.json
 5520f3a49b2eae928dd8630329d9a25fa8149a4e data/mekanism/recipe/processing/uranium/slurry/dirty/from_raw_ore.json
@@ -3956,18 +3956,18 @@ ab311c0bc88640dbe1c0270f801d6d0a216cfe44 data/mekanism/recipe/qio_drive_supermas
 e63034b3f78bff2d8898e6bf7cbd9ac247f4bdfe data/mekanism/recipe/radiation_shielding_unit.json
 01b267b60f2bd7ed356c59879b24eaed38d1b800 data/mekanism/recipe/radioactive_waste_barrel.json
 8bc8b89a824b924d2b51bcacda326a756903eff8 data/mekanism/recipe/rails.json
-a08209ec8865152d4ad04e072be8b74d619c5f11 data/mekanism/recipe/reaction/coal_gasification/blocks_coals.json
-1832bb6d4654a25731480a0cfd03cdb2dfac5aa7 data/mekanism/recipe/reaction/coal_gasification/coals.json
-de5c15db98b513cf95bf0785328db9ed024bd3cd data/mekanism/recipe/reaction/coal_gasification/dusts_coals.json
+546d3d707c14b55bcc5dc33b82314808207404f3 data/mekanism/recipe/reaction/coal_gasification/blocks_coals.json
+3dcc1047ccfdfa15931b031fdfd6da5468690a37 data/mekanism/recipe/reaction/coal_gasification/coals.json
+9290f4ca534dc50af7207c2147ee2158b90470aa data/mekanism/recipe/reaction/coal_gasification/dusts_coals.json
 9b6924a3faae9b23256b92f91fd088281beb17bc data/mekanism/recipe/reaction/substrate/ethene_oxygen.json
-3647ab6c9b517db44b009ef66a46dedc7034e0b7 data/mekanism/recipe/reaction/substrate/water_ethene.json
-15b65d0d6ec8883f8ca4749887f5042f426d1f2e data/mekanism/recipe/reaction/substrate/water_hydrogen.json
-a5a4f285248393d08cc7ee694b5d23a7dee18bb9 data/mekanism/recipe/reaction/wood_gasification/dusts_wood.json
-7ed529ce85c91cdda65cf5f8e8e108345eef02cc data/mekanism/recipe/reaction/wood_gasification/logs.json
-68eee8823739c36420336dd9e95539fbac2338b1 data/mekanism/recipe/reaction/wood_gasification/planks.json
-7e8d2991c2e6b6dcd1eb60d7bf2179861f199d61 data/mekanism/recipe/reaction/wood_gasification/rods_wooden.json
-f3823b9c727d0cec18aa9a4fd9138a4004e6d971 data/mekanism/recipe/reaction/wood_gasification/wooden_slabs.json
-539e10710bdb5d04b53bfb8b31541ec05a7b3bda data/mekanism/recipe/reaction/wood_gasification/wooden_stairs.json
+d393cfa67184029db04d96c54a4b6481a50cb400 data/mekanism/recipe/reaction/substrate/water_ethene.json
+76d1e02672b9cc20418984fb43d1e93223885cf4 data/mekanism/recipe/reaction/substrate/water_hydrogen.json
+a601c7fa9605f20ffd7710fd40a4ddbbb88ea16e data/mekanism/recipe/reaction/wood_gasification/dusts_wood.json
+a54cf6a39df6fc023f99dcc6cdd0962e012d5dd7 data/mekanism/recipe/reaction/wood_gasification/logs.json
+3864f0b06772abd5078b7447a99403d45662694d data/mekanism/recipe/reaction/wood_gasification/planks.json
+3dabda7d87501e38122088cbc84a895b8b7aec1e data/mekanism/recipe/reaction/wood_gasification/rods_wooden.json
+1702daf936235833daf0597e0d68a18426135594 data/mekanism/recipe/reaction/wood_gasification/wooden_slabs.json
+fe7ad43dfeb6ea950687c90729261218d25e1221 data/mekanism/recipe/reaction/wood_gasification/wooden_stairs.json
 bc55e3ec29420c028ce9438ac14223570f245670 data/mekanism/recipe/resistive_heater.json
 34e7587fca1f7c945775646ccede1a6cf147d8e4 data/mekanism/recipe/robit.json
 b0bbc63dde80525f78cd71538a85c28f8cc0c5dc data/mekanism/recipe/rotary/brine.json
@@ -4151,7 +4151,7 @@ de0ab8ce4c84ac7a252e4ba0ed5eda8229b95004 data/mekanism/recipe/sawing/trapdoor/sp
 22d6b1ec7b9641fadf51c15f6537a9621fc92695 data/mekanism/recipe/seismic_reader.json
 7bb45d1386b80c58ccda28409c2eb9fcf1a6aa6c data/mekanism/recipe/seismic_vibrator.json
 696235f0d86d93db943c865b9f733ffcb72c79fd data/mekanism/recipe/separator/brine.json
-8c5883626214c9fa7a45149f6d1b90d78a853cf7 data/mekanism/recipe/separator/water.json
+b021c96befa6c28d6122beb49978a5b05972d2b8 data/mekanism/recipe/separator/water.json
 87a652359e4be77a2f70ad1e7da1b78fd54e47ea data/mekanism/recipe/shearing_unit.json
 b7c412cb74f71dbf262b5c09a7f89afdd8005760 data/mekanism/recipe/silk_touch_unit.json
 17a9650833be5274e5ae2eba29ef6d68ea89245d data/mekanism/recipe/solar_neutron_activator.json

@@ -14,7 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.TypedInstance;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.ShearsDispenseItemBehavior;
+import net.minecraft.core.dispenser.ShearDispenseBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -120,7 +120,7 @@ public class ModuleShearingUnit implements ICustomModule<ModuleShearingUnit> {
         Direction facing = source.state().getValue(DispenserBlock.FACING);
         BlockPos pos = source.pos().relative(facing);
         ItemStack accessAsStack = ItemAccessUtils.asStack(itemAccess);
-        if (CommonHooks.tryDispenseShearsHarvestBlock(source, accessAsStack, world, pos) || ShearsDispenseItemBehavior.tryShearBeehive(world, accessAsStack, pos)) {
+        if (CommonHooks.tryDispenseShearsHarvestBlock(source, accessAsStack, world, pos) || ShearDispenseBehavior.tryShearBeehive(world, accessAsStack, pos)) {
             //Handle shearing via tool modified state or on a beehive as tool modified state doesn't get it
             return ModuleDispenseResult.HANDLED;
         }
@@ -134,9 +134,7 @@ public class ModuleShearingUnit implements ICustomModule<ModuleShearingUnit> {
                     // the entity and the SHEARS_HARVEST item ability. We just need to implement it here for dispenser usage
                     return ModuleDispenseResult.HANDLED;
                 } else if (usedEnergy && entity instanceof IShearable target && shearEntity(target, null, accessAsStack, world, pos)) {
-                    if (!world.isClientSide()) {
-                        subTransaction.commit();
-                    }
+                    subTransaction.commit();
                     entity.gameEvent(GameEvent.SHEAR, entity);
                     return ModuleDispenseResult.HANDLED;
                 }

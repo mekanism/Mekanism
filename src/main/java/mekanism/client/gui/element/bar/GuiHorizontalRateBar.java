@@ -4,7 +4,7 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.bar.GuiBar.IBarInfoHandler;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public class GuiHorizontalRateBar extends GuiBar<IBarInfoHandler> {
@@ -16,10 +16,10 @@ public class GuiHorizontalRateBar extends GuiBar<IBarInfoHandler> {
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks, double handlerLevel) {
+    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
         int barWidth = width - 2;
         int barHeight = height - 2;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, RATE_BAR, barWidth, barHeight, 0, 0, relativeX + 1, relativeY + 1,
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, RATE_BAR, barWidth, barHeight, 0, 0, relativeX + 1, relativeY + 1,
               calculateSize(handlerLevel, barWidth), barHeight);
     }
 }

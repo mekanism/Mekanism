@@ -4,17 +4,16 @@ import mekanism.client.gui.GuiUtils;
 import mekanism.common.item.interfaces.IModeItem;
 import mekanism.common.lib.Color;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.HudLayer;
 import org.joml.Matrix3x2fStack;
 
-public class MekanismStatusOverlay implements GuiLayer {
+public class MekanismStatusOverlay implements HudLayer {
 
     public static final MekanismStatusOverlay INSTANCE = new MekanismStatusOverlay();
     private static final int BASE_TIMER = 5 * SharedConstants.TICKS_PER_SECOND;
@@ -30,7 +29,7 @@ public class MekanismStatusOverlay implements GuiLayer {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+    public void render(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         if (modeSwitchTimer > 1 && minecraft.player != null && !minecraft.player.isSpectator() && !minecraft.gui.hud.isHidden()) {
             ItemStack stack = minecraft.player.getMainHandItem();

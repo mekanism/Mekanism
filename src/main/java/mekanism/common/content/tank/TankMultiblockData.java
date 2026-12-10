@@ -36,6 +36,7 @@ import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.redstone.Redstone;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -81,7 +82,7 @@ public class TankMultiblockData extends MultiblockData implements IValveHandler 
     private List<IInventorySlot> createBaseInventorySlots() {
         List<IInventorySlot> inventorySlots = new ArrayList<>();
         inventorySlots.add(inputSlot = HybridInventorySlot.input(mergedTank, this, 146, 21));
-        inventorySlots.add(outputSlot = OutputInventorySlot.at(this, 146, 51));
+        inventorySlots.add(outputSlot = OutputInventorySlot.at(this, 146, 51, Slot.Section.RESULT));
         inputSlot.setSlotType(ContainerSlotType.INPUT);
         return inventorySlots;
     }

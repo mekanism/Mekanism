@@ -39,7 +39,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.testframework.DynamicTest;
@@ -316,7 +316,7 @@ public class MissingObjectSerializationTest {
                   frequency.getEnergyContainer().setEnergy(100, null);
                   frequency.getHeatCapacitor().setHeat(1_000, null);
                   frequency.getChemicalTanks().getFirst().setContents(help.failureChemicalType(), 1, null);
-                  frequency.getFluidTanks().getFirst().setContents(help.failureFluidType(), FluidType.BUCKET_VOLUME, null);
+                  frequency.getFluidTanks().getFirst().setContents(help.failureFluidType(), FluidInstance.BUCKET_VOLUME, null);
                   frequency.getInventorySlots().getFirst().setContents(help.failureItemType(), 1, null);
                   return frequency;
               }, frequency -> frequency.getName().equals("test") && frequency.getSecurity() == SecurityMode.PUBLIC &&

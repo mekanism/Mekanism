@@ -41,7 +41,7 @@ public class RenderDynamicTank extends MultiblockTileEntityRenderer<TankMultiblo
         switch (multiblock.mergedTank.getCurrentType()) {
             case FLUID -> {
                 FluidResource fluid = multiblock.getFluidTank().resource();
-                state.calculateLightCoords(tank.getLevel(), multiblock, fluid.getFluidType().getLightLevel());
+                state.calculateLightCoords(tank.getLevel(), multiblock, fluid.getFluid().getLightEmission());
                 state.tankTexture = MekanismRenderer.getSinglePicker(MekanismRenderer.getFluidTexture(fluid, MekanismRenderer.FluidTextureType.STILL));
                 state.tankColor = MekanismRenderer.getColorARGB(fluid, scale);
                 state.tankMaxY = ModelRenderer.getMaxY(state.height, scale, MekanismUtils.lighterThanAirGas(fluid));

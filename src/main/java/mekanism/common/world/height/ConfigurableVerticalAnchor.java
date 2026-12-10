@@ -6,7 +6,7 @@ import mekanism.common.config.MekanismConfigTranslations;
 import mekanism.common.config.value.CachedEnumValue;
 import mekanism.common.config.value.CachedIntValue;
 import mekanism.common.resource.ore.OreAnchor;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 import org.jspecify.annotations.Nullable;
@@ -38,7 +38,7 @@ public record ConfigurableVerticalAnchor(CachedEnumValue<AnchorType> anchorType,
         return new ConfigurableVerticalAnchor(type, CachedIntValue.wrap(config, value));
     }
 
-    public int resolveY(WorldGenerationContext context) {
+    public int resolveY(VerticalAnchor.Context context) {
         return anchorType.get().resolveY(context, value.getAsInt());
     }
 

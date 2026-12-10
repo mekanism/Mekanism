@@ -72,13 +72,14 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
 
@@ -97,7 +98,7 @@ public class TileEntityElectrolyticSeparator extends TileEntityExponentialMachin
     );
     /// The maximum amount of gas this block can store.
     public static final long MAX_GAS = 2_400;
-    public static final long MAX_FLUID = 24L * FluidType.BUCKET_VOLUME;
+    public static final long MAX_FLUID = 24L * FluidInstance.BUCKET_VOLUME;
     private static final int BASE_DUMP_RATE = 8;
     private static final IntObjectToIntFunction<TileEntityElectrolyticSeparator> BASE_ENERGY_CALCULATOR = (base, tile) -> base * tile.recipeEnergyMultiplier;
 
@@ -208,9 +209,9 @@ public class TileEntityElectrolyticSeparator extends TileEntityExponentialMachin
     @Override
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener, IContentsListener recipeCacheListener, IContentsListener recipeCacheUnpauseListener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSideWithItemConfig(this);
-        builder.addContainer(fluidSlot = FluidInventorySlot.fill(fluidTank, listener, 26, 35));
-        builder.addContainer(leftOutputSlot = ChemicalInventorySlot.drain(leftTank, listener, 59, 52));
-        builder.addContainer(rightOutputSlot = ChemicalInventorySlot.drain(rightTank, listener, 101, 52));
+        builder.addContainer(fluidSlot = FluidInventorySlot.fill(fluidTank, listener, 26, 35, Slot.Section.INPUT));
+        builder.addContainer(leftOutputSlot = ChemicalInventorySlot.drain(leftTank, listener, 59, 52, Slot.Section.RESULT));
+        builder.addContainer(rightOutputSlot = ChemicalInventorySlot.drain(rightTank, listener, 101, 52, Slot.Section.RESULT));
         builder.addContainer(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 143, 35));
         fluidSlot.setSlotType(ContainerSlotType.INPUT);
         leftOutputSlot.setSlotType(ContainerSlotType.OUTPUT);

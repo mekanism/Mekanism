@@ -1,5 +1,7 @@
 package mekanism.common.item.block;
 
+import com.mojang.serialization.MapCodec;
+import mekanism.api.MekanismDispenseBehaviorIds;
 import mekanism.api.security.IItemSecurityUtils;
 import mekanism.api.text.EnumColor;
 import mekanism.common.MekanismLang;
@@ -11,6 +13,7 @@ import mekanism.common.item.interfaces.IModeItem.IAttachmentBasedModeItem;
 import mekanism.common.lib.security.ItemSecurityUtils;
 import mekanism.common.lib.transaction.TransactionHelper;
 import mekanism.common.registries.MekanismDataComponents;
+import mekanism.common.registries.MekanismDispenseBehaviors;
 import mekanism.common.tier.FluidTankTier;
 import mekanism.common.tile.interfaces.IFluidContainerManager.ContainerEditMode;
 import mekanism.common.util.ItemAccessUtils;
@@ -22,7 +25,7 @@ import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -48,8 +51,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.SoundActions;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -68,6 +71,7 @@ public class ItemBlockFluidTank extends MekanismBlockItem implements IAttachment
               .component(MekanismDataComponents.FLUID_TANK_TIER, Attribute.getTierNN(block, FluidTankTier.class))
               .component(MekanismDataComponents.BUCKET_MODE, false)
               .component(MekanismDataComponents.EDIT_MODE, ContainerEditMode.BOTH)
+              .dispensed(MekanismDispenseBehaviorIds.FLUID_TANK)
         );
     }
 
@@ -93,7 +97,7 @@ public class ItemBlockFluidTank extends MekanismBlockItem implements IAttachment
                     //If there isn't a fluid handler then there is something wrong with the stack, treat it as a normal stack and skip
                     if (fluidHandler != null) {
                         //Try to insert the fluid
-                        if (fluidHandler.insert(FluidResource.of(NeoForgeMod.MILK), FluidType.BUCKET_VOLUME, transaction) == 0) {
+                        if (fluidHandler.insert(FluidResource.of(NeoForgeMod.MILK), FluidInstance.BUCKET_VOLUME, transaction) == 0) {
                             //Fail if we can't insert any, we allow partial bucket amounts for milking though
                             return InteractionResult.FAIL;
                         }
@@ -210,7 +214,7 @@ public class ItemBlockFluidTank extends MekanismBlockItem implements IAttachment
         return MekanismLang.BUCKET_MODE.translateColored(EnumColor.GRAY, OnOff.of(getMode(instance), true));
     }
 
-    public static class FluidTankItemDispenseBehavior extends DefaultDispenseItemBehavior {
+    public static class FluidTankItemDispenseBehavior implements DispenseBehavior {
 
         public static final FluidTankItemDispenseBehavior INSTANCE = new FluidTankItemDispenseBehavior();
 
@@ -218,7 +222,7 @@ public class ItemBlockFluidTank extends MekanismBlockItem implements IAttachment
         }
 
         @Override
-        public ItemStack execute(BlockSource source, ItemStack stack) {
+        public DispenseBehavior.DispenseResult execute(BlockSource source, ItemStack stack) {
             //If the fluid tank is in bucket mode allow for it to act as a bucket
             if (stack.getItem() instanceof ItemBlockFluidTank tank && tank.getMode(stack)) {
                 //Note: We don't use DispenseFluidContainer as we have more specific logic for determining if we want it to act as a bucket that is emptying its contents
@@ -229,7 +233,7 @@ public class ItemBlockFluidTank extends MekanismBlockItem implements IAttachment
                 ResourceHandler<FluidResource> resourceHandler = getOneByOneFluidHandler(ItemAccess.forHandlerIndex(containingHandler, 0));
                 if (resourceHandler == null) {
                     //If something went wrong, and we don't have a fluid handler fail, treat it as a normal stack and just eject it
-                    return super.execute(source, stack);
+                    return DispenseBehavior.DispenseResult.failure();
                 }
                 Level level = source.level();
                 BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
@@ -252,13 +256,18 @@ public class ItemBlockFluidTank extends MekanismBlockItem implements IAttachment
                         ItemStack stack1 = ItemUtil.getStack(containingHandler, 1);
                         // Grow by 1 to match the shrink in consumeWithRemainder
                         stack0.grow(1);
-                        return consumeWithRemainder(source, stack0, stack1);
+                        return DispenseBehavior.consumeWithRemainder(source, stack0, stack1);
                     }
                 }
                 //If we can't insert or extract it, then eject the stack similar to how vanilla does for buckets
             }
             //Otherwise, eject it as a normal item
-            return super.execute(source, stack);
+            return DispenseBehavior.DispenseResult.failure();
+        }
+
+        @Override
+        public MapCodec<? extends DispenseBehavior> codec() {
+            return MekanismDispenseBehaviors.FLUID_TANK.value();
         }
     }
 
@@ -342,7 +351,7 @@ public class ItemBlockFluidTank extends MekanismBlockItem implements IAttachment
                 if (!level.isClientSide()) {
                     player.awardStat(filledCauldron ? Stats.FILL_CAULDRON : Stats.USE_CAULDRON);
                     player.awardStat(Stats.ITEM_USED.get(usedItem));
-                    SoundEvent sound = fluid.getFluidType().getSound(player, level, pos, filledCauldron ? SoundActions.BUCKET_EMPTY : SoundActions.BUCKET_FILL);
+                    SoundEvent sound = filledCauldron ? fluid.getFluid().getSound(SoundActions.BUCKET_EMPTY) : fluid.getFluid().getPickupSound().orElse(null);
                     if (sound != null) {
                         level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
                     }

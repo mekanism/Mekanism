@@ -2,8 +2,8 @@ package mekanism.common.tests;
 
 import mekanism.common.item.gear.ItemFlamethrower.FlamethrowerMode;
 import mekanism.common.tests.helpers.FlamethrowerTestHelper;
+import net.minecraft.references.BlockItemIds;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Items;
 import net.neoforged.testframework.annotation.ForEachTest;
 import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
@@ -18,7 +18,7 @@ public class FlamethrowerTest {
     public static void smeltDroppedItems(final FlamethrowerTestHelper helper) {
         helper.succeedIf(() -> {
             ItemEntity item = helper.fireAtItem(FlamethrowerMode.HEAT, true, null);
-            helper.assertTrue(item.getItem().is(Items.STONE) && item.getItem().count() == 3, "The dropped stack should be smelted");
+            helper.assertTrue(item.getItem().is(BlockItemIds.STONE.item()) && item.getItem().count() == 3, "The dropped stack should be smelted");
             helper.assertTrue(item.tickCount == 0, "Smelting should reset the item's grace period");
         });
     }
@@ -29,7 +29,7 @@ public class FlamethrowerTest {
     public static void preserveFreshItems(final FlamethrowerTestHelper helper) {
         helper.succeedIf(() -> {
             ItemEntity item = helper.fireAtItem(FlamethrowerMode.HEAT, false, null);
-            helper.assertTrue(!item.isRemoved() && item.getItem().is(Items.COBBLESTONE), "Freshly dropped items should not be smelted or destroyed");
+            helper.assertTrue(!item.isRemoved() && item.getItem().is(BlockItemIds.COBBLESTONE.item()), "Freshly dropped items should not be smelted or destroyed");
         });
     }
 

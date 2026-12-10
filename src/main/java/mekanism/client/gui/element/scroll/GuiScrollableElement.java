@@ -4,8 +4,8 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -123,9 +123,9 @@ public abstract class GuiScrollableElement extends GuiElement {
     }
 
     protected void drawScrollBar(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BORDER_TEXTURE, barX - 1, barY - 1, 6, maxBarHeight + 2);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, BORDER_TEXTURE, barX - 1, barY - 1, 6, maxBarHeight + 2);
         //Scroll bar
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_TEXTURE, barX, barY + getScroll(), barWidth, barHeight);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, BAR_TEXTURE, barX, barY + getScroll(), barWidth, barHeight);
     }
 
     @Override

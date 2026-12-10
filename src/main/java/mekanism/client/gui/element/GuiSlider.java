@@ -5,10 +5,10 @@ import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -34,11 +34,11 @@ public class GuiSlider extends GuiElement {
     }
 
     @Override
-    public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.renderBackgroundOverlay(guiGraphics, mouseX, mouseY);
+    public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics) {
+        super.renderBackgroundOverlay(guiGraphics);
         GuiUtils.fill(guiGraphics, relativeX + 2, relativeY + 3, width - 4, 6, 0xFF555555);
         int posX = (int) (value * (width - 6));
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLIDER, relativeX + posX, relativeY, 7, height);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, SLIDER, relativeX + posX, relativeY, 7, height);
     }
 
     @Override

@@ -22,7 +22,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.fluids.FluidInstance;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 
@@ -186,7 +185,7 @@ public abstract class MekanismRecipeBuilder<BOOK_CATEGORY, BOOK_INFO extends Rec
     /// @since 10.8.0
     @Contract("_ -> this")
     public BUILDER minisculeExperience(float experience) {
-        return experience(experience / FluidType.BUCKET_VOLUME);
+        return experience(experience / FluidInstance.BUCKET_VOLUME);
     }
 
     /// Sets the amount of experience to that each process of the recipe contributes to the total experience.

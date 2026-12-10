@@ -8,7 +8,7 @@
   "experience": 3.0,
   "fluid_input": {
     "amount": 1000,
-    "ingredient": "#minecraft:water"
+    "ingredient": "minecraft:water"
   },
   "item_input": {
     "count": 1,

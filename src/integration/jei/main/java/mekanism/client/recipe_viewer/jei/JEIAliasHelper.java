@@ -27,8 +27,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 
 public class JEIAliasHelper implements RVAliasHelper<ItemStack, FluidStack, ChemicalStack> {
 
@@ -64,7 +64,7 @@ public class JEIAliasHelper implements RVAliasHelper<ItemStack, FluidStack, Chem
 
     @Override
     public FluidStack fluidIngredient(Holder<Fluid> fluid) {
-        return new FluidStack(fluid, FluidType.BUCKET_VOLUME);
+        return new FluidStack(fluid, FluidInstance.BUCKET_VOLUME);
     }
 
     @Override
@@ -74,12 +74,12 @@ public class JEIAliasHelper implements RVAliasHelper<ItemStack, FluidStack, Chem
 
     @Override
     public List<FluidStack> fluidTagContents(TagKey<Fluid> tag) {
-        return tagContents(BuiltInRegistries.FLUID, tag, holder -> new FluidStack(holder, FluidType.BUCKET_VOLUME));
+        return tagContents(BuiltInRegistries.FLUID, tag, holder -> new FluidStack(holder, FluidInstance.BUCKET_VOLUME));
     }
 
     @Override
     public ChemicalStack chemicalIngredient(Holder<Chemical> chemical) {
-        return new ChemicalStack(chemical, FluidType.BUCKET_VOLUME);
+        return new ChemicalStack(chemical, FluidInstance.BUCKET_VOLUME);
     }
 
     @Override
@@ -87,7 +87,7 @@ public class JEIAliasHelper implements RVAliasHelper<ItemStack, FluidStack, Chem
         return registries().get(tag)
               .stream()
               .flatMap(HolderSet::stream)
-              .map(holder -> new ChemicalStack(holder, FluidType.BUCKET_VOLUME))
+              .map(holder -> new ChemicalStack(holder, FluidInstance.BUCKET_VOLUME))
               .toList();
     }
 

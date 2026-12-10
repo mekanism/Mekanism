@@ -9,10 +9,8 @@ import mekanism.api.functions.ConstantPredicates;
 import mekanism.api.resource.IResourceContainer;
 import mekanism.api.resource.ResourceContainerWrapper;
 import mekanism.common.component.containers.item.ComponentBackedBinInventorySlot;
-import mekanism.common.inventory.container.slot.InventoryContainerSlot;
 import mekanism.common.item.block.ItemBlockBin;
 import mekanism.common.tier.BinTier;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.TransferPreconditions;
@@ -36,7 +34,7 @@ public class BinInventorySlot extends BasicInventorySlot {
     private final boolean isCreative;
 
     private BinInventorySlot(@Nullable IContentsListener listener, BinTier tier) {
-        super(tier.getCapacity(), ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrueBi(), validator, null, null, listener, 0, 0);
+        super(tier.getCapacity(), ConstantPredicates.alwaysTrueBi(), ConstantPredicates.alwaysTrueBi(), validator, null, null, listener, 0, 0, null);
         isCreative = tier.isCreative();
         obeyStackLimit = false;
     }
@@ -92,12 +90,6 @@ public class BinInventorySlot extends BasicInventorySlot {
             }
         }
         return super.extract(resource, amount, transaction, automationType);
-    }
-
-    @Nullable
-    @Override
-    public InventoryContainerSlot createContainerSlot(Player player) {
-        return null;
     }
 
     /// Modifies the lock state of the slot.

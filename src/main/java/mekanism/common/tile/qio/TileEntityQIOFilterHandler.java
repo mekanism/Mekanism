@@ -27,7 +27,7 @@ public class TileEntityQIOFilterHandler extends TileEntityQIOComponent implement
     private static final int BASE_TRANSIT_COUNT = Item.DEFAULT_MAX_STACK_SIZE;
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private final SortableFilterManager<QIOFilter<?>> filterManager = new SortableFilterManager<QIOFilter<?>>((Class) QIOFilter.class, this::markForSave, this::getLevel);
+    private final SortableFilterManager<QIOFilter<?>> filterManager = new SortableFilterManager<QIOFilter<?>>((Class) QIOFilter.class, this::markForSave);
     private int maxTransitCount = BASE_TRANSIT_COUNT;
     private int maxTransitTypes = 1;
 

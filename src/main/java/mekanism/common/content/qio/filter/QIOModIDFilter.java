@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
-import java.util.Objects;
 import java.util.function.Function;
 import mekanism.api.SerializationConstants;
 import mekanism.common.content.filter.FilterType;
@@ -47,7 +46,7 @@ public class QIOModIDFilter extends QIOFilter<QIOModIDFilter> implements IModIDF
 
     @Override
     public boolean test(ItemResource toCheck) {
-        return Finder.modID(modID, Objects.requireNonNull(this.registryAccess.get(), "Registry access not set up"), toCheck);
+        return Finder.modID(modID, toCheck);
     }
 
     @Override

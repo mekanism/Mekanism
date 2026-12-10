@@ -15,9 +15,9 @@ import mekanism.common.inventory.container.SelectedWindowData.WindowPosition;
 import mekanism.common.inventory.container.SelectedWindowData.WindowType;
 import mekanism.common.lib.Color;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
@@ -138,13 +138,13 @@ public class GuiWindow extends GuiElement implements IGUIWindow {
     }
 
     @Override
-    public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics) {
         if (isFocusOverlay()) {
             MekanismRenderer.renderColorOverlay(guiGraphics, -getGuiLeft(), -getGuiTop(), OVERLAY_COLOR.argb());
         } else {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, GuiMekanism.SHADOW, relativeX - 3, relativeY - 3, width + 6, height + 6, ARGB.color(0.75F, CommonColors.WHITE));
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiMekanism.SHADOW, relativeX - 3, relativeY - 3, width + 6, height + 6, ARGB.color(0.75F, CommonColors.WHITE));
         }
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, GuiMekanism.BASE_BACKGROUND_SLICE, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiMekanism.BASE_BACKGROUND_SLICE, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
     }
 
     @Override
@@ -177,7 +177,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow {
     }
 
     public void renderBlur(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, GuiMekanism.BLUR, relativeX, relativeY, width, height, ARGB.color(0.3F, CommonColors.WHITE));
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiMekanism.BLUR, relativeX, relativeY, width, height, ARGB.color(0.3F, CommonColors.WHITE));
     }
 
     public final boolean togglePinned(GuiElement toggler, MouseButtonEvent event, boolean isDoubleClick) {

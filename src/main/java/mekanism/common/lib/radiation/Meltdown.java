@@ -13,7 +13,6 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.server.level.ServerLevel;
@@ -112,13 +111,11 @@ public class Meltdown {
     private static void syncExplosionToClient(ServerLevel level, ServerExplosion explosion, int blockCount) {
         //Note: We can just sync the explosion the same way vanilla does (ServerLevel#explode) after setting it off
         // as the client doesn't need to know about the multiblock's uuid that caused the meltdown
-        ParticleOptions explosionParticle = ParticleTypes.EXPLOSION_EMITTER;//"Large"
-
+        ClientboundExplodePacket packet = new ClientboundExplodePacket(explosion.center(), explosion.radius(), blockCount, Optional.of(ParticleTypes.EXPLOSION_EMITTER),
+              Optional.of(SoundEvents.GENERIC_EXPLODE), Level.DEFAULT_EXPLOSION_BLOCK_PARTICLES);
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(explosion.center()) < 4096.0) {
-                Optional<Vec3> playerKnockback = Optional.ofNullable(explosion.getHitPlayers().get(player));
-                player.connection.send(new ClientboundExplodePacket(explosion.center(), explosion.radius(), blockCount, playerKnockback, explosionParticle,
-                      SoundEvents.GENERIC_EXPLODE, Level.DEFAULT_EXPLOSION_BLOCK_PARTICLES, true));
+                player.connection.send(packet);
             }
         }
     }

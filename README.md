@@ -1,6 +1,6 @@
 ![Mekanism Logo](src/main/resources/assets/mekanism/banner.png)
 
-# Mekanism for Minecraft 26.3 #
+# Mekanism for Minecraft 26.4 #
 
 Mekanism is an independent Minecraft add-on featuring high-tech machinery that can be used to create powerful tools, 
 armor, and weapons. You can find more detail on the features on the [**Official Wiki**](https://wiki.aidancbrady.com/wiki/Mekanism).
@@ -17,7 +17,7 @@ ingots for each ore mined, fly with hydrogen-powered jetpacks, and have cute rob
 
 # Alpha Status #
 
-Mekanism for 26.3 is currently in an alpha state. There may be crashes or game-breaking bugs, as well as,
+Mekanism for 26.4 is currently in an alpha state. There may be crashes or game-breaking bugs, as well as,
 the potential for us making breaking changes where APIs may change slightly or how data is saved to the world changes.
 For this reason we do not recommend including Mekanism in any "large" packs that players may expect things to work
 properly/upgrade safely from one version to the next.

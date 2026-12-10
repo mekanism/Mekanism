@@ -35,6 +35,7 @@ import mekanism.common.resource.ResourceType;
 import mekanism.common.tags.MekanismTags;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.triggers.TameAnimalTrigger;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
@@ -42,11 +43,12 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.references.BlockItemIds;
 import net.minecraft.references.ItemIds;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.FluidIds;
 import net.neoforged.neoforge.common.Tags;
 
 public class MekanismRecipeProvider extends BaseRecipeProvider {
@@ -1551,7 +1553,7 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
               .pattern(BASIC_MODULE)
               .define(Pattern.ALLOY, this.items, MekanismTags.Items.ALLOYS_ELITE)
               .define(Pattern.PREVIOUS, MekanismItems.MODULE_BASE)
-              .define(Pattern.CONSTANT, Ingredient.of(MekanismItems.JETPACK, MekanismItems.ARMORED_JETPACK))
+              .define(Pattern.CONSTANT, Ingredient.of((Holder<Item>) MekanismItems.JETPACK, MekanismItems.ARMORED_JETPACK))
               .define(Pattern.HDPE_CHAR, this.items, MekanismTags.Items.PELLETS_POLONIUM)
               .category(RecipeCategory.TRANSPORTATION)
               .unlockedBy(hasCriterion(MekanismItems.MODULE_BASE))
@@ -1816,7 +1818,7 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
               ).define(Pattern.ALLOY, this.items, MekanismTags.Items.ALLOYS_ELITE)
               .define(Pattern.PREVIOUS, MekanismItems.MODULE_BASE)
               .define(Pattern.BLOCK, this.items, ItemTags.SOUL_FIRE_BASE_BLOCKS)
-              .define(Pattern.CONSTANT, Ingredient.of(MekanismItems.FREE_RUNNERS, MekanismItems.ARMORED_FREE_RUNNERS))
+              .define(Pattern.CONSTANT, Ingredient.of((Holder<Item>) MekanismItems.FREE_RUNNERS, MekanismItems.ARMORED_FREE_RUNNERS))
               .define(Pattern.HDPE_CHAR, this.items, MekanismTags.Items.PELLETS_POLONIUM)
               .category(RecipeCategory.TRANSPORTATION)
               .unlockedBy(hasCriterion(MekanismItems.MODULE_BASE))
@@ -1843,7 +1845,7 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
                     TripleLine.of(Pattern.HDPE_CHAR, Pattern.HDPE_CHAR, Pattern.HDPE_CHAR))
               ).define(Pattern.ALLOY, this.items, MekanismTags.Items.ALLOYS_ELITE)
               .define(Pattern.PREVIOUS, MekanismItems.MODULE_BASE)
-              .define(Pattern.CONSTANT, Ingredient.of(MekanismItems.FREE_RUNNERS, MekanismItems.ARMORED_FREE_RUNNERS))
+              .define(Pattern.CONSTANT, Ingredient.of((Holder<Item>) MekanismItems.FREE_RUNNERS, MekanismItems.ARMORED_FREE_RUNNERS))
               .define(Pattern.ENERGY, MekanismItems.ENERGY_TABLET)
               .define(Pattern.HDPE_CHAR, this.items, MekanismTags.Items.PELLETS_POLONIUM)
               .category(RecipeCategory.TRANSPORTATION)
@@ -1937,7 +1939,7 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
         //plutonium pellet
         PressurizedReactionRecipeBuilder.reaction(
                     IngredientCreatorAccess.item().from(this.items, MekanismTags.Items.DUSTS_FLUORITE),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 1_000),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 1_000),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.PLUTONIUM, 1_000),
                     100,
                     MekanismItems.PLUTONIUM_PELLET.asTemplate(),
@@ -1948,7 +1950,7 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
         //polonium pellet
         PressurizedReactionRecipeBuilder.reaction(
                     IngredientCreatorAccess.item().from(this.items, MekanismTags.Items.DUSTS_FLUORITE),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 1_000),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 1_000),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.POLONIUM, 1_000),
                     100,
                     MekanismItems.POLONIUM_PELLET.asTemplate(),

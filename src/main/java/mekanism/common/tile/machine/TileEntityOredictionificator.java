@@ -33,6 +33,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -45,7 +46,7 @@ import org.jetbrains.annotations.UnknownNullability;
 public class TileEntityOredictionificator extends TileEntityConfigurableMachine implements ITileFilterHolder<OredictionificatorItemFilter> {
 
     @SuppressWarnings("Convert2Diamond")//IntelliJ gets confused without it about the nullability
-    private final FilterManager<OredictionificatorItemFilter> filterManager = new FilterManager<OredictionificatorItemFilter>(OredictionificatorItemFilter.class, this::markForSave, this::getLevel);
+    private final FilterManager<OredictionificatorItemFilter> filterManager = new FilterManager<OredictionificatorItemFilter>(OredictionificatorItemFilter.class, this::markForSave);
     public boolean didProcess;
 
     @UnknownNullability//Initialized via getInitialInventory
@@ -66,8 +67,9 @@ public class TileEntityOredictionificator extends TileEntityConfigurableMachine 
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSideWithItemConfig(this);
         //Only allow inserting items with tags that match filters, but mark all items that have any filterable tags as valid
-        builder.addContainer(inputSlot = InputInventorySlot.at((itemType, _) -> hasResult(filterManager.getEnabledFilters(), itemType), this::hasFilterableTags, listener, 56, 115));
-        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 164, 115));
+        builder.addContainer(inputSlot = InputInventorySlot.at((itemType, _) -> hasResult(filterManager.getEnabledFilters(), itemType),
+              this::hasFilterableTags, listener, 56, 115, Slot.Section.INPUT));
+        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 164, 115, Slot.Section.RESULT));
         return builder.build();
     }
 

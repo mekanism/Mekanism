@@ -9,6 +9,7 @@ import mekanism.common.inventory.container.SelectedWindowData;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -58,19 +59,19 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(graphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor graphics) {
+        super.renderForeground(graphics);
         drawTitleText(graphics, MekanismLang.RECIPE_BOOK.translate(), 5);
 
         Matrix3x2fStack matrix = graphics.pose();
         matrix.pushMatrix();
         //Translate to the top left before attempting to render the text field as vanilla renders widgets from the top left
         matrix.translate(-getGuiLeft(), -getGuiTop());
-        this.recipeBook.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        this.recipeBook.extractRenderState(graphics);
         matrix.popMatrix();
 
         //Note: This normally happens during extractSlots so we don't need to shift it to the top left
-        this.recipeBook.extractGhostRecipe(graphics, isPrecisionSawmill);
+        this.recipeBook.extractGhostRecipe(graphics, graphics.mouseX(), graphics.mouseY(), isPrecisionSawmill);
     }
 
     @Override
@@ -82,14 +83,8 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
     }
 
     @Override
-    public void renderToolTip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.renderToolTip(graphics, mouseX, mouseY);
-        this.recipeBook.extractTooltip(graphics, mouseX, mouseY, null);
-    }
-
-    @Override
-    public NarratableEntry.NarrationPriority narrationPriority() {
-        return this.visible ? this.recipeBook.narrationPriority() : NarratableEntry.NarrationPriority.NONE;
+    public NarratableEntry.NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+        return isVisible() ? this.recipeBook.narrationPriority(narrationTrigger) : NarratableEntry.NarrationPriority.NONE;
     }
 
     @Override

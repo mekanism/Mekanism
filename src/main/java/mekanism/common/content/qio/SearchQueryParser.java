@@ -209,7 +209,7 @@ public class SearchQueryParser {
         MOD_ID('@') {
             @Override
             public boolean matches(Player player, String key, ItemStack stack) {
-                return MekanismUtils.getModId(player.level().registryAccess(), stack).toLowerCase(Locale.ROOT).contains(key);
+                return stack.getCreatorModId().toLowerCase(Locale.ROOT).contains(key);
             }
         },
         TOOLTIP('$') {

@@ -2,18 +2,16 @@ package mekanism.client.gui.element.slot;
 
 import java.util.Optional;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.VirtualSlotContainerScreen;
 import mekanism.common.inventory.container.IGUIWindow;
 import mekanism.common.inventory.container.slot.IVirtualSlot;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.container.slot.VirtualInventoryContainerSlot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
+//TODO - 26.4: Figure out and get virtual slots working again
 public class GuiVirtualSlot extends GuiSlot {
 
     @Nullable
@@ -52,7 +50,7 @@ public class GuiVirtualSlot extends GuiSlot {
             int yPos = relativeY + 1;
             if (virtualSlot.isHovering()) {
                 //Copy of AbstractContainerScreen#extractSlotHighlightBack
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, AbstractContainerScreen.SLOT_HIGHLIGHT_BACK_SPRITE, xPos - 4, yPos - 4, 24, 24);
+                //guiGraphics.blitSprite(GuiPipeline.TEXTURED, SlotWidget.SLOT_HIGHLIGHT_BACK_SPRITE, xPos - 4, yPos - 4, 24, 24);
             }
             ItemStack stack = virtualSlot.getStackToRender();
             if (!stack.isEmpty()) {
@@ -64,7 +62,7 @@ public class GuiVirtualSlot extends GuiSlot {
             }
             if (virtualSlot.isHovering()) {
                 //Copy of AbstractContainerScreen#extractSlotHighlightFront
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, AbstractContainerScreen.SLOT_HIGHLIGHT_FRONT_SPRITE, xPos - 4, yPos - 4, 24, 24);
+                //guiGraphics.blitSprite(GuiPipeline.TEXTURED, SlotWidget.SLOT_HIGHLIGHT_FRONT_SPRITE, xPos - 4, yPos - 4, 24, 24);
             }
         }
     }
@@ -73,10 +71,11 @@ public class GuiVirtualSlot extends GuiSlot {
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (event.x() >= getX() && event.y() >= getY() && event.x() < getRight() && event.y() < getBottom()) {
             IGuiWrapper gui = gui();
-            if (gui instanceof VirtualSlotContainerScreen<?> screen && virtualSlot != null) {
+            //TODO - 26.4: Re-evaluate this
+            /*if (gui instanceof VirtualSlotContainerScreen<?> screen && virtualSlot != null) {
                 //Redirect to a copy of vanilla logic
                 return screen.slotClicked(virtualSlot.getSlot(), event, isDoubleClick);
-            }
+            }*/
         }
         return super.mouseClicked(event, isDoubleClick);
     }

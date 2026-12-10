@@ -4,7 +4,7 @@ import mekanism.common.Mekanism;
 import mekanism.common.registration.impl.BlockRegistryObject;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.IItemDecorator;
@@ -25,8 +25,7 @@ public class TransmitterTypeDecorator implements IItemDecorator {
     }
 
     @Override
-    public boolean render(GuiGraphicsExtractor guiGraphics, Font font, ItemStack stack, int xOffset, int yOffset) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, xOffset, yOffset, 16, 16);
-        return true;
+    public void extractMainDecorations(GuiGraphicsExtractor graphics, Font font, ItemStack stack, int xOffset, int yOffset) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, texture, xOffset, yOffset, 16, 16);
     }
 }

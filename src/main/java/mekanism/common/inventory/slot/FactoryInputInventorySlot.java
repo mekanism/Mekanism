@@ -4,6 +4,7 @@ import java.util.Objects;
 import mekanism.api.IContentsListener;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.common.tile.factory.TileEntityFactory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import org.jspecify.annotations.Nullable;
 
@@ -24,6 +25,6 @@ public class FactoryInputInventorySlot extends InputInventorySlot {
     private FactoryInputInventorySlot(TileEntityFactory<?> factory, int process, IInventorySlot outputSlot, @Nullable IInventorySlot secondaryOutputSlot,
           @Nullable IContentsListener listener, int x, int y) {
         super(Item.ABSOLUTE_MAX_STACK_SIZE, (itemType, _) -> factory.isItemValidForSlot(itemType) && factory.inputProducesOutput(process, itemType, outputSlot, secondaryOutputSlot, false),
-              factory::isValidInputItem, null, null, listener, x, y);
+              factory::isValidInputItem, null, null, listener, x, y, Slot.Section.INPUT);
     }
 }

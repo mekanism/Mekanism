@@ -94,7 +94,7 @@ public class GuiDigitalMinerConfig extends GuiFilterHolder<MinerFilter<?>, TileE
                   return false;
               }).setGhostHandler((IGhostBlockItemConsumer) ingredient -> {
                   updateInverseReplaceTarget(((ItemStack) ingredient).getItem());
-                  minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                  minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
               });
         addRenderableWidget(new TooltipToggleButton(this, 35, 137, 14, Mekanism.rl("button/exclamation"), tile::getInverseRequiresReplacement,
               (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_REQUIRES_REPLACEMENT_BUTTON, ((GuiDigitalMinerConfig) element.gui()).tile)),
@@ -127,8 +127,8 @@ public class GuiDigitalMinerConfig extends GuiFilterHolder<MinerFilter<?>, TileE
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawForegroundText(guiGraphics, mouseX, mouseY, partialTicks);
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
+        super.drawForegroundText(guiGraphics);
         renderTitleTextWithOffset(guiGraphics, 14);//Adjust spacing for back button
         drawScreenText(guiGraphics, MekanismLang.FILTER_COUNT.translate(getFilterManager().count()), 0, 5);
         drawScreenText(guiGraphics, MekanismLang.MINER_RADIUS.translate(tile.getRadius()), 0, 18);

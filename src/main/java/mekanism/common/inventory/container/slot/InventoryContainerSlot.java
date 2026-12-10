@@ -27,7 +27,7 @@ public class InventoryContainerSlot extends StackCopySlot implements ITransactio
 
     public InventoryContainerSlot(BasicInventorySlot slot, int x, int y, ContainerSlotType slotType, @Nullable SlotOverlay slotOverlay,
           @Nullable Consumer<ISupportsWarning<?>> warningAdder) {
-        super(0, x, y);
+        super(0, x, y, slot.getSection());
         this.slot = slot;
         this.slotType = slotType;
         this.slotOverlay = slotOverlay;

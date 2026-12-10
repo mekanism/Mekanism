@@ -60,9 +60,9 @@ ext {
     excludeDisabled = true
     //Integrations that we sometimes have to disable compilation of when porting to newer mc versions
     integrations = [
-            'ae2'             : new IntegrationSettings(shouldCompile: true, scope: IntegrationScope.DATA_ONLY),
-            'athena'          : new IntegrationSettings(shouldCompile: true, scope: IntegrationScope.ALL, perModule: PerModule.DATA_ONLY),
-            'biomes_o_plenty' : new IntegrationSettings(shouldCompile: true, scope: IntegrationScope.DATA_ONLY),
+            'ae2'             : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.DATA_ONLY),
+            'athena'          : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.ALL, perModule: PerModule.DATA_ONLY),
+            'biomes_o_plenty' : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.DATA_ONLY),
             'biomes_weve_gone': new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.DATA_ONLY),
             'computer_craft'  : new IntegrationSettings(shouldCompile: true),
             'crafttweaker'    : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.ALL),
@@ -70,14 +70,14 @@ ext {
             'emi'             : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.ALL, perModule: PerModule.MODULE_ONLY),
             'farmers_delight' : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.DATA_ONLY),
             'framedblocks'    : new IntegrationSettings(shouldCompile: false),
-            'gender'          : new IntegrationSettings(shouldCompile: true, scope: IntegrationScope.DATA_ONLY, perModule: PerModule.DATA_ONLY),
-            'jade'            : new IntegrationSettings(shouldCompile: true),
+            'gender'          : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.DATA_ONLY, perModule: PerModule.DATA_ONLY),
+            'jade'            : new IntegrationSettings(shouldCompile: false),
             'jei'             : new IntegrationSettings(shouldCompile: true, perModule: PerModule.MODULE_ONLY),
             'nerb'            : new IntegrationSettings(shouldCompile: true),
             'open_computers'  : new IntegrationSettings(shouldCompile: false),
             'projecte'        : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.ALL),
             'recipe_stages'   : new IntegrationSettings(shouldCompile: false),
-            'the_one_probe'   : new IntegrationSettings(shouldCompile: true),
+            'the_one_probe'   : new IntegrationSettings(shouldCompile: false),
             'wthit'           : new IntegrationSettings(shouldCompile: true)
     ]
 }
@@ -438,7 +438,7 @@ void setupTasks(SourceSet sourceSet) {
     tasks.named(sourceSet.processResourcesTaskName, ProcessResources, {
         duplicatesStrategy = DuplicatesStrategy.FAIL
         var versionProperties = ['file'       : ['jarVersion': mod_version], 'mc_version': minecraft_version_range, 'neo_version': neo_version_range,
-                                 'jei_version': jei_version_range, 'athena_version': athena_version_range, 'nerb_version': nerb_version_range]
+                                 'jei_version': jei_version_range]
         //Mark the properties as inputs so that when they change things update
         inputs.properties(versionProperties)
         filesMatching('META-INF/neoforge.mods.toml') { expand(versionProperties) }
@@ -467,17 +467,14 @@ void setupTasks(SourceSet sourceSet) {
 }
 
 def mergeServiceDescriptors = tasks.register('mergeDataServiceDescriptors', MergeServiceDescriptors) {
+    resources = layout.files()
     for (def integration : integrations as Map<String, IntegrationSettings>) {
         if (integration.value.shouldCompile() && integration.value.scope().hasData) {
             String path = integration.key
             if (integration.value.perModule().datagen()) {
                 path += '/main'
             }
-            if (resources == null) {
-                resources = layout.projectDirectory.files("src/datagen/integration/${path}/resources_to_merge")
-            } else {
-                resources += layout.projectDirectory.files("src/datagen/integration/${path}/resources_to_merge")
-            }
+            resources += layout.projectDirectory.files("src/datagen/integration/${path}/resources_to_merge")
         }
     }
     generatedDir.set(layout.buildDirectory.dir('generated/merged-datagen-services') as Provider<? extends Directory>)
@@ -816,7 +813,7 @@ dependencies {
     integrationCuriosCompileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}:api")
     integrationRecipeStagesCompileOnly("com.blamejared.recipestages:RecipeStages:${recipe_stages_version}")
     integrationOpenComputersCompileOnly("li.cil.oc:opencomputers:${oc_rebooted_version}:api")
-    integrationComputerCraftCompileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cc_tweaked_version}")
+    integrationComputerCraftCompileOnly("cc.tweaked:cc-tweaked-${previous_minor_minecraft_version}-forge-api:${cc_tweaked_version}")
     //integrationComputerCraftLocalRuntime("cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cc_tweaked_version}")
     integrationFramedblocksCompileOnly("curse.maven:framedblocks-441647:${framedblocks_id}")
 

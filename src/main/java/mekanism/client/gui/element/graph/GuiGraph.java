@@ -36,15 +36,16 @@ public abstract class GuiGraph<COLLECTION extends Collection<?>, HANDLER extends
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
         //Draw Black and border
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+        super.drawBackground(guiGraphics);
         //Draw the graph
         int size = graphData.size();
         int x = relativeX + 1;
         int y = relativeY + 1;
         int height = this.height - 2;
-        int hoverIndex = mouseX - getX();
+        int hoverIndex = guiGraphics.mouseX() - getX();
+        int mouseY = guiGraphics.mouseY();
         for (int i = 0; i < size; i++) {
             int relativeHeight = getRelativeHeight(i, height);
             int xStart = x + i;

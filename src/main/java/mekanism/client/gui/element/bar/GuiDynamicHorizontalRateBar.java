@@ -2,12 +2,12 @@ package mekanism.client.gui.element.bar;
 
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.bar.GuiBar.IBarInfoHandler;
-import mekanism.client.render.MekanismRenderPipelines;
+import mekanism.client.render.MekanismGuiPipelines;
 import mekanism.common.Mekanism;
 import mekanism.common.lib.Color;
 import mekanism.common.lib.Color.ColorFunction;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public class GuiDynamicHorizontalRateBar extends GuiBar<IBarInfoHandler> {
@@ -30,15 +30,15 @@ public class GuiDynamicHorizontalRateBar extends GuiBar<IBarInfoHandler> {
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks, double handlerLevel) {
+    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
         int barWidth = width - 2;
         int barHeight = height - 2;
         int targetWidth = calculateSize(handlerLevel, barWidth);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, RATE_BAR, relativeX + 1, relativeY + 1, targetWidth, barHeight);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, RATE_BAR, relativeX + 1, relativeY + 1, targetWidth, barHeight);
         for (int i = 0; i < targetWidth; i++) {
             int x0 = relativeX + 1 + i;
             int y0 = relativeY + 1;
-            guiGraphics.fill(MekanismRenderPipelines.GUI_DST_COLOR, x0, y0, x0 + 1, y0 + barHeight, colorFunction.getColor(i / (float) barWidth).argb());
+            guiGraphics.fill(MekanismGuiPipelines.GUI_DST_COLOR, x0, y0, x0 + 1, y0 + barHeight, colorFunction.getColor(i / (float) barWidth).argb());
         }
     }
 }

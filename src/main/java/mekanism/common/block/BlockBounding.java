@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -208,16 +209,16 @@ public class BlockBounding extends Block implements IHasTileEntity<TileEntityBou
     }
 
     @Override
-    protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
+    protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience, @Nullable Entity breaker) {
         BlockPos mainPos = getMainBlockPos(level, pos);
         if (mainPos != null) {
             BlockState mainState = level.getBlockState(mainPos);
             if (!mainState.isAir()) {
                 //Proxy the call to the main block even though none of our blocks currently make use of this method
-                mainState.spawnAfterBreak(level, mainPos, stack, dropExperience);
+                mainState.spawnAfterBreak(level, mainPos, stack, dropExperience, breaker);
             }
         }
-        super.spawnAfterBreak(state, level, pos, stack, dropExperience);
+        super.spawnAfterBreak(state, level, pos, stack, dropExperience, breaker);
     }
 
     @Override

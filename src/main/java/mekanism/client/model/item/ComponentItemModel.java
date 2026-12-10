@@ -3,13 +3,12 @@ package mekanism.client.model.item;
 import com.mojang.datafixers.util.Either;
 import com.mojang.math.Transformation;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import mekanism.api.SerializationConstants;
 import mekanism.client.ModelUtil;
+import mekanism.client.registries.MekanismItemModelTypes;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
@@ -62,7 +61,7 @@ public class ComponentItemModel<TYPE> implements ItemModel {
         this.transformation = transformation;
         this.componentRegistry = (ResourceKey<? extends Registry<TYPE>>) componentRegistry;
         this.componentName = this.componentRegistry.identifier().getPath();
-        componentType = DeferredHolder.create(ResourceKey.create(Registries.DATA_COMPONENT_TYPE, this.componentRegistry.identifier().withSuffix("_type")));
+        componentType = DeferredHolder.create(Registries.DATA_COMPONENT_TYPE, this.componentRegistry.identifier().withSuffix("_type"));
     }
 
     @Override
@@ -94,11 +93,6 @@ public class ComponentItemModel<TYPE> implements ItemModel {
 
     public record Unbaked(CuboidItemModelWrapper.Unbaked cuboidUnbaked, ResourceKey<? extends Registry<?>> componentRegistry) implements ItemModel.Unbaked {
 
-        public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-              CuboidItemModelWrapper.Unbaked.MAP_CODEC.forGetter(Unbaked::cuboidUnbaked),
-              Identifier.CODEC.<ResourceKey<? extends Registry<?>>>xmap(ResourceKey::createRegistryKey, ResourceKey::identifier).fieldOf(SerializationConstants.MEK_DATA).forGetter(Unbaked::componentRegistry)
-        ).apply(i, Unbaked::new));
-
         @Override
         public void resolveDependencies(Resolver resolver) {
             resolver.markDependency(cuboidUnbaked.model());
@@ -114,7 +108,7 @@ public class ComponentItemModel<TYPE> implements ItemModel {
 
         @Override
         public MapCodec<Unbaked> type() {
-            return MAP_CODEC;
+            return MekanismItemModelTypes.COMPONENT_ITEM.value();
         }
     }
 }

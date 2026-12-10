@@ -48,7 +48,7 @@ public record BulkQIOData(Map<UUID, ItemSlotData> inventory, long countCapacity,
             List<IScrollableSlot> itemList = new ReferenceArrayList<>(itemMapSize);
             Map<UUID, ItemSlotData> inventory = new Object2ObjectOpenHashMap<>(itemMapSize);
             for (int i = 0; i < itemMapSize; i++) {
-                ItemSlotData slotData = new ItemSlotData(UUIDItemResource.STREAM_CODEC.decode(buffer), ByteBufCodecs.VAR_LONG.decode(buffer), buffer.registryAccess());
+                ItemSlotData slotData = new ItemSlotData(UUIDItemResource.STREAM_CODEC.decode(buffer), ByteBufCodecs.VAR_LONG.decode(buffer));
                 totalItems += slotData.count();
                 itemList.add(slotData);
                 inventory.put(slotData.itemUUID(), slotData);

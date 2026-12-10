@@ -62,8 +62,8 @@ public class GuiCraftingWindow extends GuiWindow {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
         //Increment index by one, so we show: 1, 2, and 3 instead of 0, 1, and 2
         drawTitleText(guiGraphics, MekanismLang.CRAFTING_WINDOW.translate(index + 1), 6);
     }

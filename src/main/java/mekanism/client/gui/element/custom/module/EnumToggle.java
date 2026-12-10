@@ -10,7 +10,7 @@ import mekanism.client.render.IFancyFontRenderer.TextAlignment;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -45,8 +45,8 @@ class EnumToggle<TYPE extends Enum<TYPE> & IHasTextComponent> extends MiniElemen
     @Override
     protected void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         int center = optionDistance * data.get().ordinal();
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARROW, getRelativeX() + BAR_START + center - 2, getRelativeY() + 11, 5, 6);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR, getRelativeX() + BAR_START, getRelativeY() + 17, barLength, 2);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, ARROW, getRelativeX() + BAR_START + center - 2, getRelativeY() + 11, 5, 6);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, BAR, getRelativeX() + BAR_START, getRelativeY() + 17, barLength, 2);
     }
 
     @Override
@@ -68,7 +68,7 @@ class EnumToggle<TYPE extends Enum<TYPE> & IHasTextComponent> extends MiniElemen
             GuiUtils.fill(guiGraphics, getRelativeX() + optionCenter, getRelativeY() + 17, 1, 3, color);
             if (usesIcons) {
                 IHasModeIcon hasModeIcon = (IHasModeIcon) option;
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, hasModeIcon.getModeIcon(), getRelativeX() + optionCenter - 8, getRelativeY() + 19, 16, 16);
+                guiGraphics.blitSprite(GuiPipeline.TEXTURED, hasModeIcon.getModeIcon(), getRelativeX() + optionCenter - 8, getRelativeY() + 19, 16, 16);
             } else {
                 //Similar to logic for drawScaledCenteredText except shifts values slightly if they go past the max length
                 int textWidth = parent.font().width(text);

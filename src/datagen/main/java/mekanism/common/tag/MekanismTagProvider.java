@@ -278,11 +278,14 @@ public class MekanismTagProvider extends BaseTagProvider {
               .add(EntityTypeIds.IRON_GOLEM, EntityTypeIds.SNOW_GOLEM);
 
         getBuilder(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(MekanismEntityTypes.ROBIT);
-        getBuilder(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(MekanismEntityTypes.ROBIT);
+        getBuilder(EntityTypeTags.IMMUNE_TO_FREEZING).add(MekanismEntityTypes.ROBIT);
         getBuilder(EntityTypeTags.CAN_BREATHE_UNDER_WATER).add(MekanismEntityTypes.ROBIT);
-        getBuilder(EntityTypeTags.IGNORES_POISON_AND_REGEN).add(MekanismEntityTypes.ROBIT);
+        getBuilder(EntityTypeTags.IMMUNE_TO_POISON).add(MekanismEntityTypes.ROBIT);
+        getBuilder(EntityTypeTags.IMMUNE_TO_REGENERATION).add(MekanismEntityTypes.ROBIT);
         getBuilder(EntityTypeTags.IMMUNE_TO_INFESTED).add(MekanismEntityTypes.ROBIT);
         getBuilder(EntityTypeTags.IMMUNE_TO_OOZING).add(MekanismEntityTypes.ROBIT);
+        getBuilder(EntityTypeTags.IMMUNE_TO_WEAKNESS).add(MekanismEntityTypes.ROBIT);
+        getBuilder(EntityTypeTags.IMMUNE_TO_WITHER).add(MekanismEntityTypes.ROBIT);
         getBuilder(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(MekanismEntityTypes.ROBIT);
         //Robit's don't need to breathe
         getBuilder(EntityTypeTags.CAN_BREATHE_UNDER_WATER).add(MekanismEntityTypes.ROBIT);
@@ -835,25 +838,26 @@ public class MekanismTagProvider extends BaseTagProvider {
 
     private void addFluids() {
         addToGenericFluidTags(MekanismFluids.FLUIDS);
-        addToTag(MekanismTags.Fluids.BRINE, MekanismFluids.BRINE);
-        addToTag(MekanismTags.Fluids.CHLORINE, MekanismFluids.CHLORINE);
-        addToTag(MekanismTags.Fluids.ETHENE, MekanismFluids.ETHENE);
-        addToTag(MekanismTags.Fluids.HEAVY_WATER, MekanismFluids.HEAVY_WATER);
-        addToTag(MekanismTags.Fluids.HYDROGEN, MekanismFluids.HYDROGEN);
-        addToTag(MekanismTags.Fluids.HYDROGEN_CHLORIDE, MekanismFluids.HYDROGEN_CHLORIDE);
-        addToTag(MekanismTags.Fluids.LITHIUM, MekanismFluids.LITHIUM);
-        addToTag(MekanismTags.Fluids.OXYGEN, MekanismFluids.OXYGEN);
-        addToTag(MekanismTags.Fluids.SODIUM, MekanismFluids.SODIUM);
-        addToTag(MekanismTags.Fluids.SUPERHEATED_SODIUM, MekanismFluids.SUPERHEATED_SODIUM);
-        addToTag(MekanismTags.Fluids.STEAM, MekanismFluids.STEAM);
-        addToTag(MekanismTags.Fluids.SULFUR_DIOXIDE, MekanismFluids.SULFUR_DIOXIDE);
-        addToTag(MekanismTags.Fluids.SULFUR_TRIOXIDE, MekanismFluids.SULFUR_TRIOXIDE);
-        addToTag(MekanismTags.Fluids.SULFURIC_ACID, MekanismFluids.SULFURIC_ACID);
-        addToTag(MekanismTags.Fluids.HYDROFLUORIC_ACID, MekanismFluids.HYDROFLUORIC_ACID);
-        addToTag(MekanismTags.Fluids.NUTRITIONAL_PASTE, MekanismFluids.NUTRITIONAL_PASTE);
-        addToTag(MekanismTags.Fluids.URANIUM_OXIDE, MekanismFluids.URANIUM_OXIDE);
-        addToTag(MekanismTags.Fluids.URANIUM_HEXAFLUORIDE, MekanismFluids.URANIUM_HEXAFLUORIDE);
-        addToTag(Tags.Fluids.GASEOUS, MekanismFluids.STEAM);
+        getBuilder(MekanismTags.Fluids.BRINE).add(MekanismFluids.BRINE);
+        getBuilder(MekanismTags.Fluids.CHLORINE).add(MekanismFluids.CHLORINE);
+        getBuilder(MekanismTags.Fluids.ETHENE).add(MekanismFluids.ETHENE);
+        getBuilder(MekanismTags.Fluids.HEAVY_WATER).add(MekanismFluids.HEAVY_WATER);
+        getBuilder(MekanismTags.Fluids.HYDROGEN).add(MekanismFluids.HYDROGEN);
+        getBuilder(MekanismTags.Fluids.HYDROGEN_CHLORIDE).add(MekanismFluids.HYDROGEN_CHLORIDE);
+        getBuilder(MekanismTags.Fluids.LITHIUM).add(MekanismFluids.LITHIUM);
+        getBuilder(MekanismTags.Fluids.OXYGEN).add(MekanismFluids.OXYGEN);
+        getBuilder(MekanismTags.Fluids.SODIUM).add(MekanismFluids.SODIUM);
+        getBuilder(MekanismTags.Fluids.SUPERHEATED_SODIUM).add(MekanismFluids.SUPERHEATED_SODIUM);
+        getBuilder(MekanismTags.Fluids.STEAM).add(MekanismFluids.STEAM);
+        getBuilder(MekanismTags.Fluids.SULFUR_DIOXIDE).add(MekanismFluids.SULFUR_DIOXIDE);
+        getBuilder(MekanismTags.Fluids.SULFUR_TRIOXIDE).add(MekanismFluids.SULFUR_TRIOXIDE);
+        getBuilder(MekanismTags.Fluids.SULFURIC_ACID).add(MekanismFluids.SULFURIC_ACID);
+        getBuilder(MekanismTags.Fluids.HYDROFLUORIC_ACID).add(MekanismFluids.HYDROFLUORIC_ACID);
+        getBuilder(MekanismTags.Fluids.NUTRITIONAL_PASTE).add(MekanismFluids.NUTRITIONAL_PASTE);
+        getBuilder(MekanismTags.Fluids.URANIUM_OXIDE).add(MekanismFluids.URANIUM_OXIDE);
+        getBuilder(MekanismTags.Fluids.URANIUM_HEXAFLUORIDE).add(MekanismFluids.URANIUM_HEXAFLUORIDE);
+        getBuilder(Tags.Fluids.GASEOUS).add(MekanismFluids.STEAM);
+        getBuilder(Tags.Fluids.LIGHTER_THAN_AIR).add(MekanismFluids.STEAM);
     }
 
     private void addGameEvents() {

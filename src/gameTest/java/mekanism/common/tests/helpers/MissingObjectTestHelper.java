@@ -41,6 +41,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.references.BlockItemIds;
+import net.minecraft.references.ItemIds;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -295,7 +296,7 @@ public class MissingObjectTestHelper extends MekGameTestHelper {
         if (filters.size() == 2) {
             FILTER stickFilter = (FILTER) filters.getFirst();
             FILTER stoneFilter = (FILTER) filters.getLast();
-            return stickFilter.getItemType().is(Items.STICK) && filterTester.test(stickFilter) &&
+            return stickFilter.getItemType().is(ItemIds.STICK) && filterTester.test(stickFilter) &&
                    isStone(stoneFilter) && filterTester.test(stoneFilter);
         }
         return false;

@@ -3,7 +3,7 @@ package mekanism.client.model.blockstate;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import mekanism.common.Mekanism;
+import mekanism.client.registries.MekanismBlockStateModels;
 import mekanism.common.tile.qio.TileEntityQIORedstoneAdapter;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -57,7 +57,6 @@ public class QIORedstoneAdapterModel implements DynamicBlockStateModel {
 
     public record Unbaked(Identifier unlit, Identifier lit, Variant.SimpleModelState state) implements CustomUnbakedBlockStateModel {
 
-        public static final Identifier ID = Mekanism.rl("special/qio_redstone_adapter");
         public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(in -> in.group(
               Identifier.CODEC.fieldOf("unlit").forGetter(Unbaked::unlit),
               Identifier.CODEC.fieldOf("lit").forGetter(Unbaked::lit),
@@ -66,7 +65,7 @@ public class QIORedstoneAdapterModel implements DynamicBlockStateModel {
 
         @Override
         public MapCodec<? extends CustomUnbakedBlockStateModel> codec() {
-            return MAP_CODEC;
+            return MekanismBlockStateModels.QIO_REDSTONE_ADAPTER.value();
         }
 
         @Override

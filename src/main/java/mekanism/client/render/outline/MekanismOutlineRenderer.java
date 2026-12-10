@@ -47,7 +47,7 @@ public class MekanismOutlineRenderer implements CustomBlockOutlineRenderer {
 
     protected final void submitLineDraw(SubmitNodeCollector nodeCollector, PoseStack poseStack, BlockOutlineRenderState state, Collection<Line> toDraw) {
         if (state.highContrast()) {
-            submitLineDraw(nodeCollector, poseStack, toDraw, RenderTypes.secondaryBlockOutline(), CommonColors.BLACK, 7F, state.isTranslucent());
+            submitLineDraw(nodeCollector, poseStack, toDraw, RenderTypes.lines(), CommonColors.BLACK, 7F, state.isTranslucent());
         }
         GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
         RenderType blockOutlineRenderType;

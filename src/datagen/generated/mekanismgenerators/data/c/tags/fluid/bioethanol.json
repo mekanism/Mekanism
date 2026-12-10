@@ -1,6 +1,5 @@
 {
   "values": [
-    "mekanismgenerators:bioethanol",
-    "mekanismgenerators:flowing_bioethanol"
+    "mekanismgenerators:bioethanol"
   ]
 }

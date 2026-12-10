@@ -3,8 +3,8 @@ package mekanism.client.gui.element.scroll;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 public abstract class GuiScrollList extends GuiScrollableElement {
@@ -32,17 +32,17 @@ public abstract class GuiScrollList extends GuiScrollableElement {
 
     public abstract void clearSelection();
 
-    protected abstract void renderElements(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks);
+    protected abstract void renderElements(GuiGraphicsExtractor guiGraphics);
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
         //Draw the background
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, background, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, background, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
         //Draw Scroll
         drawScrollBar(guiGraphics);
         //Draw the elements
-        renderElements(guiGraphics, mouseX, mouseY, partialTicks);
+        renderElements(guiGraphics);
     }
 
     @Override

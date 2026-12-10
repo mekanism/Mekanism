@@ -2,11 +2,11 @@ package mekanism.client.gui.element;
 
 import java.util.function.BooleanSupplier;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.render.MekanismRenderPipelines;
+import mekanism.client.render.MekanismGuiPipelines;
 import mekanism.common.inventory.warning.ISupportsWarning;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -44,7 +44,7 @@ public abstract class GuiInsetElement<DATA_SOURCE extends @Nullable Object> exte
         //TODO: override isHovered
         int buttonX = getGuiLeft() + getButtonX();
         int buttonY = getGuiTop() + getButtonY();
-        return this.active && this.visible && xAxis >= buttonX && xAxis < buttonX + getButtonWidth() && yAxis >= buttonY && yAxis < buttonY + getButtonHeight();
+        return this.active && isVisible() && xAxis >= buttonX && xAxis < buttonX + getButtonWidth() && yAxis >= buttonY && yAxis < buttonY + getButtonHeight();
     }
 
     @Override
@@ -75,22 +75,22 @@ public abstract class GuiInsetElement<DATA_SOURCE extends @Nullable Object> exte
     protected void draw(GuiGraphicsExtractor guiGraphics) {
         boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
         if (warning) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getResource(), relativeX, relativeY, width, height);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, getResource(), relativeX, relativeY, width, height);
             //Draw the warning overlay (multiply-blended)
-            guiGraphics.blitSprite(MekanismRenderPipelines.GUI_TEXTURED_DST_COLOR, WARNING_TEXTURE, relativeX, relativeY, width, height);
+            guiGraphics.blitSprite(MekanismGuiPipelines.GUI_TEXTURED_DST_COLOR, WARNING_TEXTURE, relativeX, relativeY, width, height);
         } else {
             super.draw(guiGraphics);
         }
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
         //Draw the button background
         if (buttonBackground != ButtonBackground.NONE) {
             //Validate the background didn't get set to none by a child
-            drawButton(guiGraphics, mouseX, mouseY);
+            drawButton(guiGraphics);
         }
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getOverlay(), getButtonX(), getButtonY(), innerWidth, innerHeight);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, getOverlay(), getButtonX(), getButtonY(), innerWidth, innerHeight);
     }
 }

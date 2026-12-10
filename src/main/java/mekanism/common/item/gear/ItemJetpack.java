@@ -22,6 +22,7 @@ import net.minecraft.core.TypedInstance;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -37,6 +38,7 @@ public class ItemJetpack extends ItemChemicalArmor implements IItemHUDProvider, 
 
     public ItemJetpack(Item.Properties properties, ResourceKey<EquipmentAsset> markerAsset) {
         super(properties
+              .dispensed(DispenseBehaviorIds.EQUIPMENT)
               .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.CHEST).setAsset(markerAsset).build())
               .component(MekanismDataComponents.JETPACK_MODE, JetpackMode.NORMAL)
         );

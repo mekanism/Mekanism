@@ -57,13 +57,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.references.BlockItemIds;
 import net.minecraft.references.ItemIds;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidIds;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 
 public class MekanismCrTExampleProvider extends BaseCrTExampleProvider {
 
@@ -103,7 +103,7 @@ public class MekanismCrTExampleProvider extends BaseCrTExampleProvider {
               .comment(imports -> descriptionSignature(imports, ICrTChemicalStack.class))
               .blankLine()
               .addComponent(imports -> () -> imports.addImport(EXPANSION_TARGET_JEITWEAKER) + ".addIngredientInformation(" +
-                                             new CrTChemicalStack(RecipeProviderUtil.chemicalTemplate(chemicals, ChemicalIds.HYDROGEN, FluidType.BUCKET_VOLUME)).getCommandString() +
+                                             new CrTChemicalStack(RecipeProviderUtil.chemicalTemplate(chemicals, ChemicalIds.HYDROGEN, FluidInstance.BUCKET_VOLUME)).getCommandString() +
                                              ", \"Hydrogen is a basic gas that is produced in an electrolytic separator\");")
         ;
     }
@@ -203,7 +203,7 @@ public class MekanismCrTExampleProvider extends BaseCrTExampleProvider {
               .comment("Add back the Washing Recipe that was removed above, this time having it require 10 mB of water to clean 1 mB of Dirty Uranium Slurry instead of 5 mB:")
               .blankLine()
               .recipe(ChemicalWasherRecipeManager.INSTANCE)
-              .addExample("cleaning_uranium_slurry", IngredientCreatorAccess.fluid().from(fluids, FluidTags.WATER, 10),
+              .addExample("cleaning_uranium_slurry", IngredientCreatorAccess.fluid().from(fluids, FluidIds.WATER, 10),
                     IngredientCreatorAccess.chemicalStack().from(chemicals, ChemicalIds.URANIUM_SLURRY.dirty(), 1), RecipeProviderUtil.chemicalTemplate(chemicals, ChemicalIds.URANIUM_SLURRY.clean(), 1))
               .end()
         ;
@@ -407,19 +407,19 @@ public class MekanismCrTExampleProvider extends BaseCrTExampleProvider {
                     "6) Adds a recipe that uses 400 mB of Water, 400 mB of Oxygen, and four Boats to create a Charcoal Dust and 400 mB of Hydrogen in 600 ticks."
               ).blankLine()
               .recipe(PressurizedReactionRecipeManager.INSTANCE)
-              .addExample("reaction/sawdust", IngredientCreatorAccess.item().from(items, MekanismTags.Items.DUSTS_WOOD), IngredientCreatorAccess.fluid().from(fluids, FluidTags.WATER, 350),
+              .addExample("reaction/sawdust", IngredientCreatorAccess.item().from(items, MekanismTags.Items.DUSTS_WOOD), IngredientCreatorAccess.fluid().from(fluids, FluidIds.WATER, 350),
                     IngredientCreatorAccess.chemicalStack().from(chemicals, ChemicalIds.HYDROGEN_CHLORIDE, 50), 45, RecipeProviderUtil.template(items, ItemIds.PAPER, 2), 25L)
               .addExample("reaction/sand", IngredientCreatorAccess.item().from(items, Tags.BlockItems.SANDS), IngredientCreatorAccess.fluid().from(fluids, MekanismTags.Fluids.CHLORINE, 100),
                     IngredientCreatorAccess.chemicalStack().from(chemicals, ChemicalIds.HYDROGEN, 100), 300, new ItemStack(MekanismBlocks.SALT_BLOCK))
-              .addExample("reaction/wooden_buttons", IngredientCreatorAccess.item().from(items, ItemTags.WOODEN_BUTTONS, 8), IngredientCreatorAccess.fluid().from(fluids, FluidTags.WATER, 25),
+              .addExample("reaction/wooden_buttons", IngredientCreatorAccess.item().from(items, ItemTags.WOODEN_BUTTONS, 8), IngredientCreatorAccess.fluid().from(fluids, FluidIds.WATER, 25),
                     IngredientCreatorAccess.chemicalStack().from(chemicals, ChemicalIds.OXYGEN, 25), 37, RecipeProviderUtil.chemicalTemplate(chemicals, ChemicalIds.HYDROGEN, 25))
-              .addExample("reaction/wooden_pressure_plates", IngredientCreatorAccess.item().from(items, ItemTags.WOODEN_PRESSURE_PLATES, 8), IngredientCreatorAccess.fluid().from(fluids, FluidTags.WATER, 50),
+              .addExample("reaction/wooden_pressure_plates", IngredientCreatorAccess.item().from(items, ItemTags.WOODEN_PRESSURE_PLATES, 8), IngredientCreatorAccess.fluid().from(fluids, FluidIds.WATER, 50),
                     IngredientCreatorAccess.chemicalStack().from(chemicals, ChemicalIds.OXYGEN, 50), 74, RecipeProviderUtil.chemicalTemplate(chemicals, ChemicalIds.HYDROGEN, 50), 100L)
-              .addExample("reaction/wooden_fences", IngredientCreatorAccess.item().from(items, ItemTags.WOODEN_FENCES, 20), IngredientCreatorAccess.fluid().from(fluids, FluidTags.WATER, 400),
+              .addExample("reaction/wooden_fences", IngredientCreatorAccess.item().from(items, ItemTags.WOODEN_FENCES, 20), IngredientCreatorAccess.fluid().from(fluids, FluidIds.WATER, 400),
                     IngredientCreatorAccess.chemicalStack().from(chemicals, ChemicalIds.OXYGEN, 400), 600, MekanismItems.CHARCOAL_DUST.asTemplate(),
                     RecipeProviderUtil.chemicalTemplate(chemicals, ChemicalIds.HYDROGEN, 400),
                     300L)
-              .addExample("reaction/boat", IngredientCreatorAccess.item().from(items, ItemTags.BOATS, 4), IngredientCreatorAccess.fluid().from(fluids, FluidTags.WATER, 400),
+              .addExample("reaction/boat", IngredientCreatorAccess.item().from(items, ItemTags.BOATS, 4), IngredientCreatorAccess.fluid().from(fluids, FluidIds.WATER, 400),
                     IngredientCreatorAccess.chemicalStack().from(chemicals, ChemicalIds.OXYGEN, 400), 600, MekanismItems.CHARCOAL_DUST.asTemplate(),
                     RecipeProviderUtil.chemicalTemplate(chemicals, ChemicalIds.HYDROGEN, 400))
               .end()
@@ -498,7 +498,7 @@ public class MekanismCrTExampleProvider extends BaseCrTExampleProvider {
         @Override
         public String asString() {
             return imports.addImport(EXPANSION_TARGET_JEITWEAKER) + ".hideIngredient(" +
-                   describer.apply(new ChemicalStack(chemicalProvider, FluidType.BUCKET_VOLUME)).getCommandString() + ");";
+                   describer.apply(new ChemicalStack(chemicalProvider, FluidInstance.BUCKET_VOLUME)).getCommandString() + ");";
         }
     }
 }

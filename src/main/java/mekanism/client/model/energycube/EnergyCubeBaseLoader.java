@@ -3,18 +3,12 @@ package mekanism.client.model.energycube;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import mekanism.common.Mekanism;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.neoforge.client.model.StandardModelParameters;
 import net.neoforged.neoforge.client.model.UnbakedModelLoader;
 
 public class EnergyCubeBaseLoader implements UnbakedModelLoader<EnergyCubeBaseUnbakedModel>, ResourceManagerReloadListener {
-    public static final EnergyCubeBaseLoader INSTANCE = new EnergyCubeBaseLoader();
-    public static final Identifier ID = Mekanism.rl("energy_cube");
-
-    private EnergyCubeBaseLoader() {}
 
     @Override
     public void onResourceManagerReload(ResourceManager resourceManager) {

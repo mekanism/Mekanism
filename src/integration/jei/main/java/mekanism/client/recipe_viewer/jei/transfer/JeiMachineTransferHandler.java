@@ -23,7 +23,6 @@ import mekanism.common.network.PacketUtils;
 import mekanism.common.network.to_server.PacketTransferMekanismRecipe;
 import mekanism.common.recipe.lookup.IRecipeLookupHandler.RecipeContainers;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
-import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.transfer.IRecipeTransferContext;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
@@ -84,14 +83,6 @@ public abstract class JeiMachineTransferHandler<CONTAINER extends MekanismContai
 
     protected abstract TransferResult transferRecipe(RecipeContainers recipeContainers, RECIPE recipe, JeiPlacementHelper helper, TransactionContext transaction,
                                                      AutomationType automationType);
-
-    @Nullable
-    @Override
-    @Deprecated(since = "JEI 30.30.0", forRemoval = true)
-    public final IRecipeTransferError transferRecipe(CONTAINER container, RecipeHolder<RECIPE> recipeHolder, IRecipeSlotsView recipeSlots, Player player,
-          boolean maxTransfer, boolean doTransfer) {
-        throw new UnsupportedOperationException("Use transferRecipe(IRecipeTransferContext, boolean) instead");
-    }
 
     @Nullable
     @Override

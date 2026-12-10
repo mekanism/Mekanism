@@ -81,7 +81,7 @@ public class TextComponentUtil {
                 case FluidStack stack -> current = stack.getHoverName().copy();
                 case FluidStackTemplate template -> current = template.create().getHoverName().copy();
                 case FluidResource resource -> current = resource.getHoverName().copy();
-                case Fluid fluid -> current = fluid.getFluidType().getDescription().copy();
+                case Fluid fluid -> current = fluid.getDescription().copy();
                 case EntityType<?> entityType -> current = entityType.getDescription().copy();
                 case Level level -> current = level.getDescription().copy();
                 case Direction direction -> current = getTranslatedDirection(direction);
@@ -220,7 +220,7 @@ public class TextComponentUtil {
             } else if (component instanceof FluidResource resource) {
                 current = resource.getHoverName().copy();
             } else if (component instanceof Fluid fluid) {
-                current = fluid.getFluidType().getDescription().copy();
+                current = fluid.getDescription().copy();
             } else if (component instanceof EntityType<?> entityType) {
                 current = entityType.getDescription().copy();
             } else if (component instanceof Level level) {

@@ -43,9 +43,9 @@ import mekanism.common.registries.MekanismAttachmentTypes;
 import mekanism.common.util.ChemicalUtils;
 import mekanism.common.util.HeatUtils;
 import mekanism.common.util.MekanismUtils;
-import mekanism.common.util.ValueUtils;
 import mekanism.common.util.ResourceUtils;
 import mekanism.common.util.UnitDisplayUtils;
+import mekanism.common.util.ValueUtils;
 import mekanism.common.util.WorldUtils;
 import mekanism.generators.common.block.attribute.AttributeStateFissionPortMode.FissionPortMode;
 import mekanism.generators.common.config.MekanismGeneratorsConfig;
@@ -57,10 +57,10 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueOutput.TypedOutputList;
@@ -165,7 +165,7 @@ public class FissionReactorMultiblockData extends MultiblockData implements IVal
         Supplier<@Nullable RegistryAccess> registryAccessSupplier = getRegistryAccess();
         LongSupplier fuelCapacitySupplier = () -> fuelCapacity;
         coolantTank = MergedTank.create(
-              VariableCapacityFluidTank.input(this, () -> cooledCoolantCapacity, fluid -> fluid.is(FluidTags.WATER), this),
+              VariableCapacityFluidTank.input(this, () -> cooledCoolantCapacity, fluid -> fluid.is(FluidIds.WATER), this),
               VariableCapacityChemicalTank.input(this, () -> cooledCoolantCapacity, type -> type.getCooledCoolant(registryAccessSupplier.get()) != null, this)
         );
         fluidTanks.add(coolantTank.getFluidTank());

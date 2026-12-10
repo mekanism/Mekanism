@@ -4,11 +4,11 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.ARGB;
@@ -53,7 +53,7 @@ public class GuiUtils {
             int xShift = tilingDirection.getXShift(desiredWidth, spriteContents.width());
             int yShift = tilingDirection.getYShift(desiredHeight, spriteContents.height());
             guiGraphics.blitTiledSprite(
-                  RenderPipelines.GUI_TEXTURED,
+                  GuiPipeline.TEXTURED,
                   sprite,
                   xPosition - xShift,
                   yPosition - yShift,

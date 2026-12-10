@@ -2,13 +2,13 @@ package mekanism.common.world;
 
 import com.mojang.serialization.MapCodec;
 import mekanism.common.config.MekanismConfig;
+import mekanism.common.registries.MekanismIntProviderTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 
 public class ConfigurableUniformInt implements IntProvider {
 
     public static final ConfigurableUniformInt SALT = new ConfigurableUniformInt();
-    public static final MapCodec<ConfigurableUniformInt> CODEC = MapCodec.unit(SALT);
 
     private ConfigurableUniformInt() {
     }
@@ -30,7 +30,7 @@ public class ConfigurableUniformInt implements IntProvider {
 
     @Override
     public MapCodec<? extends IntProvider> codec() {
-        return CODEC;
+        return MekanismIntProviderTypes.CONFIGURABLE_UNIFORM.value();
     }
 
     @Override

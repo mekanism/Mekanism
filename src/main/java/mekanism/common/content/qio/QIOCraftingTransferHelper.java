@@ -21,8 +21,6 @@ import java.util.UUID;
 import mekanism.api.AutomationType;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.common.inventory.ISlotClickHandler.IScrollableSlot;
-import mekanism.common.inventory.container.slot.HotBarSlot;
-import mekanism.common.inventory.container.slot.MainInventorySlot;
 import mekanism.common.inventory.container.slot.TransactionalSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
@@ -41,7 +39,7 @@ public class QIOCraftingTransferHelper {
     private byte emptyInventorySlots;
     private boolean isValid;
 
-    public QIOCraftingTransferHelper(Collection<? extends IScrollableSlot> cachedInventory, List<HotBarSlot> hotBarSlots, List<MainInventorySlot> mainInventorySlots,
+    public QIOCraftingTransferHelper(Collection<? extends IScrollableSlot> cachedInventory, List<TransactionalSlot> hotBarSlots, List<TransactionalSlot> mainInventorySlots,
           QIOCraftingWindow craftingWindow, Player player) {
         isValid = true;
         reverseLookup = new HashMap<>();

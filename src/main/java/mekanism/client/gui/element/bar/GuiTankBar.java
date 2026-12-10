@@ -91,7 +91,7 @@ public abstract class GuiTankBar<RESOURCE extends Resource, CONTAINER extends IR
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks, double handlerLevel) {
+    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
         CONTAINER container = getContainer();
         if (!container.isEmpty()) {
             RESOURCE stored = container.resource();

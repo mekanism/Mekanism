@@ -36,10 +36,10 @@ public class MekanismEmiWidget extends Widget {
         Matrix3x2fStack pose = guiGraphics.pose();
         pose.pushMatrix();
         pose.translate(element.getGuiLeft(), element.getGuiTop());
-        element.renderShifted(guiGraphics, mouseX, mouseY, delta);
-        element.onDrawBackgroundBoth(guiGraphics, mouseX, mouseY, delta);
+        element.renderShifted(guiGraphics);
+        element.onDrawBackgroundBoth(guiGraphics);
         pose.popMatrix();
-        element.onRenderForegroundBoth(guiGraphics, mouseX, mouseY, delta);
+        element.onRenderForegroundBoth(guiGraphics);
         pose.popMatrix();
         pose.popMatrix();
     }

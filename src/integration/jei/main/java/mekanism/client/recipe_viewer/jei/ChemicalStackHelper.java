@@ -28,7 +28,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.display.DisplayContentsFactory;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import org.jspecify.annotations.Nullable;
 
 public class ChemicalStackHelper implements IIngredientHelper<ChemicalStack> {
@@ -47,7 +47,7 @@ public class ChemicalStackHelper implements IIngredientHelper<ChemicalStack> {
             @Override
             public Optional<ChemicalStack> getRepresentativeIngredient() {
                 return chemicalLookup.get(ChemicalIds.HYDROGEN)
-                      .map(hydrogen -> new ChemicalStack(hydrogen, FluidType.BUCKET_VOLUME));
+                      .map(hydrogen -> new ChemicalStack(hydrogen, FluidInstance.BUCKET_VOLUME));
             }
         };
         this.colorHelper = colorHelper;
@@ -89,7 +89,7 @@ public class ChemicalStackHelper implements IIngredientHelper<ChemicalStack> {
 
     @Override
     public ChemicalStack normalizeIngredient(ChemicalStack ingredient) {
-        return copyWithAmount(ingredient, FluidType.BUCKET_VOLUME);
+        return copyWithAmount(ingredient, FluidInstance.BUCKET_VOLUME);
     }
 
     @Override

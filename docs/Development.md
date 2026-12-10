@@ -1,6 +1,6 @@
 # Development
 
-Mekanism is developed for Minecraft 26.3 using NeoForge.
+Mekanism is developed for Minecraft 26.4 using NeoForge.
 
 ## Prerequisites
 

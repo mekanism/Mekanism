@@ -7,7 +7,7 @@ import mekanism.common.content.qio.QIOFrequency;
 import mekanism.common.inventory.container.QIOItemViewerContainer;
 import mekanism.common.inventory.container.SelectedWindowData;
 import mekanism.common.inventory.container.item.MekanismItemContainer.IItemContainerTracker;
-import mekanism.common.inventory.container.slot.HotBarSlot;
+import mekanism.common.inventory.container.slot.TransactionalSlot;
 import mekanism.common.inventory.container.sync.SyncableItemStack;
 import mekanism.common.inventory.container.sync.SyncableStreamCodec;
 import mekanism.common.lib.frequency.FrequencyTypes;
@@ -23,6 +23,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
@@ -95,10 +96,10 @@ public class PortableQIODashboardContainer extends QIOItemViewerContainer {
     }
 
     @Override
-    protected HotBarSlot createHotBarSlot(Inventory inv, int index, int x, int y) {
+    protected TransactionalSlot createHotBarSlot(Inventory inv, int index, int x, int y) {
         // special handling to prevent removing the dashboard from the player's inventory slot
         if (index == inv.getSelectedSlot() && hand == InteractionHand.MAIN_HAND) {
-            return new HotBarSlot(inv, index, x, y) {
+            return new TransactionalSlot(inv, index, x, y, Slot.Section.HOTBAR) {
                 @Override
                 public boolean mayPickup(Player player) {
                     return false;

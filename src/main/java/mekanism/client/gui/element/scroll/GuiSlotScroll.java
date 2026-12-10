@@ -19,10 +19,10 @@ import mekanism.common.util.UnitDisplayUtils;
 import mekanism.common.util.text.TextUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
@@ -52,11 +52,11 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
         List<IScrollableSlot> list = getSlotList();
         SlotType slotType = list.isEmpty() ? SlotType.DARK : SlotType.NORMAL;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, slotType.getTexture(), relativeX, relativeY, SLOT_SIZE * xSlots, SLOT_SIZE * ySlots);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, slotType.getTexture(), relativeX, relativeY, SLOT_SIZE * xSlots, SLOT_SIZE * ySlots);
         if (!list.isEmpty()) {
             int slotStart = scrollBar.getCurrentSelection() * xSlots, max = xSlots * ySlots;
             for (int i = 0; i < max; i++) {
@@ -71,24 +71,24 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
-        int xAxis = mouseX - getGuiLeft(), yAxis = mouseY - getGuiTop();
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
+        int xAxis = guiGraphics.mouseX() - getGuiLeft(), yAxis = guiGraphics.mouseY() - getGuiTop();
         int slotX = (xAxis - relativeX) / SLOT_SIZE, slotY = (yAxis - relativeY) / SLOT_SIZE;
         if (slotX >= 0 && slotY >= 0 && slotX < xSlots && slotY < ySlots) {
             int slotStartX = relativeX + slotX * SLOT_SIZE + 1, slotStartY = relativeY + slotY * SLOT_SIZE + 1;
-            if (xAxis >= slotStartX && xAxis < slotStartX + INNER_SIZE && yAxis >= slotStartY && yAxis < slotStartY + INNER_SIZE && checkWindows(mouseX, mouseY)) {
+            if (xAxis >= slotStartX && xAxis < slotStartX + INNER_SIZE && yAxis >= slotStartY && yAxis < slotStartY + INNER_SIZE && checkWindows(guiGraphics.mouseX(), guiGraphics.mouseY())) {
                 guiGraphics.fill(slotStartX, slotStartY, slotStartX + INNER_SIZE, slotStartY + INNER_SIZE, GuiSlot.DEFAULT_HOVER_COLOR);
             }
         }
     }
 
     @Override
-    public void renderToolTip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.renderToolTip(guiGraphics, mouseX, mouseY);
-        IScrollableSlot slot = getSlot(mouseX, mouseY);
+    public void renderToolTip(GuiGraphicsExtractor guiGraphics) {
+        super.renderToolTip(guiGraphics);
+        IScrollableSlot slot = getSlot(guiGraphics.mouseX(), guiGraphics.mouseY());
         if (slot != null) {
-            renderSlotTooltip(guiGraphics, slot, mouseX, mouseY);
+            renderSlotTooltip(guiGraphics, slot, guiGraphics.mouseX(), guiGraphics.mouseY());
         }
     }
 

@@ -8,7 +8,7 @@ import mekanism.common.MekanismLang;
 import mekanism.common.registries.MekanismSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -39,7 +39,7 @@ class BooleanToggle extends MiniElement<Boolean> {
         } else {
             texture = mouseOver(mouseX, mouseY, relativeX, relativeY, RADIO_SIZE, RADIO_SIZE) ? RadioButton.HOVERED : RadioButton.BASE;
         }
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, getRelativeX() + relativeX, getRelativeY() + relativeY, RADIO_SIZE, RADIO_SIZE);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, texture, getRelativeX() + relativeX, getRelativeY() + relativeY, RADIO_SIZE, RADIO_SIZE);
     }
 
     @Override
@@ -69,6 +69,6 @@ class BooleanToggle extends MiniElement<Boolean> {
 
     private void setDataFromClick(boolean value) {
         setData(value);
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(value ? MekanismSounds.BEEP_ON.get() : MekanismSounds.BEEP_OFF.get(), 1.0F, 1.0F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(value ? MekanismSounds.BEEP_ON : MekanismSounds.BEEP_OFF, 1.0F, 1.0F));
     }
 }

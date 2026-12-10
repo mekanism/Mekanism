@@ -19,6 +19,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
@@ -80,7 +81,7 @@ public final class ChemicalCamoContent extends ResourceCamoContent<ChemicalResou
 
     @Override
     public SoundType getSoundType() {
-        return SoundType.WET_GRASS;
+        return BlockSoundSets.WET_GRASS;
     }
 
     @Override

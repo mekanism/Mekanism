@@ -1,9 +1,7 @@
 package mekanism.generators.common.registries;
 
-import mekanism.common.fluid.MekanismFluid.Flowing;
-import mekanism.common.fluid.MekanismFluid.Source;
+import mekanism.common.fluid.MekanismFluid;
 import mekanism.common.registration.impl.FluidDeferredRegister;
-import mekanism.common.registration.impl.FluidDeferredRegister.MekanismFluidType;
 import mekanism.common.registration.impl.FluidRegistryObject;
 import mekanism.generators.common.GeneratorsChemicalConstants;
 import mekanism.generators.common.MekanismGenerators;
@@ -18,13 +16,9 @@ public class GeneratorsFluids {
 
     public static final FluidDeferredRegister FLUIDS = new FluidDeferredRegister(MekanismGenerators.MODID);
 
-    public static final FluidRegistryObject<MekanismFluidType, Source, Flowing, LiquidBlock, BucketItem> BIOETHANOL = FLUIDS.register("bioethanol",
-          properties -> properties.lightLevel(Level.MAX_BRIGHTNESS), renderProperties -> renderProperties.tint(0xFFCEEB3D));
-    public static final FluidRegistryObject<MekanismFluidType, Source, Flowing, LiquidBlock, BucketItem> DEUTERIUM = FLUIDS.registerLiquidChemical(GeneratorsChemicalConstants.DEUTERIUM);
-    public static final FluidRegistryObject<MekanismFluidType, Source, Flowing, LiquidBlock, BucketItem> FUSION_FUEL = registerLiquidGas("fusion_fuel", 0xFF7E007D);
-    public static final FluidRegistryObject<MekanismFluidType, Source, Flowing, LiquidBlock, BucketItem> TRITIUM = registerLiquidGas("tritium", 0xFF64FF70);
-
-    private static FluidRegistryObject<MekanismFluidType, Source, Flowing, LiquidBlock, BucketItem> registerLiquidGas(String name, int tint) {
-        return FLUIDS.register(name, renderProperties -> renderProperties.tint(tint));
-    }
+    public static final FluidRegistryObject<MekanismFluid, LiquidBlock, BucketItem> BIOETHANOL = FLUIDS.register("bioethanol",
+          properties -> properties.lightEmission(Level.MAX_BRIGHTNESS), 0xFFCEEB3D);
+    public static final FluidRegistryObject<MekanismFluid, LiquidBlock, BucketItem> DEUTERIUM = FLUIDS.registerLiquidChemical(GeneratorsChemicalConstants.DEUTERIUM);
+    public static final FluidRegistryObject<MekanismFluid, LiquidBlock, BucketItem> FUSION_FUEL = FLUIDS.register("fusion_fuel", 0xFF7E007D);
+    public static final FluidRegistryObject<MekanismFluid, LiquidBlock, BucketItem> TRITIUM = FLUIDS.register("tritium", 0xFF64FF70);
 }

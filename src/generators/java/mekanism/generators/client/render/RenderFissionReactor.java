@@ -54,7 +54,7 @@ public class RenderFissionReactor extends MultiblockTileEntityRenderer<FissionRe
             FluidResource coolant = multiblock.coolantTank.getFluidTank().resource();
             state.coolantTexture = MekanismRenderer.getSinglePicker(MekanismRenderer.getFluidTexture(coolant, MekanismRenderer.FluidTextureType.STILL));
             boolean isGaseous = MekanismUtils.lighterThanAirGas(coolant);
-            state.coolantGlow = LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, coolant.getFluidType().getLightLevel());
+            state.coolantGlow = LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, coolant.getFluid().getLightEmission());
             state.coolantColor = MekanismRenderer.getColorARGB(coolant, coolantScale);
             state.coolantMaxY = ModelRenderer.getMaxY(state.height, coolantScale, isGaseous);
             state.valveTexture = MekanismRenderer.getValveTexture(coolant);

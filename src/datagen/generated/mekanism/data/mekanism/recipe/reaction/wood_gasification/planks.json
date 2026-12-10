@@ -9,7 +9,7 @@
   "experience": 0.03,
   "fluid_input": {
     "amount": 400,
-    "ingredient": "#minecraft:water"
+    "ingredient": "minecraft:water"
   },
   "group": "mekanism:dust_charcoal",
   "item_input": {

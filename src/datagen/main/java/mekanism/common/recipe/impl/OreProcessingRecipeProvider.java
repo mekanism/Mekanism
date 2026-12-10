@@ -49,7 +49,6 @@ import net.minecraft.references.ItemIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockItemTagId;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -57,6 +56,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.display.SlotDisplay.TagSlotDisplay;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidIds;
 import net.neoforged.neoforge.common.Tags;
 import org.jspecify.annotations.Nullable;
 
@@ -337,7 +337,7 @@ class OreProcessingRecipeProvider extends BaseSubRecipeProvider {
               .save(output, basePath + "crystal/from_slurry");
         // Clean Slurry from Dirty Slurry
         FluidChemicalToChemicalRecipeBuilder.washing(
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 5),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 5),
                     IngredientCreatorAccess.chemicalStack().from(chemicals, slurry.dirty(), 1),
                     chemicalTemplate(slurry.clean(), 1)
               ).unlockedBy("in_water", RecipeProvider.insideOf(Blocks.WATER))
@@ -632,7 +632,7 @@ class OreProcessingRecipeProvider extends BaseSubRecipeProvider {
               .experience(smeltingXp / 2)
               .save(output, basePath + "scrap_to_dust");
         //Netherite Dust to Netherite Ingot
-        RecipeProviderUtil.addSmeltingBlastingRecipes(output, Ingredient.of(MekanismItems.NETHERITE_DUST), items.getOrThrow(ItemIds.NETHERITE_INGOT), smeltingXp / 2, VanillaRecipeProvider.DEFAULT_COOKING_TIME,
+        RecipeProviderUtil.addSmeltingBlastingRecipes(output, Ingredient.of((Holder<Item>) MekanismItems.NETHERITE_DUST), items.getOrThrow(ItemIds.NETHERITE_INGOT), smeltingXp / 2, VanillaRecipeProvider.DEFAULT_COOKING_TIME,
               null, basePath + "ingot_from_dust", new RecipeCriterion("has_dust", has(MekanismItems.NETHERITE_DUST)));
         //Netherite Ingot to Netherite Dust
         ItemStackToItemStackRecipeBuilder.crushing(
@@ -682,7 +682,7 @@ class OreProcessingRecipeProvider extends BaseSubRecipeProvider {
         fromPackingUnpacking(output, basePath + "ingot/", MekanismBlocks.BRONZE_BLOCK, MekanismItems.BRONZE_NUGGET, MekanismTags.Items.NUGGETS_BRONZE,
               MekanismItems.BRONZE_INGOT);
         //from dust
-        RecipeProviderUtil.addSmeltingBlastingRecipes(output, Ingredient.of(MekanismItems.BRONZE_DUST), MekanismItems.BRONZE_INGOT, smeltingXp / 2, VanillaRecipeProvider.DEFAULT_COOKING_TIME,
+        RecipeProviderUtil.addSmeltingBlastingRecipes(output, Ingredient.of((Holder<Item>) MekanismItems.BRONZE_DUST), MekanismItems.BRONZE_INGOT, smeltingXp / 2, VanillaRecipeProvider.DEFAULT_COOKING_TIME,
               MekanismItems.BRONZE_INGOT.getId(), basePath + "ingot/from_dust", new RecipeCriterion("has_dust", has(MekanismItems.BRONZE_DUST)));
         //from infusing
         ItemStackChemicalToItemStackRecipeBuilder.metallurgicInfusing(
@@ -814,7 +814,7 @@ class OreProcessingRecipeProvider extends BaseSubRecipeProvider {
         fromPackingUnpacking(output, basePath + "ingot/", MekanismBlocks.STEEL_BLOCK, MekanismItems.STEEL_NUGGET, MekanismTags.Items.NUGGETS_STEEL,
               MekanismItems.STEEL_INGOT);
         //from dust
-        RecipeProviderUtil.addSmeltingBlastingRecipes(output, Ingredient.of(MekanismItems.STEEL_DUST), MekanismItems.STEEL_INGOT, 0.7F, VanillaRecipeProvider.DEFAULT_COOKING_TIME,
+        RecipeProviderUtil.addSmeltingBlastingRecipes(output, Ingredient.of((Holder<Item>) MekanismItems.STEEL_DUST), MekanismItems.STEEL_INGOT, 0.7F, VanillaRecipeProvider.DEFAULT_COOKING_TIME,
               MekanismItems.STEEL_INGOT.key().identifier(), basePath + "ingot/from_dust", new RecipeCriterion("has_dust", has(MekanismItems.STEEL_DUST)));
         //Enriched iron -> dust
         ItemStackChemicalToItemStackRecipeBuilder.metallurgicInfusing(

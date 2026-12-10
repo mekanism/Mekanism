@@ -7,12 +7,13 @@ import mekanism.api.IContentsListener;
 import mekanism.api.fluid.IFluidTank;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.transaction.RateLimitTracker;
-import mekanism.common.component.containers.type.ContainerType;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.capabilities.merged.MergedTank;
 import mekanism.common.capabilities.merged.MergedTank.CurrentType;
+import mekanism.common.component.containers.type.ContainerType;
 import mekanism.common.tile.interfaces.IFluidContainerManager.ContainerEditMode;
 import mekanism.common.util.ItemAccessUtils;
+import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
@@ -47,14 +48,15 @@ public class HybridInventorySlot extends ResourceHandlerSlot {
                 case EMPTY -> canInput(mergedTank.getFluidTank(), itemAccess, Capabilities.FLUID.item()) ||
                               canInput(mergedTank.getChemicalTank(), itemAccess, Capabilities.CHEMICAL.item());
             };
-        }, null, null, listener, x, y);
+        }, null, null, listener, x, y, Slot.Section.INPUT);
     }
 
     private final MergedTank mergedTank;
 
     private HybridInventorySlot(MergedTank mergedTank, BiPredicate<ItemResource, AutomationType> canExtract, BiPredicate<ItemResource, AutomationType> canInsert,
-          @Nullable RateLimitTracker insertionRateLimiter, @Nullable RateLimitTracker extractionRateLimiter, @Nullable IContentsListener listener, int x, int y) {
-        super(canExtract, canInsert, insertionRateLimiter, extractionRateLimiter, listener, x, y);
+          @Nullable RateLimitTracker insertionRateLimiter, @Nullable RateLimitTracker extractionRateLimiter, @Nullable IContentsListener listener, int x, int y,
+          Slot.@Nullable Section section) {
+        super(canExtract, canInsert, insertionRateLimiter, extractionRateLimiter, listener, x, y, section);
         this.mergedTank = mergedTank;
     }
 

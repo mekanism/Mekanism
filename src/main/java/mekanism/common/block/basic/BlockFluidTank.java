@@ -38,7 +38,7 @@ public class BlockFluidTank extends BlockTileModel<TileEntityFluidTank, Machine<
         }
         TileEntityFluidTank tile = WorldUtils.getTileEntity(TileEntityFluidTank.class, world, pos);
         if (tile != null && !tile.fluidTank.isEmpty()) {
-            ambientLight = Math.max(ambientLight, tile.fluidTank.resource().getFluidType().getLightLevel());
+            ambientLight = Math.max(ambientLight, tile.fluidTank.resource().getFluid().getLightEmission());
         }
         return ambientLight;
     }

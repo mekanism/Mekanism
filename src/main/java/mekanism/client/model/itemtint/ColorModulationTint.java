@@ -3,6 +3,7 @@ package mekanism.client.model.itemtint;
 import com.mojang.serialization.MapCodec;
 import mekanism.api.gear.IModule;
 import mekanism.api.gear.IModuleHelper;
+import mekanism.client.registries.MekanismItemTintSourceTypes;
 import mekanism.common.content.gear.shared.ModuleColorModulationUnit;
 import mekanism.common.registries.MekanismModules;
 import net.minecraft.client.color.item.ItemTintSource;
@@ -14,7 +15,6 @@ import org.jspecify.annotations.Nullable;
 public class ColorModulationTint implements ItemTintSource {
 
     public static final ColorModulationTint INSTANCE = new ColorModulationTint();
-    public static final MapCodec<ColorModulationTint> MAP_CODEC = MapCodec.unit(INSTANCE);
 
     @Override
     public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
@@ -27,6 +27,6 @@ public class ColorModulationTint implements ItemTintSource {
 
     @Override
     public MapCodec<? extends ItemTintSource> type() {
-        return MAP_CODEC;
+        return MekanismItemTintSourceTypes.COLOR_MODULATION_UNIT.value();
     }
 }

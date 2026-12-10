@@ -61,6 +61,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.UseRemainder;
@@ -70,7 +71,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
@@ -86,7 +87,7 @@ public class TileEntityNutritionalLiquifier extends TileEntityProgressMachine<It
           NOT_ENOUGH_SPACE_ITEM_OUTPUT_ERROR,
           RecipeError.INPUT_DOESNT_PRODUCE_OUTPUT
     );
-    public static final long MAX_FLUID = 10L * FluidType.BUCKET_VOLUME;
+    public static final long MAX_FLUID = 10L * FluidInstance.BUCKET_VOLUME;
     public static final int BASE_TICKS_REQUIRED = 5 * SharedConstants.TICKS_PER_SECOND;
     private static final Recipe.CommonInfo NO_DISPLAY = new Recipe.CommonInfo(false);
 
@@ -155,13 +156,13 @@ public class TileEntityNutritionalLiquifier extends TileEntityProgressMachine<It
     @Override
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener, IContentsListener recipeCacheListener, IContentsListener recipeCacheUnpauseListener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSideWithItemConfig(this);
-        builder.addContainer(inputSlot = InputInventorySlot.at(this::containsRecipe, recipeCacheListener, 26, 36))
+        builder.addContainer(inputSlot = InputInventorySlot.at(this::containsRecipe, recipeCacheListener, 26, 36, Slot.Section.INPUT))
               .tracksWarnings(slot -> slot.warning(WarningType.NO_MATCHING_RECIPE, getWarningCheck(RecipeError.NOT_ENOUGH_INPUT)));
-        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 110, 36))
+        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 110, 36, Slot.Section.RESULT))
               .setOnTakeCheck(recipeCacheLookupMonitor)
               .tracksWarnings(slot -> slot.warning(WarningType.NO_SPACE_IN_OUTPUT, getWarningCheck(NOT_ENOUGH_SPACE_ITEM_OUTPUT_ERROR)));
-        builder.addContainer(containerFillSlot = FluidInventorySlot.drain(fluidTank, listener, 155, 25));
-        builder.addContainer(containerOutputSlot = OutputInventorySlot.at(listener, 155, 56));
+        builder.addContainer(containerFillSlot = FluidInventorySlot.drain(fluidTank, listener, 155, 25, Slot.Section.CONTAINER));
+        builder.addContainer(containerOutputSlot = OutputInventorySlot.at(listener, 155, 56, Slot.Section.CONTAINER));
         builder.addContainer(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 155, 5));
         containerFillSlot.setSlotOverlay(SlotOverlay.PLUS);
         return builder.build();

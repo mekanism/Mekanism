@@ -10,8 +10,8 @@ import mekanism.common.Mekanism;
 import mekanism.common.inventory.warning.ISupportsWarning;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -55,18 +55,18 @@ public abstract class GuiBar<INFO extends IBarInfoHandler> extends GuiTexturedEl
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
         //Render the bar
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+        super.drawBackground(guiGraphics);
         boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
         if (warning) {
             //Draw background (we do it regardless of if we are full or not as if the thing being drawn has transparency we may as well show the background)
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, WARNING_BACKGROUND_TEXTURE, relativeX + 1, relativeY + 1, width - 2, height - 2);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, WARNING_BACKGROUND_TEXTURE, relativeX + 1, relativeY + 1, width - 2, height - 2);
         }
         double handlerLevel = handler.getLevel();
         //If there are any contents render them
         if (handlerLevel > 0 || isRenderingGhost()) {
-            renderBarContents(guiGraphics, mouseX, mouseY, partialTicks, handlerLevel);
+            renderBarContents(guiGraphics, handlerLevel);
             if (warning && handlerLevel >= 0.98) {
                 //Greater than 98% filled, render secondary piece anyway just to make it more visible
                 int x0 = relativeX + 1;
@@ -83,13 +83,13 @@ public abstract class GuiBar<INFO extends IBarInfoHandler> extends GuiTexturedEl
                     x0 += targetWidth;
                 }
                 guiGraphics.enableScissor(x0, y0, x0 + targetWidth, y0 + targetHeight);
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, WARNING_TEXTURE, relativeX + 1, relativeY + 1, width - 2, height - 2);
+                guiGraphics.blitSprite(GuiPipeline.TEXTURED, WARNING_TEXTURE, relativeX + 1, relativeY + 1, width - 2, height - 2);
                 guiGraphics.disableScissor();
             }
         }
     }
 
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks, double handlerLevel) {
+    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
     }
 
     @Override
