@@ -1,6 +1,7 @@
 package mekanism.common.tile.prefab;
 
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.UUID;
 import mekanism.api.IConfigurable;
 import mekanism.api.IContentsListener;
@@ -188,7 +189,11 @@ public abstract class TileEntityMultiblock<T extends MultiblockData> extends Til
             if (!multiblock.isFormed() || !multiblock.isKnownLocation(mutable)) {
                 BlockEntity tile = WorldUtils.getTileEntity(level, mutable);
                 if (!level.isEmptyBlock(mutable) && (tile == null || tile.getClass() != getClass()) && !(tile instanceof IStructuralMultiblock || tile instanceof IMultiblock)) {
-                    WorldUtils.notifyNeighborOfChange(level, mutable, pos);
+                    Optional<BlockState> blockState = WorldUtils.getBlockState(level, mutable);
+                    //noinspection OptionalIsPresent
+                    if (blockState.isPresent()) {
+                        level.neighborChanged(blockState.get(), mutable, getBlockState().getBlock(), null, false);
+                    }
                 }
             }
         }

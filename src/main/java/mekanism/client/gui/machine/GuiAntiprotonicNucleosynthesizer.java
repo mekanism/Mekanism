@@ -1,7 +1,6 @@
 package mekanism.client.gui.machine;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import java.util.List;
 import java.util.function.Supplier;
 import mekanism.api.recipes.cache.CachedRecipe.OperationTracker.RecipeError;
@@ -16,6 +15,7 @@ import mekanism.client.gui.element.gauge.GuiChemicalGauge;
 import mekanism.client.gui.element.gauge.GuiEnergyGauge;
 import mekanism.client.gui.element.tab.GuiEnergyTab;
 import mekanism.client.gui.recipe_book.BookComponentType;
+import mekanism.client.render.MekanismGuiPipelines;
 import mekanism.client.render.lib.effect.BoltFeatureRenderer.BoltRenderState;
 import mekanism.client.render.lib.effect.BoltRenderer;
 import mekanism.common.MekanismLang;
@@ -29,9 +29,9 @@ import mekanism.common.lib.effect.BoltEffect.SpawnFunction;
 import mekanism.common.tile.machine.TileEntityAntiprotonicNucleosynthesizer;
 import mekanism.common.util.text.TextUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -96,13 +96,13 @@ public class GuiAntiprotonicNucleosynthesizer extends GuiConfigurableTile<TileEn
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics, mouseX, mouseY, partialTicks);
+        super.drawForegroundText(guiGraphics);
         long gameTime = tile.getGameTime();
-        bolt.update(this, boltSupplier.get(), gameTime, partialTicks);
-        List<BoltRenderState> boltRenderStates = bolt.collectBoltStates(gameTime, partialTicks);
+        bolt.update(this, boltSupplier.get(), gameTime, guiGraphics.partialTicks());
+        List<BoltRenderState> boltRenderStates = bolt.collectBoltStates(gameTime, guiGraphics.partialTicks());
         if (!boltRenderStates.isEmpty()) {
             guiGraphics.submitGuiElementRenderState(new BoltElementRenderState(guiGraphics, boltRenderStates, Mth.floor(FROM.x()), SCREEN_Y, Mth.ceil(TO.x()), SCREEN_Y + SCREEN_HEIGHT - 4));
         }
@@ -129,8 +129,8 @@ public class GuiAntiprotonicNucleosynthesizer extends GuiConfigurableTile<TileEn
         }
 
         @Override
-        public RenderPipeline pipeline() {
-            return RenderPipelines.LIGHTNING;
+        public GuiPipeline pipeline() {
+            return MekanismGuiPipelines.LIGHTNING;
         }
 
         @Override

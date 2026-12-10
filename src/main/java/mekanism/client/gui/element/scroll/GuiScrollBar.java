@@ -5,7 +5,7 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElementHolder;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public class GuiScrollBar extends GuiScrollableElement {
@@ -23,11 +23,11 @@ public class GuiScrollBar extends GuiScrollableElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
         //Draw background and border
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, GuiElementHolder.HOLDER, relativeX, relativeY, barWidth + 2, height);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, needsScrollBars() ? BAR : BAR_INACTIVE, barX, barY + getScroll(), barWidth, barHeight);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiElementHolder.HOLDER, relativeX, relativeY, barWidth + 2, height);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, needsScrollBars() ? BAR : BAR_INACTIVE, barX, barY + getScroll(), barWidth, barHeight);
     }
 
     @Override

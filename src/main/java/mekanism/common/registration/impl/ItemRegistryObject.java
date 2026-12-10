@@ -20,8 +20,10 @@ import mekanism.common.component.containers.type.IContainerType;
 import mekanism.common.config.IMekanismConfig;
 import mekanism.common.registration.MekanismDeferredHolder;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -45,8 +47,8 @@ public class ItemRegistryObject<ITEM extends Item> extends MekanismDeferredHolde
     @Nullable
     private TextColor nameColor;
 
-    public ItemRegistryObject(ResourceKey<Item> key) {
-        super(key);
+    public ItemRegistryObject(ResourceKey<? extends Registry<Item>> registryKey, Identifier name) {
+        super(registryKey, name);
     }
 
     @Override
@@ -75,7 +77,7 @@ public class ItemRegistryObject<ITEM extends Item> extends MekanismDeferredHolde
     }
 
     public boolean is(ItemResource resource) {
-        return resource.is(get());
+        return resource.is(key());
     }
 
     @Override

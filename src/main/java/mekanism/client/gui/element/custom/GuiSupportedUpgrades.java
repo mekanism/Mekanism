@@ -15,9 +15,9 @@ import mekanism.client.render.IFancyFontRenderer;
 import mekanism.common.MekanismLang;
 import mekanism.common.lib.Color;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
@@ -73,10 +73,10 @@ public class GuiSupportedUpgrades extends GuiElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
         //Draw the background
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, GuiElementHolder.HOLDER, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiElementHolder.HOLDER, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
         int backgroundColor = Color.argb(GuiElementHolder.getBackgroundColor()).alpha(0.5).argb();
         Registry<Upgrade> upgrades = upgradeRegistry.get();
         if (upgrades != null) {
@@ -97,8 +97,8 @@ public class GuiSupportedUpgrades extends GuiElement {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
         //Note: We don't have to specify where the upgrades start, because the upgrades get moved out of the way. This is only a scrolling string
         // in case the translation needs more space than the entire width of the first row
         drawScrollingString(guiGraphics, SUPPORTED, 0, 3, TextAlignment.LEFT, titleTextColor(), 2, false);

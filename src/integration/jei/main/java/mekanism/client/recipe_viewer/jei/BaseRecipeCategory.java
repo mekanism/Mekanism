@@ -23,7 +23,6 @@ import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
 import mekanism.client.recipe_viewer.RecipeViewerUtils;
 import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
-import mekanism.client.render.MekanismRenderer;
 import mekanism.common.MekanismLang;
 import mekanism.common.util.text.TextUtils;
 import mezz.jei.api.constants.VanillaTypes;
@@ -57,8 +56,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.display.DisplayContentsFactory;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.crafting.display.FluidStackContentsFactory;
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
@@ -212,17 +211,16 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
     }
 
     protected void renderElements(RECIPE recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, int x, int y) {
-        float partialTicks = MekanismRenderer.getPartialTick();
         Matrix3x2fStack matrix = guiGraphics.pose();
         for (GuiElement guiElement : guiElements) {
-            guiElement.renderShifted(guiGraphics, x, y, partialTicks);
+            guiElement.renderShifted(guiGraphics);
         }
         for (GuiElement e : guiElements) {
-            e.onDrawBackgroundBoth(guiGraphics, x, y, partialTicks);
+            e.onDrawBackgroundBoth(guiGraphics);
         }
         for (GuiElement element : guiElements) {
             matrix.pushMatrix();
-            element.onRenderForegroundBoth(guiGraphics, x, y, partialTicks);
+            element.onRenderForegroundBoth(guiGraphics);
             matrix.popMatrix();
         }
     }
@@ -324,7 +322,7 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
         int max = display.resolve(slotBuilder.getContextMap(), factory)
               .mapToInt(sizeExtractor)
               .filter(stackSize -> stackSize > 0)
-              .max().orElse(FluidType.BUCKET_VOLUME);
+              .max().orElse(FluidInstance.BUCKET_VOLUME);
         return new RecipeTankBuilder(slotBuilder.add(type, display), max, width, height);
     }
 

@@ -12,7 +12,6 @@ import mekanism.client.sound.PlayerSound.SoundType;
 import mekanism.common.Mekanism;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.lib.radiation.RadiationScale;
-import mekanism.common.registration.impl.SoundEventRegistryObject;
 import mekanism.common.tile.interfaces.ITileSound;
 import mekanism.common.tile.interfaces.IUpgradeTile;
 import mekanism.common.util.MekanismUtils;
@@ -25,6 +24,7 @@ import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -169,11 +169,7 @@ public class SoundHandler {
         return Minecraft.getInstance().options.getSoundSourceVolume(category);
     }
 
-    public static void playSound(SoundEventRegistryObject<?> soundEventRO) {
-        playSound(soundEventRO.get());
-    }
-
-    public static void playSound(SoundEvent sound) {
+    public static void playSound(Holder<SoundEvent> sound) {
         playSound(SimpleSoundInstance.forUI(sound, 1, MekanismConfig.client.baseSoundVolume.get()));
     }
 
@@ -239,7 +235,7 @@ public class SoundHandler {
         Sound s = sound.getSound();
         if (s == null) {
             //If the sound hasn't been initialized yet for some reason try initializing it
-            sound.getOrResolve(Minecraft.getInstance().getSoundManager());
+            sound.resolveAndSelectSound(Minecraft.getInstance().getSoundManager());
             s = sound.getSound();
         }
         //Attenuation distance, defaults to 16 blocks
@@ -371,7 +367,7 @@ public class SoundHandler {
         @Override
         public float getVolume() {
             if (this.sound == null) {
-                this.getOrResolve(Minecraft.getInstance().getSoundManager());
+                this.resolveAndSelectSound(Minecraft.getInstance().getSoundManager());
             }
             return super.getVolume();
         }

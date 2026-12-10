@@ -1,7 +1,7 @@
 package mekanism.client.model.props;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
+import mekanism.client.registries.MekanismSelectItemModelPropertyTypes;
 import mekanism.common.component.FormulaComponent;
 import mekanism.common.registries.MekanismDataComponents;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -15,8 +15,6 @@ import org.jspecify.annotations.Nullable;
 
 @NullMarked
 public record CraftingFormulaStatus() implements SelectItemModelProperty<CraftingFormulaStatus.CraftingCardStatus> {
-
-    public static final Type<CraftingFormulaStatus, CraftingCardStatus> TYPE = SelectItemModelProperty.Type.create(MapCodec.unit(new CraftingFormulaStatus()), CraftingCardStatus.CODEC);
 
     @Nullable
     @Override
@@ -41,7 +39,7 @@ public record CraftingFormulaStatus() implements SelectItemModelProperty<Craftin
 
     @Override
     public Type<CraftingFormulaStatus, CraftingCardStatus> type() {
-        return TYPE;
+        return MekanismSelectItemModelPropertyTypes.CRAFTING_FORMULA.value();
     }
 
     public enum CraftingCardStatus implements StringRepresentable{

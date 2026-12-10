@@ -102,8 +102,8 @@ public abstract class GuiQIOItemViewer<CONTAINER extends QIOItemViewerContainer>
               //Note: This responder will also be called when the menu is resized/repositioned and the text gets copied
               .setResponder(text -> menu.updateSearch(text, true))
               .setMaxLength(50)
-              .setVisible(true)
               .setTextColor(CommonColors.WHITE);
+        searchField.setVisible(true);
         if (MekanismConfig.client.qioAutoFocusSearchBar.get()) {
             setInitialFocus(searchField);
         }
@@ -125,11 +125,11 @@ public abstract class GuiQIOItemViewer<CONTAINER extends QIOItemViewerContainer>
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
         renderTitleText(guiGraphics);
         renderInventoryTextAndOther(guiGraphics, MekanismLang.LIST_SORT.translate(), imageWidth - searchDropdownX - 5);
         drawScrollingString(guiGraphics, MekanismLang.LIST_SEARCH.translate(), 4, 31, TextAlignment.RIGHT, titleTextColor(), searchField.getRelativeX() - 4, 3, false);
-        super.drawForegroundText(guiGraphics, mouseX, mouseY, partialTicks);
+        super.drawForegroundText(guiGraphics);
     }
 
     @Override

@@ -6,6 +6,8 @@ import mekanism.common.recipe.IMekanismRecipeTypeProvider;
 import mekanism.common.recipe.MekanismRecipeType;
 import mekanism.common.recipe.lookup.cache.IInputRecipeCache;
 import mekanism.common.registration.MekanismDeferredHolder;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -16,8 +18,8 @@ public class RecipeTypeRegistryObject<VANILLA_INPUT extends RecipeInput, BOOK_CA
       MekanismDeferredHolder<RecipeType<?>, MekanismRecipeType<VANILLA_INPUT, BOOK_CATEGORY, BOOK_INFO, RECIPE, INPUT_CACHE>>
       implements IMekanismRecipeTypeProvider<VANILLA_INPUT, BOOK_CATEGORY, BOOK_INFO, RECIPE, INPUT_CACHE> {
 
-    public RecipeTypeRegistryObject(ResourceKey<RecipeType<?>> key) {
-        super(key);
+    public RecipeTypeRegistryObject(ResourceKey<? extends Registry<RecipeType<?>>> registryKey, Identifier name) {
+        super(registryKey, name);
     }
 
     @Override

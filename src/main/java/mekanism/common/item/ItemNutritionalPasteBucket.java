@@ -18,7 +18,7 @@ import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.fluid.BucketResourceHandler;
 
 public class ItemNutritionalPasteBucket extends BucketItem implements ICapabilityAware {
@@ -32,7 +32,7 @@ public class ItemNutritionalPasteBucket extends BucketItem implements ICapabilit
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (player.canEat(false) && FluidType.BUCKET_VOLUME / MekanismConfig.general.nutritionalPasteMBPerFood.get() > 0) {
+        if (player.canEat(false) && FluidInstance.BUCKET_VOLUME / MekanismConfig.general.nutritionalPasteMBPerFood.get() > 0) {
             if (MekanismUtils.isPlayingMode(player) || !player.isShiftKeyDown()) {
                 ItemStack stack = player.getItemInHand(hand);
                 Consumable consumable = stack.get(DataComponents.CONSUMABLE);

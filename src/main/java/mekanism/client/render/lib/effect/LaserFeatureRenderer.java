@@ -1,5 +1,6 @@
 package mekanism.client.render.lib.effect;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -7,7 +8,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,8 +21,8 @@ import net.minecraft.client.renderer.feature.FeatureRendererType;
 import net.minecraft.client.renderer.feature.QuadParticleFeatureRenderer;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
 import net.minecraft.client.renderer.oit.OitStage;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.util.LightCoordsUtil;
 import org.jspecify.annotations.Nullable;
 
@@ -88,19 +88,16 @@ public class LaserFeatureRenderer implements FeatureRenderer<LaserFeatureRendere
         SingleQuadParticle.Layer layer = SingleQuadParticle.Layer.TRANSLUCENT;
         StagedVertexBuffer.ExecuteInfo executeInfo = stagedBuffer.getExecuteInfo(group.draw);
         if (executeInfo != null) {
-            renderPass.setPipeline(RenderSystem.getCompiledPipeline(stage == null ? layer.pipeline() : getOitPipeline(stage, layer)));
+            RenderPipeline pipeline = layer.pipelineProvider().apply(stage);
+            if (pipeline == null) {
+                throw new IllegalStateException("No pipeline for particle layer " + layer + " with OIT stage " + stage);
+            }
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()));
             renderPass.setVertexBuffer(0, executeInfo.vertexBuffer().slice());
             renderPass.setIndexBuffer(executeInfo.indexBuffer(), executeInfo.indexType());
-            renderPass.setUniform("Sampler0", group.texture.getTextureView(), group.texture.getSampler());
+            renderPass.setUniform("Sampler0", group.texture.textureView(), group.texture.sampler());
             renderPass.drawIndexed(executeInfo.indexCount(), 1, executeInfo.firstIndex(), executeInfo.baseVertex(), 0);
         }
-    }
-
-    private static RenderPipeline getOitPipeline(OitStage stage, SingleQuadParticle.Layer layer) {
-        if (layer.oitPipelineSet() == null) {
-            throw new IllegalStateException("OIT pipeline set for particle layer not specified.");
-        }
-        return layer.oitPipelineSet().getPipeline(stage);
     }
 
     @Override
@@ -109,7 +106,7 @@ public class LaserFeatureRenderer implements FeatureRenderer<LaserFeatureRendere
         this.dynamicTransforms = null;
     }
 
-    private record PreparedGroup(StagedVertexBuffer.Draw draw, AbstractTexture texture) {
+    private record PreparedGroup(StagedVertexBuffer.Draw draw, TextureHandle texture) {
     }
 
     private void addVertex(VertexConsumer vertexBuilder, PoseStack.Pose pose, float x, float y, float u, float v) {

@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuConstructor;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.network.IContainerFactory;
+import net.neoforged.neoforge.network.ExtendedMenuSupplier;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
@@ -48,7 +48,7 @@ public class MekanismItemContainerType<CONTAINER extends AbstractContainerMenu> 
     private final Predicate<Item> typeValidator;
 
     protected MekanismItemContainerType(Predicate<Item> typeValidator, IMekanismItemContainerFactory<CONTAINER> mekanismConstructor,
-          IContainerFactory<CONTAINER> constructor) {
+          ExtendedMenuSupplier<CONTAINER> constructor) {
         super(mekanismConstructor, constructor);
         this.typeValidator = typeValidator;
     }

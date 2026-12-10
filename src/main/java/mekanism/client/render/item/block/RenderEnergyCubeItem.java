@@ -9,6 +9,7 @@ import mekanism.api.RelativeSide;
 import mekanism.client.ModelUtil;
 import mekanism.client.model.MekanismModelCache;
 import mekanism.client.model.blockstate.EnergyCubeModel;
+import mekanism.client.registries.MekanismSpecialModelRendererTypes;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.tileentity.RenderEnergyCube;
 import mekanism.common.component.component.AttachedSideConfig;
@@ -134,7 +135,6 @@ public class RenderEnergyCubeItem implements SpecialModelRenderer<RenderEnergyCu
     public static class Unbaked implements SpecialModelRenderer.Unbaked<CubeState> {
 
         public static final Unbaked INSTANCE = new Unbaked();
-        public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(INSTANCE);
 
         @Override
         @Nullable
@@ -144,7 +144,7 @@ public class RenderEnergyCubeItem implements SpecialModelRenderer<RenderEnergyCu
 
         @Override
         public MapCodec<? extends SpecialModelRenderer.Unbaked<CubeState>> type() {
-            return MAP_CODEC;
+            return MekanismSpecialModelRendererTypes.ENERGY_CUBE.value();
         }
     }
 }

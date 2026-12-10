@@ -87,13 +87,13 @@ public class GuiUpgradeScrollList extends GuiInstallableScrollList<Holder<Upgrad
     }
 
     @Override
-    public void renderElements(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderElements(GuiGraphicsExtractor guiGraphics) {
         //Draw elements
         Holder<Upgrade> selection = getSelection();
         if (selection != null && component.getUpgrades(selection) == 0) {
             clearSelection();
         }
-        super.renderElements(guiGraphics, mouseX, mouseY, partialTicks);
+        super.renderElements(guiGraphics);
     }
 
     @Override

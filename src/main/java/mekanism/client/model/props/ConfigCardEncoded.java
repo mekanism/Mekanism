@@ -1,6 +1,7 @@
 package mekanism.client.model.props;
 
 import com.mojang.serialization.MapCodec;
+import mekanism.client.registries.MekanismConditionalItemModelPropertyTypes;
 import mekanism.common.item.ItemConfigurationCard;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
@@ -11,11 +12,10 @@ import org.jspecify.annotations.Nullable;
 
 public class ConfigCardEncoded implements ConditionalItemModelProperty {
     public static final ConfigCardEncoded INSTANCE = new ConfigCardEncoded();
-    public static final MapCodec<ConfigCardEncoded> CODEC = MapCodec.unit(INSTANCE);
 
     @Override
     public MapCodec<? extends ConditionalItemModelProperty> type() {
-        return CODEC;
+        return MekanismConditionalItemModelPropertyTypes.CONFIG_CARD.value();
     }
 
     @Override

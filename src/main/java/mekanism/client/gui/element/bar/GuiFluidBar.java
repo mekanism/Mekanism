@@ -66,9 +66,9 @@ public class GuiFluidBar extends GuiTankBar<FluidResource, IFluidTank> {
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks, double handlerLevel) {
+    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
         if (ghostRecipeData == null) {
-            super.renderBarContents(guiGraphics, mouseX, mouseY, partialTicks, handlerLevel);
+            super.renderBarContents(guiGraphics, handlerLevel);
         } else {
             FluidStack current = ghostRecipeData.getCurrent();
             renderBarGhostContents(guiGraphics, MekanismRenderer.getFluidTexture(current, FluidTextureType.STILL), MekanismRenderer.getColorARGB(current),

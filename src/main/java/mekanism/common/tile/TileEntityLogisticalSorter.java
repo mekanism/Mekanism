@@ -65,7 +65,7 @@ public class TileEntityLogisticalSorter extends TileEntityMekanism implements IT
     private static final boolean DEFAULT_SINGLE_ITEM = false;
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private final SortableFilterManager<SorterFilter<?>> filterManager = new SortableFilterManager<SorterFilter<?>>((Class) SorterFilter.class, this::markForSave, this::getLevel);
+    private final SortableFilterManager<SorterFilter<?>> filterManager = new SortableFilterManager<SorterFilter<?>>((Class) SorterFilter.class, this::markForSave);
     private final Finder strictFinder = itemType -> {
         for (SorterFilter<?> filter : filterManager.getEnabledFilters()) {
             if (!filter.allowDefault && filter.test(itemType)) {

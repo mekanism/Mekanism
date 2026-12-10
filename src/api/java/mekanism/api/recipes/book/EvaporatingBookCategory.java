@@ -35,7 +35,7 @@ public enum EvaporatingBookCategory implements MekanismBookCategory {
     public static final Codec<EvaporatingBookCategory> CODEC = StringRepresentable.fromEnum(EvaporatingBookCategory::values);
     public static final IntFunction<EvaporatingBookCategory> BY_ID = ByIdMap.continuous(EvaporatingBookCategory::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     public static final StreamCodec<ByteBuf, EvaporatingBookCategory> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, EvaporatingBookCategory::ordinal);
-    private static final Holder<Fluid> BRINE = DeferredHolder.create(ResourceKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "brine")));
+    private static final Holder<Fluid> BRINE = DeferredHolder.create(Registries.FLUID, Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "brine"));
 
     private final Holder<RecipeBookCategory> categoryHolder;
     private final Holder<Item> primaryIcon;

@@ -8,8 +8,9 @@ import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.VirtualSlotWidget;
+import mekanism.client.gui.element.WindowAwareSlotWidget;
 import mekanism.client.gui.element.slot.GuiSlot;
-import mekanism.client.gui.element.slot.GuiVirtualSlot;
 import mekanism.client.gui.element.slot.SlotType;
 import mekanism.client.gui.element.tab.GuiWarningTab;
 import mekanism.client.gui.element.window.GuiWindow;
@@ -17,7 +18,6 @@ import mekanism.client.gui.recipe_book.BookComponentType;
 import mekanism.client.gui.recipe_book.IGhostRecipeComponent;
 import mekanism.client.gui.recipe_book.MekanismRecipeBookComponent;
 import mekanism.client.gui.recipe_book.VirtualRecipeBookComponent;
-import mekanism.client.render.MekanismRenderer;
 import mekanism.common.Mekanism;
 import mekanism.common.inventory.container.MekanismContainer;
 import mekanism.common.inventory.container.SelectedWindowData;
@@ -35,16 +35,18 @@ import mekanism.common.tile.interfaces.ISideConfiguration;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -57,7 +59,7 @@ import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
 
-public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> extends VirtualSlotContainerScreen<CONTAINER> implements IGuiWrapper, RecipeUpdateListener {
+public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> extends AbstractContainerScreen<CONTAINER> implements IGuiWrapper, RecipeUpdateListener {
     
     public static final Identifier BASE_BACKGROUND_SLICE = Mekanism.rl("base");
     public static final Identifier SHADOW = Mekanism.rl("shadow");
@@ -162,10 +164,10 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int buttonNum, ContainerInput containerInput) {
-        super.slotClicked(slot, slotId, buttonNum, containerInput);
+    protected void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput) {
+        super.slotClicked(slotWidget, slotId, buttonNum, containerInput);
         if (this.recipeBookComponent != null) {
-            this.recipeBookComponent.slotClicked(slot);
+            this.recipeBookComponent.slotClicked(slotWidget);
         }
     }
 
@@ -186,18 +188,19 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         renderables.forEach(action -> {
             if (action instanceof GuiElement guiElement) {
+                //TODO - 26.4: Evaluate switching this to the Updatable system mojang now seems to have?
                 guiElement.updateBeforeExtract();
             }
         });
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
         //After we render all the contents and moved to the furthest stratum that vanilla will use
         // excluding things like tooltips or the currently carried item which should both render above windows:
         // shift the matrix to relative coordinates again, and add a new stratum for each window
@@ -216,10 +219,10 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
                         graphics.nextStratum();
                     }
                     if (rendersBackgroundAboveItems) {
-                        element.onDrawBackground(graphics, mouseX, mouseY, a, true);
+                        element.onDrawBackground(graphics, true);
                     }
                     if (rendersForegroundAboveItems) {
-                        element.onRenderForeground(graphics, mouseX, mouseY, a, true);
+                        element.onRenderForeground(graphics, true);
                     }
                 }
             }
@@ -231,10 +234,10 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
             graphics.nextStratum();
             GuiWindow overlay = iter.next();
             //Note: We don't support gui windows trying to render their background above items as that already happens anyway as part of this
-            overlay.onRenderForeground(graphics, mouseX, mouseY, a, false);
+            overlay.onRenderForeground(graphics, false);
             if (overlay.renderForegroundAboveItems()) {
                 graphics.nextStratum();
-                overlay.onRenderForeground(graphics, mouseX, mouseY, a, true);
+                overlay.onRenderForeground(graphics, true);
             }
             if (iter.hasNext()) {
                 // if this isn't the focused window, render a 'blur' effect over it
@@ -255,6 +258,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     @Override
     protected void containerTick() {
         super.containerTick();
+        //TODO - 26.4: Look into vanilla's new Updatable interface
         for (GuiEventListener child : children()) {
             if (child instanceof GuiElement element) {
                 element.tick();
@@ -394,8 +398,8 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        return super.hasClickedOutside(mouseX, mouseY, left, top) && findElementOver(mouseX, mouseY) == null;
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return super.hasClickedOutside(mouseX, mouseY) && findElementOver(mouseX, mouseY) == null;
     }
 
     @Override
@@ -458,33 +462,33 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        float partialTicks = MekanismRenderer.getPartialTick();
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         for (GuiEventListener c : children()) {
             if (c instanceof GuiElement element) {
-                element.onDrawBackground(guiGraphics, mouseX, mouseY, partialTicks, false);
+                element.onDrawBackground(guiGraphics, false);
             }
         }
-        drawForegroundText(guiGraphics, mouseX, mouseY, partialTicks);
+        drawForegroundText(guiGraphics);
         // first render general foregrounds
         for (GuiEventListener widget : children()) {
             if (widget instanceof GuiElement element) {
-                element.onRenderForeground(guiGraphics, mouseX, mouseY, partialTicks, false);
+                element.onRenderForeground(guiGraphics, false);
             }
         }
     }
 
-    @Override
+    //TODO - 26.4: Tooltips
+    /*@Override
     protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         super.extractTooltip(guiGraphics, mouseX, mouseY);
         GuiElement tooltipElement = findElementOver(mouseX, mouseY);
         if (tooltipElement != null) {
-            tooltipElement.renderToolTip(guiGraphics, mouseX, mouseY);
+            tooltipElement.renderToolTip(guiGraphics);
         }
-    }
+    }*/
 
 
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
     }
 
     @Override
@@ -601,90 +605,15 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         return getFocused() != null && isDragging() && event.button() == InputConstants.MOUSE_BUTTON_LEFT && getFocused().mouseDragged(event, mouseXOld, mouseYOld);
     }
 
-    @Nullable
     @Override
-    @Deprecated//Don't use directly, this is normally private in ContainerScreen
-    protected Slot getHoveredSlot(double mouseX, double mouseY) {
-        //We override the implementation we have in VirtualSlotContainerScreen so that we can cache getting our window
-        // and have some general performance improvements given we can batch a bunch of lookups together
-        boolean checkedWindow = false;
-        boolean overNoButtons = false;
-        GuiWindow window = null;
-        for (Slot slot : menu.slots) {
-            if (!slot.isActive()) {
-                continue;
-            }
-            boolean virtual = slot instanceof IVirtualSlot;
-            int xPos = slot.x;
-            int yPos = slot.y;
-            if (virtual) {
-                //Virtual slots need special handling to allow for matching them to the window they may be attached to
-                IVirtualSlot virtualSlot = (IVirtualSlot) slot;
-                if (!isVirtualSlotAvailable(virtualSlot)) {
-                    //If the slot is not available just skip all checks related to it
-                    continue;
-                }
-                xPos = virtualSlot.getActualX();
-                yPos = virtualSlot.getActualY();
-            }
-            if (super.isHovering(xPos, yPos, 16, 16, mouseX, mouseY)) {
-                if (!checkedWindow) {
-                    //Only lookup the window once
-                    checkedWindow = true;
-                    window = getWindowHovering(mouseX, mouseY);
-                    overNoButtons = overNoButtons(window, mouseX, mouseY);
-                }
-                if (overNoButtons && slot.isActive()) {
-                    if (window == null) {
-                        return slot;
-                    } else if (virtual) {
-                        for (GuiElement child : window.children()) {
-                            if (child instanceof GuiVirtualSlot v && v.isElementForSlot((IVirtualSlot) slot)) {
-                                return slot;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
-    @Override
-    protected boolean isMouseOverSlot(Slot slot, double mouseX, double mouseY) {
-        if (slot instanceof IVirtualSlot virtualSlot) {
-            //Virtual slots need special handling to allow for matching them to the window they may be attached to
-            if (isVirtualSlotAvailable(virtualSlot)) {
-                //Start by checking if the slot is even "active/available"
-                int xPos = virtualSlot.getActualX();
-                int yPos = virtualSlot.getActualY();
-                if (super.isHovering(xPos, yPos, 16, 16, mouseX, mouseY)) {
-                    GuiWindow window = getWindowHovering(mouseX, mouseY);
-                    //If we are hovering over a window, check if the virtual slot is a child of the window
-                    if (window == null) {
-                        return overNoButtons((GuiWindow) null, mouseX, mouseY);
-                    } else {
-                        for (GuiElement child : window.children()) {
-                            if (child instanceof GuiVirtualSlot v && v.isElementForSlot(virtualSlot)) {
-                                return overNoButtons(window, mouseX, mouseY);
-                            }
-                        }
-                    }
-                }
-            }
-            return false;
-        }
-        return isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY);
-    }
-
-    private boolean overNoButtons(@Nullable GuiWindow window, double mouseX, double mouseY) {
+    public boolean overNoButtons(@Nullable GuiWindow window, double mouseX, double mouseY) {
         if (window == null) {
-            return overNoButtons(children(), mouseX, mouseY);
+            return IGuiWrapper.super.overNoButtons(null, mouseX, mouseY);
         }
         return overNoButtons(window.children(), mouseX, mouseY);
     }
 
-    private static boolean overNoButtons(List<? extends GuiEventListener> children, double mouseX, double mouseY) {
+    public static boolean overNoButtons(List<? extends GuiEventListener> children, double mouseX, double mouseY) {
         for (GuiEventListener child : children) {
             if (child.isMouseOver(mouseX, mouseY)) {
                 return false;
@@ -693,9 +622,35 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         return true;
     }
 
-    private boolean isVirtualSlotAvailable(IVirtualSlot virtualSlot) {
-        // A virtual slot is only considered as available if it is linked to the window, and the window hasn't been closed
-        return virtualSlot.getLinkedWindow() instanceof GuiWindow linkedWindow && windows.contains(linkedWindow);
+    @Override
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        SlotWidget.TooltipProvider tooltipProvider;
+        if (this.recipeBookComponent == null) {
+            tooltipProvider = SlotWidget.defaultTooltip(this.minecraft);
+        } else {
+            //TODO - 26.4: Make sure the ghost slot tooltip stuff actually works
+            tooltipProvider = SlotWidget.defaultTooltipWithCustomEmpty(this.minecraft, this.recipeBookComponent::getGhostSlotTooltip);
+        }
+        for (Slot slot : this.menu.slots) {
+            if (slot instanceof IVirtualSlot) {
+                widgets.add(new VirtualSlotWidget<>(this, (Slot & IVirtualSlot) slot, this.minecraft, tooltipProvider));
+            } else {
+                widgets.add(new WindowAwareSlotWidget(this, slot, this.minecraft, tooltipProvider));
+            }
+        }
+        setSlotWidgets(widgets);
+    }
+
+    @Nullable
+    @Override
+    protected SlotWidget getFocusedSlotWidget() {
+        SlotWidget focused = super.getFocusedSlotWidget();
+        if (focused instanceof VirtualSlotWidget) {
+            //Prevent non-available virtual slots from being returned as the focused slot
+            return focused.isActive() ? focused : null;
+        }
+        return focused;
     }
 
     @Override
@@ -793,13 +748,13 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         if (getImageWidth() < 8 || getImageHeight() < 8) {
             Mekanism.logger.warn("Gui: {}, was too small to draw the background of. Unable to draw a background for a gui smaller than 8 by 8.", getClass().getSimpleName());
             return;
         }
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BASE_BACKGROUND_SLICE, leftPos, topPos, imageWidth, imageHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BASE_BACKGROUND_SLICE, leftPos, topPos, imageWidth, imageHeight);
     }
 
     @Override
@@ -812,7 +767,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
 
     @Override
     public boolean currentlyQuickCrafting() {
-        return isQuickCrafting && !quickCraftSlots.isEmpty();
+        return isQuickCrafting() && !quickCraftSlots.isEmpty();
     }
 
     @Override
@@ -847,6 +802,11 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
                 setFocused(newTop);
             }
         }
+    }
+
+    @Override
+    public boolean hasWindow(GuiWindow window) {
+        return windows.contains(window);
     }
 
     protected void lastWindowRemoved() {

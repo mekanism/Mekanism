@@ -3,7 +3,7 @@ package mekanism.client.gui.element;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
@@ -21,12 +21,12 @@ public class GuiElementHolder extends GuiElement {
     }
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOLDER, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+    public void renderWidget(GuiGraphicsExtractor guiGraphics) {
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, HOLDER, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
     }
 
     public static int getBackgroundColor() {

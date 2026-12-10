@@ -46,7 +46,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.skeleton.Bogged;
 import net.minecraft.world.entity.monster.skeleton.Parched;
-import net.minecraft.world.entity.monster.skeleton.Stray;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -66,9 +65,9 @@ public class AdditionsEntityTypes {
         registerBaby(BabyType.BOGGED, map, () -> baby(EntityBabyBogged::new, EntityTypes.BOGGED), Bogged::createAttributes);
         registerBaby(BabyType.CREEPER, map, () -> baby(EntityBabyCreeper::new, EntityTypes.CREEPER, 0.6F, 0.9F), Creeper::createAttributes);
         registerBaby(BabyType.ENDERMAN, map, () -> baby(EntityBabyEnderman::new, EntityTypes.ENDERMAN, 0.625F, 0.88F), Enderman::createAttributes);
-        registerBaby(BabyType.PARCHED, map, () -> baby(EntityBabyParched::new, EntityTypes.PARCHED), Parched::createAttributes);
+        registerBaby(BabyType.PARCHED, map, () -> baby(EntityBabyParched::new, EntityTypes.PARCHED), Parched::createAttributes, Monster::checkSurfaceMonstersSpawnRules);
         registerBaby(BabyType.SKELETON, map, () -> baby(EntityBabySkeleton::new, EntityTypes.SKELETON), AbstractSkeleton::createAttributes);
-        registerBaby(BabyType.STRAY, map, () -> baby(EntityBabyStray::new, EntityTypes.STRAY), AbstractSkeleton::createAttributes, Stray::checkStraySpawnRules);
+        registerBaby(BabyType.STRAY, map, () -> baby(EntityBabyStray::new, EntityTypes.STRAY), AbstractSkeleton::createAttributes, Monster::checkColdVariantSpawnRules);
         registerBaby(BabyType.WITHER_SKELETON, map, () -> baby(EntityBabyWitherSkeleton::new, EntityTypes.WITHER_SKELETON), AbstractSkeleton::createAttributes);
     }));
 
@@ -169,11 +168,8 @@ public class AdditionsEntityTypes {
         builder.requiredFeatures = parent.requiredFeatures();
         builder.immuneTo(parent.immuneTo)
               .spawnDimensionsScale(parent.spawnDimensionsScale)
-              .setShouldReceiveVelocityUpdates(parent.hasUpdateInterval())
               .clientTrackingRange(parent.clientTrackingRange())
-              .setTrackingRange(parent.clientTrackingRange())
-              .updateInterval(parent.updateInterval())
-              .setUpdateInterval(parent.updateInterval());
+              .updateInterval(parent.updateInterval());
         float widthScale = 0.817F;
         EntityDimensions babyDimensions = parent.getDimensions().scale(widthScale, heightScale);
         builder.sized(babyDimensions.width(), babyDimensions.height());

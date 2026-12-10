@@ -31,7 +31,7 @@ public interface GuiMinerFilterHelper extends GuiFilterHelper<TileEntityDigitalM
               .stored(() -> new ItemStack(getFilter().replaceTarget)).click(GuiFilter.getHandleClickSlot(GuiFilter.NOT_EMPTY_BLOCK, itemType -> getFilter().replaceTarget = itemType.getItem()))
               .setGhostHandler((IGhostBlockItemConsumer) ingredient -> {
                   getFilter().replaceTarget = ((ItemStack) ingredient).getItem();
-                  Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                  Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
               }));
         childAdder.apply(new TooltipToggleButton(gui, getRelativeX() + 148, getRelativeY() + 45, 14, Mekanism.rl("button/exclamation"),
               () -> getFilter().requiresReplacement, (_, _, _) -> {

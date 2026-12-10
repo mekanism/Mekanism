@@ -36,7 +36,7 @@ public enum LiquificationBookCategory implements MekanismBookCategory {
     public static final Codec<LiquificationBookCategory> CODEC = StringRepresentable.fromEnum(LiquificationBookCategory::values);
     public static final IntFunction<LiquificationBookCategory> BY_ID = ByIdMap.continuous(LiquificationBookCategory::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     public static final StreamCodec<ByteBuf, LiquificationBookCategory> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, LiquificationBookCategory::ordinal);
-    private static final Holder<Fluid> PASTE = DeferredHolder.create(ResourceKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "nutritional_paste")));
+    private static final Holder<Fluid> PASTE = DeferredHolder.create(Registries.FLUID, Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "nutritional_paste"));
 
     private final Holder<RecipeBookCategory> categoryHolder;
     private final Holder<Item> primaryIcon;

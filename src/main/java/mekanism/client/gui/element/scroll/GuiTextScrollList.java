@@ -7,7 +7,7 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiInnerScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import org.jspecify.annotations.Nullable;
 
 public class GuiTextScrollList extends GuiScrollList {
@@ -58,8 +58,8 @@ public class GuiTextScrollList extends GuiScrollList {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
         if (!textEntries.isEmpty()) {
             //Render the text into the entries
             int scrollIndex = getCurrentSelection();
@@ -76,11 +76,11 @@ public class GuiTextScrollList extends GuiScrollList {
     }
 
     @Override
-    public void renderElements(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderElements(GuiGraphicsExtractor guiGraphics) {
         //Draw Selected
         int scrollIndex = getCurrentSelection();
         if (selected != -1 && selected >= scrollIndex && selected <= scrollIndex + getFocusedElements() - 1) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SELECTION, relativeX + 1, relativeY + 1 + (selected - scrollIndex) * elementHeight, barXShift - 2, elementHeight);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, SELECTION, relativeX + 1, relativeY + 1 + (selected - scrollIndex) * elementHeight, barXShift - 2, elementHeight);
         }
     }
 

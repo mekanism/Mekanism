@@ -20,8 +20,8 @@ import mekanism.common.tile.component.config.ConfigInfo;
 import mekanism.common.tile.component.config.DataType;
 import mekanism.common.tile.interfaces.ISideConfiguration;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
@@ -78,9 +78,9 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getGaugeColor().getResourceLocation(), getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, getGaugeColor().getResourceLocation(), getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
         if (!dummy) {
             renderContents(guiGraphics);
         }
@@ -94,7 +94,7 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
         boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
         if (warning) {
             //Draw background (we do it regardless of if we are full or not as if the thing being drawn has transparency we may as well show the background)
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, WARNING_BACKGROUND_TEXTURE, relativeX + 1, relativeY + 1, width - 2, height - 2);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, WARNING_BACKGROUND_TEXTURE, relativeX + 1, relativeY + 1, width - 2, height - 2);
         }
         boolean isRenderingGhost = isRenderingGhost();
         int scale = getScaledLevel();
@@ -114,7 +114,7 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
                 int y0 = relativeY + 1;
                 //Note: We also scissor the drawing to start after half the dimension so that we are sure it will properly line up with the background
                 guiGraphics.enableScissor(x0, y0, x0 + halfWidth, y0 + height - 2);
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, WARNING_TEXTURE, relativeX + 1, relativeY + 1, width - 2, height - 2);
+                guiGraphics.blitSprite(GuiPipeline.TEXTURED, WARNING_TEXTURE, relativeX + 1, relativeY + 1, width - 2, height - 2);
                 guiGraphics.disableScissor();
             }
         }
@@ -123,7 +123,7 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
     }
 
     public void drawBarOverlay(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, gaugeType.getGaugeOverlay().getBarOverlay(), relativeX + 1, relativeY + 1, getButtonWidth() - 2, getButtonHeight() - 2);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, gaugeType.getGaugeOverlay().getBarOverlay(), relativeX + 1, relativeY + 1, getButtonWidth() - 2, getButtonHeight() - 2);
     }
 
     @Override

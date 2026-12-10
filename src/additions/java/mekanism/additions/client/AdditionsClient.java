@@ -3,6 +3,7 @@ package mekanism.additions.client;
 import io.netty.channel.local.LocalAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
+import mekanism.additions.client.registries.AdditionsEntityRenderers;
 import mekanism.additions.client.voice.VoiceClient;
 import mekanism.additions.common.AdditionsLang;
 import mekanism.additions.common.MekanismAdditions;
@@ -11,6 +12,7 @@ import mekanism.client.MekanismModDisplayInfo;
 import mekanism.common.Mekanism;
 import net.minecraft.network.Connection;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -24,9 +26,10 @@ public class AdditionsClient {
     @Nullable
     private static VoiceClient voiceClient;
 
-    public AdditionsClient(ModContainer container) {
+    public AdditionsClient(ModContainer container, IEventBus modEventBus) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         container.<ModDisplayInfo>registerExtensionPoint(ModDisplayInfo.class, () -> new MekanismModDisplayInfo(container, AdditionsLang.MEKANISM_ADDITIONS));
+        AdditionsEntityRenderers.RENDERERS.register(modEventBus);
     }
 
     public static void reset() {

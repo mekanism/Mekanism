@@ -37,8 +37,8 @@ public class GuiRobitRename extends GuiWindow {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
         drawTitleText(guiGraphics, MekanismLang.ROBIT_RENAME.translate(), 7);
     }
 

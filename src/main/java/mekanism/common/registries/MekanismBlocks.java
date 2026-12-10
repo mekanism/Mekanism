@@ -184,7 +184,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -994,8 +994,8 @@ public class MekanismBlocks {
     public static final BlockRegistryObject<BlockTileModel<TileEntityChemicalTank, Machine<TileEntityChemicalTank>>, MekanismBlockItem> CREATIVE_CHEMICAL_TANK = registerChemicalTank(MekanismBlockTypes.CREATIVE_CHEMICAL_TANK);
 
     public static final BlockRegistryObject<BlockCardboardBox, ItemBlockCardboardBox> CARDBOARD_BOX = BLOCKS.register("cardboard_box", BlockCardboardBox::new, ItemBlockCardboardBox::new);
-    public static final BlockRegistryObject<Block, BlockItem> SALT_BLOCK = BLOCKS.registerSimple("block_salt", properties -> properties.strength(0.5F).sound(SoundType.SAND).instrument(NoteBlockInstrument.SNARE));
-    public static final BlockRegistryObject<Block, BlockItem> BIO_FUEL_BLOCK = BLOCKS.registerSimple("block_bio_fuel", properties -> properties.mapColor(MapColor.COLOR_BROWN).strength(0.5F).sound(SoundType.GRASS).instrument(NoteBlockInstrument.BANJO),
+    public static final BlockRegistryObject<Block, BlockItem> SALT_BLOCK = BLOCKS.registerSimple("block_salt", properties -> properties.strength(0.5F).sound(BlockSoundSets.SAND).instrument(NoteBlockInstrument.SNARE));
+    public static final BlockRegistryObject<Block, BlockItem> BIO_FUEL_BLOCK = BLOCKS.registerSimple("block_bio_fuel", properties -> properties.mapColor(MapColor.COLOR_BROWN).strength(0.5F).sound(BlockSoundSets.GRASS).instrument(NoteBlockInstrument.BANJO),
           properties -> properties.cookingFuel(MekanismContextIntProviders.COOKING_TIME_BIO_FUEL_BLOCK));
 
     private static BlockRegistryObject<Block, BlockItem> registerResourceBlock(BlockResourceInfo resource) {
@@ -1220,7 +1220,7 @@ public class MekanismBlocks {
         BlockRegistryObject<BlockOre, BlockItem> deepslateOre = BLOCKS.register("deepslate_" + name, () -> Properties.ofLegacyCopy(stoneOre.value()),
               properties -> new BlockOre(ore, properties.mapColor(MapColor.DEEPSLATE)
                     .strength(4.5F, 3)
-                    .sound(SoundType.DEEPSLATE)), BlockItem::new);
+                    .sound(BlockSoundSets.DEEPSLATE)), BlockItem::new);
         return new OreBlockType(stoneOre, deepslateOre);
     }
 

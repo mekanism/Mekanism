@@ -6,7 +6,6 @@ import java.util.function.ObjIntConsumer;
 import java.util.function.Predicate;
 import mekanism.api.text.EnumColor;
 import mekanism.api.text.TextComponentUtil;
-import mekanism.client.MekanismClient;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.slot.GuiSequencedSlotDisplay;
 import mekanism.client.gui.element.slot.GuiSlot;
@@ -24,7 +23,7 @@ import mekanism.common.content.qio.filter.QIOItemStackFilter;
 import mekanism.common.content.transporter.SorterFilter;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -104,29 +103,30 @@ public class FilterButton extends MekanismButton {
         return this;
     }
 
-    protected void setVisibility(boolean visible) {
+    @Override
+    public void setVisible(boolean visible) {
+        super.setVisible(visible);
         //TODO: Should we check visibility before passing things like tooltip to children? That way we don't have to manually hide the children as well
-        this.visible = visible;
-        this.slot.visible = visible;
-        this.slotDisplay.visible = visible;
-        this.toggleButton.visible = visible;
+        this.slot.setVisible(visible);
+        this.slotDisplay.setVisible(visible);
+        this.toggleButton.setVisible(visible);
     }
 
     @Override
     public void updateBeforeExtract() {
-        setVisibility(getFilter() != null);
+        setVisible(getFilter() != null);
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        Identifier texture = isMouseOverCheckWindows(mouseX, mouseY) ? HOVERED : BASE;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
+        Identifier texture = isMouseOverCheckWindows(guiGraphics.mouseX(), guiGraphics.mouseY()) ? HOVERED : BASE;
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, texture, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
         IFilter<?> filter = getFilter();
         if (filter != prevFilter) {
             slotDisplay.updateStackList();
@@ -156,7 +156,7 @@ public class FilterButton extends MekanismButton {
             drawScaledScrollingString(guiGraphics, color, 27, 12, TextAlignment.LEFT, titleTextColor(), textWidth - 8, 3, false, 0.7F);
         } else if (filter instanceof OredictionificatorItemFilter oreDictFilter) {
             ItemResource result = oreDictFilter.getResult();
-            Component text = TextComponentUtil.build(result, " (", MekanismClient.getModId(result), ")");
+            Component text = TextComponentUtil.build(result, " (", result.toStack().getCreatorModId(), ")");
             drawScaledScrollingString(guiGraphics, text, 19, 12, TextAlignment.LEFT, titleTextColor(), textWidth, 3, false, 0.7F);
         } else if (filter instanceof QIOItemStackFilter itemFilter) {
             if (itemFilter.fuzzyMode) {

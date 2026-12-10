@@ -8,8 +8,8 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.inventory.GuiComponents.IToggleEnum;
 import mekanism.common.registries.MekanismSounds;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 
 public class GuiDigitalIconToggle<TYPE extends Enum<TYPE> & IToggleEnum<TYPE>> extends GuiInnerScreen {
 
@@ -22,15 +22,15 @@ public class GuiDigitalIconToggle<TYPE extends Enum<TYPE> & IToggleEnum<TYPE>> e
         this.typeSupplier = typeSupplier;
         this.typeSetter = typeSetter;
         this.options = enumClass.getEnumConstants();
-        this.clickSound = MekanismSounds.BEEP_ON;
+        setClickSound(MekanismSounds.BEEP_ON);
         this.clickVolume = 1.0F;
         tooltip(() -> Collections.singletonList(this.typeSupplier.get().getTooltip()));
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, typeSupplier.get().getIcon(), relativeX + 3, relativeY + 3, width - 6, height - 6);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, typeSupplier.get().getIcon(), relativeX + 3, relativeY + 3, width - 6, height - 6);
     }
 
     @Override

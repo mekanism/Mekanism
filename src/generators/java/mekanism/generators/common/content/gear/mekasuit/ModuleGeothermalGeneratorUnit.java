@@ -12,14 +12,15 @@ import mekanism.common.config.listener.ConfigBasedCachedFloatSupplier;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.FluidInDetails;
 import mekanism.generators.common.config.MekanismGeneratorsConfig;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Util;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.registries.datamaps.builtin.FluidTemperature;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
@@ -47,29 +48,20 @@ public class ModuleGeothermalGeneratorUnit implements ICustomModule<ModuleGeothe
         if (energyHandler != null && !EnergyHandlerUtil.isFull(energyHandler)) {
             double highestScaledDegrees = 0;
             double legHeight = player.isCrouching() ? 0.6 : 0.7;
-            Map<FluidType, FluidInDetails> fluidsIn = MekanismUtils.getFluidsIn(player, legHeight, (bb, data) -> new AABB(bb.minX, bb.minY, bb.minZ, bb.maxX,
+            Map<Holder<Fluid>, FluidInDetails> fluidsIn = MekanismUtils.getFluidsIn(player, legHeight, (bb, data) -> new AABB(bb.minX, bb.minY, bb.minZ, bb.maxX,
                   Math.min(bb.minY + data, bb.maxY), bb.maxZ));
-            for (Map.Entry<FluidType, FluidInDetails> entry : fluidsIn.entrySet()) {
+            for (Map.Entry<Holder<Fluid>, FluidInDetails> entry : fluidsIn.entrySet()) {
                 FluidInDetails details = entry.getValue();
                 double height = details.getMaxHeight();
                 if (height < 0.25) {
                     //Skip fluids that we are barely submerged in
                     continue;
                 }
-                double temperature = 0;
-                Map<BlockPos, FluidState> positions = details.getPositions();
-                for (Map.Entry<BlockPos, FluidState> positionEntry : positions.entrySet()) {
-                    temperature += entry.getKey().getTemperature(positionEntry.getValue(), player.level(), positionEntry.getKey());
-                }
-                //Divide the temperature by how many positions there are in case there is a difference due to the position in the world
-                // Strictly speaking we should take the height of the position into account for calculating the average as a "weighted"
-                // average, but we don't worry about that as it is highly unlikely the positions will actually have different temperatures,
-                // and it would add a bunch of complexity to the calculations to account for it
-                temperature /= positions.size();
-                if (temperature > HeatAPI.AMBIENT_TEMP) {
+                FluidTemperature temperature = entry.getKey().getData(NeoForgeDataMaps.FLUID_TEMPERATURES);
+                if (temperature != null && temperature.kelvin() > HeatAPI.AMBIENT_TEMP) {
                     //If the temperature is above the ambient temperature, calculate how many degrees above
                     // and factor in how much of the legs are submerged
-                    double scaledDegrees = (temperature - HeatAPI.AMBIENT_TEMP) * height / legHeight;
+                    double scaledDegrees = (temperature.kelvin() - HeatAPI.AMBIENT_TEMP) * height / legHeight;
                     if (scaledDegrees > highestScaledDegrees) {
                         highestScaledDegrees = scaledDegrees;
                     }

@@ -1,7 +1,6 @@
 package mekanism.client.model.blockstate;
 
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.ArrayList;
@@ -13,7 +12,7 @@ import java.util.Map;
 import java.util.function.IntFunction;
 import mekanism.api.RelativeSide;
 import mekanism.client.model.energycube.EnergyCubeBaseGeometry.CubeSideModelState;
-import mekanism.common.Mekanism;
+import mekanism.client.registries.MekanismBlockStateModels;
 import mekanism.common.tile.TileEntityEnergyCube;
 import mekanism.common.tile.TileEntityEnergyCube.CubeSideState;
 import mekanism.common.util.EnumUtils;
@@ -28,7 +27,6 @@ import net.minecraft.client.resources.model.SimpleModelWrapper;
 import net.minecraft.client.resources.model.geometry.BakedQuad.MaterialFlags;
 import net.minecraft.client.resources.model.sprite.Material.Baked;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.block.state.BlockState;
@@ -124,11 +122,6 @@ public class EnergyCubeModel implements DynamicBlockStateModel {
 
     public record Unbaked(Variant tierModel) implements CustomUnbakedBlockStateModel {
 
-        public static final Identifier ID = Mekanism.rl("energy_cube_sided");
-        public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(in -> in.group(
-              Variant.MAP_CODEC.fieldOf("tier_model").forGetter(Unbaked::tierModel)
-        ).apply(in, Unbaked::new));
-
         @Override
         public EnergyCubeModel bake(ModelBaker baker) {
             Map<RelativeSide, Map<CubeSideState, BlockStateModelPart>> dynamicParts = new EnumMap<>(RelativeSide.class);
@@ -154,7 +147,7 @@ public class EnergyCubeModel implements DynamicBlockStateModel {
 
         @Override
         public MapCodec<Unbaked> codec() {
-            return MAP_CODEC;
+            return MekanismBlockStateModels.ENERGY_CUBE.value();
         }
 
         @Override

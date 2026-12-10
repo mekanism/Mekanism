@@ -1,6 +1,5 @@
 package mekanism.client.render.entity;
 
-import mekanism.client.render.MekanismRenderType;
 import mekanism.client.render.entity.RenderFlame.FlameRenderState;
 import mekanism.common.Mekanism;
 import net.minecraft.client.model.EntityModel;
@@ -12,13 +11,14 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 public class FlameModel extends EntityModel<FlameRenderState> {
 
     public static final ModelLayerLocation FLAME_LAYER = new ModelLayerLocation(Mekanism.rl("flame"), "main");
 
     protected FlameModel(ModelPart root) {
-        super(root, MekanismRenderType.FLAME);
+        super(root, RenderTypes::entityTranslucent);
     }
 
     /// @implNote Based off vanilla's [net.minecraft.client.model.object.projectile.ArrowModel#createBodyLayer()]

@@ -37,7 +37,7 @@ public class RenderThermalEvaporationPlant extends MultiblockTileEntityRenderer<
           Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         float scale = Math.min(1, multiblock.prevScale);
         FluidResource fluid = multiblock.inputTank.resource();
-        state.calculateLightCoords(controller.getLevel(), multiblock, fluid.getFluidType().getLightLevel());
+        state.calculateLightCoords(controller.getLevel(), multiblock, fluid.getFluid().getLightEmission());
         state.fluidTexture = MekanismRenderer.getSinglePicker(MekanismRenderer.getFluidTexture(fluid, MekanismRenderer.FluidTextureType.STILL));
         state.valveTexture = MekanismRenderer.getValveTexture(fluid);
         state.tankColor = MekanismRenderer.getColorARGB(fluid, scale);

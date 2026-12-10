@@ -5,7 +5,7 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.render.lib.ColorAtlas.ColorRegistryObject;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public abstract class GuiSideHolder extends GuiElement {
@@ -42,8 +42,8 @@ public abstract class GuiSideHolder extends GuiElement {
     protected abstract int getTabColor();
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderWidget(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderWidget(GuiGraphicsExtractor guiGraphics) {
+        super.renderWidget(guiGraphics);
         if (this.slotHolder) {
             //Slot holders need to draw here to render behind the slots instead of in front of them
             draw(guiGraphics);
@@ -51,8 +51,8 @@ public abstract class GuiSideHolder extends GuiElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
         if (!this.slotHolder) {
             draw(guiGraphics);
         }
@@ -63,7 +63,7 @@ public abstract class GuiSideHolder extends GuiElement {
     }
 
     protected void draw(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getResource(), relativeX, relativeY, width, height, getTabColor());
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, getResource(), relativeX, relativeY, width, height, getTabColor());
     }
 
 }

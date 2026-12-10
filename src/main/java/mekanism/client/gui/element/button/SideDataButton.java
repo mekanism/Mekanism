@@ -77,8 +77,8 @@ public class SideDataButton extends BasicColorButton {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
 
         if (!otherBlockItem.isEmpty()) {
             int itemX = getRelativeX() + 3;

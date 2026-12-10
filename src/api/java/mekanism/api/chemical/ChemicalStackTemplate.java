@@ -8,7 +8,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import org.jetbrains.annotations.Range;
 
 /// Immutable template for creating [chemical stacks][ChemicalStack].
@@ -26,9 +26,9 @@ public record ChemicalStackTemplate(Holder<Chemical> chemical, @Range(from = 1, 
     ).apply(i, ChemicalStackTemplate::new));
 
     /// A codec for chemical stack templates that supports both the [#MAP_CODEC] format, and [#CHEMICAL_HOLDER_CODEC]. If the latter is used, the template will be
-    /// initialized with an amount of [FluidType#BUCKET_VOLUME]
+    /// initialized with an amount of [FluidInstance#BUCKET_VOLUME]
     public static final Codec<ChemicalStackTemplate> CODEC = Codec.withAlternative(MAP_CODEC.codec(), CHEMICAL_HOLDER_CODEC,
-          chemical -> new ChemicalStackTemplate(chemical, FluidType.BUCKET_VOLUME));
+          chemical -> new ChemicalStackTemplate(chemical, FluidInstance.BUCKET_VOLUME));
 
     /// A stream codec for chemical stack templates
     public static final StreamCodec<RegistryFriendlyByteBuf, ChemicalStackTemplate> STREAM_CODEC = StreamCodec.composite(

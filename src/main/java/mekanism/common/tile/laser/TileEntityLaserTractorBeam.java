@@ -36,6 +36,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -69,7 +70,7 @@ public class TileEntityLaserTractorBeam extends TileEntityLaserReceptor implemen
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSide(facingSupplier);
         for (int slotX = 0; slotX < 9; slotX++) {
             for (int slotY = 0; slotY < 3; slotY++) {
-                OutputInventorySlot slot = OutputInventorySlot.at(listener, 8 + slotX * 18, 16 + slotY * 18);
+                OutputInventorySlot slot = OutputInventorySlot.at(listener, 8 + slotX * 18, 16 + slotY * 18, Slot.Section.CONTAINER);
                 builder.addContainer(slot);
                 slot.setSlotType(ContainerSlotType.NORMAL);
             }
@@ -130,7 +131,7 @@ public class TileEntityLaserTractorBeam extends TileEntityLaserReceptor implemen
         //Note: Technically we should just always return true rather than relying on the return result of the add method,
         // but as array lists always will return true as they are modified we don't have to worry about that
         Mekanism.worldTickHandler.fallbackItemCollector = drops::add;
-        breakBlock(state, level, hitPos, tool, xp);
+        breakBlock(state, level, hitPos, player, tool, xp);
         Mekanism.worldTickHandler.fallbackItemCollector = null;
         if (!drops.isEmpty()) {
             BlockPos dropPos = null;

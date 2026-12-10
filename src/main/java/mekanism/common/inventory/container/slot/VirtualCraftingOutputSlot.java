@@ -136,7 +136,7 @@ public class VirtualCraftingOutputSlot extends VirtualInventoryContainerSlot imp
         return craftingWindow.canViewRecipe(serverPlayer);
     }
 
-    public ItemStack shiftClickSlot(Player player, List<HotBarSlot> hotBarSlots, List<MainInventorySlot> mainInventorySlots) {
+    public ItemStack shiftClickSlot(Player player, List<TransactionalSlot> hotBarSlots, List<TransactionalSlot> mainInventorySlots) {
         //Perform the craft in the crafting window. This handles moving the stacks to the proper inventory slots
         // Note: This method is only called if mayPickup returns true
         craftingWindow.performCraft(player, hotBarSlots, mainInventorySlots);

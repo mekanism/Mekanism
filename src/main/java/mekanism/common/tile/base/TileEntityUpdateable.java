@@ -10,7 +10,7 @@ import mekanism.common.tile.interfaces.ITileWrapper;
 import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -108,7 +108,7 @@ public abstract class TileEntityUpdateable extends BlockEntity implements ITileW
     }
 
     @Override
-    public final CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public final CompoundTag getUpdateTag(HolderGetter.Provider provider) {
         try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(problemPath(), Mekanism.logger)) {
             TagValueOutput output = TagValueOutput.createWithContext(reporter, provider);
             writeUpdatedTag(output);
@@ -121,7 +121,7 @@ public abstract class TileEntityUpdateable extends BlockEntity implements ITileW
         writeReducedUpdatedTag(output);
     }
 
-    /// Similar to [#getUpdateTag(HolderLookup.Provider)] but with reduced information for when we are doing our own syncing.
+    /// Similar to [#getUpdateTag(HolderGetter.Provider)] but with reduced information for when we are doing our own syncing.
     public void writeReducedUpdatedTag(ValueOutput output) {
     }
 

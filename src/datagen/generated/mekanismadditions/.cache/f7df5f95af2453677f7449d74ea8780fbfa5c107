@@ -1,4 +1,4 @@
-// 26.3	2026-11-29T11:35:59.5937024	mekanismadditions-global/Tags: mekanismadditions
+// 26.4	2026-12-10T17:26:51.0551507	mekanismadditions-global/Tags: mekanismadditions
 2c8dfb8b8120e789a043939d37b5b6c1f626c2b3 data/c/tags/block/dyeable/simple/redyeable.json
 eabdd3bffc129c5335f361f00d4a0adacf59016c data/c/tags/block/dyed.json
 c0a3434189d007f164cd4c931b0a892a6837b5a1 data/c/tags/block/dyed/black.json
@@ -153,7 +153,7 @@ bf113affffb3861c37792b9ea8bd1564e1af8d6a data/minecraft/tags/block/stairs.json
 51c7b189adb1a1f633dd6539df3f65ba58781948 data/minecraft/tags/block/wall_post_override.json
 828ca23789970f1d1ce7bbd0def38bc7d35a9962 data/minecraft/tags/entity_type/burn_in_daylight.json
 7afa561c11ab95d25582819547b1d50d56b88ded data/minecraft/tags/entity_type/fall_damage_immune.json
-250f04137941705828e4ae8fd8e813f4bba0f081 data/minecraft/tags/entity_type/freeze_immune_entity_types.json
+250f04137941705828e4ae8fd8e813f4bba0f081 data/minecraft/tags/entity_type/immune_to_freezing.json
 87bb4a7ec27918172ca6c66f27681cfd91f9e699 data/minecraft/tags/entity_type/no_anger_from_wind_charge.json
 1dfd467c0a0779aab973cc6a62994481fe7b1f46 data/minecraft/tags/entity_type/skeletons.json
 49c90df09fb9803707e99d724517e2eb441dbe57 data/minecraft/tags/item/fences.json

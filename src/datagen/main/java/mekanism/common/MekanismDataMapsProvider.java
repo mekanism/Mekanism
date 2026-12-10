@@ -9,14 +9,20 @@ import mekanism.api.datamaps.chemical.attribute.ChemicalFuel;
 import mekanism.api.datamaps.chemical.attribute.ChemicalRadioactivity;
 import mekanism.api.datamaps.chemical.attribute.CooledCoolant;
 import mekanism.api.datamaps.chemical.attribute.HeatedCoolant;
+import mekanism.common.base.IChemicalConstant;
+import mekanism.common.registries.MekanismFluids;
 import mekanism.common.registries.MekanismGameEvents;
 import mekanism.common.registries.MekanismModules;
 import mekanism.common.util.ChemicalUtils;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.data.DataMapProvider;
+import net.neoforged.neoforge.registries.datamaps.builtin.FluidTemperature;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 import net.neoforged.neoforge.registries.datamaps.builtin.VibrationFrequency;
 
@@ -66,6 +72,10 @@ public class MekanismDataMapsProvider extends DataMapProvider {
         builder(IMekanismDataMapTypes.INSTANCE.heatedChemicalCoolant())
               .add(ChemicalIds.SUPERHEATED_SODIUM, new HeatedCoolant(provider.getOrThrow(ChemicalIds.SODIUM), 5), false)
         ;
+
+        Builder<FluidTemperature, Fluid> fluidTemperatures = builder(NeoForgeDataMaps.FLUID_TEMPERATURES);
+        fluidTemperatures.add(MekanismFluids.STEAM, new FluidTemperature(373), false);
+        addChemicalFluidTemperatures(provider.lookupOrThrow(Registries.FLUID), fluidTemperatures, ChemicalConstants.values());
     }
 
     private void gatherSupportedUnits() {
@@ -122,5 +132,12 @@ public class MekanismDataMapsProvider extends DataMapProvider {
                     MekanismModules.SOUL_SURFER_UNIT
               ), false)
         ;
+    }
+
+    public static <CONSTANT extends IChemicalConstant> void addChemicalFluidTemperatures(RegistryLookup<Fluid> fluidLookup, Builder<FluidTemperature, Fluid> fluidTemperatures,
+          CONSTANT[] constants) {
+        for (CONSTANT constant : constants) {
+            fluidTemperatures.add(constant.key().identifier(), new FluidTemperature(Math.round(constant.temperature())), false);
+        }
     }
 }

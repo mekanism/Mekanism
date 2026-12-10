@@ -98,14 +98,19 @@ public class JadeTooltipRenderer<ACCESSOR extends Accessor<?>> implements ICompo
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
             int x = getX();
             int y = getY();
             if (text != null) {
-                element.drawScrollingString(guiGraphics, text, x, y + 3, TextAlignment.LEFT, CommonColors.WHITE, 4, false);
+                element.drawScrollingString(graphics, text, x, y + 3, TextAlignment.LEFT, CommonColors.WHITE, 4, false);
                 y += 13;
             }
-            element.render(guiGraphics, x, y + 1);
+            element.render(graphics, x, y + 1);
+        }
+
+        @Override
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
         }
     }
 }

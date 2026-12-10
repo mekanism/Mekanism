@@ -17,11 +17,9 @@ import mekanism.api.resource.IResourceContainer;
 import mekanism.api.resource.LargeResourceStack;
 import mekanism.common.Mekanism;
 import mekanism.common.inventory.container.slot.ArmorSlot;
-import mekanism.common.inventory.container.slot.HotBarSlot;
 import mekanism.common.inventory.container.slot.IHasExtraData;
 import mekanism.common.inventory.container.slot.ITransactionalSlot;
 import mekanism.common.inventory.container.slot.InventoryContainerSlot;
-import mekanism.common.inventory.container.slot.MainInventorySlot;
 import mekanism.common.inventory.container.slot.OffhandSlot;
 import mekanism.common.inventory.container.slot.TransactionalSlot;
 import mekanism.common.inventory.container.sync.ISyncableData;
@@ -87,8 +85,8 @@ public abstract class MekanismContainer extends RecipeBookMenu implements ISecur
     private final Map<IInventorySlot, InventoryContainerSlot> containerSlotByRecipeSlot = new HashMap<>();
     protected final List<InventoryContainerSlot> inventoryContainerSlots = new ArrayList<>();
     protected final List<ArmorSlot> armorSlots = new ArrayList<>();
-    protected final List<MainInventorySlot> mainInventorySlots = new ArrayList<>();
-    protected final List<HotBarSlot> hotBarSlots = new ArrayList<>();
+    protected final List<TransactionalSlot> mainInventorySlots = new ArrayList<>();
+    protected final List<TransactionalSlot> hotBarSlots = new ArrayList<>();
     protected final List<OffhandSlot> offhandSlots = new ArrayList<>();
     private final Iterable<TransactionalSlot> playerSlots = Iterables.concat(hotBarSlots, mainInventorySlots);
     private final List<ISyncableData> trackedData = new ArrayList<>();
@@ -133,14 +131,16 @@ public abstract class MekanismContainer extends RecipeBookMenu implements ISecur
             if (inventorySlot.isRecipeCraftingSlot()) {
                 containerSlotByRecipeSlot.put(inventorySlot.getInventorySlot(), inventorySlot);
             }
-        } else if (slot instanceof ArmorSlot armorSlot) {
-            armorSlots.add(armorSlot);
-        } else if (slot instanceof MainInventorySlot inventorySlot) {
-            mainInventorySlots.add(inventorySlot);
-        } else if (slot instanceof HotBarSlot hotBarSlot) {
-            hotBarSlots.add(hotBarSlot);
-        } else if (slot instanceof OffhandSlot offhandSlot) {
-            offhandSlots.add(offhandSlot);
+        } else if (slot instanceof TransactionalSlot transactionalSlot) {
+            if (slot instanceof ArmorSlot armorSlot) {
+                armorSlots.add(armorSlot);
+            } else if (slot instanceof OffhandSlot offhandSlot) {
+                offhandSlots.add(offhandSlot);
+            } else if (slot.getSection() == Slot.Section.INVENTORY) {
+                mainInventorySlots.add(transactionalSlot);
+            } else if (slot.getSection() == Slot.Section.HOTBAR) {
+                hotBarSlots.add(transactionalSlot);
+            }
         }
         return slot;
     }
@@ -219,7 +219,7 @@ public abstract class MekanismContainer extends RecipeBookMenu implements ISecur
         int xOffset = getInventoryXOffset();
         for (int slotY = 0; slotY < 3; slotY++) {
             for (int slotX = 0; slotX < 9; slotX++) {
-                addSlot(new MainInventorySlot(inv, Inventory.getSelectionSize() + slotX + slotY * 9, xOffset + slotX * 18, yOffset + slotY * 18));
+                addSlot(TransactionalSlot.mainInventory(inv, Inventory.getSelectionSize() + slotX + slotY * 9, xOffset + slotX * 18, yOffset + slotY * 18));
             }
         }
         yOffset += 58;
@@ -240,8 +240,8 @@ public abstract class MekanismContainer extends RecipeBookMenu implements ISecur
         }
     }
 
-    protected HotBarSlot createHotBarSlot(Inventory inv, int index, int x, int y) {
-        return new HotBarSlot(inv, index, x, y);
+    protected TransactionalSlot createHotBarSlot(Inventory inv, int index, int x, int y) {
+        return TransactionalSlot.hotBar(inv, index, x, y);
     }
 
     protected void addSlots(Player player) {
@@ -302,11 +302,11 @@ public abstract class MekanismContainer extends RecipeBookMenu implements ISecur
                     inserted = insertItem(inventoryContainerSlots, itemToInsert, amountToInsert, transaction, false, selectedWindow);
                     if (inserted == 0) {
                         //Else if we failed to do that also, try transferring to armor inventory, main inventory or the hot bar, depending on which one we currently are in
-                        if (currentSlot instanceof ArmorSlot || currentSlot instanceof OffhandSlot) {
+                        if (currentSlot.getSection() == Slot.Section.EQUIPMENT) {//Armor or offhand
                             inserted = insertItem(playerSlots, itemToInsert, amountToInsert, transaction, selectedWindow);
-                        } else if (currentSlot instanceof MainInventorySlot || currentSlot instanceof HotBarSlot) {
+                        } else if (currentSlot.getSection() == Slot.Section.INVENTORY || currentSlot.getSection() == Slot.Section.HOTBAR) {
                             inserted = insertItem(armorSlots, itemToInsert, amountToInsert, transaction, false, selectedWindow);
-                            if (currentSlot instanceof MainInventorySlot) {
+                            if (currentSlot.getSection() == Slot.Section.INVENTORY) {
                                 inserted += insertItem(hotBarSlots, itemToInsert, amountToInsert - inserted, transaction, selectedWindow);
                             } else {//HotBarSlot
                                 inserted += insertItem(mainInventorySlots, itemToInsert, amountToInsert - inserted, transaction, selectedWindow);

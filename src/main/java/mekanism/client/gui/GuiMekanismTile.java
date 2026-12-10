@@ -1,5 +1,6 @@
 package mekanism.client.gui;
 
+import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.security.IBlockSecurityUtils;
 import mekanism.client.gui.element.tab.GuiRedstoneControlTab;
 import mekanism.client.gui.element.tab.GuiSecurityTab;
@@ -8,6 +9,7 @@ import mekanism.client.gui.element.tab.window.GuiRecipeBookWindowTab;
 import mekanism.client.gui.element.tab.window.GuiUpgradeWindowTab;
 import mekanism.client.gui.recipe_book.MekanismRecipeBookComponent;
 import mekanism.common.Mekanism;
+import mekanism.common.inventory.container.slot.InventoryContainerSlot;
 import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import mekanism.common.lib.SupportsXpContainment;
@@ -15,6 +17,7 @@ import mekanism.common.recipe.lookup.IRecipeLookupHandler;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.interfaces.IRedstoneControl.RedstoneControl;
 import mekanism.common.tile.machine.TileEntityPrecisionSawmill;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.Level;
@@ -100,5 +103,14 @@ public abstract class GuiMekanismTile<TILE extends TileEntityMekanism, CONTAINER
     public Level getLevel() {
         Level level = tile.getLevel();
         return level == null ? super.getLevel() : level;
+    }
+
+    @Nullable
+    public IInventorySlot getHoveredInventorySlot() {
+        SlotWidget hoveredSlot = getHoveredSlot();
+        if (hoveredSlot != null && hoveredSlot.slot() instanceof InventoryContainerSlot slot) {
+            return slot.getInventorySlot();
+        }
+        return null;
     }
 }

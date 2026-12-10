@@ -2,21 +2,12 @@ package mekanism.additions.client;
 
 import mekanism.additions.client.model.AdditionsModelCache;
 import mekanism.additions.client.model.BabyBoggedModel;
-import mekanism.additions.client.model.BabyModelLayers;
 import mekanism.additions.client.model.BabyCreeperModel;
 import mekanism.additions.client.model.BabyEndermanModel;
+import mekanism.additions.client.model.BabyModelLayers;
 import mekanism.additions.client.model.BabySkeletonModel;
-import mekanism.additions.client.render.entity.BabyBoggedRenderer;
-import mekanism.additions.client.render.entity.BabyCreeperRenderer;
-import mekanism.additions.client.render.entity.BabyEndermanRenderer;
-import mekanism.additions.client.render.entity.BabyParchedRenderer;
-import mekanism.additions.client.render.entity.BabySkeletonRenderer;
-import mekanism.additions.client.render.entity.BabyStrayRenderer;
-import mekanism.additions.client.render.entity.BabyWitherSkeletonRenderer;
-import mekanism.additions.client.render.entity.BalloonRenderer;
 import mekanism.additions.common.MekanismAdditions;
 import mekanism.additions.common.registries.AdditionsBlocks;
-import mekanism.additions.common.registries.AdditionsEntityTypes;
 import mekanism.api.text.EnumColorCollection;
 import mekanism.client.ClientRegistrationUtil;
 import mekanism.common.registration.impl.BlockRegistryObject;
@@ -28,7 +19,6 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshTransformer;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
-import net.minecraft.client.renderer.entity.TntRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -47,20 +37,6 @@ public class AdditionsClientRegistration {
     @SubscribeEvent
     public static void registerKeybindings(RegisterKeyMappingsEvent event) {
         AdditionsKeyHandler.registerKeybindings(event);
-    }
-
-    @SubscribeEvent
-    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        //Register entity rendering handlers
-        event.registerEntityRenderer(AdditionsEntityTypes.OBSIDIAN_TNT.get(), TntRenderer::new);
-        event.registerEntityRenderer(AdditionsEntityTypes.BALLOON.get(), BalloonRenderer::new);
-        event.registerEntityRenderer(AdditionsEntityTypes.BABY_BOGGED.get(), BabyBoggedRenderer::new);
-        event.registerEntityRenderer(AdditionsEntityTypes.BABY_CREEPER.get(), BabyCreeperRenderer::new);
-        event.registerEntityRenderer(AdditionsEntityTypes.BABY_ENDERMAN.get(), BabyEndermanRenderer::new);
-        event.registerEntityRenderer(AdditionsEntityTypes.BABY_PARCHED.get(), BabyParchedRenderer::new);
-        event.registerEntityRenderer(AdditionsEntityTypes.BABY_SKELETON.get(), BabySkeletonRenderer::new);
-        event.registerEntityRenderer(AdditionsEntityTypes.BABY_STRAY.get(), BabyStrayRenderer::new);
-        event.registerEntityRenderer(AdditionsEntityTypes.BABY_WITHER_SKELETON.get(), BabyWitherSkeletonRenderer::new);
     }
 
     @SubscribeEvent

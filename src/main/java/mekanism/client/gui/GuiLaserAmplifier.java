@@ -50,7 +50,7 @@ public class GuiLaserAmplifier extends GuiMekanismTile<TileEntityLaserAmplifier,
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
         int start = energyGauge == null ? 0 : energyGauge.getRelativeRight();
         renderTitleTextWithOffset(guiGraphics, start);
         renderInventoryText(guiGraphics);
@@ -63,7 +63,7 @@ public class GuiLaserAmplifier extends GuiMekanismTile<TileEntityLaserAmplifier,
         drawScrollingString(guiGraphics, delay, start, 30, TextAlignment.LEFT, titleTextColor(), TEXT_BOX_START - start, 2, false);
         drawScrollingString(guiGraphics, MekanismLang.MIN.translate(energyDisplayOf(tile.getMinThreshold())), start, 45, TextAlignment.LEFT, titleTextColor(), TEXT_BOX_START - start, 2, false);
         drawScrollingString(guiGraphics, MekanismLang.MAX.translate(energyDisplayOf(tile.getMaxThreshold())), start, 60, TextAlignment.LEFT, titleTextColor(), TEXT_BOX_START - start, 2, false);
-        super.drawForegroundText(guiGraphics, mouseX, mouseY, partialTicks);
+        super.drawForegroundText(guiGraphics);
     }
 
     private void setText(GuiTextField text, GuiInteraction interaction) {

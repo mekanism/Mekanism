@@ -110,7 +110,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.HolderSet.Named;
 import net.minecraft.core.Registry;
@@ -1197,7 +1196,7 @@ public abstract class TileEntityMekanism extends CapabilityTileEntity implements
         return upgradesRegistry;
     }
 
-    public HolderGetter<Upgrade> getUpgradeLookup(HolderLookup.Provider registries) {
+    public HolderGetter<Upgrade> getUpgradeLookup(HolderGetter.Provider registries) {
         return upgradesRegistry == null ? registries.lookupOrThrow(MekanismRegistries.Keys.UPGRADES) : upgradesRegistry;
     }
 

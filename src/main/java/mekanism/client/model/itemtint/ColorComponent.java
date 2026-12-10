@@ -2,6 +2,7 @@ package mekanism.client.model.itemtint;
 
 import com.mojang.serialization.MapCodec;
 import mekanism.api.text.EnumColor;
+import mekanism.client.registries.MekanismItemTintSourceTypes;
 import mekanism.common.item.interfaces.IColoredItem;
 import mekanism.common.registries.MekanismDataComponents;
 import net.minecraft.client.color.item.ItemTintSource;
@@ -16,7 +17,6 @@ import org.jspecify.annotations.Nullable;
 public class ColorComponent implements ItemTintSource {
 
     public static final ColorComponent INSTANCE = new ColorComponent();
-    public static final MapCodec<ColorComponent> MAP_CODEC = MapCodec.unit(INSTANCE);
 
     @Override
     public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
@@ -33,6 +33,6 @@ public class ColorComponent implements ItemTintSource {
 
     @Override
     public MapCodec<ColorComponent> type() {
-        return MAP_CODEC;
+        return MekanismItemTintSourceTypes.COLOR_COMPONENT.value();
     }
 }

@@ -10,9 +10,9 @@ import net.minecraft.core.TypedInstance;
 import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidStackTemplate;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -93,9 +93,9 @@ public interface IFluidStackIngredientCreator extends IIngredientCreator<Fluid, 
         return switch (instance) {
             case FluidStack stackIn -> stackIn;
             case FluidStackTemplate template -> template.create();
-            case FluidResource resource -> resource.toStack(FluidType.BUCKET_VOLUME);
+            case FluidResource resource -> resource.toStack(FluidInstance.BUCKET_VOLUME);
             //TODO: Is there a decent way to grab any potential components patch?
-            default -> new FluidStack(instance.typeHolder(), FluidType.BUCKET_VOLUME);
+            default -> new FluidStack(instance.typeHolder(), FluidInstance.BUCKET_VOLUME);
         };
     }
 }

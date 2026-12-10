@@ -51,9 +51,10 @@ import mekanism.common.tile.prefab.TileEntityExponentialMachine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
 
@@ -68,7 +69,7 @@ public class TileEntityIsotopicCentrifuge extends TileEntityExponentialMachine<C
           RecipeError.NOT_ENOUGH_OUTPUT_SPACE,
           RecipeError.INPUT_DOESNT_PRODUCE_OUTPUT
     );
-    public static final long MAX_GAS = 10L * FluidType.BUCKET_VOLUME;
+    public static final long MAX_GAS = 10L * FluidInstance.BUCKET_VOLUME;
 
     @UnknownNullability//Initialized via getInitialChemicalTanks
     @WrappingComputerMethod(wrapper = ComputerChemicalTankWrapper.class, methodNames = {"getInput", "getInputCapacity", "getInputNeeded",
@@ -134,8 +135,8 @@ public class TileEntityIsotopicCentrifuge extends TileEntityExponentialMachine<C
     @Override
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener, IContentsListener recipeCacheListener, IContentsListener recipeCacheUnpauseListener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSideWithItemConfig(this);
-        builder.addContainer(inputSlot = ChemicalInventorySlot.fill(inputTank, listener, 5, 56));
-        builder.addContainer(outputSlot = ChemicalInventorySlot.drain(outputTank, listener, 155, 56));
+        builder.addContainer(inputSlot = ChemicalInventorySlot.fill(inputTank, listener, 5, 56, Slot.Section.INPUT));
+        builder.addContainer(outputSlot = ChemicalInventorySlot.drain(outputTank, listener, 155, 56, Slot.Section.RESULT));
         builder.addContainer(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 155, 14));
         inputSlot.setSlotType(ContainerSlotType.INPUT);
         inputSlot.setSlotOverlay(SlotOverlay.MINUS);

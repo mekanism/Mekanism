@@ -1,0 +1,8 @@
+[
+  {
+    "type": "mekanism:fluid_tank"
+  },
+  {
+    "type": "minecraft:drop_item"
+  }
+]

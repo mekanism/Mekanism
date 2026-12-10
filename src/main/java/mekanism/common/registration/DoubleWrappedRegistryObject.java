@@ -1,7 +1,6 @@
 package mekanism.common.registration;
 
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceKey;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class DoubleWrappedRegistryObject<PRIMARY_REGISTRY, PRIMARY extends PRIMARY_REGISTRY, SECONDARY_REGISTRY, SECONDARY extends SECONDARY_REGISTRY>
@@ -10,11 +9,7 @@ public class DoubleWrappedRegistryObject<PRIMARY_REGISTRY, PRIMARY extends PRIMA
     protected final DeferredHolder<SECONDARY_REGISTRY, SECONDARY> secondaryRO;
 
     public DoubleWrappedRegistryObject(DeferredHolder<PRIMARY_REGISTRY, PRIMARY> primaryKey, DeferredHolder<SECONDARY_REGISTRY, SECONDARY> secondaryRO) {
-        this(primaryKey.key(), secondaryRO);
-    }
-
-    public DoubleWrappedRegistryObject(ResourceKey<PRIMARY_REGISTRY> primaryKey, DeferredHolder<SECONDARY_REGISTRY, SECONDARY> secondaryRO) {
-        super(primaryKey);
+        super(primaryKey.getRegistryKey(), primaryKey.key());
         this.secondaryRO = secondaryRO;
     }
 

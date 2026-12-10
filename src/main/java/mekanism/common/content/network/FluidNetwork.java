@@ -4,14 +4,14 @@ import java.util.Collection;
 import java.util.UUID;
 import mekanism.api.fluid.IFluidTank;
 import mekanism.common.MekanismLang;
+import mekanism.common.capabilities.fluid.VariableCapacityFluidTank;
 import mekanism.common.component.containers.type.ContainerType;
 import mekanism.common.component.containers.type.ResourceContainerType;
-import mekanism.common.capabilities.fluid.VariableCapacityFluidTank;
 import mekanism.common.content.network.transmitter.MechanicalPipe;
 import mekanism.common.lib.transmitter.DynamicBufferedResourceNetwork;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 public class FluidNetwork extends DynamicBufferedResourceNetwork<FluidResource, IFluidTank, FluidNetwork, MechanicalPipe> {
@@ -42,7 +42,7 @@ public class FluidNetwork extends DynamicBufferedResourceNetwork<FluidResource, 
 
     @Override
     public Component getNeededInfo(boolean hasShiftDown) {
-        return MekanismLang.FLUID_NETWORK_NEEDED.translate(container.getNeededAsLong(FluidResource.EMPTY) / (float) FluidType.BUCKET_VOLUME);
+        return MekanismLang.FLUID_NETWORK_NEEDED.translate(container.getNeededAsLong(FluidResource.EMPTY) / (float) FluidInstance.BUCKET_VOLUME);
     }
 
     @Override

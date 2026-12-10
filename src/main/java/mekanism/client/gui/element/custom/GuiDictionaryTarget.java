@@ -38,8 +38,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -76,7 +76,7 @@ public class GuiDictionaryTarget extends GuiElement implements IRecipeViewerGhos
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
         if (target instanceof ItemStack stack) {
             guiGraphics.item(stack, relativeX, relativeY);
         } else if (target instanceof FluidStack stack) {
@@ -89,12 +89,12 @@ public class GuiDictionaryTarget extends GuiElement implements IRecipeViewerGhos
     }
 
     @Override
-    public void renderToolTip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.renderToolTip(guiGraphics, mouseX, mouseY);
+    public void renderToolTip(GuiGraphicsExtractor guiGraphics) {
+        super.renderToolTip(guiGraphics);
         if (target instanceof ItemStack stack) {
             //TODO - 26.3: Validate this (and all other places we now use setTooltipForNextFrame) is an acceptable replacement for the old setTooltip,
             // and we don't have to do something to allow it to be this frame
-            guiGraphics.setTooltipForNextFrame(font(), stack, mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(font(), stack, guiGraphics.mouseX(), guiGraphics.mouseY());
         }
     }
 
@@ -142,7 +142,7 @@ public class GuiDictionaryTarget extends GuiElement implements IRecipeViewerGhos
                         }
                     }
                     //Entity type tags
-                    EntityType<?> type = SpawnEggItem.getType(stack);
+                    EntityType<?> type = TypedEntityData.getType(stack);
                     if (type != null) {
                         tags.put(DictionaryTagType.ENTITY_TYPE, TagCache.getTagsAsStrings(type.getTags()));
                     }

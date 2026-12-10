@@ -42,7 +42,7 @@ public class RenderFluidTank extends MekanismTileEntityRenderer<TileEntityFluidT
         FluidResource fluid = tank.fluidTank.resource();
         state.fluidTint = MekanismRenderer.getColorARGB(fluid, state.fluidScale);
         if (!fluid.isEmpty()) {
-            state.lightCoords = LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, fluid.getFluidType().getLightLevel());
+            state.lightCoords = LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, fluid.getFluid().getLightEmission());
         }
         state.fluidScale = fluid.isEmpty() ? 0 : tank.prevScale;
         boolean gaseous = MekanismUtils.lighterThanAirGas(fluid);

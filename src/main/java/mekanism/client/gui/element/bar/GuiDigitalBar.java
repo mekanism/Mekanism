@@ -4,7 +4,7 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.bar.GuiBar.IBarInfoHandler;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public class GuiDigitalBar extends GuiBar<IBarInfoHandler> {
@@ -17,7 +17,7 @@ public class GuiDigitalBar extends GuiBar<IBarInfoHandler> {
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks, double handlerLevel) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, INTERNAL, relativeX + 1, relativeY + 1, calculateSize(handlerLevel, width - 2), height - 2);
+    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, INTERNAL, relativeX + 1, relativeY + 1, calculateSize(handlerLevel, width - 2), height - 2);
     }
 }

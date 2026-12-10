@@ -21,8 +21,8 @@ import mekanism.client.gui.element.scroll.GuiScrollableElement;
 import mekanism.common.MekanismLang;
 import mekanism.common.content.gear.Module;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -187,18 +187,18 @@ public class GuiModuleScreen extends GuiScrollableElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mx, int my, float partialTicks) {
-        super.drawBackground(guiGraphics, mx, my, partialTicks);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, GuiInnerScreen.SCREEN, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiInnerScreen.SCREEN, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
         drawScrollBar(guiGraphics);
         //Draw contents
-        scissorScreen(guiGraphics, mx, my, (_, module, _) -> getStartY(module), MiniElement::renderBackground);
+        scissorScreen(guiGraphics, (_, module, _) -> getStartY(module), MiniElement::renderBackground);
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mx, int my, float partialTicks) {
-        super.renderForeground(guiGraphics, mx, my, partialTicks);
-        scissorScreen(guiGraphics, mx, my, (g, module, shift) -> {
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
+        scissorScreen(guiGraphics, (g, module, shift) -> {
             int startY = ELEMENT_SPACER + 1;
             if (module != null) {
                 if (module.getUntypedData().isExclusive(ExclusiveFlag.ANY)) {
@@ -220,7 +220,9 @@ public class GuiModuleScreen extends GuiScrollableElement {
         }, MiniElement::renderForeground);
     }
 
-    private void scissorScreen(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, ScissorRender renderer, ScissorMiniElementRender miniElementRender) {
+    private void scissorScreen(GuiGraphicsExtractor guiGraphics, ScissorRender renderer, ScissorMiniElementRender miniElementRender) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         //Note: Scissor width at edge of monitor to make it, so we effectively only are scissoring height
         guiGraphics.enableScissor(relativeX, relativeY + 1, guiGraphics.guiWidth() - relativeX, relativeY + height - 1);
         Matrix3x2fStack matrix = guiGraphics.pose();

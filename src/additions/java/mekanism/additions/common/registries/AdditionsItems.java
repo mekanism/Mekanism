@@ -7,6 +7,7 @@ import mekanism.additions.common.MekanismAdditions;
 import mekanism.additions.common.entity.baby.BabyType;
 import mekanism.additions.common.item.ItemBalloon;
 import mekanism.additions.common.item.ItemWalkieTalkie;
+import mekanism.api.MekanismDispenseBehaviorIds;
 import mekanism.api.text.EnumColorCollection;
 import mekanism.common.registration.MekanismDeferredHolder;
 import mekanism.common.registration.impl.ItemDeferredRegister;
@@ -31,6 +32,7 @@ public class AdditionsItems {
 
     public static final ItemRegistryObject<ItemWalkieTalkie> WALKIE_TALKIE = ITEMS.registerItem("walkie_talkie", ItemWalkieTalkie::new);
 
-    public static final EnumColorCollection<ItemRegistryObject<ItemBalloon>> BALLOONS = EnumColorCollection.VALUES
-          .map(color -> ITEMS.registerItem(color.getRegistryPrefix() + "_balloon", properties -> new ItemBalloon(properties, color)));
+    public static final EnumColorCollection<ItemRegistryObject<ItemBalloon>> BALLOONS = EnumColorCollection.VALUES.map(color -> ITEMS.registerItem(color.getRegistryPrefix() + "_balloon",
+          properties -> new ItemBalloon(properties.dispensed(MekanismDispenseBehaviorIds.BALLOON.pick(color)), color)
+    ));
 }

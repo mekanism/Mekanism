@@ -7,7 +7,6 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -20,13 +19,12 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jspecify.annotations.Nullable;
 
 public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer {
 
-    default boolean isValidFluid(Fluid fluid) {
+    default boolean isValidFluid(FluidState state) {
+        Fluid fluid = state.getType();
         for (IFluidLogType possibleValue : getFluidLoggedProperty().getPossibleValues()) {
             if (possibleValue.getFluid() == fluid) {
                 return true;
@@ -49,7 +47,7 @@ public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer 
         if (!fluidLogged.isEmpty()) {
             Fluid fluid = fluidLogged.getFluid();
             if (fluid instanceof FlowingFluid) {
-                return ((FlowingFluid) fluid).getSource(false);
+                return ((FlowingFluid) fluid).getSource();
             }
             return fluid.defaultFluidState();
         }
@@ -57,12 +55,7 @@ public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer 
     }
 
     default int getFluidLightLevel(BlockState state) {
-        FluidState fluid = getFluid(state);
-        //TODO: Ideally we wouldn't have to hardcode this but the fluid type isn't registered yet so we can't just do getFluidType().getLightLevel()
-        if (fluid.getType() == Fluids.LAVA) {
-            return Level.MAX_BRIGHTNESS;
-        }
-        return 0;
+        return getFluid(state).getType().getLightEmission();
     }
 
     default void updateFluids(LevelReader world, BlockPos currentPos, BlockState state, ScheduledTickAccess tickAccess) {
@@ -74,8 +67,8 @@ public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer 
     }
 
     @Override
-    default boolean canPlaceLiquid(@Nullable LivingEntity owner, BlockGetter world, BlockPos pos, BlockState state, Fluid fluid) {
-        return state.getValue(getFluidLoggedProperty()).isEmpty() && isValidFluid(fluid);
+    default boolean canPlaceLiquid(@Nullable LivingEntity owner, BlockGetter world, BlockPos pos, BlockState state, FluidState fluidState) {
+        return state.getValue(getFluidLoggedProperty()).isEmpty() && fluidState.isSource() && isValidFluid(fluidState);
     }
 
     default BlockState setState(BlockState state, Fluid fluid) {
@@ -94,9 +87,9 @@ public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer 
     /// Overwritten to check against canContainFluid instead of inlining the check to water directly.
     @Override
     default boolean placeLiquid(LevelAccessor world, BlockPos pos, BlockState state, FluidState fluidState) {
-        Fluid fluid = fluidState.getType();
-        if (canPlaceLiquid(null, world, pos, state, fluid)) {
+        if (canPlaceLiquid(null, world, pos, state, fluidState)) {
             if (!world.isClientSide()) {
+                Fluid fluid = fluidState.getType();
                 world.setBlock(pos, setState(state, fluid), Block.UPDATE_ALL);
                 world.scheduleTick(pos, fluid, fluid.getTickDelay(world));
             }
@@ -109,8 +102,7 @@ public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer 
     default ItemStack pickupBlock(@Nullable LivingEntity owner, LevelAccessor world, BlockPos pos, BlockState state) {
         IFluidLogType fluidLogged = state.getValue(getFluidLoggedProperty());
         if (!fluidLogged.isEmpty()) {
-            Fluid fluid = fluidLogged.getFluid();
-            ItemStack bucket = fluid.getFluidType().getBucket(new FluidStack(fluid, FluidType.BUCKET_VOLUME));
+            ItemStack bucket = fluidLogged.getFluid().getBucket(world, pos, state.getFluidState());
             if (!bucket.isEmpty()) {
                 world.setBlock(pos, setState(state, Fluids.EMPTY), Block.UPDATE_ALL);
                 return bucket;

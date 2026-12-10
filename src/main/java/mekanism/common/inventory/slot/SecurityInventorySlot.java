@@ -13,6 +13,7 @@ import mekanism.api.security.ISecurityObject;
 import mekanism.api.security.SecurityMode;
 import mekanism.common.lib.security.SecurityFrequency;
 import mekanism.common.util.ItemAccessUtils;
+import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
@@ -49,7 +50,7 @@ public class SecurityInventorySlot extends BasicInventorySlot {
     }
 
     private SecurityInventorySlot(BiPredicate<ItemResource, AutomationType> canExtract, BiPredicate<ItemResource, AutomationType> canInsert, @Nullable IContentsListener listener, int x, int y) {
-        super(canExtract, canInsert, VALIDATOR, null, null, listener, x, y);
+        super(canExtract, canInsert, VALIDATOR, null, null, listener, x, y, Slot.Section.CONTAINER);
     }
 
     public void unlock(UUID ownerUUID, @Nullable TransactionContext transaction) {

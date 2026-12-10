@@ -2,7 +2,7 @@ package mekanism.common.inventory.container.item;
 
 import java.util.Objects;
 import mekanism.api.inventory.IInventorySlot;
-import mekanism.common.inventory.container.slot.HotBarSlot;
+import mekanism.common.inventory.container.slot.TransactionalSlot;
 import mekanism.common.lib.inventory.personalstorage.AbstractPersonalStorageItemInventory;
 import mekanism.common.lib.inventory.personalstorage.ClientSidePersonalStorageInventory;
 import mekanism.common.lib.inventory.personalstorage.PersonalStorageManager;
@@ -57,10 +57,10 @@ public class PersonalStorageItemContainer extends MekanismItemContainer {
     }
 
     @Override
-    protected HotBarSlot createHotBarSlot(Inventory inv, int index, int x, int y) {
+    protected TransactionalSlot createHotBarSlot(Inventory inv, int index, int x, int y) {
         // special handling to prevent removing the personal chest from the player's inventory slot
         if (index == inv.getSelectedSlot() && hand == InteractionHand.MAIN_HAND) {
-            return new HotBarSlot(inv, index, x, y) {
+            return new TransactionalSlot(inv, index, x, y, Slot.Section.HOTBAR) {
                 @Override
                 public boolean mayPickup(Player player) {
                     return false;

@@ -64,7 +64,7 @@ public class MekJeiWidget implements IJeiGuiEventListener {
 
     @Override
     public boolean keyPressed(double mouseX, double mouseY, int keyCode, int scanCode, int modifiers) {
-        return element.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
+        return element.keyPressed(new KeyEvent(keyCode, scanCode, modifiers, false));
     }
 
     private MouseButtonEvent makeMouseEvent(double mouseX, double mouseY, int button) {

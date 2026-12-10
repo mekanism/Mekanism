@@ -14,8 +14,6 @@ import mekanism.api.text.EnumColorCollection;
 import mekanism.common.Mekanism;
 import mekanism.common.registration.impl.BlockRegistryObject;
 import mekanism.common.registration.impl.FluidDeferredRegister;
-import mekanism.common.registration.impl.FluidDeferredRegister.MekanismFluidType;
-import mekanism.common.registration.impl.FluidRegistryObject;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
@@ -33,12 +31,9 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagBuilder;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -189,16 +184,13 @@ public abstract class BaseTagProvider implements DataProvider {
             getBuilder(ItemTags.create(bucketTag)).add(bucket);
         }
         MekanismTagBuilder<Fluid> floatableTag = getBuilder(FluidTags.ENTITY_FLOATABLE);
-        int waterDensity = NeoForgeMod.WATER_TYPE.value().getDensity();
-        for (FluidRegistryObject<MekanismFluidType, ?, ?, LiquidBlock, ? extends BucketItem> entry : register.getEntries()) {
+        //TODO - 26.4: Re-implement floatable tag (and also add to swimmable tags)
+        /*int waterDensity = NeoForgeMod.WATER_TYPE.value().getDensity();
+        for (FluidRegistryObject<MekanismFluid, LiquidBlock, ? extends BucketItem> entry : register.getEntries()) {
             //If it is less dense than water allow it to be considered as a fluid that entities can float in
             if (entry.getFluidType().getDensity() <= waterDensity) {
                 floatableTag.add(entry.key(), entry.getFlowingFluid().key());
             }
-        }
-    }
-
-    protected void addToTag(TagKey<Fluid> tag, FluidRegistryObject<?, ?, ?, ?, ?> fluidRO) {
-        getBuilder(tag).add(fluidRO, fluidRO.getFlowingFluid());
+        }*/
     }
 }

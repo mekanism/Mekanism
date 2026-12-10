@@ -6,8 +6,8 @@ import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.registries.MekanismSounds;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -29,24 +29,24 @@ public class GuiDigitalSwitch extends GuiElement {
         this.icon = icon;
         this.stateSupplier = stateSupplier;
         this.onToggle = onToggle;
-        this.clickSound = () -> this.stateSupplier.getAsBoolean() ? MekanismSounds.BEEP_OFF.get() : MekanismSounds.BEEP_ON.get();
+        this.clickSound = () -> this.stateSupplier.getAsBoolean() ? MekanismSounds.BEEP_OFF : MekanismSounds.BEEP_ON;
         this.clickVolume = 1.0F;
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
         boolean state = stateSupplier.getAsBoolean();
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, state ? SELECTED : UNSELECTED, relativeX + type.switchX, relativeY + type.switchY, BUTTON_SIZE_X, BUTTON_SIZE_Y);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, state ? UNSELECTED : SELECTED, relativeX + type.switchX, relativeY + type.switchY + BUTTON_SIZE_Y + 1, BUTTON_SIZE_X, BUTTON_SIZE_Y);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, state ? SELECTED : UNSELECTED, relativeX + type.switchX, relativeY + type.switchY, BUTTON_SIZE_X, BUTTON_SIZE_Y);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, state ? UNSELECTED : SELECTED, relativeX + type.switchX, relativeY + type.switchY + BUTTON_SIZE_Y + 1, BUTTON_SIZE_X, BUTTON_SIZE_Y);
         if (icon != null) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, relativeX + type.iconX, relativeY + type.iconY, 5, 5);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, icon, relativeX + type.iconX, relativeY + type.iconY, 5, 5);
         }
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
         drawScaledScrollingString(guiGraphics, MekanismLang.ON.translate(), type.switchX, type.switchY, TextAlignment.CENTER, 0xFF101010, BUTTON_SIZE_X, 1, false, 0.6F);
         drawScaledScrollingString(guiGraphics, MekanismLang.OFF.translate(), type.switchX, type.switchY + BUTTON_SIZE_Y + 1, TextAlignment.CENTER, 0xFF101010, BUTTON_SIZE_X, 1, false, 0.6F);
     }

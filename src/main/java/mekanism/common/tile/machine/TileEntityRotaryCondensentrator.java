@@ -59,14 +59,15 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidStackTemplate;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
@@ -86,7 +87,7 @@ public class TileEntityRotaryCondensentrator extends TileEntityExponentialMachin
           NOT_ENOUGH_SPACE_FLUID_OUTPUT_ERROR,
           RecipeError.INPUT_DOESNT_PRODUCE_OUTPUT
     );
-    public static final long CAPACITY = 10L * FluidType.BUCKET_VOLUME;
+    public static final long CAPACITY = 10L * FluidInstance.BUCKET_VOLUME;
     private static final boolean DEFAULT_MODE = false;
 
     @UnknownNullability//Initialized via getInitialChemicalTanks
@@ -192,9 +193,9 @@ public class TileEntityRotaryCondensentrator extends TileEntityExponentialMachin
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener, IContentsListener recipeCacheListener, IContentsListener recipeCacheUnpauseListener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSideWithItemConfig(this);
         builder.addContainer(gasInputSlot = ChemicalInventorySlot.rotary(gasTank, () -> !getMode(), listener, 5, 25));
-        builder.addContainer(gasOutputSlot = OutputInventorySlot.at(listener, 5, 56));
+        builder.addContainer(gasOutputSlot = OutputInventorySlot.at(listener, 5, 56, Slot.Section.RESULT));
         builder.addContainer(fluidInputSlot = FluidInventorySlot.rotary(fluidTank, this::getMode, listener, 155, 25));
-        builder.addContainer(fluidOutputSlot = OutputInventorySlot.at(listener, 155, 56));
+        builder.addContainer(fluidOutputSlot = OutputInventorySlot.at(listener, 155, 56, Slot.Section.RESULT));
         builder.addContainer(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 155, 5));
         gasInputSlot.setSlotType(ContainerSlotType.INPUT);
         fluidInputSlot.setSlotType(ContainerSlotType.INPUT);

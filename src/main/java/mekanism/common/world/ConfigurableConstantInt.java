@@ -6,6 +6,7 @@ import java.util.Optional;
 import mekanism.api.SerializationConstants;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.config.value.CachedIntValue;
+import mekanism.common.registries.MekanismIntProviderTypes;
 import mekanism.common.resource.ore.OreType.OreVeinType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -56,7 +57,7 @@ public class ConfigurableConstantInt implements IntProvider {
 
     @Override
     public MapCodec<? extends IntProvider> codec() {
-        return CODEC;
+        return MekanismIntProviderTypes.CONFIGURABLE_CONSTANT.value();
     }
 
     @Override

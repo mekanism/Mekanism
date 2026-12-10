@@ -9,10 +9,10 @@ import mekanism.common.tags.MekanismTags;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidIds;
 
 class SeparatingRecipeProvider extends BaseSubRecipeProvider {
 
@@ -34,7 +34,7 @@ class SeparatingRecipeProvider extends BaseSubRecipeProvider {
               .save(output, basePath + "brine");
         //Water
         ElectrolysisRecipeBuilder.separating(
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidTags.WATER, 2),
+                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 2),
                     chemicalTemplate(ChemicalIds.HYDROGEN, 2),
                     chemicalTemplate(ChemicalIds.OXYGEN, 1)
               ).unlockedBy("in_water", RecipeProvider.insideOf(Blocks.WATER))

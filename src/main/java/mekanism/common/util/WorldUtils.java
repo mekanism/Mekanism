@@ -476,7 +476,7 @@ public class WorldUtils {
                 }
             }
             //Note: This will have no effect for any mek blocks currently
-            state.spawnAfterBreak(level, pos, tool, false);
+            state.spawnAfterBreak(level, pos, tool, false, entity);
             if (experience > 0) {
                 state.getBlock().popExperience(level, xpDropPos, experience);
             }
@@ -659,34 +659,19 @@ public class WorldUtils {
             offset.setWithOffset(pos, dir);
             if (isBlockLoaded(world, offset)) {
                 BlockState offsetState = world.getBlockState(offset);
-                offsetState.onNeighborChange(world, offset, pos);
-                world.neighborChanged(offsetState, offset, state.getBlock(), null, false);
-                if (offsetState.isRedstoneConductor(world, offset)) {
+                if (offsetState.handlesAnalogSignal(world, offset, dir.getOpposite(), false)) {
+                    world.neighborChanged(offsetState, offset, state.getBlock(), null, false);
+                } else if (offsetState.isRedstoneConductor(world, offset)) {
                     //If redstone can be conducted through it, forward the change along an extra spot
                     offset.move(dir);
                     if (isBlockLoaded(world, offset)) {
                         offsetState = world.getBlockState(offset);
-                        if (offsetState.getWeakChanges(world, offset)) {
+                        if (offsetState.handlesAnalogSignal(world, offset, dir.getOpposite(), true)) {
                             world.neighborChanged(offsetState, offset, state.getBlock(), null, false);
                         }
                     }
                 }
             }
-        }
-    }
-
-    /// Calls BOTH neighbor changed functions because nobody can decide on which one to implement, assuming that the neighboring position is loaded.
-    ///
-    /// @param world   world the change exists in
-    /// @param pos     neighbor to notify
-    /// @param fromPos pos of our block that updated
-    public static void notifyNeighborOfChange(@Nullable Level world, BlockPos pos, BlockPos fromPos) {
-        Optional<BlockState> blockState = getBlockState(world, pos);
-        if (blockState.isPresent()) {
-            assert world != null;
-            BlockState state = blockState.get();
-            state.onNeighborChange(world, pos, fromPos);
-            world.neighborChanged(state, pos, world.getBlockState(fromPos).getBlock(), null, false);
         }
     }
 
@@ -703,7 +688,7 @@ public class WorldUtils {
 
     public static float calculateSolarProduction(Level level, BlockPos pos) {
          int seaLevel = level.getSeaLevel();
-        Biome b = level.getBiomeManager().getBiome(pos).value();
+        Biome b = level.getBiome(pos).value();
         boolean needsRainCheck = b.getPrecipitationAt(pos, seaLevel) != Precipitation.NONE;
         // Consider the best temperature to be 0.8; biomes that are higher than that
         // will suffer an efficiency loss (semiconductors don't like heat); biomes that are cooler

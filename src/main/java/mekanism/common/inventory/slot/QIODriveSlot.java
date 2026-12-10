@@ -10,6 +10,7 @@ import mekanism.common.content.qio.IQIODriveHolder;
 import mekanism.common.content.qio.QIODriveData.QIODriveKey;
 import mekanism.common.content.qio.QIOFrequency;
 import mekanism.common.registries.MekanismDataComponents;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
@@ -26,7 +27,7 @@ public class QIODriveSlot extends BasicInventorySlot {
     private boolean isSaving;
 
     public QIODriveSlot(@Nullable IQIODriveHolder driveHolder, int slot, Supplier<@Nullable Level> levelSupplier, @Nullable IContentsListener listener, int x, int y) {
-        super(ConstantPredicates.notExternal(), ConstantPredicates.notExternal(), IS_QIO_ITEM, null, null, listener, x, y);
+        super(ConstantPredicates.notExternal(), ConstantPredicates.notExternal(), IS_QIO_ITEM, null, null, listener, x, y, Slot.Section.CONTAINER);
         this.driveHolder = driveHolder;
         this.levelSupplier = levelSupplier;
         //Note: Only actually null for game tests

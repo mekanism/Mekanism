@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.gear.ModuleData;
 import mekanism.api.robit.RobitSkin;
@@ -32,6 +33,7 @@ import net.minecraft.tags.BlockItemTagId;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import org.jspecify.annotations.Nullable;
@@ -118,10 +120,14 @@ public abstract class BaseLanguageProvider extends LanguageProvider {
         add(moduleData.getDescriptionTranslationKey(), description);
     }
 
-    protected void addFluid(FluidRegistryObject<?, ?, ?, ?, ?> fluidRO, String name) {
-        add(fluidRO.getBlock(), name);
-        add(fluidRO.getBucket(), name + " Bucket");
-        add(ItemTags.create(Tags.Items.BUCKETS.location().withSuffix("/" + fluidRO.getName())), name + " Buckets");
+    public void addFluid(Supplier<? extends Fluid> fluid, String name) {
+        if (fluid instanceof FluidRegistryObject<?, ?, ?> fluidRO) {
+            add(fluidRO.getBlock(), name);
+            add(fluidRO.getBucket(), name + " Bucket");
+            add(ItemTags.create(Tags.Items.BUCKETS.location().withSuffix("/" + fluidRO.getName())), name + " Buckets");
+        } else {
+            super.addFluid(fluid, name);
+        }
     }
 
     protected void addTrim(ResourceKey<TrimMaterial> id, String value) {

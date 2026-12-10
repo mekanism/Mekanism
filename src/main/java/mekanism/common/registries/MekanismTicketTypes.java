@@ -3,7 +3,7 @@ package mekanism.common.registries;
 import mekanism.common.Mekanism;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.TicketType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -12,7 +12,7 @@ public class MekanismTicketTypes {
     private MekanismTicketTypes() {
     }
 
-    public static final DeferredRegister<TicketType> TICKET_TYPES = DeferredRegister.create(BuiltInRegistries.TICKET_TYPE, Mekanism.MODID);
+    public static final DeferredRegister<TicketType> TICKET_TYPES = DeferredRegister.create(Registries.TICKET_TYPE, Mekanism.MODID);
 
     public static final Holder<TicketType> ROBIT_CHUNK_UNLOAD = TICKET_TYPES.register("robit_chunk_unload", () -> new TicketType(SharedConstants.TICKS_PER_SECOND, TicketType.FLAG_LOADING | TicketType.FLAG_KEEP_DIMENSION_ACTIVE));
 }

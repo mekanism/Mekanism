@@ -14,11 +14,11 @@ import mekanism.common.base.MekanismPermissions;
 import mekanism.common.component.containers.type.ContainerType;
 import mekanism.common.content.gear.ModuleContainer;
 import mekanism.common.content.gear.ModuleHelper;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet.Named;
 import net.minecraft.server.commands.CommandResponseTracker;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,13 +38,13 @@ public class GiveGearCommand {
           (playerCount, _) -> MekanismLang.COMMAND_GIVE_GEAR_SUCCESS_MULTIPLE.translate(playerCount)
     );
 
-    static ArgumentBuilder<CommandSourceStack, ?> register(CommandBuildContext context) {
+    static ArgumentBuilder<CommandSourceStack, ?> register() {
         return Commands.literal("givegear")
               .requires(MekanismPermissions.COMMAND_GIVE_GEAR)
               .executes(ctx -> {
                   CommandSourceStack source = ctx.getSource();
                   ServerPlayer player = source.getPlayerOrException();
-                  giveGear(player, createPrototypes(context));
+                  giveGear(player, createPrototypes(player.registryAccess()));
                   source.sendSuccess(() -> MekanismLang.COMMAND_GIVE_GEAR_SUCCESS_SINGLE.translate(player.getDisplayName()), true);
                   return Command.SINGLE_SUCCESS;
               }).then(Commands.argument("targets", EntityArgument.players())
@@ -52,7 +52,7 @@ public class GiveGearCommand {
                     .executes(ctx -> {
                         CommandSourceStack source = ctx.getSource();
                         CommandResponseTracker<ServerPlayer> tracker = CommandResponseTracker.create();
-                        ItemStack[] prototypes = createPrototypes(context);
+                        ItemStack[] prototypes = createPrototypes(source.getLevel().registryAccess());
                         for (ServerPlayer player : EntityArgument.getPlayers(ctx, "targets")) {
                             giveGear(player, prototypes);
                             tracker.track(player);
@@ -62,8 +62,8 @@ public class GiveGearCommand {
               );
     }
 
-    private static ItemStack[] createPrototypes(CommandBuildContext context) throws CommandSyntaxException {
-        Optional<Named<Item>> holders = context.get(MekanismAPITags.Items.MODULE_CONTAINERS);
+    private static ItemStack[] createPrototypes(HolderLookup.Provider provider) throws CommandSyntaxException {
+        Optional<Named<Item>> holders = provider.get(MekanismAPITags.Items.MODULE_CONTAINERS);
         if (holders.isEmpty()) {
             throw NO_MODULE_CONTAINERS.create();
         }
@@ -82,7 +82,7 @@ public class GiveGearCommand {
                           Holder<ModuleData<?>> moduleHolder = MekanismRegistries.MODULES.wrapAsHolder(moduleData);
                           if (container.canInstall(itemAccess, moduleHolder)) {
                               try (Transaction transaction = Transaction.openRoot()) {
-                                  container.addModule(context, itemAccess, moduleHolder, moduleData.getMaxStackSize(), transaction);
+                                  container.addModule(provider, itemAccess, moduleHolder, moduleData.getMaxStackSize(), transaction);
                                   transaction.commit();
                               }
                               container = ModuleHelper.get().getModuleContainerUnsafe(stack);

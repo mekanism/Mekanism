@@ -100,7 +100,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay.ItemSlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
@@ -187,10 +187,10 @@ public class MekanismJEI implements IModPlugin {
         List<ChemicalStack> types = chemicalLookup.listElements()
               //Don't add the empty type. We will allow JEI to filter out any that are hidden from recipe viewers
               .filter(chemical -> !chemical.is(ChemicalIds.EMPTY))
-              .map(chemical -> new ChemicalStack(chemical, FluidType.BUCKET_VOLUME))
+              .map(chemical -> new ChemicalStack(chemical, FluidInstance.BUCKET_VOLUME))
               .toList();
         registry.register(chemicalStackHelper.getIngredientType(), types, chemicalStackHelper, new ChemicalStackRenderer(), ChemicalSerializationHelper.REFERENCE_CODEC.xmap(
-              chemical -> new ChemicalStack(chemical, FluidType.BUCKET_VOLUME),
+              chemical -> new ChemicalStack(chemical, FluidInstance.BUCKET_VOLUME),
               ChemicalStack::typeHolder
         ));
     }
@@ -329,7 +329,7 @@ public class MekanismJEI implements IModPlugin {
         RecipeRegistryHelper.register(registry, RecipeViewerRecipeType.ENERGY_CONVERSION, MekanismRecipeType.ENERGY_CONVERSION);
         RecipeRegistryHelper.register(registry, RecipeViewerRecipeType.CHEMICAL_CONVERSION, MekanismRecipeType.CHEMICAL_CONVERSION);
         //Note: Use a "full" bucket's worth of heavy water, so that JEI renders it as desired in the info page
-        registry.addIngredientInfo(MekanismFluids.HEAVY_WATER.asStack(FluidType.BUCKET_VOLUME), NeoForgeTypes.FLUID_STACK,
+        registry.addIngredientInfo(MekanismFluids.HEAVY_WATER.asStack(FluidInstance.BUCKET_VOLUME), NeoForgeTypes.FLUID_STACK,
               MekanismLang.RECIPE_VIEWER_INFO_HEAVY_WATER.translate(MekanismConfig.general.pumpHeavyWaterAmount.get()));
         registry.addIngredientInfo(MekanismRegistries.MODULES.stream().map(data -> IModuleHelper.INSTANCE.asStack(MekanismRegistries.MODULES.wrapAsHolder(data))).toList(),
               VanillaTypes.ITEM_STACK, MekanismLang.RECIPE_VIEWER_INFO_MODULE_INSTALLATION.translate());

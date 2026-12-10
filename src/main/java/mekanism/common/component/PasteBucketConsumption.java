@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.ConsumableListener;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import org.jspecify.annotations.Nullable;
 
 public class PasteBucketConsumption implements ConsumableListener {
@@ -31,9 +31,11 @@ public class PasteBucketConsumption implements ConsumableListener {
     public void onConsume(Level level, LivingEntity user, ItemStack stack, Consumable consumable) {
         //Based off of FoodProperties implementation of onConsume
         RandomSource random = user.getRandom();
-        level.playSound(null, user.getX(), user.getY(), user.getZ(), consumable.sound().value(), SoundSource.NEUTRAL, 1.0F, random.triangle(1.0F, 0.4F));
+        if (consumable.sound().isPresent()) {
+            level.playSound(null, user.getX(), user.getY(), user.getZ(), consumable.sound().get(), SoundSource.NEUTRAL, 1.0F, random.triangle(1.0F, 0.4F));
+        }
         if (user instanceof Player player) {
-            player.getFoodData().eat(FluidType.BUCKET_VOLUME / MekanismConfig.general.nutritionalPasteMBPerFood.get(), MekanismConfig.general.nutritionalPasteSaturation.get());
+            player.getFoodData().eat(FluidInstance.BUCKET_VOLUME / MekanismConfig.general.nutritionalPasteMBPerFood.get(), MekanismConfig.general.nutritionalPasteSaturation.get());
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 0.5F, Mth.randomBetween(random, 0.9F, 1.0F));
         }
     }

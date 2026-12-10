@@ -22,15 +22,15 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipProvider;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.Nullable;
 
 public enum TubeTier implements IStorageTier, TooltipProvider {
-    BASIC(BaseTier.BASIC, 4L * FluidType.BUCKET_VOLUME, 750),
-    ADVANCED(BaseTier.ADVANCED, 16L * FluidType.BUCKET_VOLUME, 2 * FluidType.BUCKET_VOLUME),
-    ELITE(BaseTier.ELITE, 256L * FluidType.BUCKET_VOLUME, 64 * FluidType.BUCKET_VOLUME),
-    ULTIMATE(BaseTier.ULTIMATE, 1_024L * FluidType.BUCKET_VOLUME, 256 * FluidType.BUCKET_VOLUME);
+    BASIC(BaseTier.BASIC, 4L * FluidInstance.BUCKET_VOLUME, 750),
+    ADVANCED(BaseTier.ADVANCED, 16L * FluidInstance.BUCKET_VOLUME, 2 * FluidInstance.BUCKET_VOLUME),
+    ELITE(BaseTier.ELITE, 256L * FluidInstance.BUCKET_VOLUME, 64 * FluidInstance.BUCKET_VOLUME),
+    ULTIMATE(BaseTier.ULTIMATE, 1_024L * FluidInstance.BUCKET_VOLUME, 256 * FluidInstance.BUCKET_VOLUME);
 
     /// Cached value of [TubeTier#values()].
     @Unmodifiable

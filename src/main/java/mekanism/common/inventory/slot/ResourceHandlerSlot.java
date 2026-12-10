@@ -18,6 +18,7 @@ import mekanism.common.inventory.slot.LastTransferDirection.LastDirectionJournal
 import mekanism.common.lib.transaction.TransactionHelper;
 import mekanism.common.tile.interfaces.IFluidContainerManager.ContainerEditMode;
 import mekanism.common.util.ItemAccessUtils;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.ItemCapability;
@@ -35,8 +36,9 @@ public abstract class ResourceHandlerSlot extends BasicInventorySlot {
     private final LastDirectionJournal lastDirectionJournal = new LastDirectionJournal();
 
     protected ResourceHandlerSlot(BiPredicate<ItemResource, AutomationType> canExtract, BiPredicate<ItemResource, AutomationType> canInsert,
-          @Nullable RateLimitTracker insertionRateLimiter, @Nullable RateLimitTracker extractionRateLimiter, @Nullable IContentsListener listener, int x, int y) {
-        super(canExtract, canInsert, ConstantPredicates.alwaysTrue(), insertionRateLimiter, extractionRateLimiter, listener, x, y);
+          @Nullable RateLimitTracker insertionRateLimiter, @Nullable RateLimitTracker extractionRateLimiter, @Nullable IContentsListener listener, int x, int y,
+          Slot.@Nullable Section section) {
+        super(canExtract, canInsert, ConstantPredicates.alwaysTrue(), insertionRateLimiter, extractionRateLimiter, listener, x, y, section);
         //Note: We pass alwaysTrue as the validator, so that if a mod only exposes a resource handler on the filled item or when the item isn't stacked
         // then we don't have it all of a sudden being invalid after it is emptied
     }

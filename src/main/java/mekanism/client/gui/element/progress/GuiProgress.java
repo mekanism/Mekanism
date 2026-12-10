@@ -10,7 +10,7 @@ import mekanism.common.inventory.warning.ISupportsWarning;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import mekanism.common.recipe.lookup.IRecipeLookupHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
@@ -48,10 +48,10 @@ public class GuiProgress extends GuiTexturedElement implements ISupportsWarning<
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
         boolean isActive = handler.isActive();
         if (isActive || !handler.skipBackgroundIfInactive()) {
-            super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+            super.drawBackground(guiGraphics);
         }
         if (isActive) {
             boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
@@ -128,7 +128,7 @@ public class GuiProgress extends GuiTexturedElement implements ISupportsWarning<
                 return;
             }//No coloring needed, just use the normal blit method
         }//If we are drawing a warning or don't have any color details just draw it normally
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, type.getWidth(), type.getHeight(), uOffset, vOffset, x, y, width, height);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, texture, type.getWidth(), type.getHeight(), uOffset, vOffset, x, y, width, height);
     }
 
     public interface ColorDetails {

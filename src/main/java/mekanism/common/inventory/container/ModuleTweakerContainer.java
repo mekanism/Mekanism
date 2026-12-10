@@ -3,8 +3,8 @@ package mekanism.common.inventory.container;
 import mekanism.api.gear.IModuleHelper;
 import mekanism.api.security.IItemSecurityUtils;
 import mekanism.common.inventory.container.slot.ArmorSlot;
-import mekanism.common.inventory.container.slot.HotBarSlot;
 import mekanism.common.inventory.container.slot.OffhandSlot;
+import mekanism.common.inventory.container.slot.TransactionalSlot;
 import mekanism.common.registries.MekanismContainerTypes;
 import mekanism.common.util.ItemAccessUtils;
 import net.minecraft.core.TypedInstance;
@@ -13,6 +13,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -41,7 +42,7 @@ public class ModuleTweakerContainer extends MekanismContainer {
             });
         }
         for (int slotY = 0; slotY < Inventory.getSelectionSize(); slotY++) {
-            addSlot(new HotBarSlot(inv, slotY, 58 + slotY * 18, 161) {
+            addSlot(new TransactionalSlot(inv, slotY, 58 + slotY * 18, 161, Slot.Section.HOTBAR) {
                 @Override
                 public boolean mayPickup(Player player) {
                     return false;

@@ -13,7 +13,7 @@ import mekanism.common.item.interfaces.IGuiItem;
 import mekanism.common.registration.MekanismDeferredHolder;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.util.ItemAccessUtils;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -31,12 +31,8 @@ import org.jspecify.annotations.Nullable;
 
 public class ContainerTypeRegistryObject<CONTAINER extends AbstractContainerMenu> extends MekanismDeferredHolder<MenuType<?>, MenuType<CONTAINER>> {
 
-    public ContainerTypeRegistryObject(Identifier key) {
-        this(ResourceKey.create(Registries.MENU, key));
-    }
-
-    public ContainerTypeRegistryObject(ResourceKey<MenuType<?>> key) {
-        super(key);
+    public ContainerTypeRegistryObject(ResourceKey<? extends Registry<MenuType<?>>> registryKey, Identifier name) {
+        super(registryKey, name);
     }
 
     @Nullable

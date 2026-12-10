@@ -16,7 +16,7 @@ import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.item.SeismicReaderContainer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -74,7 +74,7 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
                     FluidResource fluidType = FluidResource.of(fluid);
                     blockList.add(new BlockInfo<>(state, fluidType, (graphics, f, x, y) -> {
                         TextureAtlasSprite texture = MekanismRenderer.getFluidTexture(f, FluidTextureType.STILL);
-                        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, x, y, 16, 16, MekanismRenderer.color(f));
+                        graphics.blitSprite(GuiPipeline.TEXTURED, texture, x, y, 16, 16, MekanismRenderer.color(f));
                     }));
                     fluidFrequencies.addTo(fluidType, 1);
                 }
@@ -109,7 +109,7 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
                     text.add(MekanismLang.ABUNDANCY.translate(blockFrequencies.getInt(block)));
                 }
                 if (blockInfo.type() instanceof FluidResource fluidType) {//TODO: Improve this so it actually displays for fluid logged blocks
-                    text.add(fluidType.getFluidType().getDescription());
+                    text.add(fluidType.getFluid().getDescription());
                     text.add(MekanismLang.ABUNDANCY.translate(fluidFrequencies.getInt(fluidType)));
                 }
                 return text;
@@ -131,7 +131,7 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
         //TODO - V11: Eventually instead of just rendering the item stacks, it would be nice to be able to render the actual vertical column of blocks
         //Render the item stacks or fluids
         int currentLayer = getCurrentLayer();
@@ -161,7 +161,7 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
                 }
             }
         }
-        super.drawForegroundText(guiGraphics, mouseX, mouseY, partialTicks);
+        super.drawForegroundText(guiGraphics);
     }
 
     @Override

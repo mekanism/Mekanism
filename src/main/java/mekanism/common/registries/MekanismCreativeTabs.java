@@ -28,7 +28,7 @@ import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.FluidIds;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 
@@ -51,10 +51,8 @@ public class MekanismCreativeTabs {
             //Fluid Tanks
             if (MekanismConfig.general.prefilledFluidTanks.get()) {
                 parameters.holders().lookupOrThrow(Registries.FLUID)
-                      //Only add sources and fluids that aren't hidden
-                      .filterElements(fluid -> fluid != Fluids.EMPTY && fluid.isSource(fluid.defaultFluidState()))
                       .listElements()
-                      .filter(holder -> !holder.is(Tags.Fluids.HIDDEN_FROM_RECIPE_VIEWERS))
+                      .filter(holder -> !holder.is(Tags.Fluids.HIDDEN_FROM_RECIPE_VIEWERS) && !holder.is(FluidIds.EMPTY))
                       .forEach(holder -> output.accept(ContainerType.FLUID.getFilledVariant(MekanismBlocks.CREATIVE_FLUID_TANK.getItemHolder(), holder, null)));
             }
             if (chemical) {

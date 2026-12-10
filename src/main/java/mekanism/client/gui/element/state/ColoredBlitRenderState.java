@@ -1,15 +1,14 @@
 package mekanism.client.gui.element.state;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
@@ -20,9 +19,9 @@ public record ColoredBlitRenderState(int x0, int y0, int x1, int y1, float u0, f
 ) implements GuiElementRenderState {
 
     public ColoredBlitRenderState(int x0, int y0, int x1, int y1, float u0, float u1, float v0, float v1, int colorFrom, int colorTo, boolean vertical,
-          Matrix3x2fc pose, AbstractTexture texture, @Nullable ScreenRectangle scissorArea) {
+          Matrix3x2fc pose, TextureHandle texture, @Nullable ScreenRectangle scissorArea) {
         ScreenRectangle bounds = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformMaxBounds(pose);
-        this(x0, y0, x1, y1, u0, u1, v0, v1, colorFrom, colorTo, vertical, pose, TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()),
+        this(x0, y0, x1, y1, u0, u1, v0, v1, colorFrom, colorTo, vertical, pose, TextureSetup.singleTexture(texture.textureView(), texture.sampler()),
               scissorArea, scissorArea == null ? bounds : scissorArea.intersection(bounds));
     }
 
@@ -47,7 +46,7 @@ public record ColoredBlitRenderState(int x0, int y0, int x1, int y1, float u0, f
     }
 
     @Override
-    public RenderPipeline pipeline() {
-        return RenderPipelines.GUI_TEXTURED;
+    public GuiPipeline pipeline() {
+        return GuiPipeline.TEXTURED;
     }
 }

@@ -9,7 +9,7 @@
   "experience": 0.2,
   "fluid_input": {
     "amount": 200,
-    "ingredient": "#minecraft:water"
+    "ingredient": "minecraft:water"
   },
   "group": "mekanism:substrate",
   "item_input": {

@@ -1,7 +1,7 @@
 package mekanism.client.model.props;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
+import mekanism.client.registries.MekanismSelectItemModelPropertyTypes;
 import mekanism.common.lib.radiation.ClientRadiation;
 import mekanism.common.lib.radiation.RadiationScale;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -12,12 +12,12 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-public class ClientRadiationScale  implements SelectItemModelProperty<RadiationScale> {
+public class ClientRadiationScale implements SelectItemModelProperty<RadiationScale> {
 
     public static final ClientRadiationScale INSTANCE = new ClientRadiationScale();
-    public static final Type<ClientRadiationScale, RadiationScale> TYPE = SelectItemModelProperty.Type.create(MapCodec.unit(INSTANCE), RadiationScale.CODEC);
 
-    private ClientRadiationScale(){}
+    private ClientRadiationScale() {
+    }
 
     @Nullable
     @Override
@@ -35,6 +35,6 @@ public class ClientRadiationScale  implements SelectItemModelProperty<RadiationS
 
     @Override
     public Type<ClientRadiationScale, RadiationScale> type() {
-        return TYPE;
+        return MekanismSelectItemModelPropertyTypes.RADIATION_SCALE.value();
     }
 }

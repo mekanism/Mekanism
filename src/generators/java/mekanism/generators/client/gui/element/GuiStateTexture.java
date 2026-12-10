@@ -5,7 +5,7 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiTexturedElement;
 import mekanism.generators.common.MekanismGenerators;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public class GuiStateTexture extends GuiTexturedElement {
@@ -24,9 +24,9 @@ public class GuiStateTexture extends GuiTexturedElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
         Identifier resource = onSupplier.getAsBoolean() ? onTexture : offTexture;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resource, relativeX + 2, relativeY + 2, width - 4, height - 4);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, resource, relativeX + 2, relativeY + 2, width - 4, height - 4);
     }
 }

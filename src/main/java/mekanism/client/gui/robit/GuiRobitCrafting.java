@@ -15,7 +15,7 @@ public class GuiRobitCrafting extends GuiRobit<CraftingRobitContainer> {
         inventoryLabelY += 1;
         dynamicSlots = true;
         if (!Mekanism.hooks.isRecipeBookDisabled()) {
-            this.recipeBookComponent = new VirtualCraftingRecipeBookComponent(menu, this::font);
+            this.recipeBookComponent = new VirtualCraftingRecipeBookComponent(menu);
         }
     }
 
@@ -26,10 +26,10 @@ public class GuiRobitCrafting extends GuiRobit<CraftingRobitContainer> {
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
         renderTitleText(guiGraphics);
         renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics, mouseX, mouseY, partialTicks);
+        super.drawForegroundText(guiGraphics);
     }
 
     @Override

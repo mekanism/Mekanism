@@ -19,9 +19,7 @@ import mekanism.common.integration.recipe_stages.IRecipeStagesHelper;
 import mekanism.common.inventory.container.MekanismContainer;
 import mekanism.common.inventory.container.SelectedWindowData;
 import mekanism.common.inventory.container.SelectedWindowData.WindowType;
-import mekanism.common.inventory.container.slot.HotBarSlot;
 import mekanism.common.inventory.container.slot.ITransactionalSlot;
-import mekanism.common.inventory.container.slot.MainInventorySlot;
 import mekanism.common.inventory.container.slot.TransactionalSlot;
 import mekanism.common.inventory.slot.CraftingWindowInventorySlot;
 import mekanism.common.inventory.slot.CraftingWindowOutputInventorySlot;
@@ -292,14 +290,14 @@ public class QIOCraftingWindow implements IContentsListener {
     }
 
     /// @apiNote For use with shift clicking
-    public void performCraft(Player player, List<HotBarSlot> hotBarSlots, List<MainInventorySlot> mainInventorySlots) {
+    public void performCraft(Player player, List<TransactionalSlot> hotBarSlots, List<TransactionalSlot> mainInventorySlots) {
         try (Transaction transaction = Transaction.openRoot()) {
             performCraft(player, hotBarSlots, mainInventorySlots, transaction);
             transaction.commit();
         }
     }
 
-    private void performCraft(Player player, List<HotBarSlot> hotBarSlots, List<MainInventorySlot> mainInventorySlots, TransactionContext transaction) {
+    private void performCraft(Player player, List<TransactionalSlot> hotBarSlots, List<TransactionalSlot> mainInventorySlots, TransactionContext transaction) {
         if (lastRecipeJournal.recipe == null || outputSlot.isEmpty()) {
             //No recipe, return no result
             // Note: lastRecipeJournal.recipe will always null on the client, so we can assume we are server side below
@@ -584,7 +582,7 @@ public class QIOCraftingWindow implements IContentsListener {
         private int lastIndex;
 
         /// @return amount inserted
-        public int tryInserting(List<HotBarSlot> hotBarSlots, List<MainInventorySlot> mainInventorySlots, SelectedWindowData windowData, ItemResource typeToInsert,
+        public int tryInserting(List<TransactionalSlot> hotBarSlots, List<TransactionalSlot> mainInventorySlots, SelectedWindowData windowData, ItemResource typeToInsert,
               int amountToInsert, @Nullable TransactionContext transaction) {
             try (Transaction subTransaction = Transaction.open(transaction)) {
                 //Insert into stacks that already contain an item in the order hot bar -> main inventory

@@ -59,7 +59,7 @@ public abstract class GuiModIDFilter<FILTER extends IModIDFilter<FILTER>, TILE e
             @Override
             public String supportedTarget(@Nullable Object ingredient) {
                 if (ingredient instanceof ItemStack stack) {
-                    return stack.isEmpty() ? null : MekanismClient.getModId(stack);
+                    return stack.isEmpty() ? null : stack.getCreatorModId();
                 }
                 Identifier registryName = switch (ingredient) {
                     case FluidStack stack -> stack.isEmpty() ? null : RegistryUtils.getName(stack.typeHolder());
@@ -87,7 +87,7 @@ public abstract class GuiModIDFilter<FILTER extends IModIDFilter<FILTER>, TILE e
             if (!event.hasShiftDown()) {
                 ItemStack stack = element.gui().getCarriedItem();
                 if (!stack.isEmpty()) {
-                    setFilterName(MekanismClient.getModId(stack.copyWithCount(1)), false);
+                    setFilterName(stack.getCreatorModId(), false);
                     return true;
                 }
             }

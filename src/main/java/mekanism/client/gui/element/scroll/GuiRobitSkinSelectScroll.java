@@ -18,10 +18,10 @@ import mekanism.common.registries.MekanismRobitSkins;
 import mekanism.common.registries.MekanismRobitSkins.SkinLookup;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
@@ -66,13 +66,13 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
         List<ResourceKey<RobitSkin>> skins = getUnlockedSkins();
         if (skins != null) {
             //Every ten ticks consider the skin to change
             int index = ticks / MekanismUtils.TICKS_PER_HALF_SECOND;
-            float rot = Mth.rotLerp(partialTicks, rotation - ROTATION_INCREMENT, rotation);
+            float rot = Mth.rotLerp(guiGraphics.partialTicks(), rotation - ROTATION_INCREMENT, rotation);
             Quaternionf rotation = Axis.YP.rotationDegrees(rot);
             int slotStart = scrollBar.getCurrentSelection() * SLOT_COUNT, max = SLOT_COUNT * SLOT_COUNT;
             for (int i = 0; i < max; i++) {
@@ -104,15 +104,15 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
     }
 
     private void renderSlotBackground(GuiGraphicsExtractor guiGraphics, int slotX, int slotY, Identifier resource) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resource, relativeX + slotX, relativeY + slotY, SLOT_DIMENSIONS, SLOT_DIMENSIONS);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, resource, relativeX + slotX, relativeY + slotY, SLOT_DIMENSIONS, SLOT_DIMENSIONS);
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
         List<ResourceKey<RobitSkin>> skins = getUnlockedSkins();
         if (skins != null) {
-            int xAxis = mouseX - getGuiLeft(), yAxis = mouseY - getGuiTop();
+            int xAxis = guiGraphics.mouseX() - getGuiLeft(), yAxis = guiGraphics.mouseY() - getGuiTop();
             int slotX = (xAxis - relativeX) / SLOT_DIMENSIONS, slotY = (yAxis - relativeY) / SLOT_DIMENSIONS;
             if (slotX >= 0 && slotY >= 0 && slotX < SLOT_COUNT && slotY < SLOT_COUNT) {
                 int slotStartX = relativeX + slotX * SLOT_DIMENSIONS, slotStartY = relativeY + slotY * SLOT_DIMENSIONS;
@@ -120,7 +120,7 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
                     //Only draw the selection hover layer if we are actually rendering over a slot, and another window isn't blocking our mouse
                     // Note: Currently we have no other windows that could be in front of it
                     int slot = (slotY + scrollBar.getCurrentSelection()) * SLOT_COUNT + slotX;
-                    if (checkWindows(mouseX, mouseY, slot < skins.size())) {
+                    if (checkWindows(guiGraphics.mouseX(), guiGraphics.mouseY(), slot < skins.size())) {
                         guiGraphics.fill(slotStartX, slotStartY, slotStartX + SLOT_DIMENSIONS, slotStartY + SLOT_DIMENSIONS, 0x70FFEA00);
                     }
                 }

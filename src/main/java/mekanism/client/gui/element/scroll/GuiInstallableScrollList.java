@@ -4,8 +4,8 @@ import java.util.List;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
@@ -69,8 +69,8 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
         int currentSelection = getCurrentSelection();
         List<TYPE> currentInstalled = getCurrentInstalled();
         int max = Math.min(getFocusedElements(), currentInstalled.size());
@@ -93,7 +93,9 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
     }
 
     @Override
-    public void renderElements(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderElements(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         //Draw elements
         List<TYPE> currentInstalled = getCurrentInstalled();
         int currentSelection = getCurrentSelection();
@@ -117,8 +119,8 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
             int color = getColor(type);
             int targetX = relativeX + 1;
             int targetY = relativeY + 1 + multipliedElement;
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, targetX, targetY, width - 8, elementHeight, color);
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, slotTexture, targetX + 1, targetY + 1, 10, 10, color);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, texture, targetX, targetY, width - 8, elementHeight, color);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, slotTexture, targetX + 1, targetY + 1, 10, 10, color);
             gui().renderItem(guiGraphics, getRenderStack(type), relativeX + 3, relativeY + 3 + i * elementHeight, 0.5F);
         }
     }

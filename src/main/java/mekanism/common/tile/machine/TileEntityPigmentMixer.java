@@ -51,9 +51,10 @@ import mekanism.common.tile.prefab.TileEntityExponentialMachine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
 
@@ -70,7 +71,7 @@ public class TileEntityPigmentMixer extends TileEntityExponentialMachine<Chemica
           RecipeError.INPUT_DOESNT_PRODUCE_OUTPUT
     );
 
-    public static final long MAX_INPUT_PIGMENT = FluidType.BUCKET_VOLUME;
+    public static final long MAX_INPUT_PIGMENT = FluidInstance.BUCKET_VOLUME;
     public static final long MAX_OUTPUT_PIGMENT = 2 * MAX_INPUT_PIGMENT;
 
     @UnknownNullability//Initialized via getInitialChemicalTanks
@@ -163,9 +164,9 @@ public class TileEntityPigmentMixer extends TileEntityExponentialMachine<Chemica
     @Override
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener, IContentsListener recipeCacheListener, IContentsListener recipeCacheUnpauseListener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSideWithItemConfig(this);
-        builder.addContainer(leftInputSlot = ChemicalInventorySlot.fill(leftInputTank, listener, 6, 56));
-        builder.addContainer(rightInputSlot = ChemicalInventorySlot.fill(rightInputTank, listener, 154, 56));
-        builder.addContainer(outputSlot = ChemicalInventorySlot.drain(outputTank, listener, 80, 65));
+        builder.addContainer(leftInputSlot = ChemicalInventorySlot.fill(leftInputTank, listener, 6, 56, Slot.Section.INPUT));
+        builder.addContainer(rightInputSlot = ChemicalInventorySlot.fill(rightInputTank, listener, 154, 56, Slot.Section.SECOND_INPUT));
+        builder.addContainer(outputSlot = ChemicalInventorySlot.drain(outputTank, listener, 80, 65, Slot.Section.RESULT));
         builder.addContainer(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 154, 14));
         leftInputSlot.setSlotType(ContainerSlotType.INPUT);
         leftInputSlot.setSlotOverlay(SlotOverlay.MINUS);

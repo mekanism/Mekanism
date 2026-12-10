@@ -14,13 +14,13 @@ import mekanism.common.lib.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
@@ -221,26 +221,26 @@ public class GuiTextField extends GuiElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
         backgroundType.render(this, guiGraphics);
         Matrix3x2fStack matrix = guiGraphics.pose();
         matrix.pushMatrix();
         //Translate to the top left before attempting to render the text field as vanilla renders widgets from the top left
         matrix.translate(-getGuiLeft(), -getGuiTop());
         if (textScale == 1F) {
-            textField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            textField.extractRenderState(guiGraphics);
         } else {
             // hacky. we should write our own renderer at some point.
             float reverse = (1 - textScale) / textScale;
             matrix.scale(textScale, textScale);
             //Note: We use 4 instead of half line height (4.5) as text fields use 8 for calculating text positioning
             matrix.translate(textField.getX() * reverse, (textField.getY() + 4) * reverse);
-            textField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            textField.extractRenderState(guiGraphics);
         }
         matrix.popMatrix();
         if (iconType != null) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, iconType.getIcon(), relativeX + 2, relativeY + (height / 2) - Mth.ceil(iconType.getHeight() / 2F), iconType.getWidth(), iconType.getHeight());
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, iconType.getIcon(), relativeX + 2, relativeY + (height / 2) - Mth.ceil(iconType.getHeight() / 2F), iconType.getWidth(), iconType.getHeight());
         }
     }
 
@@ -331,9 +331,10 @@ public class GuiTextField extends GuiElement {
         return textField.getValue();
     }
 
-    public GuiTextField setVisible(boolean visible) {
+    @Override
+    public void setVisible(boolean visible) {
+        super.setVisible(visible);
         textField.setVisible(visible);
-        return this;
     }
 
     public GuiTextField setMaxLength(int length) {

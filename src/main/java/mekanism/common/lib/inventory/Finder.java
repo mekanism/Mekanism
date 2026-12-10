@@ -2,7 +2,6 @@ package mekanism.common.lib.inventory;
 
 import mekanism.common.lib.WildcardMatcher;
 import mekanism.common.util.MekanismUtils;
-import net.minecraft.core.HolderLookup;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
 @FunctionalInterface
@@ -22,7 +21,7 @@ public interface Finder {
         return !toCheck.isEmpty() && toCheck.tags().anyMatch(tag -> WildcardMatcher.matches(tagName, tag));
     }
 
-    static boolean modID(String modID, HolderLookup.Provider registries, ItemResource toCheck) {
-        return !toCheck.isEmpty() && WildcardMatcher.matches(modID, MekanismUtils.getModId(registries, toCheck));
+    static boolean modID(String modID, ItemResource toCheck) {
+        return !toCheck.isEmpty() && WildcardMatcher.matches(modID, toCheck.toStack().getCreatorModId());
     }
 }

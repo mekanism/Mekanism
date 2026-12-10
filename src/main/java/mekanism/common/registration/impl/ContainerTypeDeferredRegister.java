@@ -24,7 +24,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.MenuType.MenuSupplier;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.network.IContainerFactory;
+import net.neoforged.neoforge.network.ExtendedMenuSupplier;
 import org.jspecify.annotations.Nullable;
 
 public class ContainerTypeDeferredRegister extends MekanismDeferredRegister<MenuType<?>> {
@@ -34,7 +34,7 @@ public class ContainerTypeDeferredRegister extends MekanismDeferredRegister<Menu
     }
 
     private <CONTAINER extends AbstractContainerMenu> ContainerTypeRegistryObject<CONTAINER> createHolder(String name) {
-        return new ContainerTypeRegistryObject<>(Identifier.fromNamespaceAndPath(getNamespace(), name));
+        return new ContainerTypeRegistryObject<>(getRegistryKey(), Identifier.fromNamespaceAndPath(getNamespace(), name));
     }
 
     public <TILE extends TileEntityMekanism> ContainerTypeRegistryObject<MekanismTileContainer<TILE>> register(INamedEntry nameProvider, Class<TILE> tileClass) {
@@ -95,7 +95,7 @@ public class ContainerTypeDeferredRegister extends MekanismDeferredRegister<Menu
         return registerMenu(name, () -> new MenuType<>(factory, FeatureFlags.VANILLA_SET));
     }
 
-    public <CONTAINER extends AbstractContainerMenu> ContainerTypeRegistryObject<CONTAINER> register(String name, IContainerFactory<CONTAINER> factory) {
+    public <CONTAINER extends AbstractContainerMenu> ContainerTypeRegistryObject<CONTAINER> register(String name, ExtendedMenuSupplier<CONTAINER> factory) {
         return register(name, (MenuSupplier<CONTAINER>) factory);
     }
 

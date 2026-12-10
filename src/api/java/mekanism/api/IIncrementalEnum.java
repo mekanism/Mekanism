@@ -87,6 +87,7 @@ public interface IIncrementalEnum<TYPE extends Enum<TYPE> & IIncrementalEnum<TYP
     /// @return The "valid" element that is offset by the given shift
     ///
     /// @implNote Default implementation assumes all elements are "valid", override this if that is not the case.
+    @SuppressWarnings("unchecked")
     default TYPE adjust(int shift) {
         return shift == 0 ? (TYPE) this : byIndexWrapping(ordinal() + shift);
     }
@@ -97,6 +98,7 @@ public interface IIncrementalEnum<TYPE extends Enum<TYPE> & IIncrementalEnum<TYP
     /// @param isValid Predicate defining if an element is valid
     ///
     /// @return The "valid" element that is offset by the given shift. If no elements are "valid" returns the current element.
+    @SuppressWarnings("unchecked")
     default TYPE adjust(int shift, Predicate<TYPE> isValid) {
         TYPE result = (TYPE) this;
         while (shift < 0) {

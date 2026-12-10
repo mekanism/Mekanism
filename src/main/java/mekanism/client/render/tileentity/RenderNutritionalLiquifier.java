@@ -72,7 +72,7 @@ public class RenderNutritionalLiquifier extends MekanismTileEntityRenderer<TileE
             state.pasteTint = MekanismRenderer.getColorARGB(paste, fluidScale);
             state.stage = ModelRenderer.getStage(paste, stages, fluidScale);
             state.pasteTexture = MekanismRenderer.getSinglePicker(MekanismRenderer.getFluidTexture(paste, FluidTextureType.STILL));
-            state.pasteGlow = LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, paste.getFluidType().getLightLevel());
+            state.pasteGlow = LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, paste.getFluid().getLightEmission());
         } else {
             state.stage = 0;
         }

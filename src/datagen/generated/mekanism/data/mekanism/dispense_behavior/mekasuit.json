@@ -1,0 +1,11 @@
+[
+  {
+    "type": "minecraft:equip"
+  },
+  {
+    "type": "mekanism:module"
+  },
+  {
+    "type": "minecraft:drop_item"
+  }
+]

@@ -52,6 +52,15 @@ public interface IGuiWrapper extends ContainerEventHandler, IFancyFontRenderer {
         Mekanism.logger.error("Tried to call 'removeWindow' but unsupported in {}", getClass().getName());
     }
 
+    default boolean hasWindow(GuiWindow window) {
+        Mekanism.logger.error("Tried to call 'hasWindow' but unsupported in {}", getClass().getName());
+        return false;
+    }
+
+    default boolean overNoButtons(@Nullable GuiWindow window, double mouseX, double mouseY) {
+        return GuiMekanism.overNoButtons(children(), mouseX, mouseY);
+    }
+
     default boolean currentlyQuickCrafting() {
         return false;
     }

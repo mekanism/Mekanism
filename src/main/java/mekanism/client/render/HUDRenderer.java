@@ -12,12 +12,11 @@ import mekanism.common.MekanismLang;
 import mekanism.common.component.containers.type.ContainerType;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.util.ItemAccessUtils;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.SubtitleOverlay;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.TypedInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -48,7 +47,7 @@ public class HUDRenderer {
     private float prevRotationYaw;
     private float prevRotationPitch;
 
-    public void renderHUD(Minecraft minecraft, Player player, GuiGraphicsExtractor guiGraphics, Font font, DeltaTracker delta, int screenWidth, int screenHeight,
+    public void renderHUD(Minecraft minecraft, Player player, GuiGraphicsExtractor guiGraphics, Font font, int screenWidth, int screenHeight,
           int maxTextHeight, boolean reverseHud) {
         update(minecraft.level, player);
         if (MekanismConfig.client.hudOpacity.get() < 0.05F) {
@@ -69,7 +68,7 @@ public class HUDRenderer {
             matrix.translate(posX - 125, posY - 125);
             guiGraphics.submitPictureInPictureRenderState(new CompassPiP.State(new Matrix3x2f(matrix), guiGraphics.peekScissorStack(),
                   MekanismLang.GENERIC_BLOCK_POS.translate(player.getBlockX(), player.getBlockY(), player.getBlockZ()),
-                  Mth.PI - Mth.DEG_TO_RAD * player.getViewYRot(delta.getGameTimeDeltaPartialTick(true))
+                  Mth.PI - Mth.DEG_TO_RAD * player.getViewYRot(guiGraphics.partialTicks())
             ));
             matrix.popMatrix();
         }
@@ -174,7 +173,7 @@ public class HUDRenderer {
     private void renderHUDElement(Font font, GuiGraphicsExtractor guiGraphics, int x, int y, IHUDElement element,
           boolean iconRight) {
         int color = element.getColor();
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, element.getIcon(), iconRight ? x + font.width(element.getText()) + 2 : x, y, 16, 16, color);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, element.getIcon(), iconRight ? x + font.width(element.getText()) + 2 : x, y, 16, 16, color);
         guiGraphics.text(font, element.getText(), iconRight ? x : x + 18, y + 5, color, false);
     }
 }

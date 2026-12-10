@@ -4,6 +4,7 @@ import com.mojang.math.Transformation;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.Objects;
+import mekanism.client.registries.MekanismBlockStateModels;
 import mekanism.common.tile.qio.TileEntityQIODriveArray;
 import mekanism.common.tile.qio.TileEntityQIODriveArray.DriveStatus;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -60,8 +61,6 @@ public record QIODriveArrayBlockStateModel(BlockStateModelPart basePart, BlockSt
 
     public record Unbaked(Variant baseModel) implements CustomUnbakedBlockStateModel {
 
-        public static final MapCodec<Unbaked> MAP_CODEC = Variant.MAP_CODEC
-              .xmap(Unbaked::new, Unbaked::baseModel);
         /// slot -> x,y transforms
         private static final Transformation[] DRIVE_PLACEMENTS = {
               driveTransform(0, 6F),
@@ -85,7 +84,7 @@ public record QIODriveArrayBlockStateModel(BlockStateModelPart basePart, BlockSt
 
         @Override
         public MapCodec<Unbaked> codec() {
-            return MAP_CODEC;
+            return MekanismBlockStateModels.QIO_DRIVE.value();
         }
 
         @Override

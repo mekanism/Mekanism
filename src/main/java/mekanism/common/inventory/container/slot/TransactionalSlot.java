@@ -10,10 +10,18 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public class TransactionalSlot extends Slot implements ITransactionalSlot {
 
+    public static TransactionalSlot mainInventory(Container inventory, int index, int x, int y) {
+        return new TransactionalSlot(inventory, index, x, y, Slot.Section.INVENTORY);
+    }
+
+    public static TransactionalSlot hotBar(Container inventory, int index, int x, int y) {
+        return new TransactionalSlot(inventory, index, x, y, Slot.Section.HOTBAR);
+    }
+
     private final SlotSnapshotJournal journal = new SlotSnapshotJournal();
 
-    public TransactionalSlot(Container inventory, int index, int x, int y) {
-        super(inventory, index, x, y);
+    public TransactionalSlot(Container inventory, int index, int x, int y, Slot.Section section) {
+        super(inventory, index, x, y, section);
     }
 
     @Override

@@ -48,8 +48,8 @@ import mekanism.generators.common.tile.turbine.TileEntityTurbineCasing;
 import mekanism.generators.common.tile.turbine.TileEntityTurbineValve;
 import mekanism.generators.common.tile.turbine.TileEntityTurbineVent;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.level.material.MapColor;
 
 public class GeneratorsBlocks {
@@ -63,7 +63,7 @@ public class GeneratorsBlocks {
           BLOCKS.registerMekItem("heat_generator", properties -> new BlockTileModel<>(GeneratorsBlockTypes.HEAT_GENERATOR, BlockTile.defaultProperties(properties).mapColor(MapColor.METAL)))
                 .forItemHolder(holder -> holder
                       .addAttachmentOnlyContainers(ContainerType.FLUID, () -> FluidTanksBuilder.builder()
-                            .addBasic(MekanismGeneratorsConfig.generators.heatTankCapacity, fluid -> fluid.is(FluidTags.LAVA))
+                            .addBasic(MekanismGeneratorsConfig.generators.heatTankCapacity, fluid -> fluid.is(FluidIds.LAVA))
                             .build()
                       ).addAttachmentOnlyContainers(ContainerType.HEAT, () -> HeatCapacitorBuilder.basicCreator(
                             TileEntityHeatGenerator.HEAT_CAPACITY, TileEntityHeatGenerator.INVERSE_CONDUCTION_COEFFICIENT, TileEntityHeatGenerator.INVERSE_INSULATION_COEFFICIENT

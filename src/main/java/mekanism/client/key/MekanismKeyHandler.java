@@ -2,7 +2,6 @@ package mekanism.client.key;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Optional;
-import mekanism.client.ClientRegistrationUtil;
 import mekanism.client.MekanismClient;
 import mekanism.client.sound.SoundHandler;
 import mekanism.common.Mekanism;
@@ -108,8 +107,16 @@ public class MekanismKeyHandler {
 
     public static void registerKeybindings(RegisterKeyMappingsEvent event) {
         event.registerCategory(CATEGORY);
-        ClientRegistrationUtil.registerKeyBindings(event, handModeSwitchKey, headModeSwitchKey, chestModeSwitchKey, legsModeSwitchKey, feetModeSwitchKey,
-              detailsKey, descriptionKey, moduleTweakerKey, boostKey, hudKey);
+        event.register(handModeSwitchKey);
+        event.register(headModeSwitchKey);
+        event.register(chestModeSwitchKey);
+        event.register(legsModeSwitchKey);
+        event.register(feetModeSwitchKey);
+        event.register(detailsKey);
+        event.register(descriptionKey);
+        event.register(moduleTweakerKey);
+        event.register(boostKey);
+        event.register(hudKey);
     }
 
     private static void handlePotentialModeItem(EquipmentSlot slot) {

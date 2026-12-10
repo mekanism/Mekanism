@@ -2,17 +2,15 @@ package mekanism.common.registration.impl;
 
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.core.Registry;
+import mekanism.common.registration.MekanismDeferredRegister;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
-public class SoundEventDeferredRegister extends DeferredRegister<SoundEvent> {
+public class SoundEventDeferredRegister extends MekanismDeferredRegister<SoundEvent> {
 
     public SoundEventDeferredRegister(String modid) {
-        super(Registries.SOUND_EVENT, modid);
+        super(Registries.SOUND_EVENT, modid, SoundEventRegistryObject::new);
     }
 
     public SoundEventRegistryObject<SoundEvent> register(String name) {
@@ -29,10 +27,5 @@ public class SoundEventDeferredRegister extends DeferredRegister<SoundEvent> {
     @SuppressWarnings("unchecked")
     public <SOUND extends SoundEvent> SoundEventRegistryObject<SOUND> register(String name, Supplier<? extends SOUND> sup) {
         return (SoundEventRegistryObject<SOUND>) super.register(name, sup);
-    }
-
-    @Override
-    protected <SOUND extends SoundEvent> SoundEventRegistryObject<SOUND> createHolder(ResourceKey<? extends Registry<SoundEvent>> registryKey, Identifier key) {
-        return new SoundEventRegistryObject<>(ResourceKey.create(registryKey, key));
     }
 }

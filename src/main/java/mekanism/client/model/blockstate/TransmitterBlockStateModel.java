@@ -1,9 +1,7 @@
 package mekanism.client.model.blockstate;
 
 import com.mojang.math.Transformation;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +12,7 @@ import java.util.stream.Collectors;
 import mekanism.client.ModelUtil;
 import mekanism.client.model.data.TransmitterModelData;
 import mekanism.client.model.data.TransmitterModelData.VisualConnectionStatus;
-import mekanism.common.Mekanism;
+import mekanism.client.registries.MekanismBlockStateModels;
 import mekanism.common.lib.transmitter.ConnectionType;
 import mekanism.common.tile.transmitter.TileEntityTransmitter;
 import mekanism.common.util.EnumUtils;
@@ -118,13 +116,6 @@ public class TransmitterBlockStateModel implements DynamicBlockStateModel {
 
     public static class Unbaked implements CustomUnbakedBlockStateModel {
 
-        public static final Identifier ID = Mekanism.rl("special/transmitter");
-        public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-              Variant.MAP_CODEC.forGetter(Unbaked::base),
-              Identifier.CODEC.optionalFieldOf("glass").forGetter(Unbaked::glass),
-              Codec.BOOL.optionalFieldOf("hideContiguousJoin", true).forGetter(Unbaked::hideContiguousJoin)
-        ).apply(inst, Unbaked::new));
-
         private final Variant base;
         @Nullable
         private final Identifier glass;
@@ -140,7 +131,6 @@ public class TransmitterBlockStateModel implements DynamicBlockStateModel {
             return base;
         }
 
-        @Nullable
         public Optional<Identifier> glass() {
             return Optional.ofNullable(glass);
         }
@@ -151,7 +141,7 @@ public class TransmitterBlockStateModel implements DynamicBlockStateModel {
 
         @Override
         public MapCodec<? extends CustomUnbakedBlockStateModel> codec() {
-            return MAP_CODEC;
+            return MekanismBlockStateModels.TRANSMITTER.value();
         }
 
         @Override

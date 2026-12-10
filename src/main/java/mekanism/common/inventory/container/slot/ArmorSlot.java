@@ -5,6 +5,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -18,7 +19,7 @@ public class ArmorSlot extends TransactionalSlot {
     private final Player owner;
 
     public ArmorSlot(Inventory inventory, int index, int x, int y, EquipmentSlot slotType) {
-        super(inventory, index, x, y);
+        super(inventory, index, x, y, Slot.Section.EQUIPMENT);
         this.slotType = slotType;
         this.owner = inventory.player;
         setBackground(ARMOR_SLOT_TEXTURES[this.slotType.getIndex()]);

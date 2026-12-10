@@ -15,6 +15,7 @@ import mekanism.common.Mekanism;
 import mekanism.common.inventory.slot.BasicInventorySlot;
 import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.util.ItemAccessUtils;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.storage.SavedDataStorage;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -157,7 +158,7 @@ public class PersonalStorageManager {
     public static void createSlots(Consumer<IInventorySlot> slotConsumer, BiPredicate<ItemResource, AutomationType> canInteract, @Nullable IContentsListener listener) {
         for (int slotY = 0; slotY < 6; slotY++) {
             for (int slotX = 0; slotX < 9; slotX++) {
-                slotConsumer.accept(BasicInventorySlot.at(canInteract, canInteract, listener, 8 + slotX * 18, 18 + slotY * 18));
+                slotConsumer.accept(BasicInventorySlot.at(canInteract, canInteract, listener, 8 + slotX * 18, 18 + slotY * 18, Slot.Section.CONTAINER));
             }
         }
     }

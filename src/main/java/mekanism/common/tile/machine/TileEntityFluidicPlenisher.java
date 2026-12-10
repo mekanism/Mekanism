@@ -47,6 +47,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
@@ -56,7 +57,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueOutput.TypedOutputList;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -68,7 +69,7 @@ public class TileEntityFluidicPlenisher extends TileEntityMekanism implements IC
     private static final EnumSet<Direction> dirs = EnumSet.complementOf(EnumSet.of(Direction.UP));
     /// How many ticks it takes to run an operation.
     public static final int BASE_TICKS_REQUIRED = SharedConstants.TICKS_PER_SECOND;
-    public static final long MAX_FLUID = 10L * FluidType.BUCKET_VOLUME;
+    public static final long MAX_FLUID = 10L * FluidInstance.BUCKET_VOLUME;
 
     private final Set<BlockPos> activeNodes = new ObjectLinkedOpenHashSet<>();
     private final Set<BlockPos> usedNodes = new ObjectOpenHashSet<>();
@@ -114,14 +115,14 @@ public class TileEntityFluidicPlenisher extends TileEntityMekanism implements IC
     @Override
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSide(facingSupplier);
-        builder.addContainer(inputSlot = FluidInventorySlot.fill(fluidTank, listener, 28, 20), RelativeSide.TOP);
-        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 28, 51), RelativeSide.BOTTOM);
+        builder.addContainer(inputSlot = FluidInventorySlot.fill(fluidTank, listener, 28, 20, Slot.Section.INPUT), RelativeSide.TOP);
+        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 28, 51, Slot.Section.RESULT), RelativeSide.BOTTOM);
         builder.addContainer(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 143, 35), RelativeSide.BACK);
         return builder.build();
     }
 
     private boolean isValidFluid(FluidResource fluidType) {
-        return fluidType.getFluidType().canBePlacedInLevel(getLevel(), worldPosition.below(), fluidType.toStack(FluidType.BUCKET_VOLUME));
+        return !fluidType.getFluid().getStateForPlacement(getLevel(), worldPosition.below(), fluidType.toStack(FluidInstance.BUCKET_VOLUME)).isEmpty();
     }
 
     @Override
@@ -130,7 +131,7 @@ public class TileEntityFluidicPlenisher extends TileEntityMekanism implements IC
         energySlot.fillContainerOrConvert(null);
         inputSlot.fillTankFromSlot(outputSlot, null);
         int clientEnergyUsed = 0;
-        if (canFunction() && fluidTank.amountAsLong() >= FluidType.BUCKET_VOLUME) {
+        if (canFunction() && fluidTank.amountAsLong() >= FluidInstance.BUCKET_VOLUME) {
             try (Transaction transaction = Transaction.openRoot()) {
                 int energyPerTick = energyContainer.getEnergyPerTick();
                 if (energyContainer.extract(energyPerTick, transaction, AutomationType.INTERNAL) == energyPerTick) {
@@ -142,7 +143,7 @@ public class TileEntityFluidicPlenisher extends TileEntityMekanism implements IC
                             BlockPos below = getBlockPos().below();
                             //Note: We already validated that the fluid tank is not empty so our resource doesn't represent the empty resource
                             if (canReplace(level, below, false, false) &&
-                                fluidTank.extract(fluidType, FluidType.BUCKET_VOLUME, transaction, AutomationType.INTERNAL) == FluidType.BUCKET_VOLUME &&
+                                fluidTank.extract(fluidType, FluidInstance.BUCKET_VOLUME, transaction, AutomationType.INTERNAL) == FluidInstance.BUCKET_VOLUME &&
                                 FluidUtil.tryPlaceFluid(fluidType, null, level, below, true)) {
                                 level.gameEvent(null, GameEvent.FLUID_PLACE, below);
                                 clientEnergyUsed = energyPerTick;
@@ -188,7 +189,7 @@ public class TileEntityFluidicPlenisher extends TileEntityMekanism implements IC
             if (WorldUtils.isBlockLoaded(level, nodePos)) {
                 try (Transaction subTransaction = Transaction.open(transaction)) {
                     if (canReplace(level, nodePos, true, false) &&
-                        fluidTank.extract(fluidType, FluidType.BUCKET_VOLUME, subTransaction, AutomationType.INTERNAL) == FluidType.BUCKET_VOLUME &&
+                        fluidTank.extract(fluidType, FluidInstance.BUCKET_VOLUME, subTransaction, AutomationType.INTERNAL) == FluidInstance.BUCKET_VOLUME &&
                         FluidUtil.tryPlaceFluid(fluidType, null, level, nodePos, true)) {
                         subTransaction.commit();
                     }
@@ -237,8 +238,12 @@ public class TileEntityFluidicPlenisher extends TileEntityMekanism implements IC
             //If we can replace the block then return so
             return true;
         }
-        //Otherwise, just return if it is a liquid container that can support the type of fluid we are offering
-        return state.getBlock() instanceof LiquidBlockContainer liquidBlockContainer && liquidBlockContainer.canPlaceLiquid(null, level, pos, state, fluid);
+        if (state.getBlock() instanceof LiquidBlockContainer liquidBlockContainer) {
+            FluidState fluidState = fluid.getStateForPlacement(level, pos, fluidType.toStack(FluidInstance.BUCKET_VOLUME));
+            //Otherwise, just return if it is a liquid container that can support the type of fluid we are offering
+            return liquidBlockContainer.canPlaceLiquid(null, level, pos, state, fluidState);
+        }
+        return false;
     }
 
     @Override

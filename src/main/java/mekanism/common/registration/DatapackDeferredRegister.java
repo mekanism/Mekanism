@@ -2,8 +2,8 @@ package mekanism.common.registration;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import mekanism.api.MekanismRegistries;
 import mekanism.api.robit.RobitSkin;
 import net.minecraft.core.Registry;
@@ -37,8 +37,8 @@ public class DatapackDeferredRegister<T> extends DeferredMapCodecRegister<T> {
         this(modid, serializerRegistryName, datapackRegistryName, DeferredMapCodecHolder::new);
     }
 
-    public DatapackDeferredRegister(String modid, ResourceKey<? extends Registry<MapCodec<? extends T>>> serializerRegistryName,
-          ResourceKey<Registry<T>> datapackRegistryName, Function<ResourceKey<MapCodec<? extends T>>, ? extends DeferredMapCodecHolder<T, ? extends T>> holderCreator) {
+    public DatapackDeferredRegister(String modid, ResourceKey<? extends Registry<MapCodec<? extends T>>> serializerRegistryName, ResourceKey<Registry<T>> datapackRegistryName,
+          BiFunction<ResourceKey<? extends Registry<MapCodec<? extends T>>>, Identifier, ? extends DeferredMapCodecHolder<T, ? extends T>> holderCreator) {
         super(serializerRegistryName, modid, holderCreator);
         this.datapackRegistryName = datapackRegistryName;
     }

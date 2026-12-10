@@ -72,7 +72,7 @@ public class JeiGuiElementHandler implements IGuiContainerHandler<GuiMekanism<?>
                     return clickableGrandChildAreas;
                 }
                 //If we couldn't find any, then we need to continue on to checking this element itself
-                if (child instanceof IRecipeViewerRecipeArea<?> recipeArea && recipeArea.isRecipeViewerAreaActive() && child instanceof GuiElement element && element.visible) {
+                if (child instanceof IRecipeViewerRecipeArea<?> recipeArea && recipeArea.isRecipeViewerAreaActive() && child instanceof GuiElement element && element.isVisible()) {
                     IRecipeViewerRecipeType<?>[] categories = recipeArea.getRecipeCategories();
                     //getRecipeCategories is a cheaper call than isMouseOver, so we perform it first
                     //Note: We do not need to check if there is a window over the child as if we are currently hovering any window

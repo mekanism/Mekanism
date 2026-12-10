@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.function.Consumer;
 import mekanism.api.math.MathUtils;
 import mekanism.client.ModelUtil;
+import mekanism.client.registries.MekanismSpecialModelRendererTypes;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.RenderResizableCuboid;
 import mekanism.client.render.RenderResizableCuboid.TexturePicker;
@@ -70,7 +71,7 @@ public class RenderFluidTankItem implements SpecialModelRenderer<RenderFluidTank
             if (!fluid.isEmpty()) {
                 float fluidScale = (float) MathUtils.divideToLevel(handler.getAmountAsLong(0), handler.getCapacityAsLong(0, fluid));
                 contentsMaxY = fluidScale > 0 ? RenderFluidTank.contentsMaxY(fluidScale, MekanismUtils.lighterThanAirGas(fluid)) : 0;
-                fluidLight = fluid.getFluidType().getLightLevel();
+                fluidLight = fluid.getFluid().getLightEmission();
                 fluidColor = MekanismRenderer.getColorARGB(fluid, fluidScale);
                 fluidTexture = MekanismRenderer.getSinglePicker(MekanismRenderer.getFluidTexture(fluid, MekanismRenderer.FluidTextureType.STILL));
             }
@@ -94,7 +95,6 @@ public class RenderFluidTankItem implements SpecialModelRenderer<RenderFluidTank
     public static class Unbaked implements SpecialModelRenderer.Unbaked<TankRenderState> {
 
         public static final Unbaked INSTANCE = new Unbaked();
-        public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(INSTANCE);
 
         @Override
         @Nullable
@@ -104,7 +104,7 @@ public class RenderFluidTankItem implements SpecialModelRenderer<RenderFluidTank
 
         @Override
         public MapCodec<Unbaked> type() {
-            return MAP_CODEC;
+            return MekanismSpecialModelRendererTypes.FLUID_TANK.value();
         }
     }
 }

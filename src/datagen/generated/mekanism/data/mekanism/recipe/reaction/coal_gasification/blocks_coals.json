@@ -9,7 +9,7 @@
   "experience": 0.1,
   "fluid_input": {
     "amount": 1000,
-    "ingredient": "#minecraft:water"
+    "ingredient": "minecraft:water"
   },
   "group": "mekanism:dust_sulfur",
   "item_input": {

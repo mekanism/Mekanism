@@ -3,12 +3,12 @@ package mekanism.common.world.height;
 import mekanism.api.text.IHasTranslationKey.IHasEnumNameTranslationKey;
 import mekanism.api.text.ILangEntry;
 import mekanism.common.MekanismLang;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 
 public enum AnchorType implements IHasEnumNameTranslationKey {
     ABSOLUTE(MekanismLang.ANCHOR_TYPE_ABSOLUTE, (_, value) -> value),
-    ABOVE_BOTTOM(MekanismLang.ANCHOR_TYPE_ABOVE_BOTTOM, (context, value) -> context.getMinGenY() + value),
-    BELOW_TOP(MekanismLang.ANCHOR_TYPE_BELOW_TOP, (context, value) -> context.getGenDepth() - 1 + context.getMinGenY() - value);
+    ABOVE_BOTTOM(MekanismLang.ANCHOR_TYPE_ABOVE_BOTTOM, (context, value) -> context.minY() + value),
+    BELOW_TOP(MekanismLang.ANCHOR_TYPE_BELOW_TOP, (context, value) -> context.height() - 1 + context.minY() - value);
 
     private final ILangEntry langEntry;
     private final YResolver yResolver;
@@ -18,7 +18,7 @@ public enum AnchorType implements IHasEnumNameTranslationKey {
         this.yResolver = yResolver;
     }
 
-    public int resolveY(WorldGenerationContext context, int value) {
+    public int resolveY(VerticalAnchor.Context context, int value) {
         return yResolver.resolve(context, value);
     }
 
@@ -30,6 +30,6 @@ public enum AnchorType implements IHasEnumNameTranslationKey {
     @FunctionalInterface
     private interface YResolver {
 
-        int resolve(WorldGenerationContext context, int value);
+        int resolve(VerticalAnchor.Context context, int value);
     }
 }

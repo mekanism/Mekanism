@@ -82,7 +82,7 @@ public class GhostIngredientHandler {
         List<TargetInfo<TARGET>> ghostTargets = new ArrayList<>();
         for (GuiEventListener child : children) {
             if (child instanceof AbstractWidget widget) {
-                if (widget.visible) {
+                if (widget.isVisible()) {
                     if (widget instanceof ContainerEventHandler eventHandler) {
                         //Start by adding any grandchild ghost targets we have as they are the "top" layer, and we want them
                         // to get checked/interacted with first

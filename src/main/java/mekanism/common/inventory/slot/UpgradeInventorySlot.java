@@ -14,6 +14,7 @@ import mekanism.common.inventory.container.slot.VirtualInventoryContainerSlot;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
@@ -32,7 +33,8 @@ public class UpgradeInventorySlot extends BasicInventorySlot {
     }
 
     private UpgradeInventorySlot(BiPredicate<ItemResource, AutomationType> canExtract, BiPredicate<ItemResource, AutomationType> canInsert, @Nullable IContentsListener listener) {
-        super(canExtract, canInsert, itemType -> itemType.has(IUpgradeHelper.INSTANCE.dataComponent()), null, null, listener, 0, 0);
+        super(canExtract, canInsert, itemType -> itemType.has(IUpgradeHelper.INSTANCE.dataComponent()), null, null, listener,
+              0, 0, Slot.Section.CONTAINER);
         setSlotOverlay(SlotOverlay.UPGRADE);
     }
 

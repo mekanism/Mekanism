@@ -19,15 +19,15 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipProvider;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.Nullable;
 
 public enum ChemicalTankTier implements IStorageTier, TooltipProvider {
-    BASIC(BaseTier.BASIC, 64L * FluidType.BUCKET_VOLUME, FluidType.BUCKET_VOLUME),
-    ADVANCED(BaseTier.ADVANCED, 256L * FluidType.BUCKET_VOLUME, 16 * FluidType.BUCKET_VOLUME),
-    ELITE(BaseTier.ELITE, 1_024L * FluidType.BUCKET_VOLUME, 128 * FluidType.BUCKET_VOLUME),
-    ULTIMATE(BaseTier.ULTIMATE, 8_192L * FluidType.BUCKET_VOLUME, 512 * FluidType.BUCKET_VOLUME),
+    BASIC(BaseTier.BASIC, 64L * FluidInstance.BUCKET_VOLUME, FluidInstance.BUCKET_VOLUME),
+    ADVANCED(BaseTier.ADVANCED, 256L * FluidInstance.BUCKET_VOLUME, 16 * FluidInstance.BUCKET_VOLUME),
+    ELITE(BaseTier.ELITE, 1_024L * FluidInstance.BUCKET_VOLUME, 128 * FluidInstance.BUCKET_VOLUME),
+    ULTIMATE(BaseTier.ULTIMATE, 8_192L * FluidInstance.BUCKET_VOLUME, 512 * FluidInstance.BUCKET_VOLUME),
     CREATIVE(BaseTier.CREATIVE, Long.MAX_VALUE, Integer.MAX_VALUE);
 
     /// Cached value of [ChemicalTankTier#values()].

@@ -9,8 +9,8 @@ import io.github.xfacthd.framedblocks.api.util.Utils;
 import java.util.function.Predicate;
 import mekanism.api.MekanismAPITags;
 import mekanism.api.SerializationConstants;
-import mekanism.api.chemical.ChemicalResource;
 import mekanism.api.chemical.ChemicalAttributeValidator;
+import mekanism.api.chemical.ChemicalResource;
 import mekanism.common.MekanismLang;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.util.ItemAccessUtils;
@@ -23,7 +23,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import org.jspecify.annotations.Nullable;
 
 final class ChemicalCamoContainerFactory extends ResourceCamoContainerFactory<ChemicalResource, ChemicalCamoContent, ChemicalCamoContainer> {
@@ -41,7 +41,7 @@ final class ChemicalCamoContainerFactory extends ResourceCamoContainerFactory<Ch
     private static final Component MSG_HAS_SPECIAL_HANDLING = MekanismLang.FRAMEDBLOCKS_CAMO_HAS_SPECIAL_HANDLING.translate();
 
     ChemicalCamoContainerFactory() {
-        super(Capabilities.CHEMICAL.item(), FluidType.BUCKET_VOLUME, CRAFTING_BLOCKED_CONTAINERS);
+        super(Capabilities.CHEMICAL.item(), FluidInstance.BUCKET_VOLUME, CRAFTING_BLOCKED_CONTAINERS);
     }
 
     @Override

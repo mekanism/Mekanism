@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import mekanism.api.MekanismDispenseBehaviorIds;
 import mekanism.api.event.MekanismTeleportEvent;
 import mekanism.api.gear.ICustomModule;
 import mekanism.api.gear.IModule;
@@ -79,7 +80,6 @@ import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
-import net.neoforged.neoforge.registries.holdersets.AnyHolderSet;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -92,12 +92,13 @@ public class ItemMekaTool extends ItemEnergized implements IRadialModuleContaine
 
     public ItemMekaTool(Properties properties) {
         super(IModuleHelper.INSTANCE.applyModuleContainerProperties(properties.fireResistant().rarity(Rarity.EPIC).stacksTo(1)
+              .dispensed(MekanismDispenseBehaviorIds.MODULES)
               //Note: The meka-tool does not use vanilla damage, so we just set the item damage per attack to zero
               .component(DataComponents.WEAPON, new Weapon(0, ItemAtomicDisassembler.DISABLES_BLOCKING_FOR_SECONDS))
               .delayedHolderComponent(DataComponents.DAMAGE_TYPE, MekanismDamageTypes.DISASSEMBLING.key())
               .delayedComponent(DataComponents.TOOL, context -> new Tool(List.of(
                     Tool.Rule.deniesDrops(context.getOrThrow(MekanismTags.Blocks.INCORRECT_FOR_MEKA_TOOL)),
-                    new Tool.Rule(new AnyHolderSet<>(BuiltInRegistries.BLOCK), Optional.empty(), Optional.of(true))
+                    new Tool.Rule(BuiltInRegistries.BLOCK.getCompleteHolderSetOrThrow(), Optional.empty(), Optional.of(true))
               ), 1, 0, true))
         ));
     }

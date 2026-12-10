@@ -2,7 +2,7 @@ package mekanism.client.render;
 
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 public final class ModelRenderer {
@@ -10,7 +10,7 @@ public final class ModelRenderer {
     private ModelRenderer() {
     }
 
-    private static final int BLOCK_STAGES = FluidType.BUCKET_VOLUME;
+    private static final int BLOCK_STAGES = FluidInstance.BUCKET_VOLUME;
 
     public static int getStage(FluidResource fluidType, int stages, double scale) {
         return getStage(MekanismUtils.lighterThanAirGas(fluidType), stages, scale);

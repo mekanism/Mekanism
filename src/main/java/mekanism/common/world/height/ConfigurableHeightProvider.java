@@ -11,7 +11,7 @@ import mekanism.common.config.WorldConfig.OreVeinConfig;
 import mekanism.common.registries.MekanismHeightProviderTypes;
 import mekanism.common.resource.ore.OreType.OreVeinType;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProviderType;
 import org.jspecify.annotations.Nullable;
@@ -37,7 +37,7 @@ public class ConfigurableHeightProvider extends HeightProvider {
     }
 
     @Override
-    public int sample(RandomSource random, WorldGenerationContext context) {
+    public int sample(RandomSource random, VerticalAnchor.Context context) {
         int min = range.minInclusive().resolveY(context);
         int max = range.maxInclusive().resolveY(context);
         if (min > max) {

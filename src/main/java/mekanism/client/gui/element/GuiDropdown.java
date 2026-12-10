@@ -9,10 +9,10 @@ import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.inventory.GuiComponents.IDropdownEnum;
 import mekanism.common.registries.MekanismSounds;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
@@ -42,7 +42,7 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
         this.options = enumClass.getEnumConstants();
         this.typeTooltips = new EnumMap<>(enumClass);
         this.active = true;
-        this.clickSound = MekanismSounds.BEEP_ON;
+        setClickSound(MekanismSounds.BEEP_ON);
         this.clickVolume = 1.0F;
     }
 
@@ -77,8 +77,8 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+        super.renderForeground(guiGraphics);
         drawOptionName(guiGraphics, curType.get(), 2, true);
         if (isOpen) {
             for (int i = 0; i < options.length; i++) {
@@ -95,24 +95,24 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+        super.drawBackground(guiGraphics);
 
-        int index = getHoveredIndex(mouseX, mouseY);
+        int index = getHoveredIndex(guiGraphics.mouseX(), guiGraphics.mouseY());
         if (index != -1) {
             guiGraphics.outline(relativeX + 1, relativeY + ELEMENT_HEIGHT + index * 10, width - 2, 10, screenTextColor());
         }
 
         TYPE current = curType.get();
         if (current.getIcon() != null) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, current.getIcon(), relativeX + width - ICON_OFFSET, relativeY + 3, ICON_SIZE, ICON_SIZE);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, current.getIcon(), relativeX + width - ICON_OFFSET, relativeY + 3, ICON_SIZE, ICON_SIZE);
         }
 
         if (isOpen) {
             for (int i = 0; i < options.length; i++) {
                 Identifier icon = options[i].getIcon();
                 if (icon != null) {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, relativeX + width - ICON_OFFSET, relativeY + ELEMENT_HEIGHT + 2 + 10 * i, ICON_SIZE, ICON_SIZE);
+                    guiGraphics.blitSprite(GuiPipeline.TEXTURED, icon, relativeX + width - ICON_OFFSET, relativeY + ELEMENT_HEIGHT + 2 + 10 * i, ICON_SIZE, ICON_SIZE);
                 }
             }
         }

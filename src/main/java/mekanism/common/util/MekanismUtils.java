@@ -11,7 +11,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -43,7 +42,6 @@ import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -80,6 +78,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.redstone.Redstone;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -96,7 +95,6 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.UsernameCache;
 import net.neoforged.neoforge.common.loot.NeoForgeLootContextParams;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -176,30 +174,6 @@ public final class MekanismUtils {
             LevelReader level = levelSupplier.get();
             return level == null ? null : level.registryAccess();
         };
-    }
-
-    /// Gets the creator's modid if it exists, or falls back to the registry name.
-    ///
-    /// @implNote While the default implementation of getCreatorModId falls back to the registry name, it is possible someone is overriding this and not falling back.
-    public static String getModId(HolderLookup.Provider registries, ItemStack stack) {
-        Item item = stack.getItem();
-        String modid = item.getCreatorModId(registries, stack);
-        if (modid == null) {
-            Mekanism.logger.error("Unexpected null registry name for item of class type: {}", item.getClass().getSimpleName());
-            return "";
-        }
-        return modid;
-    }
-
-    /// Gets the creator's modid if it exists, or falls back to the registry name.
-    ///
-    /// @implNote While the default implementation of getCreatorModId falls back to the registry name, it is possible someone is overriding this and not falling back.
-    public static String getModId(HolderLookup.Provider registries, Holder<Item> item) {
-        return getModId(registries, new ItemStack(item));
-    }
-
-    public static String getModId(HolderLookup.Provider registries, ItemResource item) {
-        return getModId(registries, item.toStack());
     }
 
     public static SlotDisplay compactDisplay(List<SlotDisplay> slotDisplays) {
@@ -301,7 +275,7 @@ public final class MekanismUtils {
     }
 
     public static boolean lighterThanAirGas(FluidResource resource) {
-        return resource.is(Tags.Fluids.GASEOUS) && resource.getFluidType().isLighterThanAir();
+        return resource.is(Tags.Fluids.GASEOUS) && resource.is(Tags.Fluids.LIGHTER_THAN_AIR);
     }
 
     public static boolean isLiquidBlock(Block block) {
@@ -537,7 +511,7 @@ public final class MekanismUtils {
 
     /// Similar in concept to [net.minecraft.world.entity.Entity#updateFluidHeightAndDoFluidPushing()] except calculates if a given portion of the player is in the
     /// fluids.
-    public static Map<FluidType, FluidInDetails> getFluidsIn(Player player, double data, ModifyPlayerBounding modifyBoundingBox) {
+    public static Map<Holder<Fluid>, FluidInDetails> getFluidsIn(Player player, double data, ModifyPlayerBounding modifyBoundingBox) {
         AABB bb = modifyBoundingBox.modify(player.getBoundingBox().deflate(0.001), data);
         int xMin = Mth.floor(bb.minX);
         int xMax = Mth.ceil(bb.maxX);
@@ -549,7 +523,7 @@ public final class MekanismUtils {
             //If the position isn't actually loaded, just return there isn't any fluids
             return Collections.emptyMap();
         }
-        Map<FluidType, FluidInDetails> fluidsIn = new IdentityHashMap<>();
+        Map<Holder<Fluid>, FluidInDetails> fluidsIn = new IdentityHashMap<>();
         BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         for (int x = xMin; x < xMax; ++x) {
             for (int y = yMin; y < yMax; ++y) {
@@ -560,8 +534,6 @@ public final class MekanismUtils {
                         double fluidY = y + fluidState.getHeight(player.level(), mutablePos);
                         if (bb.minY <= fluidY) {
                             //The fluid intersects the bounding box
-                            FluidInDetails details = fluidsIn.computeIfAbsent(fluidState.getFluidType(), f -> new FluidInDetails());
-                            details.positions.put(mutablePos.immutable(), fluidState);
                             double actualFluidHeight;
                             if (fluidY > bb.maxY) {
                                 //Fluid goes past the top of the bounding box, limit it to the top
@@ -573,6 +545,7 @@ public final class MekanismUtils {
                                 // if we are floating above the bottom we don't take the area below us into account
                                 actualFluidHeight = fluidY - Math.max(bb.minY, y);
                             }
+                            FluidInDetails details = fluidsIn.computeIfAbsent(fluidState.typeHolder(), _ -> new FluidInDetails());
                             details.heights.merge(ChunkPos.pack(x, z), actualFluidHeight, Double::sum);
                         }
                     }
@@ -646,12 +619,7 @@ public final class MekanismUtils {
 
     public static class FluidInDetails {
 
-        private final Map<BlockPos, FluidState> positions = new HashMap<>();
         private final Long2DoubleMap heights = new Long2DoubleArrayMap();
-
-        public Map<BlockPos, FluidState> getPositions() {
-            return positions;
-        }
 
         public double getMaxHeight() {
             return heights.values().doubleStream().max().orElse(0);

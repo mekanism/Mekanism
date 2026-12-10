@@ -1,11 +1,12 @@
 package mekanism.common.registration;
 
 import com.mojang.serialization.MapCodec;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 public class DeferredMapCodecRegister<T> extends MekanismDeferredRegister<MapCodec<? extends T>> {
 
@@ -14,7 +15,7 @@ public class DeferredMapCodecRegister<T> extends MekanismDeferredRegister<MapCod
     }
 
     public DeferredMapCodecRegister(ResourceKey<? extends Registry<MapCodec<? extends T>>> registryKey, String namespace,
-          Function<ResourceKey<MapCodec<? extends T>>, ? extends DeferredMapCodecHolder<T, ? extends T>> holderCreator) {
+          BiFunction<ResourceKey<? extends Registry<MapCodec<? extends T>>>, Identifier, ? extends DeferredMapCodecHolder<T, ? extends T>> holderCreator) {
         super(registryKey, namespace, holderCreator);
     }
 
@@ -24,5 +25,9 @@ public class DeferredMapCodecRegister<T> extends MekanismDeferredRegister<MapCod
 
     public <I extends T> DeferredMapCodecHolder<T, I> registerCodec(String name, Supplier<MapCodec<I>> sup) {
         return (DeferredMapCodecHolder<T, I>) register(name, sup);
+    }
+
+    public <I extends T> DeferredMapCodecHolder<T, I> registerUnitCodec(String name, Supplier<I> instanceSupplier) {
+        return registerCodec(name, () -> MapCodec.unit(instanceSupplier));
     }
 }

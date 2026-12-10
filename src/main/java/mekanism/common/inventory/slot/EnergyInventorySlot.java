@@ -16,6 +16,7 @@ import mekanism.common.lib.transaction.TransactionHelper;
 import mekanism.common.recipe.MekanismRecipeType;
 import mekanism.common.util.EnergyUtils;
 import mekanism.common.util.ItemAccessUtils;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -29,18 +30,26 @@ import org.jspecify.annotations.Nullable;
 public class EnergyInventorySlot extends BasicInventorySlot {
 
     /// Fills the container from this item OR converts the given item to energy
-    public static EnergyInventorySlot fillOrConvert(IEnergyContainer energyContainer, Supplier<@Nullable Level> worldSupplier, @Nullable IContentsListener listener, int x, int y) {
+    public static EnergyInventorySlot fillOrConvert(IEnergyContainer energyContainer, Supplier<@Nullable Level> worldSupplier, @Nullable IContentsListener listener,
+          int x, int y) {
+        return fillOrConvert(energyContainer, worldSupplier, listener, x, y, Slot.Section.FUEL);
+    }
+
+    /// Fills the container from this item OR converts the given item to energy
+    public static EnergyInventorySlot fillOrConvert(IEnergyContainer energyContainer, Supplier<@Nullable Level> worldSupplier, @Nullable IContentsListener listener,
+          int x, int y, Slot.@Nullable Section section) {
         Objects.requireNonNull(energyContainer, "Energy container cannot be null");
         Objects.requireNonNull(worldSupplier, "World supplier cannot be null");
         return new EnergyInventorySlot(energyContainer, worldSupplier, (itemType, automationType) -> !automationType.isExternal() || !canFillOrConvert(energyContainer, worldSupplier, itemType),
-              (itemType, automationType) -> automationType.isInternal() || canFillOrConvert(energyContainer, worldSupplier, itemType), null, null, listener, x, y);
+              (itemType, automationType) -> automationType.isInternal() || canFillOrConvert(energyContainer, worldSupplier, itemType), null, null,
+              listener, x, y, section);
     }
 
     /// Fills the container from this item
     public static EnergyInventorySlot fill(IEnergyContainer energyContainer, @Nullable IContentsListener listener, int x, int y) {
         Objects.requireNonNull(energyContainer, "Energy container cannot be null");
         return new EnergyInventorySlot(energyContainer, (itemType, automationType) -> !automationType.isExternal() || !canFill(energyContainer, itemType),
-              (itemType, automationType) -> automationType.isInternal() || canFill(energyContainer, itemType), listener, x, y);
+              (itemType, automationType) -> automationType.isInternal() || canFill(energyContainer, itemType), listener, x, y, Slot.Section.INPUT);
     }
 
     /// Accepts any items that can be filled with the current contents of the energy container, or if it is an energy container and the container is currently empty
@@ -49,7 +58,7 @@ public class EnergyInventorySlot extends BasicInventorySlot {
     public static EnergyInventorySlot drain(IEnergyContainer energyContainer, @Nullable IContentsListener listener, int x, int y) {
         Objects.requireNonNull(energyContainer, "Energy container cannot be null");
         return new EnergyInventorySlot(energyContainer, (itemType, automationType) -> !automationType.isExternal() || !canDrain(energyContainer, itemType),
-              (itemType, automationType) -> automationType.isInternal() || canDrain(energyContainer, itemType), listener, x, y);
+              (itemType, automationType) -> automationType.isInternal() || canDrain(energyContainer, itemType), listener, x, y, Slot.Section.RESULT);
     }
 
     private static boolean canDrain(EnergyHandler energyContainer, ItemResource itemType) {
@@ -109,16 +118,16 @@ public class EnergyInventorySlot extends BasicInventorySlot {
     private final IEnergyContainer energyContainer;
 
     private EnergyInventorySlot(IEnergyContainer energyContainer, BiPredicate<ItemResource, AutomationType> canExtract, BiPredicate<ItemResource, AutomationType> canInsert,
-          @Nullable IContentsListener listener, int x, int y) {
-        this(energyContainer, NO_LEVEL, canExtract, canInsert, null, null, listener, x, y);
+          @Nullable IContentsListener listener, int x, int y, Slot.@Nullable Section section) {
+        this(energyContainer, NO_LEVEL, canExtract, canInsert, null, null, listener, x, y, section);
     }
 
     private EnergyInventorySlot(IEnergyContainer energyContainer, Supplier<@Nullable Level> worldSupplier, BiPredicate<ItemResource, AutomationType> canExtract,
           BiPredicate<ItemResource, AutomationType> canInsert, @Nullable RateLimitTracker insertionRateLimiter, @Nullable RateLimitTracker extractionRateLimiter,
-          @Nullable IContentsListener listener, int x, int y) {
+          @Nullable IContentsListener listener, int x, int y, Slot.@Nullable Section section) {
         //Note: We pass alwaysTrue as the validator, so that if a mod only exposes a resource handler on the filled item or when the item isn't stacked
         // then we don't have it all of a sudden being invalid after it is emptied
-        super(canExtract, canInsert, ConstantPredicates.alwaysTrue(), insertionRateLimiter, extractionRateLimiter, listener, x, y);
+        super(canExtract, canInsert, ConstantPredicates.alwaysTrue(), insertionRateLimiter, extractionRateLimiter, listener, x, y, section);
         this.energyContainer = energyContainer;
         this.worldSupplier = worldSupplier;
         setSlotType(ContainerSlotType.POWER);

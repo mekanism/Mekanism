@@ -52,6 +52,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -120,8 +121,8 @@ public class TileEntityFluidTank extends TileEntityMekanism implements IConfigur
     @Override
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSide(facingSupplier);
-        builder.addContainer(inputSlot = FluidInventorySlot.input(fluidTank, listener, 146, 19));
-        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 146, 51));
+        builder.addContainer(inputSlot = FluidInventorySlot.input(fluidTank, listener, 146, 19, Slot.Section.INPUT));
+        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 146, 51, Slot.Section.RESULT));
         inputSlot.setSlotOverlay(SlotOverlay.INPUT);
         outputSlot.setSlotOverlay(SlotOverlay.OUTPUT);
         return builder.build();

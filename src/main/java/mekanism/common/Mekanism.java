@@ -33,8 +33,6 @@ import mekanism.common.command.builders.Builders.SPSBuilder;
 import mekanism.common.command.builders.Builders.TankBuilder;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.boiler.BoilerMultiblockData;
-import mekanism.common.content.gear.MekaSuitDispenseBehavior;
-import mekanism.common.content.gear.ModuleDispenseBehavior;
 import mekanism.common.content.gear.ModuleHelper;
 import mekanism.common.content.network.ChemicalNetwork.ChemicalTransferEvent;
 import mekanism.common.content.network.EnergyNetwork.EnergyTransferEvent;
@@ -44,7 +42,6 @@ import mekanism.common.content.transporter.PathfinderCache;
 import mekanism.common.content.transporter.TransporterManager;
 import mekanism.common.integration.MekanismHooks;
 import mekanism.common.item.block.ItemBlockFluidTank.FluidTankCauldronInteraction;
-import mekanism.common.item.block.ItemBlockFluidTank.FluidTankItemDispenseBehavior;
 import mekanism.common.item.interfaces.IHasConditionalAttributes;
 import mekanism.common.item.loot.MekanismLootFunctions;
 import mekanism.common.item.predicate.MekanismItemPredicates;
@@ -75,6 +72,7 @@ import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.registries.MekanismDataMapTypes;
 import mekanism.common.registries.MekanismDataSerializers;
 import mekanism.common.registries.MekanismDatapackRegistries;
+import mekanism.common.registries.MekanismDispenseBehaviors;
 import mekanism.common.registries.MekanismEntityTypes;
 import mekanism.common.registries.MekanismFeatureTypes;
 import mekanism.common.registries.MekanismFluids;
@@ -99,13 +97,10 @@ import mekanism.common.tile.machine.TileEntityOredictionificator.ODConfigValueIn
 import mekanism.common.world.GenHandler;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -235,6 +230,7 @@ public class Mekanism {
         MekanismCriteriaTriggers.CRITERIA_TRIGGERS.register(modEventBus);
         MekanismDataComponents.register(modEventBus);
         MekanismDataComponentPredicates.DATA_COMPONENT_PREDICATE_TYPES.register(modEventBus);
+        MekanismDispenseBehaviors.BEHAVIORS.register(modEventBus);
         MekanismEntityTypes.ENTITY_TYPES.register(modEventBus);
         MekanismTileEntityTypes.TILE_ENTITY_TYPES.register(modEventBus);
         MekanismGameEvents.GAME_EVENTS.register(modEventBus);
@@ -315,7 +311,7 @@ public class Mekanism {
         BuildCommand.register("tank", MekanismLang.DYNAMIC_TANK, new TankBuilder());
         BuildCommand.register("evaporation", MekanismLang.EVAPORATION_PLANT, new EvaporationBuilder());
         BuildCommand.register("sps", MekanismLang.SPS, new SPSBuilder());
-        event.getDispatcher().register(CommandMek.register(event.getBuildContext()));
+        event.getDispatcher().register(CommandMek.register());
     }
 
     private void serverStarted(ServerStartedEvent event) {
@@ -347,21 +343,8 @@ public class Mekanism {
         setRecipeCacheManager(new ReloadListener());
         HolidayManager.init();
 
-        event.enqueueWork(() -> {
-            //Collect annotation scan data
-            MekAnnotationScanner.collectScanData();
-            //Register dispenser behaviors
-            MekanismFluids.FLUIDS.registerBucketDispenserBehavior();
-            DispenserBlock.registerBehavior(MekanismBlocks.BASIC_FLUID_TANK.asItem(), FluidTankItemDispenseBehavior.INSTANCE);
-            DispenserBlock.registerBehavior(MekanismBlocks.ADVANCED_FLUID_TANK.asItem(), FluidTankItemDispenseBehavior.INSTANCE);
-            DispenserBlock.registerBehavior(MekanismBlocks.ELITE_FLUID_TANK.asItem(), FluidTankItemDispenseBehavior.INSTANCE);
-            DispenserBlock.registerBehavior(MekanismBlocks.ULTIMATE_FLUID_TANK.asItem(), FluidTankItemDispenseBehavior.INSTANCE);
-            DispenserBlock.registerBehavior(MekanismBlocks.CREATIVE_FLUID_TANK.asItem(), FluidTankItemDispenseBehavior.INSTANCE);
-
-            registerDispenseBehavior(new ModuleDispenseBehavior(), MekanismItems.MEKA_TOOL);
-            registerDispenseBehavior(new MekaSuitDispenseBehavior(), MekanismItems.MEKASUIT_HELMET, MekanismItems.MEKASUIT_BODYARMOR, MekanismItems.MEKASUIT_PANTS,
-                  MekanismItems.MEKASUIT_BOOTS);
-        });
+        //Collect annotation scan data
+        event.enqueueWork(MekAnnotationScanner::collectScanData);
 
         //Register player tracker
         NeoForge.EVENT_BUS.register(new CommonPlayerTracker());
@@ -376,13 +359,6 @@ public class Mekanism {
         //Fake player info
         logger.info("Fake player readout: UUID = {}, name = {}", gameProfile.id(), gameProfile.name());
         logger.info("Mod loaded.");
-    }
-
-    @SafeVarargs
-    private static void registerDispenseBehavior(DispenseItemBehavior behavior, Holder<Item>... items) {
-        for (Holder<Item> item : items) {
-            DispenserBlock.registerBehavior(item.value(), behavior);
-        }
     }
 
     private void registerCauldronInteractions(RegisterCauldronInteractionEvent.Interaction event) {

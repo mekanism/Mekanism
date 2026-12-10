@@ -3,11 +3,16 @@ package mekanism.generators.common;
 import java.util.concurrent.CompletableFuture;
 import mekanism.api.MekanismAPITags;
 import mekanism.api.datamaps.IMekanismDataMapTypes;
+import mekanism.common.MekanismDataMapsProvider;
 import mekanism.generators.common.registries.GeneratorsModules;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.data.DataMapProvider;
+import net.neoforged.neoforge.registries.datamaps.builtin.FluidTemperature;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
 public class GeneratorsDataMapsProvider extends DataMapProvider {
 
@@ -25,5 +30,8 @@ public class GeneratorsDataMapsProvider extends DataMapProvider {
                     GeneratorsModules.GEOTHERMAL_GENERATOR_UNIT
               ), false)
         ;
+
+        Builder<FluidTemperature, Fluid> fluidTemperatures = builder(NeoForgeDataMaps.FLUID_TEMPERATURES);
+        MekanismDataMapsProvider.addChemicalFluidTemperatures(provider.lookupOrThrow(Registries.FLUID), fluidTemperatures, GeneratorsChemicalConstants.values());
     }
 }

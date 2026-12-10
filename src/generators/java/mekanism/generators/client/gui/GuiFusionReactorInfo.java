@@ -50,9 +50,9 @@ public abstract class GuiFusionReactorInfo extends GuiMekanismTile<TileEntityFus
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
         renderTitleTextWithOffset(guiGraphics, 18);//Adjust spacing for back button
-        super.drawForegroundText(guiGraphics, mouseX, mouseY, partialTicks);
+        super.drawForegroundText(guiGraphics);
     }
 
     @Override

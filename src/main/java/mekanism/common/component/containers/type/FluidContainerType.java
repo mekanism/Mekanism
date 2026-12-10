@@ -18,7 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.FluidIds;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -70,7 +70,7 @@ public class FluidContainerType extends ResourceContainerType<FluidResource, IFl
         //TODO: Technically doesn't support things where the color is part of the texture such as lava
         // for chemicals it is supported via allowing people to override getColorRepresentation in their
         // chemicals
-        if (fluidType.getFluid().isSame(Fluids.LAVA)) {//Special case lava
+        if (fluidType.is(FluidIds.LAVA)) {//Special case lava
             return 0xFFDB6B19;
         } else if (FMLEnvironment.getDist().isClient()) {
             //Note: We can only return an accurate result on the client side. This method should never be called from the server

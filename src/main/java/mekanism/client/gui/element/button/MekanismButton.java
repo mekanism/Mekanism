@@ -75,7 +75,7 @@ public class MekanismButton extends GuiElement {
     @Override
     public boolean keyPressed(KeyEvent event) {
         //From AbstractButton with an additional check of validating that it is focused
-        if (this.active && this.visible && this.isFocused() && event.isSelection()) {
+        if (this.active && isVisible() && this.isFocused() && event.isSelection()) {
             playDownSound(minecraft.getSoundManager());
             MouseButtonEvent mouseEvent = new MouseButtonEvent(getButtonX() + getButtonWidth() / 2.0, getButtonY() + getButtonHeight() / 2.0, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, event.modifiers()));
             return onLeftClick.onClick(this, mouseEvent, false);

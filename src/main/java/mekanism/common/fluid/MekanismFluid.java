@@ -1,76 +1,94 @@
 package mekanism.common.fluid;
 
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.InsideBlockEffectType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.LavaFluid;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
+import net.neoforged.neoforge.registries.datamaps.builtin.FluidTemperature;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
+import org.jspecify.annotations.Nullable;
 
-public abstract class MekanismFluid extends BaseFlowingFluid {
+public class MekanismFluid extends BaseFlowingFluid {
 
-    protected MekanismFluid(Properties properties) {
-        super(properties);
+    private static final int WATER_VISCOSITY = 1_000;
+    private static final int WATER_DENSITY = 1_000;
+    private static final int LAVA_DENSITY = 3_000;
+
+    public MekanismFluid(Fluid.Properties properties, @Nullable Supplier<? extends LiquidBlock> block) {
+        super(properties, block);
+    }
+
+    @Override
+    public double getFlowScale(Level level) {
+        //Just mirror slow lava as most of our movement logic is based on it/water
+        return LavaFluid.SLOW_FLOW_SCALE;
     }
 
     @Override
     protected void entityInside(Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
         super.entityInside(level, pos, entity, effectApplier);
-        FluidState fluidState = level.getFluidState(pos);
-        int temperature = getFluidType().getTemperature(fluidState, level, pos);
-        if (temperature >= 1_300) {
-            //If the temperature is as hot or hotter than lava, apply the same effects as lava would
-            effectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
-            effectApplier.apply(InsideBlockEffectType.LAVA_IGNITE);
-            effectApplier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
-        } else if (temperature <= 273) {
-            //Not technically in powdered snow but good enough
-            effectApplier.apply(InsideBlockEffectType.FREEZE);
+        FluidTemperature temperature = builtInRegistryHolder().getData(NeoForgeDataMaps.FLUID_TEMPERATURES);
+        if (temperature != null) {
+            if (temperature.kelvin() >= 1_300) {
+                //If the temperature is as hot or hotter than lava, apply the same effects as lava would
+                effectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
+                effectApplier.apply(InsideBlockEffectType.LAVA_IGNITE);
+                effectApplier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
+            } else if (temperature.kelvin() <= 273) {
+                //Not technically in powdered snow but good enough
+                effectApplier.apply(InsideBlockEffectType.FREEZE);
+            }
         }
     }
 
-    public static class Flowing extends MekanismFluid {
-
-        public Flowing(Properties properties) {
-            super(properties);
-            registerDefaultState(getStateDefinition().any().setValue(LEVEL, BlockStateProperties.MAX_LEVEL_8 - 1));
-        }
-
-        @Override
-        protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
-            super.createFluidStateDefinition(builder);
-            builder.add(LEVEL);
-        }
-
-        @Override
-        public int getAmount(FluidState state) {
-            return state.getValue(LEVEL);
-        }
-
-        @Override
-        public boolean isSource(FluidState state) {
-            return false;
+    //TODO - 26.4: Re-implement some sort of logic for this but with better variables
+    /*@Override
+    public void setItemMovement(ItemEntity entity) {
+        if (getViscosity() <= WATER_VISCOSITY) {
+            super.setItemMovement(entity);
+        } else {
+            entity.setFluidMovement(.95F);
         }
     }
 
-    public static class Source extends MekanismFluid {
-
-        public Source(Properties properties) {
-            super(properties);
+    @Override
+    public boolean move(LivingEntity entity, Vec3 input, double gravity) {
+        double oldY = entity.getY();
+        boolean isFalling = entity.getDeltaMovement().y <= 0.0;
+        float speed = 0.02F;
+        if (builtInRegistryHolder().is(FluidTags.SWIMMABLE)) {
+            speed *= (float) entity.getAttributeValue(NeoForgeMod.SWIM_SPEED);
         }
 
-        @Override
-        public int getAmount(FluidState state) {
-            return BlockStateProperties.MAX_LEVEL_8;
+        entity.moveRelative(speed, input);
+        entity.move(MoverType.SELF, entity.getDeltaMovement());
+
+        int viscosity = getViscosity();
+        //Mirror dolphin's grace if no viscosity
+        double slowDown = viscosity == 0 ? 0.96 : Math.clamp(0.8 * WATER_VISCOSITY / Math.max(1D, getViscosity()), 0.4, 0.9);
+
+        Vec3 movement = entity.getDeltaMovement();
+        if (viscosity <= WATER_VISCOSITY || entity.getFluidHeight(this) <= entity.getFluidJumpThreshold()) {
+            movement = movement.multiply(slowDown, 0.8, slowDown);
+            entity.setDeltaMovement(entity.getFluidFallingAdjustedMovement(gravity, isFalling, movement));
+        } else {
+            entity.setDeltaMovement(movement.scale(slowDown));
         }
 
-        @Override
-        public boolean isSource(FluidState state) {
-            return true;
+        if (gravity != 0.0) {
+            int density = getDensity();
+            if (density > WATER_DENSITY) {
+                //Scale based on how lava effects the movement
+                entity.addDeltaMovement(new Vec3(0, (-gravity / 4) * LAVA_DENSITY / density, 0));
+            }
         }
-    }
+        entity.jumpOutOfFluid(oldY);
+        return true;
+    }*/
 }

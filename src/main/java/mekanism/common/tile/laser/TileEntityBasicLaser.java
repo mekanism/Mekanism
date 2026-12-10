@@ -396,7 +396,8 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
         //assuming if it was bypassed we don't need to calculate this?
         if (originallyBlocked) {
             double angle = getAngle(livingEntity, from);
-            damageBlocked = blocksAttacks.resolveBlockedDamage(source, damage, angle);
+            //TODO - 26.4: Re-evaluate this
+            damageBlocked = blocksAttacks.resolveBlockedDamage(source, damage, angle).orElse(0F);
         }
         LivingShieldBlockEvent event = CommonHooks.onDamageBlock(livingEntity, damageContainer, damageBlocked, originallyBlocked);
         if (!event.getBlocked()) {
@@ -448,11 +449,11 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
                 level.addFreshEntity(drop);
             }
         }
-        breakBlock(state, level, hitPos, tool, drops.experience());
+        breakBlock(state, level, hitPos, player, tool, drops.experience());
     }
 
-    protected final void breakBlock(BlockState state, ServerLevel level, BlockPos hitPos, ItemStack tool, int experience) {
-        state.spawnAfterBreak(level, hitPos, tool, false);
+    protected final void breakBlock(BlockState state, ServerLevel level, BlockPos hitPos, Player player, ItemStack tool, int experience) {
+        state.spawnAfterBreak(level, hitPos, tool, false, player);
         level.removeBlock(hitPos, false);
         if (experience > 0) {
             state.getBlock().popExperience(level, hitPos, experience);

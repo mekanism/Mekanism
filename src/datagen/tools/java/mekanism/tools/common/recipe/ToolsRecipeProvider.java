@@ -11,7 +11,6 @@ import mekanism.common.recipe.pattern.Pattern;
 import mekanism.common.recipe.pattern.RecipePattern;
 import mekanism.common.recipe.pattern.RecipePattern.DoubleLine;
 import mekanism.common.recipe.pattern.RecipePattern.TripleLine;
-import mekanism.common.registration.impl.ItemRegistryObject;
 import mekanism.common.registries.MekanismItems;
 import mekanism.common.resource.PrimaryResource;
 import mekanism.common.resource.ResourceType;
@@ -34,7 +33,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShieldDecorationRecipe;
@@ -147,7 +145,7 @@ public class ToolsRecipeProvider extends BaseRecipeProvider {
               .unlockedBy("has_nautilus_armor", has(baseNautilusArmor))
               .save(output, baseArmorPath + "nautilus");
 
-        ItemRegistryObject<ShieldItem> shield = material.tools.shield();
+        Holder<Item> shield = material.tools.shield();
         ExtendedShapedRecipeBuilder.shaped(shield)
               .pattern(SHIELD)
               .define(Pattern.PREVIOUS, this.items, ItemIds.SHIELD)

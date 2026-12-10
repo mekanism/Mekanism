@@ -57,13 +57,14 @@ import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
 
@@ -84,8 +85,8 @@ public class TileEntityPressurizedReactionChamber extends TileEntityProgressMach
           RecipeError.INPUT_DOESNT_PRODUCE_OUTPUT
     );
     public static final int BASE_DURATION = 5 * SharedConstants.TICKS_PER_SECOND;
-    public static final long MAX_FLUID = 10L * FluidType.BUCKET_VOLUME;
-    public static final long MAX_GAS = 10L * FluidType.BUCKET_VOLUME;
+    public static final long MAX_FLUID = 10L * FluidInstance.BUCKET_VOLUME;
+    public static final long MAX_GAS = 10L * FluidInstance.BUCKET_VOLUME;
     private static final IntObjectToIntFunction<TileEntityPressurizedReactionChamber> BASE_ENERGY_CALCULATOR = (base, tile) -> base + tile.getRecipeEnergyRequired();
 
     @UnknownNullability//Initialized via getInitialFluidTanks
@@ -172,9 +173,9 @@ public class TileEntityPressurizedReactionChamber extends TileEntityProgressMach
     protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener, IContentsListener recipeCacheListener, IContentsListener recipeCacheUnpauseListener) {
         MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSideWithItemConfig(this);
         builder.addContainer(inputSlot = InputInventorySlot.at((itemType, _) -> containsRecipeABC(itemType, inputFluidTank.resource(), inputGasTank.resource()),
-                    this::containsRecipeA, recipeCacheListener, 54, 40))
+                    this::containsRecipeA, recipeCacheListener, 54, 40, Slot.Section.INPUT))
               .tracksWarnings(slot -> slot.warning(WarningType.NO_MATCHING_RECIPE, getWarningCheck(NOT_ENOUGH_ITEM_INPUT_ERROR)));
-        builder.addContainer(outputSlot = OutputInventorySlot.at(recipeCacheUnpauseListener, 116, 40))
+        builder.addContainer(outputSlot = OutputInventorySlot.at(recipeCacheUnpauseListener, 116, 40, Slot.Section.RESULT))
               .setOnTakeCheck(recipeCacheLookupMonitor)
               .tracksWarnings(slot -> slot.warning(WarningType.NO_SPACE_IN_OUTPUT, getWarningCheck(NOT_ENOUGH_SPACE_ITEM_OUTPUT_ERROR)));
         builder.addContainer(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 141, 22));

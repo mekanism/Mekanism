@@ -5,6 +5,7 @@ import mekanism.common.content.qio.QIOCraftingWindow;
 import mekanism.common.inventory.container.slot.VirtualCraftingOutputSlot;
 import mekanism.common.inventory.container.slot.VirtualInventoryContainerSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 
 public class CraftingWindowOutputInventorySlot extends CraftingWindowInventorySlot {
 
@@ -13,7 +14,7 @@ public class CraftingWindowOutputInventorySlot extends CraftingWindowInventorySl
     }
 
     private CraftingWindowOutputInventorySlot(QIOCraftingWindow window) {
-        super(ConstantPredicates.manualOnly(), ConstantPredicates.internalOnly(), window, null, null);
+        super(ConstantPredicates.manualOnly(), ConstantPredicates.internalOnly(), window, null, null, Slot.Section.RESULT);
     }
 
     @Override
