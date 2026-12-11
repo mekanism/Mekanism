@@ -5,7 +5,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 import mekanism.common.Mekanism;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -30,43 +32,56 @@ public class MekanismPermissions {
     public static final PermissionNode<Boolean> BYPASS_SECURITY = node("bypass_security", PermissionTypes.BOOLEAN,
           (player, _, _) -> player != null && player.level().getServer().getPlayerList().isOp(player.nameAndId()));
 
+    @Deprecated
+    private static final Predicate<CommandSourceStack> DEFAULT_ARGUMENT_PREDICATE = Commands.literal("test").getRequirement();
+
     //Commands
-    public static final CommandPermissionNode COMMAND = new CommandPermissionNode(node("command", PermissionTypes.BOOLEAN,
-          (player, _, _) -> player != null && player.permissions().hasPermission(COMMANDS_ALL)), COMMANDS_ALL);
+    public static final Predicate<CommandSourceStack> COMMAND = DEFAULT_ARGUMENT_PREDICATE;/*new CommandPermissionNode(node("command", PermissionTypes.BOOLEAN,
+          (player, _, _) -> player != null && player.permissions().hasPermission(COMMANDS_ALL)), COMMANDS_ALL);*/
 
-    public static final CommandPermissionNode COMMAND_BUILD = nodeOpCommand("build");
-    public static final CommandPermissionNode COMMAND_BUILD_REMOVE = nodeSubCommand(COMMAND_BUILD, "remove");
+    public static final Predicate<CommandSourceStack> COMMAND_BUILD = nodeOpCommand("build");
+    public static final Predicate<CommandSourceStack> COMMAND_BUILD_REMOVE = nodeSubCommand(COMMAND_BUILD, "remove");
 
-    public static final CommandPermissionNode COMMAND_CHUNK = nodeOpCommand("chunk");
-    public static final CommandPermissionNode COMMAND_CHUNK_CLEAR = nodeSubCommand(COMMAND_CHUNK, "clear");
-    public static final CommandPermissionNode COMMAND_CHUNK_FLUSH = nodeSubCommand(COMMAND_CHUNK, "flush");
-    public static final CommandPermissionNode COMMAND_CHUNK_UNWATCH = nodeSubCommand(COMMAND_CHUNK, "unwatch");
-    public static final CommandPermissionNode COMMAND_CHUNK_WATCH = nodeSubCommand(COMMAND_CHUNK, "watch");
+    public static final Predicate<CommandSourceStack> COMMAND_CHUNK = nodeOpCommand("chunk");
+    public static final Predicate<CommandSourceStack> COMMAND_CHUNK_CLEAR = nodeSubCommand(COMMAND_CHUNK, "clear");
+    public static final Predicate<CommandSourceStack> COMMAND_CHUNK_FLUSH = nodeSubCommand(COMMAND_CHUNK, "flush");
+    public static final Predicate<CommandSourceStack> COMMAND_CHUNK_UNWATCH = nodeSubCommand(COMMAND_CHUNK, "unwatch");
+    public static final Predicate<CommandSourceStack> COMMAND_CHUNK_WATCH = nodeSubCommand(COMMAND_CHUNK, "watch");
 
-    public static final CommandPermissionNode COMMAND_DEBUG = nodeOpCommand("debug");
-    public static final CommandPermissionNode COMMAND_FORCE_RETROGEN = nodeOpCommand("force_retrogen");
+    public static final Predicate<CommandSourceStack> COMMAND_DEBUG = nodeOpCommand("debug");
+    public static final Predicate<CommandSourceStack> COMMAND_FORCE_RETROGEN = nodeOpCommand("force_retrogen");
 
-    public static final CommandPermissionNode COMMAND_GIVE_GEAR = nodeOpCommand("give_gear");
-    public static final CommandPermissionNode COMMAND_GIVE_GEAR_OTHERS = nodeSubCommand(COMMAND_GIVE_GEAR, "others");
+    public static final Predicate<CommandSourceStack> COMMAND_GIVE_GEAR = nodeOpCommand("give_gear");
+    public static final Predicate<CommandSourceStack> COMMAND_GIVE_GEAR_OTHERS = nodeSubCommand(COMMAND_GIVE_GEAR, "others");
 
-    public static final CommandPermissionNode COMMAND_RADIATION = nodeOpCommand("radiation");
-    public static final CommandPermissionNode COMMAND_RADIATION_ADD = nodeSubCommand(COMMAND_RADIATION, "add");
-    public static final CommandPermissionNode COMMAND_RADIATION_ADD_ENTITY = nodeSubCommand(COMMAND_RADIATION, "add_entity");
-    public static final CommandPermissionNode COMMAND_RADIATION_ADD_ENTITY_OTHERS = nodeSubCommand(COMMAND_RADIATION_ADD_ENTITY, "others");
-    public static final CommandPermissionNode COMMAND_RADIATION_GET = nodeSubCommand(COMMAND_RADIATION, "get");
-    public static final CommandPermissionNode COMMAND_RADIATION_HEAL = nodeSubCommand(COMMAND_RADIATION, "heal");
-    public static final CommandPermissionNode COMMAND_RADIATION_HEAL_OTHERS = nodeSubCommand(COMMAND_RADIATION_HEAL, "others");
-    public static final CommandPermissionNode COMMAND_RADIATION_REDUCE = nodeSubCommand(COMMAND_RADIATION, "reduce");
-    public static final CommandPermissionNode COMMAND_RADIATION_REDUCE_OTHERS = nodeSubCommand(COMMAND_RADIATION_REDUCE, "others");
-    public static final CommandPermissionNode COMMAND_RADIATION_REMOVE_ALL = nodeSubCommand(COMMAND_RADIATION, "remove.all");
+    public static final Predicate<CommandSourceStack> COMMAND_RADIATION = nodeOpCommand("radiation");
+    public static final Predicate<CommandSourceStack> COMMAND_RADIATION_ADD = nodeSubCommand(COMMAND_RADIATION, "add");
+    public static final Predicate<CommandSourceStack> COMMAND_RADIATION_ADD_ENTITY = nodeSubCommand(COMMAND_RADIATION, "add_entity");
+    public static final Predicate<CommandSourceStack> COMMAND_RADIATION_ADD_ENTITY_OTHERS = nodeSubCommand(COMMAND_RADIATION_ADD_ENTITY, "others");
+    public static final Predicate<CommandSourceStack> COMMAND_RADIATION_GET = nodeSubCommand(COMMAND_RADIATION, "get");
+    public static final Predicate<CommandSourceStack> COMMAND_RADIATION_HEAL = nodeSubCommand(COMMAND_RADIATION, "heal");
+    public static final Predicate<CommandSourceStack> COMMAND_RADIATION_HEAL_OTHERS = nodeSubCommand(COMMAND_RADIATION_HEAL, "others");
+    public static final Predicate<CommandSourceStack> COMMAND_RADIATION_REDUCE = nodeSubCommand(COMMAND_RADIATION, "reduce");
+    public static final Predicate<CommandSourceStack> COMMAND_RADIATION_REDUCE_OTHERS = nodeSubCommand(COMMAND_RADIATION_REDUCE, "others");
+    public static final Predicate<CommandSourceStack> COMMAND_RADIATION_REMOVE_ALL = nodeSubCommand(COMMAND_RADIATION, "remove.all");
 
-    public static final CommandPermissionNode COMMAND_TEST_RULES = nodeOpCommand("test_rules");
-    public static final CommandPermissionNode COMMAND_TP = nodeOpCommand("tp");
-    public static final CommandPermissionNode COMMAND_TP_POP = nodeOpCommand("tp_pop");
+    public static final Predicate<CommandSourceStack> COMMAND_TEST_RULES = nodeOpCommand("test_rules");
+    public static final Predicate<CommandSourceStack> COMMAND_TP = nodeOpCommand("tp");
+    public static final Predicate<CommandSourceStack> COMMAND_TP_POP = nodeOpCommand("tp_pop");
 
-    private static CommandPermissionNode nodeOpCommand(String nodeName) {
+    //TODO - 26.4: Replace this once https://github.com/neoforged/NeoForge/pull/3818 is in
+    private static Predicate<CommandSourceStack> nodeOpCommand(String nodeName) {
+        return Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS);
+    }
+
+    /*private static CommandPermissionNode nodeOpCommand(String nodeName) {
         PermissionNode<Boolean> node = node("command." + nodeName, PermissionTypes.BOOLEAN, PLAYER_IS_OP);
         return new CommandPermissionNode(node, Permissions.COMMANDS_GAMEMASTER);
+    }*/
+
+    //TODO - 26.4: Replace this once https://github.com/neoforged/NeoForge/pull/3818 is in
+    private static Predicate<CommandSourceStack> nodeSubCommand(Predicate<CommandSourceStack> parent, String nodeName) {
+        return parent;
     }
 
     private static CommandPermissionNode nodeSubCommand(CommandPermissionNode parent, String nodeName) {

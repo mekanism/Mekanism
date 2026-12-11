@@ -23,7 +23,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -42,7 +41,8 @@ public class BuildCommand {
 
     public static final ArgumentBuilder<CommandSourceStack, ?> COMMAND =
           Commands.literal("build")
-                .requires(MekanismPermissions.COMMAND_BUILD.and(cs -> cs.getEntity() instanceof ServerPlayer))
+                //TODO - 26.4: Fix permission check
+                .requires(MekanismPermissions.COMMAND_BUILD)//.and(cs -> cs.getEntity() instanceof ServerPlayer))
                 .then(Commands.literal("remove")
                       .requires(MekanismPermissions.COMMAND_BUILD_REMOVE)
                       .executes(ctx -> {

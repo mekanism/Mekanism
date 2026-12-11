@@ -1,7 +1,6 @@
 package mekanism.common.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import mekanism.api.math.MathUtils;
 import mekanism.api.radiation.IRadiationManager;
@@ -17,6 +16,7 @@ import mekanism.common.util.UnitDisplayUtils.RadiationUnit;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
+import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
@@ -64,23 +64,23 @@ public class RadiationCommand {
     private static ArgumentBuilder<CommandSourceStack, ?> subCommandAdd() {
         return Commands.literal("add")
               .requires(MekanismPermissions.COMMAND_RADIATION_ADD)
-              .then(Commands.argument("magnitude", DoubleArgumentType.doubleArg(Double.MIN_VALUE, 10_000))
+              .then(Commands.argument("magnitude", DoubleArgument.doubleArg(Double.MIN_VALUE, 10_000))
                     .executes(ctx -> {
                         //Get position based on source
                         CommandSourceStack source = ctx.getSource();
-                        return addRadiation(source, source.getPosition(), source.getLevel(), DoubleArgumentType.getDouble(ctx, "magnitude"));
+                        return addRadiation(source, source.getPosition(), source.getLevel(), DoubleArgument.getDouble(ctx, "magnitude"));
                     }).then(Commands.argument("location", Vec3Argument.vec3())
                           .executes(ctx -> {
                               //Get position based on passed in value, and the source's world
                               CommandSourceStack source = ctx.getSource();
                               return addRadiation(source, Vec3Argument.getCoordinates(ctx, "location"), source.getLevel(),
-                                    DoubleArgumentType.getDouble(ctx, "magnitude"));
+                                    DoubleArgument.getDouble(ctx, "magnitude"));
                           }).then(Commands.argument("dimension", DimensionArgument.dimension())
                                 .executes(ctx -> {
                                     //Get position and dimension by passed in values
                                     CommandSourceStack source = ctx.getSource();
                                     return addRadiation(source, Vec3Argument.getCoordinates(ctx, "location"),
-                                          DimensionArgument.getDimension(ctx, "dimension"), DoubleArgumentType.getDouble(ctx, "magnitude"));
+                                          DimensionArgument.getDimension(ctx, "dimension"), DoubleArgument.getDouble(ctx, "magnitude"));
                                 })
                           )
                     )
@@ -90,10 +90,10 @@ public class RadiationCommand {
     private static ArgumentBuilder<CommandSourceStack, ?> subCommandAddEntity() {
         return Commands.literal("addEntity")
               .requires(MekanismPermissions.COMMAND_RADIATION_ADD_ENTITY)
-              .then(Commands.argument("magnitude", DoubleArgumentType.doubleArg(Double.MIN_VALUE, 10_000))
+              .then(Commands.argument("magnitude", DoubleArgument.doubleArg(Double.MIN_VALUE, 10_000))
                     .executes(ctx -> {
                         CommandSourceStack source = ctx.getSource();
-                        double magnitude = DoubleArgumentType.getDouble(ctx, "magnitude");
+                        double magnitude = DoubleArgument.getDouble(ctx, "magnitude");
                         IRadiationEntity cap = source.getPlayerOrException().getCapability(Capabilities.RADIATION_ENTITY);
                         if (cap != null) {
                             cap.radiate(magnitude);
@@ -105,9 +105,9 @@ public class RadiationCommand {
                     })
               ).then(Commands.argument("targets", EntityArgument.entities())
                     .requires(MekanismPermissions.COMMAND_RADIATION_ADD_ENTITY_OTHERS)
-                    .then(Commands.argument("magnitude", DoubleArgumentType.doubleArg(Double.MIN_VALUE, 10_000))
+                    .then(Commands.argument("magnitude", DoubleArgument.doubleArg(Double.MIN_VALUE, 10_000))
                           .executes(ctx -> {
-                              double magnitude = DoubleArgumentType.getDouble(ctx, "magnitude");
+                              double magnitude = DoubleArgument.getDouble(ctx, "magnitude");
                               CommandResponseTracker<LivingEntity> tracker = CommandResponseTracker.create();
                               for (Entity entity : EntityArgument.getEntities(ctx, "targets")) {
                                   if (entity instanceof LivingEntity living) {
@@ -178,10 +178,10 @@ public class RadiationCommand {
     private static ArgumentBuilder<CommandSourceStack, ?> subCommandReduce() {
         return Commands.literal("reduce")
               .requires(MekanismPermissions.COMMAND_RADIATION_REDUCE)
-              .then(Commands.argument("magnitude", DoubleArgumentType.doubleArg(Double.MIN_VALUE, 10_000))
+              .then(Commands.argument("magnitude", DoubleArgument.doubleArg(Double.MIN_VALUE, 10_000))
                     .executes(ctx -> {
                         CommandSourceStack source = ctx.getSource();
-                        double magnitude = DoubleArgumentType.getDouble(ctx, "magnitude");
+                        double magnitude = DoubleArgument.getDouble(ctx, "magnitude");
                         IRadiationEntity cap = source.getPlayerOrException().getCapability(Capabilities.RADIATION_ENTITY);
                         if (cap != null) {
                             double radiation = cap.getRadiation();
@@ -196,10 +196,10 @@ public class RadiationCommand {
                     })
               ).then(Commands.argument("targets", EntityArgument.entities())
                     .requires(MekanismPermissions.COMMAND_RADIATION_REDUCE_OTHERS)
-                    .then(Commands.argument("magnitude", DoubleArgumentType.doubleArg(Double.MIN_VALUE, 10_000))
+                    .then(Commands.argument("magnitude", DoubleArgument.doubleArg(Double.MIN_VALUE, 10_000))
                           .executes(ctx -> {
                               CommandSourceStack source = ctx.getSource();
-                              double magnitude = DoubleArgumentType.getDouble(ctx, "magnitude");
+                              double magnitude = DoubleArgument.getDouble(ctx, "magnitude");
                               CommandResponseTracker<LivingEntity> tracker = CommandResponseTracker.create();
                               for (Entity entity : EntityArgument.getEntities(ctx, "targets")) {
                                   if (entity instanceof LivingEntity living) {
