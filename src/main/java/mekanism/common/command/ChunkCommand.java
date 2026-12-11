@@ -1,7 +1,6 @@
 package mekanism.common.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
@@ -13,6 +12,7 @@ import mekanism.common.MekanismLang;
 import mekanism.common.base.MekanismPermissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
@@ -62,11 +62,11 @@ public class ChunkCommand {
                   .executes(ctx -> watch(ctx, false, false))
                   .then(Commands.argument(POS_PARAM, ColumnPosArgument.columnPos())
                         .executes(ctx -> watch(ctx, true, false))
-                        .then(Commands.argument(NAME_PARAM, StringArgumentType.word())
+                        .then(Commands.argument(NAME_PARAM, StringArgument.word())
                               .executes(ctx -> watch(ctx, true, true))
                         )
                   )
-                  .then(Commands.argument(NAME_PARAM, StringArgumentType.word())
+                  .then(Commands.argument(NAME_PARAM, StringArgument.word())
                         .executes(ctx -> watch(ctx, false, true))
                   );
         }
@@ -78,7 +78,7 @@ public class ChunkCommand {
             } else {
                 chunkPos = ChunkPos.containing(BlockPos.containing(ctx.getSource().getPosition()));
             }
-            String name = hasName ? StringArgumentType.getString(ctx, NAME_PARAM) : null;
+            String name = hasName ? StringArgument.getString(ctx, NAME_PARAM) : null;
             ChunkWatchSettings settings = new ChunkWatchSettings(name, chunkPos);
             chunkWatchers.put(chunkPos.pack(), settings);
             ctx.getSource().sendSuccess(() -> settings.translate(WATCH), true);

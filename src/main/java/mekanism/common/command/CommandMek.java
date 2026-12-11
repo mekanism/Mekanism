@@ -96,7 +96,8 @@ public class CommandMek {
 
         static ArgumentBuilder<CommandSourceStack, ?> register() {
             return Commands.literal("tp")
-                  .requires(MekanismPermissions.COMMAND_TP.and(cs -> cs.getEntity() instanceof ServerPlayer))
+                  //TODO - 26.4: Fix permission check
+                  .requires(MekanismPermissions.COMMAND_TP)//.and(cs -> cs.getEntity() instanceof ServerPlayer))
                   .then(Commands.argument("location", Vec3Argument.vec3())
                         .executes(ctx -> {
                             CommandSourceStack source = ctx.getSource();
@@ -127,7 +128,8 @@ public class CommandMek {
 
         static ArgumentBuilder<CommandSourceStack, ?> register() {
             return Commands.literal("tpop")
-                  .requires(MekanismPermissions.COMMAND_TP_POP.and(cs -> cs.getEntity() instanceof ServerPlayer))
+                  //TODO - 26.4: Fix permission check
+                  .requires(MekanismPermissions.COMMAND_TP_POP)//.and(cs -> cs.getEntity() instanceof ServerPlayer))
                   .executes(ctx -> {
                       CommandSourceStack source = ctx.getSource();
                       ServerPlayer player = source.getPlayerOrException();
