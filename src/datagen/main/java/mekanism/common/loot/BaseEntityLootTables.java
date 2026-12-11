@@ -12,7 +12,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 public abstract class BaseEntityLootTables extends EntityLootSubProvider {
 
-    private final Set<EntityType<?>> knownEntityTypes = new ReferenceOpenHashSet<>();
+    private final Set<Holder.Reference<EntityType<?>>> knownEntityTypes = new ReferenceOpenHashSet<>();
 
     protected BaseEntityLootTables(LootTableSubProvider.Context context) {
         super(FeatureFlags.REGISTRY.allFlags(), context);
@@ -23,11 +23,11 @@ public abstract class BaseEntityLootTables extends EntityLootSubProvider {
         //Overwrite the core register method to add to our list of known entity types
         //Note: This isn't the actual core method as that one takes a ResourceLocation, but all our things wil pass through this one
         super.add(type, table);
-        knownEntityTypes.add(type);
+        knownEntityTypes.add(type.builtInRegistryHolder());
     }
 
     @Override
-    protected Stream<EntityType<?>> getKnownEntityTypes() {
+    protected Stream<Holder.Reference<EntityType<?>>> getKnownEntityTypes() {
         return knownEntityTypes.stream();
     }
 

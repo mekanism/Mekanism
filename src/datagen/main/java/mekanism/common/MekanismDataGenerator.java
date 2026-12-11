@@ -40,13 +40,11 @@ import mekanism.common.recipe.compat.ICompatRecipeDatagen;
 import mekanism.common.recipe.impl.MekanismRecipeProvider;
 import mekanism.common.tag.MekanismTagProvider;
 import net.minecraft.DetectedVersion;
-import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider.SubProviderEntry;
 import net.minecraft.data.metadata.PackMetadataGenerator;
-import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.server.packs.OverlayMetadataSection;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -64,7 +62,7 @@ import net.neoforged.neoforge.common.conditions.WithConditions;
 import net.neoforged.neoforge.common.data.GeneratingOverlayMetadataSection;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
-import net.neoforged.neoforge.data.event.PackGenerator;
+import net.neoforged.neoforge.data.event.PackGatherer;
 
 @EventBusSubscriber(modid = Mekanism.MODID)
 public class MekanismDataGenerator {
@@ -101,25 +99,24 @@ public class MekanismDataGenerator {
         registerCompatRecipes(event, "biomeswevegone", overlays);
         registerCompatRecipes(event, "farmersdelight", overlays);
         //Main mekanism datagen
-        PackGenerator packGenerator = event.getDefaultPackGenerator();
         ResourceManager clientResources = event.getResourceManager(PackType.CLIENT_RESOURCES);
         //Client side data generators
-        packGenerator.createProvider(output -> forModPack(output, MekanismLang.PACK_DESCRIPTION, overlays));
-        packGenerator.createProvider(MekanismLangProvider::new);
-        packGenerator.createProvider(output -> new PrideRobitTextureProvider(output, clientResources));
-        packGenerator.createProvider(MekanismSoundProvider::new);
-        packGenerator.createProvider(MekanismSplashProvider::new);
-        packGenerator.createProvider(MekanismSpriteSourceProvider::new);
-        packGenerator.createProvider(output -> new MekanismModelProvider(output, clientResources));
-        packGenerator.createProvider(MekanismEquipmentAssetProvider::new);
+        event.addProvider(output -> forModPack(output, MekanismLang.PACK_DESCRIPTION, overlays));
+        event.addProvider(MekanismLangProvider::new);
+        event.addProvider(output -> new PrideRobitTextureProvider(output, clientResources));
+        event.addProvider(MekanismSoundProvider::new);
+        event.addProvider(MekanismSplashProvider::new);
+        event.addProvider(MekanismSpriteSourceProvider::new);
+        event.addProvider(output -> new MekanismModelProvider(output, clientResources));
+        event.addProvider(MekanismEquipmentAssetProvider::new);
         //Server side data generators
-        packGenerator.createProvider(MekanismTagProvider::new);
-        packGenerator.createProvider(MekanismDataMapsProvider::new);
-        packGenerator.createProvider((output, lookup) -> new ComputerHelpProvider(output, lookup, Mekanism.MODID));
-        packGenerator.createProvider(MekanismEmiDefaults::new);
+        event.addProvider(MekanismTagProvider::new);
+        event.addProvider(MekanismDataMapsProvider::new);
+        event.addProvider((output, lookup) -> new ComputerHelpProvider(output, lookup, Mekanism.MODID));
+        event.addProvider(MekanismEmiDefaults::new);
         //Data generator to help with persisting data when porting across MC versions when optional deps aren't updated yet
         // DO NOT ADD OTHERS AFTER THIS ONE
-        PersistingDisabledProvidersProvider.addDisableableProviders(packGenerator, event.getModContainer());
+        PersistingDisabledProvidersProvider.addDisableableProviders(event);
     }
 
     public static void registerAthenaOverride(GatherDataEvent.Client event, List<WithConditions<OverlayMetadataSection.OverlayEntry>> overlays) {
@@ -129,22 +126,21 @@ public class MekanismDataGenerator {
               //Calculate the version in the same way as PackMetadataGenerator#forFeaturePack does
               DetectedVersion.BUILT_IN.packVersion(PackType.CLIENT_RESOURCES).minorRange(), directory
         ), NeoForgeConditions.modLoaded(MekanismHooks.ATHENA_MOD_ID)));
-        PackGenerator packGenerator = event.getPackGenerator(event.getGenerator().getPackOutput(directory));
+        PackGatherer.WithRegistries subPack = event.subpack(directory);
         if (Mekanism.hooks.athena.isLoaded()) {
             IMekAthenaDatagen athenaDatagen = IMekAthenaDatagen.INSTANCES.get(modid);
             if (athenaDatagen != null) {
-                packGenerator.createProvider(athenaDatagen::modelProvider);
-                PersistingDisabledProvidersProvider.skipNothingInSubPack(packGenerator);
+                subPack.addProvider(athenaDatagen::modelProvider);
+                PersistingDisabledProvidersProvider.skipNothingInSubPack(subPack);
             }
         } else {
             Mekanism.logger.warn("Skipping and persisting existing {} data generated files for Athena connected texture models", modid);
-            PersistingDisabledProvidersProvider.skipSubPack(packGenerator, Collections.singleton(MekanismHooks.ATHENA_MOD_ID), "Athena Models");
+            PersistingDisabledProvidersProvider.skipSubPack(subPack, Collections.singleton(MekanismHooks.ATHENA_MOD_ID), "Athena Models");
         }
     }
 
     private static void registerCompatRecipes(GatherDataEvent.Client event, String compatModId, List<WithConditions<OverlayMetadataSection.OverlayEntry>> overlays) {
         String directory = compatModId + "-compat";
-        PackGenerator packGenerator = event.getPackGenerator(event.getGenerator().getPackOutput(directory));
         overlays.add(new WithConditions<>(new OverlayMetadataSection.OverlayEntry(
               //Calculate the version in the same way as PackMetadataGenerator#forFeaturePack does
               DetectedVersion.BUILT_IN.packVersion(PackType.SERVER_DATA).minorRange(), directory
@@ -154,12 +150,11 @@ public class MekanismDataGenerator {
             if (compatRecipeDatagen == null) {
                 throw new IllegalStateException("Mod: " + compatModId + " does not have a compat recipe service present");
             }
-            packGenerator.createReloadableRegistryObjects(new RegistrySetBuilder().add(RecipeProvider.asBootstrap(compatRecipeDatagen)));
-            PersistingDisabledProvidersProvider.skipNothingInSubPack(packGenerator);
+            PersistingDisabledProvidersProvider.skipNothingInSubPack(event.subpack(directory, registry -> registry.recipe(compatRecipeDatagen)));
         } else {
             Mekanism.logger.warn("Skipping and persisting existing data generated compat recipes for {}.", compatModId);
             //Data generator to help with persisting data when porting across MC versions when optional deps aren't updated yet
-            PersistingDisabledProvidersProvider.skipSubPack(packGenerator, Collections.singleton(directory), "Registries for reloadable");
+            PersistingDisabledProvidersProvider.skipSubPack(event.subpack(directory), Collections.singleton(directory), "Registries for reloadable");
         }
     }
 

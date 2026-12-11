@@ -20,7 +20,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.conditions.WithConditions;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
-import net.neoforged.neoforge.data.event.PackGenerator;
 
 @EventBusSubscriber(modid = MekanismTools.MODID)
 public class ToolsDataGenerator {
@@ -31,20 +30,19 @@ public class ToolsDataGenerator {
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Client event) {
         List<WithConditions<OverlayEntry>> overlays = new ArrayList<>();
-        PackGenerator packGenerator = event.getDefaultPackGenerator();
         //Client side data generators
-        packGenerator.createProvider(output -> MekanismDataGenerator.forModPack(output, ToolsLang.PACK_DESCRIPTION, overlays));
-        packGenerator.createProvider(ToolsLangProvider::new);
-        packGenerator.createProvider(ToolsSpriteSourceProvider::new);
-        packGenerator.createProvider(output -> new ToolsModelProvider(output, event.getResourceManager(PackType.CLIENT_RESOURCES)));
-        packGenerator.createProvider(ToolsEquipmentAssetProvider::new);
-        packGenerator.createProvider(ToolsSplashProvider::new);
+        event.addProvider(output -> MekanismDataGenerator.forModPack(output, ToolsLang.PACK_DESCRIPTION, overlays));
+        event.addProvider(ToolsLangProvider::new);
+        event.addProvider(ToolsSpriteSourceProvider::new);
+        event.addProvider(output -> new ToolsModelProvider(output, event.getResourceManager(PackType.CLIENT_RESOURCES)));
+        event.addProvider(ToolsEquipmentAssetProvider::new);
+        event.addProvider(ToolsSplashProvider::new);
         //Server side data generators
-        packGenerator.createProvider(ToolsTagProvider::new);
-        packGenerator.createProvider(ToolsEmiDefaults::new);
+        event.addProvider(ToolsTagProvider::new);
+        event.addProvider(ToolsEmiDefaults::new);
         //Data generator to help with persisting data when porting across MC versions when optional deps aren't updated yet
         // DO NOT ADD OTHERS AFTER THIS ONE
-        PersistingDisabledProvidersProvider.addDisabledEmiProvider(packGenerator, event.getModContainer(), ToolsAliasMapping::new);
+        PersistingDisabledProvidersProvider.addDisabledEmiProvider(event, ToolsAliasMapping::new);
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
