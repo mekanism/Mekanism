@@ -50,12 +50,10 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
-import net.minecraft.world.level.levelgen.feature.BlockReplacement;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.placement.BiomeFilter;
@@ -65,9 +63,6 @@ import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.structure.templatesystem.HeightMatchTest;
-import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
-import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
@@ -84,17 +79,13 @@ public class MekanismDatapackRegistries {
 
     public static void register(GatherDataRegistryEntriesEvent event) {
         event.add(Registries.FEATURE, context -> {
-                  RuleTest stoneOreReplaceables = RuleTest.anyOf(new TagMatchTest(BlockTags.HEIGHT_SPECIFIC_ORE_REPLACEABLES), HeightMatchTest.min(0),
-                        new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES));
-                  RuleTest deepslateOreReplaceables = RuleTest.anyOf(new TagMatchTest(BlockTags.HEIGHT_SPECIFIC_ORE_REPLACEABLES), HeightMatchTest.max(8),
-                        new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES));
                   for (OreType type : OreType.VALUES) {
                       int features = type.getBaseConfigs().size();
                       for (int vein = 0; vein < features; vein++) {
                           OreVeinType oreVeinType = new OreVeinType(type, vein);
                           Identifier name = Mekanism.rl(oreVeinType.name());
-                          context.register(feature(name), configureOreFeature(stoneOreReplaceables, deepslateOreReplaceables, oreVeinType, false));
-                          context.register(feature(name.withSuffix("_retrogen")), configureOreFeature(stoneOreReplaceables, deepslateOreReplaceables, oreVeinType, true));
+                          context.register(feature(name), configureOreFeature(oreVeinType, false));
+                          context.register(feature(name.withSuffix("_retrogen")), configureOreFeature(oreVeinType, true));
                       }
                   }
                   context.register(feature(Mekanism.rl("salt")), new ResizableDiskFeature(
@@ -270,13 +261,10 @@ public class MekanismDatapackRegistries {
         return ResourceKey.create(Registries.PLACED_FEATURE, name);
     }
 
-    private static ResizableOreFeature configureOreFeature(RuleTest stoneOreReplaceables, RuleTest deepslateOreReplaceables, OreVeinType oreVeinType, boolean retrogen) {
+    private static ResizableOreFeature configureOreFeature(OreVeinType oreVeinType, boolean retrogen) {
         OreVeinConfig oreVeinConfig = MekanismConfig.world.getVeinConfig(oreVeinType);
         OreBlockType oreBlockType = MekanismBlocks.ORES.get(oreVeinType.type());
-        return new ResizableOreFeature(List.of(
-              BlockReplacement.replace(stoneOreReplaceables, oreBlockType.stone().defaultState()),
-              BlockReplacement.replace(deepslateOreReplaceables, oreBlockType.deepslate().defaultState())
-        ), oreVeinType, oreVeinConfig.maxVeinSize(), oreVeinConfig.discardChanceOnAirExposure(), retrogen);
+        return new ResizableOreFeature(oreBlockType.targetStates(), oreVeinType, oreVeinConfig.maxVeinSize(), oreVeinConfig.discardChanceOnAirExposure(), retrogen);
     }
 
     private static RobitSkin makeRobitSkin(Identifier name, int variants) {
