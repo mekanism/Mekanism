@@ -10,7 +10,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -28,15 +27,15 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
 import net.minecraft.data.HashCache.ProviderCache;
 import net.minecraft.data.PackOutput;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.neoforge.data.event.PackGenerator;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.PackGatherer;
+import net.neoforged.neoforge.data.loading.RegistryPackGatherer;
 import org.jspecify.annotations.Nullable;
 
 /// Used for helping to persist specific integrations we have that aren't updated yet.
 public class PersistingDisabledProvidersProvider implements DataProvider {
 
-    private static final FieldReflectionHelper<PackGenerator, DataGenerator.@Nullable PackGenerator> INTERNAL_GENERATOR_FIELD =
-          new FieldReflectionHelper<PackGenerator, DataGenerator.@Nullable PackGenerator>(PackGenerator.class, "internalGenerator", () -> null);
+    private static final FieldReflectionHelper<RegistryPackGatherer, PackGatherer> DELEGATE_FIELD = new FieldReflectionHelper<>(RegistryPackGatherer.class, "delegate", () -> null);
     @Nullable
     private static HashCache globalCache;
 
@@ -45,25 +44,25 @@ public class PersistingDisabledProvidersProvider implements DataProvider {
         globalCache = cache;
     }
 
-    public static void addDisableableProviders(PackGenerator packGenerator, ModContainer modContainer) {
-        String modid = modContainer.getModId();
+    public static void addDisableableProviders(GatherDataEvent.Client event) {
+        String modid = event.getModContainer().getModId();
         Set<String> pathsToSkip = new HashSet<>();
         List<String> fakeProviders = new ArrayList<>();
         if (Mekanism.hooks.emi.isLoaded()) {
-            packGenerator.createProvider((output, lookup) -> IMekEmiDatagen.INSTANCE.aliasProvider(output, lookup, modid, MekanismAliasMapping::new));
+            event.addProvider((output, lookup) -> IMekEmiDatagen.INSTANCE.aliasProvider(output, lookup, modid, MekanismAliasMapping::new));
         } else {
             skipEmi(modid, pathsToSkip, fakeProviders);
         }
-        addGender(packGenerator, modid, pathsToSkip, fakeProviders);
+        addGender(event, modid, pathsToSkip, fakeProviders);
         if (Mekanism.hooks.projecte.isLoaded()) {
-            packGenerator.createProvider(IMekProjectEDatagen.INSTANCE::customConversionProvider);
+            event.addProvider(IMekProjectEDatagen.INSTANCE::customConversionProvider);
         } else {
             Mekanism.logger.warn("Skipping and persisting existing {} data generated files for ProjectE", modid);
             pathsToSkip.add("pe_custom_conversions");
             fakeProviders.add("Custom EMC Conversions: " + modid);
         }
         if (Mekanism.hooks.craftTweaker.isLoaded()) {
-            packGenerator.createProvider(IMekCrTDatagen.INSTANCE::exampleProvider);
+            event.addProvider(IMekCrTDatagen.INSTANCE::exampleProvider);
         } else {
             Mekanism.logger.warn("Skipping and persisting existing {} data generated files for CraftTweaker", modid);
             pathsToSkip.add("scripts");
@@ -72,22 +71,22 @@ public class PersistingDisabledProvidersProvider implements DataProvider {
 
         //Data generator to help with persisting data when porting across MC versions when optional deps aren't updated yet
         // DO NOT ADD OTHERS AFTER THIS ONE
-        packGenerator.createProvider(output -> new PersistingDisabledProvidersProvider(output, pathsToSkip, fakeProviders));
+        event.addProvider(output -> new PersistingDisabledProvidersProvider(output, pathsToSkip, fakeProviders));
     }
 
-    public static void addDisabledEmiProvider(PackGenerator packGenerator, ModContainer modContainer, Supplier<IAliasMapping> mappings) {
-        String modid = modContainer.getModId();
+    public static void addDisabledEmiProvider(GatherDataEvent.Client event, Supplier<IAliasMapping> mappings) {
+        String modid = event.getModContainer().getModId();
         Set<String> pathsToSkip = new HashSet<>();
         List<String> fakeProviders = new ArrayList<>();
         if (Mekanism.hooks.emi.isLoaded()) {
-            packGenerator.createProvider((output, lookup) -> IMekEmiDatagen.INSTANCE.aliasProvider(output, lookup, modid, mappings));
+            event.addProvider((output, lookup) -> IMekEmiDatagen.INSTANCE.aliasProvider(output, lookup, modid, mappings));
         } else {
             skipEmi(modid, pathsToSkip, fakeProviders);
         }
-        addGender(packGenerator, modid, pathsToSkip, fakeProviders);
+        addGender(event, modid, pathsToSkip, fakeProviders);
         //Data generator to help with persisting data when porting across MC versions when optional deps aren't updated yet
         // DO NOT ADD OTHERS AFTER THIS ONE
-        packGenerator.createProvider(output -> new PersistingDisabledProvidersProvider(output, pathsToSkip, fakeProviders));
+        event.addProvider(output -> new PersistingDisabledProvidersProvider(output, pathsToSkip, fakeProviders));
     }
 
     private static void skipEmi(String modid, Set<String> pathsToSkip, List<String> fakeProviders) {
@@ -96,24 +95,24 @@ public class PersistingDisabledProvidersProvider implements DataProvider {
         fakeProviders.add("EMI Alias Provider: " + modid);
     }
 
-    public static void skipNothingInSubPack(PackGenerator packGenerator) {
+    public static void skipNothingInSubPack(PackGatherer.WithRegistries subPack) {
         //Exists to prevent creating/removing persisting cache files when an integration changes from enabled to disabled or vice versa
-        packGenerator.createProvider(output -> new PersistingDisabledProvidersProvider(output.getOutputFolder().getParent(), Collections.emptySet(), Collections.emptyList()));
+        subPack.addProvider(output -> new PersistingDisabledProvidersProvider(output.getOutputFolder().getParent(), Collections.emptySet(), Collections.emptyList()));
     }
 
-    protected static void skipSubPack(PackGenerator packGenerator, Set<String> pathsToSkip, String providerName) {
-        DataGenerator.PackGenerator internalGenerator = Objects.requireNonNull(INTERNAL_GENERATOR_FIELD.getValue(packGenerator));
+    protected static void skipSubPack(PackGatherer.WithRegistries subPack, Set<String> pathsToSkip, String providerName) {
+        DataGenerator.PackGenerator internalGenerator = (DataGenerator.PackGenerator) DELEGATE_FIELD.getValue(((RegistryPackGatherer) subPack));
         //Go up one level as the cache files for subpacks are not stored
-        packGenerator.createProvider(output -> new PersistingDisabledProvidersProvider(output.getOutputFolder().getParent(), pathsToSkip, Collections.singletonList(
+        subPack.addProvider(output -> new PersistingDisabledProvidersProvider(output.getOutputFolder().getParent(), pathsToSkip, Collections.singletonList(
               internalGenerator.providerPrefix + "/" + providerName
         )));
     }
 
-    private static void addGender(PackGenerator packGenerator, String modid, Set<String> pathsToSkip, List<String> fakeProviders) {
+    private static void addGender(GatherDataEvent.Client event, String modid, Set<String> pathsToSkip, List<String> fakeProviders) {
         if (Mekanism.hooks.genderMod.isLoaded()) {
             IMekGenderDatagen genderDatagen = IMekGenderDatagen.INSTANCES.get(modid);
             if (genderDatagen != null) {
-                packGenerator.createProvider(genderDatagen::armorProvider);
+                event.addProvider(genderDatagen::armorProvider);
             }
         } else {
             Mekanism.logger.warn("Skipping and persisting existing {} data generated files for Female Gender Mod", modid);

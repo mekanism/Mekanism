@@ -21,7 +21,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.conditions.WithConditions;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
-import net.neoforged.neoforge.data.event.PackGenerator;
 
 @EventBusSubscriber(modid = MekanismGenerators.MODID)
 public class GeneratorsDataGenerator {
@@ -34,20 +33,19 @@ public class GeneratorsDataGenerator {
         List<WithConditions<OverlayEntry>> overlays = new ArrayList<>();
         //Add Athena resource pack overlays
         MekanismDataGenerator.registerAthenaOverride(event, overlays);
-        PackGenerator packGenerator = event.getDefaultPackGenerator();
         //Client side data generators
-        packGenerator.createProvider(output -> MekanismDataGenerator.forModPack(output, GeneratorsLang.PACK_DESCRIPTION, overlays));
-        packGenerator.createProvider(GeneratorsLangProvider::new);
-        packGenerator.createProvider(GeneratorsSoundProvider::new);
-        packGenerator.createProvider(output -> new GeneratorsModelProvider(output, event.getResourceManager(PackType.CLIENT_RESOURCES)));
-        packGenerator.createProvider(GeneratorsSplashProvider::new);
+        event.addProvider(output -> MekanismDataGenerator.forModPack(output, GeneratorsLang.PACK_DESCRIPTION, overlays));
+        event.addProvider(GeneratorsLangProvider::new);
+        event.addProvider(GeneratorsSoundProvider::new);
+        event.addProvider(output -> new GeneratorsModelProvider(output, event.getResourceManager(PackType.CLIENT_RESOURCES)));
+        event.addProvider(GeneratorsSplashProvider::new);
         //Server side data generators
-        packGenerator.createProvider(GeneratorsTagProvider::new);
-        packGenerator.createProvider(GeneratorsDataMapsProvider::new);
-        packGenerator.createProvider(GeneratorsEmiDefaults::new);
+        event.addProvider(GeneratorsTagProvider::new);
+        event.addProvider(GeneratorsDataMapsProvider::new);
+        event.addProvider(GeneratorsEmiDefaults::new);
         //Data generator to help with persisting data when porting across MC versions when optional deps aren't updated yet
         // DO NOT ADD OTHERS AFTER THIS ONE
-        PersistingDisabledProvidersProvider.addDisabledEmiProvider(packGenerator, event.getModContainer(), GeneratorsAliasMapping::new);
+        PersistingDisabledProvidersProvider.addDisabledEmiProvider(event, GeneratorsAliasMapping::new);
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
