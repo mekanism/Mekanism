@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.tab;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -120,18 +119,14 @@ public class GuiSecurityTab extends GuiInsetElement<SecurityInfoProvider<?>> {
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         ISecurityObject security = dataSource.securityObject();
         if (security != null && minecraft.player != null && security.ownerMatches(minecraft.player)) {
-            int button = event.button();
             if (currentHand != null) {
-                PacketUtils.sendToServer(new PacketItemGuiInteract(button == InputConstants.MOUSE_BUTTON_LEFT ? ItemGuiInteraction.NEXT_SECURITY_MODE
-                                                                                                              : ItemGuiInteraction.PREVIOUS_SECURITY_MODE, currentHand));
+                PacketUtils.sendToServer(new PacketItemGuiInteract(event.isLeftMouse() ? ItemGuiInteraction.NEXT_SECURITY_MODE : ItemGuiInteraction.PREVIOUS_SECURITY_MODE, currentHand));
             } else {
                 Object provider = dataSource.objectSupplier.get();
                 if (provider instanceof BlockEntity tile) {
-                    PacketUtils.sendToServer(new PacketGuiInteract(button == InputConstants.MOUSE_BUTTON_LEFT ? GuiInteraction.NEXT_SECURITY_MODE
-                                                                                                              : GuiInteraction.PREVIOUS_SECURITY_MODE, tile));
+                    PacketUtils.sendToServer(new PacketGuiInteract(event.isLeftMouse() ? GuiInteraction.NEXT_SECURITY_MODE : GuiInteraction.PREVIOUS_SECURITY_MODE, tile));
                 } else if (provider instanceof Entity entity) {
-                    PacketUtils.sendToServer(new PacketEntityGuiInteract(button == InputConstants.MOUSE_BUTTON_LEFT ? GuiInteractionEntity.NEXT_SECURITY_MODE
-                                                                                                                    : GuiInteractionEntity.PREVIOUS_SECURITY_MODE, entity));
+                    PacketUtils.sendToServer(new PacketEntityGuiInteract(event.isLeftMouse() ? GuiInteractionEntity.NEXT_SECURITY_MODE : GuiInteractionEntity.PREVIOUS_SECURITY_MODE, entity));
                 }
             }
         }
@@ -139,7 +134,7 @@ public class GuiSecurityTab extends GuiInsetElement<SecurityInfoProvider<?>> {
 
     @Override
     public boolean isValidClickButton(MouseButtonInfo buttonInfo) {
-        return buttonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT || buttonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT;
+        return buttonInfo.isLeftMouse() || buttonInfo.isRightMouse();
     }
 
     public record SecurityInfoProvider<OBJECT>(Supplier<OBJECT> objectSupplier, Function<OBJECT, @Nullable ISecurityObject> securityProvider,

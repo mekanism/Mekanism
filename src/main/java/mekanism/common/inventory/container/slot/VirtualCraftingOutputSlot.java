@@ -125,8 +125,8 @@ public class VirtualCraftingOutputSlot extends VirtualInventoryContainerSlot imp
     }
 
     @Override
-    public ItemStack getStackToRender() {
-        return canCraft(player) ? super.getStackToRender() : ItemStack.EMPTY;
+    public boolean canRenderStack() {
+        return canCraft(player);
     }
 
     private boolean canCraft(Player player) {

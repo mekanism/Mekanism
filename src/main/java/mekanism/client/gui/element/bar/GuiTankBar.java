@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.bar;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -115,7 +114,7 @@ public abstract class GuiTankBar<RESOURCE extends Resource, CONTAINER extends IR
             int index = getHandler().getContainerIndex();
             if (index != -1) {
                 DropperAction action;
-                if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+                if (event.isLeftMouse()) {
                     action = event.hasShiftDown() ? DropperAction.DUMP_TANK : DropperAction.FILL_DROPPER;
                 } else { //InputConstants.MOUSE_BUTTON_RIGHT
                     action = DropperAction.DRAIN_DROPPER;
@@ -127,7 +126,7 @@ public abstract class GuiTankBar<RESOURCE extends Resource, CONTAINER extends IR
 
     @Override
     public boolean isValidClickButton(MouseButtonInfo buttonInfo) {
-        return buttonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT || buttonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT;
+        return buttonInfo.isLeftMouse() || buttonInfo.isRightMouse();
     }
 
     @Override

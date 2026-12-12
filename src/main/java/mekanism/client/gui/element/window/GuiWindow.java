@@ -98,8 +98,10 @@ public class GuiWindow extends GuiElement implements IGUIWindow {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        boolean ret = super.mouseClicked(event, isDoubleClick);
+    public final boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        //TODO - 26.4: Do more testing that this behaves properly
+        gui().checkWindowFocus(this);
+        boolean ret = mouseClickedElement(event, isDoubleClick);
         // drag 'safe area'
         if (isMouseOver(event.x(), event.y())) {
             if (event.y() < getY() + 18) {
@@ -122,6 +124,10 @@ public class GuiWindow extends GuiElement implements IGUIWindow {
         }
         //If we didn't interact, and we don't always allow interacting, pretend we did interact in order to prevent background clicking
         return ret || !interactionStrategy.allowAll();
+    }
+
+    protected boolean mouseClickedElement(MouseButtonEvent event, boolean isDoubleClick) {
+        return super.mouseClicked(event, isDoubleClick);
     }
 
     @Override

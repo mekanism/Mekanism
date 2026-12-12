@@ -56,10 +56,9 @@ public class MekanismButton extends GuiElement {
 
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
-        int button = event.button();
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (event.isLeftMouse()) {
             onLeftClick.onClick(this, event, isDoubleClick);
-        } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+        } else if (event.isRightMouse()) {
             if (onRightClick != null) {
                 onRightClick.onClick(this, event, isDoubleClick);
             }
@@ -69,7 +68,7 @@ public class MekanismButton extends GuiElement {
     @Override
     public boolean isValidClickButton(MouseButtonInfo buttonInfo) {
         //Only allow right-clicking if we have a right click behavior/action
-        return buttonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT || buttonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT && onRightClick != null;
+        return buttonInfo.isLeftMouse() || buttonInfo.isRightMouse() && onRightClick != null;
     }
 
     @Override

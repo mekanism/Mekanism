@@ -12,6 +12,8 @@ import mekanism.common.util.text.EnergyDisplay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
@@ -57,8 +59,18 @@ public interface IGuiWrapper extends ContainerEventHandler, IFancyFontRenderer {
         return false;
     }
 
+    default void checkWindowFocus(GuiWindow windowClicked) {
+        Mekanism.logger.error("Tried to call 'checkWindowFocus' but unsupported in {}", getClass().getName());
+    }
+
     default boolean overNoButtons(@Nullable GuiWindow window, double mouseX, double mouseY) {
-        return GuiMekanism.overNoButtons(children(), mouseX, mouseY);
+        List<? extends GuiEventListener> children;
+        if (window == null) {
+            children = children();
+        } else {
+            children = window.children();
+        }
+        return GuiUtils.findChild(children, mouseX, mouseY, (child, x, y) -> !(child instanceof SlotGroup) && child.isMouseOver(x, y)) == null;
     }
 
     default boolean currentlyQuickCrafting() {

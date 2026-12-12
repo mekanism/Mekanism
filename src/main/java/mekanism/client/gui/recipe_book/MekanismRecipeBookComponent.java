@@ -165,6 +165,7 @@ public class MekanismRecipeBookComponent<MENU extends RecipeBookMenu> extends Vi
         }
     }
 
+    //TODO - 26.4: GhostSlots#extractRenderState?
     @Override
     protected void fillGhostRecipe(GhostSlots ghostSlots, RecipeDisplay recipe, ContextMap context) {
         List<SlotDisplay> inputIngredients;

@@ -1,6 +1,5 @@
 package mekanism.client.gui.item;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.GuiMekanism;
 import mekanism.client.gui.element.GuiDropdown;
@@ -67,7 +66,7 @@ public class GuiDictionary extends GuiMekanism<DictionaryContainer> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.hasShiftDown() && target != null && !target.hasTarget()) {
+        if (event.isLeftMouse() && event.hasShiftDown() && target != null && !target.hasTarget()) {
             SlotWidget slot = getHoveredSlot();
             if (slot != null) {
                 ItemStack stack = slot.slot().getItem();

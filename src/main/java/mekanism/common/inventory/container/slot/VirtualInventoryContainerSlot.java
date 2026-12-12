@@ -4,8 +4,6 @@ import java.util.function.IntSupplier;
 import mekanism.common.inventory.container.IGUIWindow;
 import mekanism.common.inventory.container.SelectedWindowData;
 import mekanism.common.inventory.slot.BasicInventorySlot;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 public class VirtualInventoryContainerSlot extends InventoryContainerSlot implements IVirtualSlot {
@@ -13,17 +11,18 @@ public class VirtualInventoryContainerSlot extends InventoryContainerSlot implem
     private final SelectedWindowData windowData;
     private IntSupplier xPositionSupplier = () -> x;
     private IntSupplier yPositionSupplier = () -> y;
-    private ItemStack stackToRender = ItemStack.EMPTY;
     @Nullable
-    private String tooltipOverride;
-    private boolean isHovering;
-    private boolean quickCraftStack;
+    private Object widget;
     @Nullable
     private IGUIWindow window;
 
     public VirtualInventoryContainerSlot(BasicInventorySlot slot, SelectedWindowData windowData, @Nullable SlotOverlay slotOverlay) {
         super(slot, 0, 0, ContainerSlotType.IGNORED, slotOverlay, null);
         this.windowData = windowData;
+        //TODO - 26.4: Move this up to InventoryContainerSlot?
+        if (slotOverlay != null) {
+            setBackground(slotOverlay.getTexture());
+        }
     }
 
     @Nullable
@@ -50,37 +49,14 @@ public class VirtualInventoryContainerSlot extends InventoryContainerSlot implem
     }
 
     @Override
-    public void updateRenderInfo(ItemStack stackToRender, boolean isHovering, boolean quickCraftStack, @Nullable String tooltipOverride) {
-        this.stackToRender = stackToRender;
-        this.isHovering = isHovering;
-        this.quickCraftStack = quickCraftStack;
-        this.tooltipOverride = tooltipOverride;
-    }
-
-    @Override
-    public ItemStack getStackToRender() {
-        return stackToRender;
-    }
-
-    @Override
-    public boolean quickCraftStack() {
-        return quickCraftStack;
-    }
-
-    @Override
-    public boolean isHovering() {
-        return isHovering;
+    public void bindWidget(Object widget) {
+        this.widget = widget;
     }
 
     @Nullable
     @Override
-    public String getTooltipOverride() {
-        return tooltipOverride;
-    }
-
-    @Override
-    public Slot getSlot() {
-        return this;
+    public Object getSlotWidget() {
+        return this.widget;
     }
 
     @Override

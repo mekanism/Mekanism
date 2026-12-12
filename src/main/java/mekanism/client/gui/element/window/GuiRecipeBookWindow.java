@@ -114,12 +114,12 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    public boolean mouseClickedElement(MouseButtonEvent event, boolean doubleClick) {
         if (this.recipeBook.mouseClicked(event, doubleClick)) {
             setFocused(this.recipeBook);
             return true;
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClickedElement(event, doubleClick);
     }
 
     @Override

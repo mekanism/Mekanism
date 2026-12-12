@@ -2,13 +2,11 @@ package mekanism.client.gui.element.slot;
 
 import java.util.Optional;
 import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.element.VirtualSlotWidget;
 import mekanism.common.inventory.container.IGUIWindow;
 import mekanism.common.inventory.container.slot.IVirtualSlot;
-import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.container.slot.VirtualInventoryContainerSlot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 //TODO - 26.4: Figure out and get virtual slots working again
@@ -16,14 +14,12 @@ public class GuiVirtualSlot extends GuiSlot {
 
     @Nullable
     private IVirtualSlot virtualSlot;
+    @Nullable
+    private VirtualSlotWidget<?> virtualSlotWidget;
 
     public GuiVirtualSlot(@Nullable IGUIWindow window, SlotType type, IGuiWrapper gui, int x, int y, @Nullable VirtualInventoryContainerSlot containerSlot) {
         this(type, gui, x, y);
         if (containerSlot != null) {
-            SlotOverlay slotOverlay = containerSlot.getSlotOverlay();
-            if (slotOverlay != null) {
-                with(slotOverlay);
-            }
             updateVirtualSlot(window, containerSlot);
         }
     }
@@ -41,52 +37,32 @@ public class GuiVirtualSlot extends GuiSlot {
     public void updateVirtualSlot(@Nullable IGUIWindow window, IVirtualSlot virtualSlot) {
         this.virtualSlot = virtualSlot;
         this.virtualSlot.updatePosition(window, () -> relativeX + 1, () -> relativeY + 1);
-    }
-
-    @Override
-    protected void drawContents(GuiGraphicsExtractor guiGraphics) {
-        if (!tryDrawGhost(guiGraphics) && virtualSlot != null) {
-            int xPos = relativeX + 1;
-            int yPos = relativeY + 1;
-            if (virtualSlot.isHovering()) {
-                //Copy of AbstractContainerScreen#extractSlotHighlightBack
-                //guiGraphics.blitSprite(GuiPipeline.TEXTURED, SlotWidget.SLOT_HIGHLIGHT_BACK_SPRITE, xPos - 4, yPos - 4, 24, 24);
-            }
-            ItemStack stack = virtualSlot.getStackToRender();
-            if (!stack.isEmpty()) {
-                if (virtualSlot.quickCraftStack()) {
-                    guiGraphics.fill(xPos, yPos, xPos + 16, yPos + 16, DEFAULT_HOVER_COLOR);
-                }
-                guiGraphics.item(stack, xPos, yPos);
-                guiGraphics.itemDecorations(font(), stack, xPos, yPos, virtualSlot.getTooltipOverride());
-            }
-            if (virtualSlot.isHovering()) {
-                //Copy of AbstractContainerScreen#extractSlotHighlightFront
-                //guiGraphics.blitSprite(GuiPipeline.TEXTURED, SlotWidget.SLOT_HIGHLIGHT_FRONT_SPRITE, xPos - 4, yPos - 4, 24, 24);
-            }
+        if (this.virtualSlot.getSlotWidget() instanceof VirtualSlotWidget<?> widget) {
+            //Should always be true
+            this.virtualSlotWidget = widget;
+        } else {
+            this.virtualSlotWidget = null;
         }
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        if (event.x() >= getX() && event.y() >= getY() && event.x() < getRight() && event.y() < getBottom()) {
-            IGuiWrapper gui = gui();
-            //TODO - 26.4: Re-evaluate this
-            /*if (gui instanceof VirtualSlotContainerScreen<?> screen && virtualSlot != null) {
-                //Redirect to a copy of vanilla logic
-                return screen.slotClicked(virtualSlot.getSlot(), event, isDoubleClick);
-            }*/
+    protected void drawContents(GuiGraphicsExtractor graphics) {
+        if (!tryDrawGhost(graphics) && virtualSlotWidget != null) {
+            graphics.pose().pushMatrix();
+            //Translate back so that the values line up with where vanilla thinks it is rendering
+            graphics.pose().translate(-gui().getLeftPos(), -gui().getTopPos());
+            virtualSlotWidget.extractVirtualWidgetRenderState(graphics);
+            graphics.pose().popMatrix();
         }
-        return super.mouseClicked(event, isDoubleClick);
     }
 
     @Override
     public Optional<?> getIngredient(double mouseX, double mouseY) {
         Optional<?> ingredient = super.getIngredient(mouseX, mouseY);
-        if (ingredient.isPresent() || virtualSlot == null) {
+        if (ingredient.isPresent() || virtualSlotWidget == null) {
             return ingredient;
         }
         //Note: We can get away with just using the stack to render
-        return Optional.of(virtualSlot.getStackToRender());
+        return Optional.of(virtualSlotWidget.getStackToRender());
     }
 }

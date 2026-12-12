@@ -2,8 +2,6 @@ package mekanism.common.inventory.container.slot;
 
 import java.util.function.IntSupplier;
 import mekanism.common.inventory.container.IGUIWindow;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 public interface IVirtualSlot {
@@ -17,16 +15,14 @@ public interface IVirtualSlot {
 
     void updatePosition(@Nullable IGUIWindow window, IntSupplier xPositionSupplier, IntSupplier yPositionSupplier);
 
-    void updateRenderInfo(ItemStack stackToRender, boolean isHovering, boolean quickCraftStack, @Nullable String tooltipOverride);
+    default boolean canRenderStack() {
+        return true;
+    }
 
-    ItemStack getStackToRender();
+    /// Should be an instance of [mekanism.client.gui.element.VirtualSlotWidget]. Typed to an object to not have this crash the server.
+    void bindWidget(Object widget);
 
-    boolean quickCraftStack();
-
-    boolean isHovering();
-
+    /// Should be an instance of [mekanism.client.gui.element.VirtualSlotWidget]. Typed to an object to not have this crash the server.
     @Nullable
-    String getTooltipOverride();
-
-    Slot getSlot();
+    Object getSlotWidget();
 }
