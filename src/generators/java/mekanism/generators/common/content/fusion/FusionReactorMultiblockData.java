@@ -382,7 +382,7 @@ public class FusionReactorMultiblockData extends MultiblockData {
         //Transfer from casing to water if necessary
         double caseWaterHeat = MekanismGeneratorsConfig.generators.fusionWaterHeatingRatio.get() * (heatCapacitor.getTemperature() - biomeAmbientTemp);
         double lostToWater = 0;
-        if (!waterTank.isEmpty() && Math.abs(caseWaterHeat) > HeatAPI.EPSILON) {
+        if (caseWaterHeat > 0 && !waterTank.isEmpty() && Math.abs(caseWaterHeat) > HeatAPI.EPSILON) {
             ChemicalResource steam = ChemicalUtils.getResource(registryAccess, ChemicalIds.STEAM);
             if (!steam.isEmpty()) {
                 try (Transaction subTransaction = Transaction.open(transaction)) {
