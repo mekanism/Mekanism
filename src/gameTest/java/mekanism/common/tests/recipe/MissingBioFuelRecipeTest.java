@@ -38,7 +38,7 @@ public class MissingBioFuelRecipeTest {
 
         //TODO: Decide if we want to have things like the biome mods load during game tests as well for purposes of checking if we want to add
         // compat with any of their organic items for making bio-fuel
-        reg.addClientProvider((output, lookup) -> new ItemTagsProvider(output, lookup, reg.modId()) {
+        reg.addClientProvider((output, lookup) -> new ItemTagsProvider(output, lookup) {
             @Override
             @SuppressWarnings("unchecked")
             protected void addTags(HolderLookup.Provider provider) {

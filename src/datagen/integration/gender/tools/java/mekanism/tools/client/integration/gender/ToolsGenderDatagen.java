@@ -11,7 +11,7 @@ public class ToolsGenderDatagen implements IMekGenderDatagen {
 
     @Override
     public DataProvider armorProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        return new ToolsGenderArmorProvider(output, registries, modid());
+        return new ToolsGenderArmorProvider(output, registries);
     }
 
     @Override

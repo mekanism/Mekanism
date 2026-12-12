@@ -30,6 +30,8 @@ public class ToolsDataGenerator {
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Client event) {
         List<WithConditions<OverlayEntry>> overlays = new ArrayList<>();
+        //Add client side resource pack overlays
+        MekanismDataGenerator.registerGenderOverride(event, overlays);
         //Client side data generators
         event.addProvider(output -> MekanismDataGenerator.forModPack(output, ToolsLang.PACK_DESCRIPTION, overlays));
         event.addProvider(ToolsLangProvider::new);

@@ -23,6 +23,7 @@ import java.util.function.Function;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.integration.athena.IMekAthenaDatagen;
 import mekanism.client.integration.emi.MekanismEmiDefaults;
+import mekanism.client.integration.gender.IMekGenderDatagen;
 import mekanism.client.lang.MekanismLangProvider;
 import mekanism.client.model.MekanismEquipmentAssetProvider;
 import mekanism.client.model.MekanismModelProvider;
@@ -91,13 +92,15 @@ public class MekanismDataGenerator {
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Client event) {
         List<WithConditions<OverlayMetadataSection.OverlayEntry>> overlays = new ArrayList<>();
-        //Add Athena resource pack overlays
-        registerAthenaOverride(event, overlays);
         //Add compat recipe datapacks
+        //Note: Ensure compat recipes have earlier pack indicies as they are more of a pain to fix persistence if something goes wrong
         registerCompatRecipes(event, "ae2", overlays);
         registerCompatRecipes(event, "biomesoplenty", overlays);
         registerCompatRecipes(event, "biomeswevegone", overlays);
         registerCompatRecipes(event, "farmersdelight", overlays);
+        //Add client side resource pack overlays
+        registerAthenaOverride(event, overlays);
+        registerGenderOverride(event, overlays);
         //Main mekanism datagen
         ResourceManager clientResources = event.getResourceManager(PackType.CLIENT_RESOURCES);
         //Client side data generators
@@ -136,6 +139,26 @@ public class MekanismDataGenerator {
         } else {
             Mekanism.logger.warn("Skipping and persisting existing {} data generated files for Athena connected texture models", modid);
             PersistingDisabledProvidersProvider.skipSubPack(subPack, Collections.singleton(MekanismHooks.ATHENA_MOD_ID), "Athena Models");
+        }
+    }
+
+    public static void registerGenderOverride(GatherDataEvent.Client event, List<WithConditions<OverlayMetadataSection.OverlayEntry>> overlays) {
+        String modid = event.getModContainer().getModId();
+        String directory = MekanismHooks.GENDER_MOD_ID + "-compat";
+        overlays.add(new WithConditions<>(new OverlayMetadataSection.OverlayEntry(
+              //Calculate the version in the same way as PackMetadataGenerator#forFeaturePack does
+              DetectedVersion.BUILT_IN.packVersion(PackType.CLIENT_RESOURCES).minorRange(), directory
+        ), NeoForgeConditions.modLoaded(MekanismHooks.GENDER_MOD_ID)));
+        PackGatherer.WithRegistries subPack = event.subpack(directory);
+        if (Mekanism.hooks.genderMod.isLoaded()) {
+            IMekGenderDatagen genderDatagen = IMekGenderDatagen.INSTANCES.get(modid);
+            if (genderDatagen != null) {
+                subPack.addProvider(genderDatagen::armorProvider);
+                PersistingDisabledProvidersProvider.skipNothingInSubPack(subPack);
+            }
+        } else {
+            Mekanism.logger.warn("Skipping and persisting existing {} data generated files for Female Gender Mod", modid);
+            PersistingDisabledProvidersProvider.skipSubPack(subPack, Collections.singleton(MekanismHooks.GENDER_MOD_ID + "/armor_data"), "Gender Armor Provider");
         }
     }
 

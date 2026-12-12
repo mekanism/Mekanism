@@ -15,7 +15,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import mekanism.client.integration.emi.IMekEmiDatagen;
-import mekanism.client.integration.gender.IMekGenderDatagen;
 import mekanism.client.recipe_viewer.alias.IAliasMapping;
 import mekanism.client.recipe_viewer.alias.MekanismAliasMapping;
 import mekanism.common.integration.IMekCrTDatagen;
@@ -53,7 +52,6 @@ public class PersistingDisabledProvidersProvider implements DataProvider {
         } else {
             skipEmi(modid, pathsToSkip, fakeProviders);
         }
-        addGender(event, modid, pathsToSkip, fakeProviders);
         if (Mekanism.hooks.projecte.isLoaded()) {
             event.addProvider(IMekProjectEDatagen.INSTANCE::customConversionProvider);
         } else {
@@ -83,7 +81,6 @@ public class PersistingDisabledProvidersProvider implements DataProvider {
         } else {
             skipEmi(modid, pathsToSkip, fakeProviders);
         }
-        addGender(event, modid, pathsToSkip, fakeProviders);
         //Data generator to help with persisting data when porting across MC versions when optional deps aren't updated yet
         // DO NOT ADD OTHERS AFTER THIS ONE
         event.addProvider(output -> new PersistingDisabledProvidersProvider(output, pathsToSkip, fakeProviders));
@@ -106,19 +103,6 @@ public class PersistingDisabledProvidersProvider implements DataProvider {
         subPack.addProvider(output -> new PersistingDisabledProvidersProvider(output.getOutputFolder().getParent(), pathsToSkip, Collections.singletonList(
               internalGenerator.providerPrefix + "/" + providerName
         )));
-    }
-
-    private static void addGender(GatherDataEvent.Client event, String modid, Set<String> pathsToSkip, List<String> fakeProviders) {
-        if (Mekanism.hooks.genderMod.isLoaded()) {
-            IMekGenderDatagen genderDatagen = IMekGenderDatagen.INSTANCES.get(modid);
-            if (genderDatagen != null) {
-                event.addProvider(genderDatagen::armorProvider);
-            }
-        } else {
-            Mekanism.logger.warn("Skipping and persisting existing {} data generated files for Female Gender Mod", modid);
-            pathsToSkip.add("female_gender_mod/armor_data");
-            fakeProviders.add("Gender Armor Provider: " + modid);
-        }
     }
 
     private final Set<String> pathsToSkip;

@@ -10,8 +10,8 @@ import net.minecraft.data.PackOutput;
 
 public class MekanismGenderArmorProvider extends GenderArmorProvider {
 
-    public MekanismGenderArmorProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String modid) {
-        super(output, registries, modid);
+    public MekanismGenderArmorProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries);
     }
 
     @Override

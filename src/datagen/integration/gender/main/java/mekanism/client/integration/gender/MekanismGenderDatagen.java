@@ -10,7 +10,7 @@ public class MekanismGenderDatagen implements IMekGenderDatagen {
 
     @Override
     public DataProvider armorProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        return new MekanismGenderArmorProvider(output, registries, modid());
+        return new MekanismGenderArmorProvider(output, registries);
     }
 
     @Override

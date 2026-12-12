@@ -30,7 +30,7 @@ public class MissingTagsTest {
     @TestHolder(description = "Tests to make sure that we didn't accidentally forget to add any blocks to the block motion tag.")
     public static void testMissingBlocksMotionTags(final DynamicTest test, final RegistrationHelper reg) {
         final TagKey<Block> KNOWN_MISSING = BlockTags.create(Identifier.fromNamespaceAndPath(reg.modId(), "known_missing"));
-        reg.addClientProvider((output, lookup) -> new BlockTagsProvider(output, lookup, reg.modId()) {
+        reg.addClientProvider((output, lookup) -> new BlockTagsProvider(output, lookup) {
             @Override
             protected void addTags(HolderLookup.Provider provider) {
                 tag(KNOWN_MISSING);
