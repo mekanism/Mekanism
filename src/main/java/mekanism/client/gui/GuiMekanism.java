@@ -1,6 +1,5 @@
 package mekanism.client.gui;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -326,6 +325,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         } else {
             combinedChildren = List.of(topWindow);
         }
+        //TODO - 26.4: Test and re-evaluate if this can be cleaned up or needs to change in any way to account for newer vanilla changes
         ContainerEventHandler handlerWithWindows = new ContainerEventHandler() {
             @Override
             public List<? extends GuiEventListener> children() {
@@ -494,7 +494,8 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     @Override
     public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
         GuiWindow window = getWindowHovering(mouseX, mouseY);
-        return window == null ? super.getChildAt(mouseX, mouseY) : Optional.of(window);
+        //TODO - 26.4: Test this instead of calling super
+        return window == null ? Optional.ofNullable(GuiUtils.findChild(children(), mouseX, mouseY, GuiEventListener::isMouseOver)) : Optional.of(window);
     }
 
     @Override
@@ -526,44 +527,15 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        // first try to send the mouse event to our overlays
+    public void checkWindowFocus(GuiWindow windowClicked) {
         GuiWindow top = windows.peek();
-        for (GuiWindow overlay : windows) {
-            if (overlay.mouseClicked(event, isDoubleClick)) {
-                if (windows.contains(overlay)) {
-                    //Validate that the focused window is still one of our windows, as if it wasn't focused/on top, and
-                    // it is being closed, we don't want to update and mark it as focused, as our defocusing code won't
-                    // run as we ran it when we pressed the button
-                    setFocused(overlay);
-                    if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-                        setDragging(true);
-                    }
-                    // this check prevents us from moving the window to the top of the stack if the clicked window opened up an additional window
-                    if (top != overlay) {
-                        //noinspection DataFlowIssue: if null, we won't be in this loop
-                        top.onFocusLost();
-                        windows.moveUp(overlay);
-                        overlay.onFocused();
-                    }
-                }
-                return true;
-            }
+        // this check prevents us from moving the window to the top of the stack if the clicked window opened up an additional window
+        if (top != windowClicked) {
+            //noinspection DataFlowIssue: if null, we won't be in this loop
+            top.onFocusLost();
+            windows.moveUp(windowClicked);
+            windowClicked.onFocused();
         }
-        // otherwise, we send it to the current element (this is the same as super.super [ContainerEventHandler#mouseClicked], but in reverse order)
-        //TODO: Why do we do this in reverse order?
-        GuiEventListener clickedChild = GuiUtils.findChild(children(), event, isDoubleClick, GuiEventListener::mouseClicked);
-        if (clickedChild != null) {
-            setFocused(clickedChild);
-            if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-                setDragging(true);
-            }
-            return true;
-        } else {
-            //If we can't find a child, allow clearing whatever focus we currently have
-            clearFocus();
-        }
-        return super.mouseClicked(event, isDoubleClick);
     }
 
     @Override
@@ -602,24 +574,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double mouseXOld, double mouseYOld) {
         super.mouseDragged(event, mouseXOld, mouseYOld);
-        return getFocused() != null && isDragging() && event.button() == InputConstants.MOUSE_BUTTON_LEFT && getFocused().mouseDragged(event, mouseXOld, mouseYOld);
-    }
-
-    @Override
-    public boolean overNoButtons(@Nullable GuiWindow window, double mouseX, double mouseY) {
-        if (window == null) {
-            return IGuiWrapper.super.overNoButtons(null, mouseX, mouseY);
-        }
-        return overNoButtons(window.children(), mouseX, mouseY);
-    }
-
-    public static boolean overNoButtons(List<? extends GuiEventListener> children, double mouseX, double mouseY) {
-        for (GuiEventListener child : children) {
-            if (child.isMouseOver(mouseX, mouseY)) {
-                return false;
-            }
-        }
-        return true;
+        return getFocused() != null && isDragging() && event.isLeftMouse() && getFocused().mouseDragged(event, mouseXOld, mouseYOld);
     }
 
     @Override
@@ -657,7 +612,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     protected boolean isHovering(int x, int y, int width, int height, double mouseX, double mouseY) {
         // overridden to prevent slot interactions when a GuiElement is blocking
         return super.isHovering(x, y, width, height, mouseX, mouseY) && getWindowHovering(mouseX, mouseY) == null &&
-               overNoButtons((GuiWindow) null, mouseX, mouseY);
+               overNoButtons(null, mouseX, mouseY);
     }
 
     protected boolean skipOutputSlotRender() {

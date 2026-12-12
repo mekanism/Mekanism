@@ -347,7 +347,7 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     @Override
     public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
         if (checkWindows(mouseX, mouseY)) {
-            //If we are not covered by a window, try to locate which child we are over
+            //If we are not covered by a window, try to locate which child we are over going in reverse order to what super does
             return Optional.ofNullable(GuiUtils.findChild(children, mouseX, mouseY, GuiElement::isMouseOver));
         }
         return Optional.empty();

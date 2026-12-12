@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.tab;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -55,17 +54,16 @@ public class GuiHeatTab extends GuiTexturedElement {
 
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
-        int button = event.button();
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (event.isLeftMouse()) {
             updateTemperatureUnit(IIncrementalEnum::getNext);
-        } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+        } else if (event.isRightMouse()) {
             updateTemperatureUnit(IIncrementalEnum::getPrevious);
         }
     }
 
     @Override
     public boolean isValidClickButton(MouseButtonInfo buttonInfo) {
-        return buttonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT || buttonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT;
+        return buttonInfo.isLeftMouse() || buttonInfo.isRightMouse();
     }
 
     private void updateTemperatureUnit(UnaryOperator<TemperatureUnit> converter) {

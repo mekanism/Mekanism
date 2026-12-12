@@ -32,6 +32,7 @@ import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.TypedInstance;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -117,13 +118,14 @@ public class MekanismRenderer {
         return getColorARGB(color.getPackedColor(), alpha);
     }
 
-    public static int getColorARGB(TypedInstance<Fluid> typedInstance) {
-        FluidModel fluidModel = getFluidModel(typedInstance);
+    public static <INSTANCE extends TypedInstance<Fluid> & DataComponentGetter> int getColorARGB(INSTANCE instance) {
+        FluidModel fluidModel = getFluidModel(instance);
         FluidTintSource tintSource = fluidModel.fluidTintSource();
         if (tintSource == null) {
             return CommonColors.WHITE;
         }
-        return tintSource.color(typedInstance.typeHolder().value().defaultFluidState());
+        //TODO - 26.4: Switch to the method for checking based on the stack
+        return tintSource.color(instance.typeHolder().value().defaultFluidState());
     }
 
     public static int getColorARGB(FluidResource fluidType, float fluidScale) {

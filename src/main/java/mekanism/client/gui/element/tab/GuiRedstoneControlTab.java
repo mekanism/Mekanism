@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.tab;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.EnumMap;
 import java.util.Map;
 import mekanism.client.SpecialColors;
@@ -38,13 +37,13 @@ public class GuiRedstoneControlTab extends GuiInsetElement<TileEntityMekanism> {
 
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
-        PacketUtils.sendToServer(new PacketGuiInteract(event.button() == InputConstants.MOUSE_BUTTON_LEFT ? GuiInteraction.NEXT_REDSTONE_CONTROL
+        PacketUtils.sendToServer(new PacketGuiInteract(event.isLeftMouse() ? GuiInteraction.NEXT_REDSTONE_CONTROL
                                                                                                           : GuiInteraction.PREVIOUS_REDSTONE_CONTROL, dataSource));
     }
 
     @Override
     public boolean isValidClickButton(MouseButtonInfo buttonInfo) {
-        return buttonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT || buttonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT;
+        return buttonInfo.isLeftMouse() || buttonInfo.isRightMouse();
     }
 
     @Override

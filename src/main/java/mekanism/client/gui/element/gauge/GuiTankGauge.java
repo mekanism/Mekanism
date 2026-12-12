@@ -1,7 +1,6 @@
 package mekanism.client.gui.element.gauge;
 
 import com.google.common.primitives.Ints;
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -99,7 +98,7 @@ public abstract class GuiTankGauge<RESOURCE extends Resource, CONTAINER extends 
             int index = infoHandler == null ? -1 : infoHandler.getContainerIndex();
             if (index != -1) {
                 DropperAction action;
-                if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+                if (event.isLeftMouse()) {
                     action = event.hasShiftDown() ? DropperAction.DUMP_TANK : DropperAction.FILL_DROPPER;
                 } else { //InputConstants.MOUSE_BUTTON_RIGHT
                     action = DropperAction.DRAIN_DROPPER;
@@ -111,7 +110,7 @@ public abstract class GuiTankGauge<RESOURCE extends Resource, CONTAINER extends 
 
     @Override
     public boolean isValidClickButton(MouseButtonInfo buttonInfo) {
-        return buttonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT || buttonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT;
+        return buttonInfo.isLeftMouse() || buttonInfo.isRightMouse();
     }
 
     @Override

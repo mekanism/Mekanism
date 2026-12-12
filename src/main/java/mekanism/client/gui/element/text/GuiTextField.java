@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.text;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.function.Consumer;
 import java.util.function.IntPredicate;
 import java.util.function.IntSupplier;
@@ -399,12 +398,12 @@ public class GuiTextField extends GuiElement {
 
         @Override
         public boolean isValidClickButton(MouseButtonInfo buttonInfo) {
-            return super.isValidClickButton(buttonInfo) || buttonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT;
+            return super.isValidClickButton(buttonInfo) || buttonInfo.isRightMouse();
         }
 
         @Override
         public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
-            if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+            if (event.isRightMouse()) {
                 //Allow clearing on right click
                 setValue("");
             } else {
