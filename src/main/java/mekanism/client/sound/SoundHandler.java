@@ -20,7 +20,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.core.BlockPos;
@@ -232,14 +231,12 @@ public class SoundHandler {
             //Shouldn't happen but just in case
             return false;
         }
-        Sound s = sound.getSound();
-        if (s == null) {
-            //If the sound hasn't been initialized yet for some reason try initializing it
-            sound.resolveAndSelectSound(Minecraft.getInstance().getSoundManager());
-            s = sound.getSound();
+        //Ensure the sound is initialized
+        if (!sound.resolveAndSelectSound(Minecraft.getInstance().getSoundManager())) {
+            return false;
         }
         //Attenuation distance, defaults to 16 blocks
-        int attenuationDistance = s.getAttenuationDistance();
+        int attenuationDistance = sound.getSound().getAttenuationDistance();
         //Scale the distance based on the sound's volume
         float scaledDistance = Math.max(sound.getVolume(), 1) * attenuationDistance;
         //Check if the player is within range of hearing the sound
