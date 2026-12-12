@@ -42,6 +42,7 @@ import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.GameEventTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -858,6 +859,26 @@ public class MekanismTagProvider extends BaseTagProvider {
         getBuilder(MekanismTags.Fluids.URANIUM_HEXAFLUORIDE).add(MekanismFluids.URANIUM_HEXAFLUORIDE);
         getBuilder(Tags.Fluids.GASEOUS).add(MekanismFluids.STEAM);
         getBuilder(Tags.Fluids.LIGHTER_THAN_AIR).add(MekanismFluids.STEAM);
+        getBuilder(MekanismAPITags.Fluids.BREATHING_UNIT_CAN_SEPARATE).add(FluidTags.WATER);
+
+        getBuilder(FluidTags.ENTITY_FLOATABLE).add(
+              MekanismFluids.HYDROGEN,
+              MekanismFluids.HYDROGEN_CHLORIDE,
+              MekanismFluids.ETHENE,
+              MekanismFluids.SODIUM,
+              MekanismFluids.SUPERHEATED_SODIUM,
+              MekanismFluids.LITHIUM,
+              MekanismFluids.BRINE,
+              MekanismFluids.STEAM,
+              MekanismFluids.HEAVY_WATER,
+              MekanismFluids.NUTRITIONAL_PASTE
+        );
+        getBuilder(FluidTags.SWIMMABLE).add(
+              MekanismFluids.BRINE,
+              MekanismFluids.STEAM,
+              MekanismFluids.HEAVY_WATER,
+              MekanismFluids.NUTRITIONAL_PASTE
+        );
     }
 
     private void addGameEvents() {

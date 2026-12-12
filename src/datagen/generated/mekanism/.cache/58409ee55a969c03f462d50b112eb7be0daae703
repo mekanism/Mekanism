@@ -1,4 +1,4 @@
-// 26.4	2026-12-10T17:26:50.7085506	mekanism-global/Tags: mekanism
+// 26.4	2026-12-12T11:48:53.0862254	mekanism-global/Tags: mekanism
 eb49540974a606ef95d77f140b9b9bdd083e1549 data/create/tags/fluid/no_infinite_draining.json
 b881c0bb158879ac88758c2b0562b422271e6397 data/c/tags/block/barrels.json
 adb3ecfd3180c123cdc984320eab5ce930bdc5be data/c/tags/block/barrels/personal.json
@@ -230,6 +230,7 @@ debf303c735181a679584bdf63c35b07442c256d data/mekanism/tags/data_component_type/
 1f0bf591fc8121c0165dd4834e2c7529b896538b data/mekanism/tags/entity_type/mekasuit_reduced_visibility.json
 4b67fc6179cbe96b6cb9674c9d5a9ee562b63b59 data/mekanism/tags/entity_type/radiation_immune.json
 8e31f21fe2a9c86403af7a98e3d163b5513a83a1 data/mekanism/tags/entity_type/valid_sps_experiment.json
+d26028b2a8e11c663ec9a14ee723c257992049e9 data/mekanism/tags/fluid/breathing_unit_can_separate.json
 ab7a3106f18b6b47d54a87a099ddd43adfa77368 data/mekanism/tags/item/alloys.json
 8d0882c2fa47568769848724b8575c57124925d0 data/mekanism/tags/item/alloys/atomic.json
 5db69586b6c50b2befacf44de1aedc4a5af092fe data/mekanism/tags/item/alloys/basic.json
@@ -430,7 +431,8 @@ cdd9432141724cd18387fa09ce115dac26127f8d data/minecraft/tags/entity_type/can_bre
 903060898e7790a3059ae8734191a498ce75e0cb data/minecraft/tags/entity_type/not_scary_for_pufferfish.json
 903060898e7790a3059ae8734191a498ce75e0cb data/minecraft/tags/entity_type/powder_snow_walkable_mobs.json
 903060898e7790a3059ae8734191a498ce75e0cb data/minecraft/tags/entity_type/wither_friends.json
-35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/minecraft/tags/fluid/entity_floatable.json
+54b048d2413ba8078c3381daf4dfd57cc71a8a0b data/minecraft/tags/fluid/entity_floatable.json
+a8116b6cfb5eab71e99fba839be4bf401db803c1 data/minecraft/tags/fluid/swimmable.json
 3635f41821d6a87cdc96aaf56dcf688a3e4a94c9 data/minecraft/tags/game_event/vibrations.json
 3635f41821d6a87cdc96aaf56dcf688a3e4a94c9 data/minecraft/tags/game_event/warden_can_listen.json
 a46023671870eab3c0bd4a8ec44916a873f1378c data/minecraft/tags/item/beacon_payment_items.json

@@ -183,14 +183,5 @@ public abstract class BaseTagProvider implements DataProvider {
             Identifier bucketTag = Tags.Items.BUCKETS.location().withSuffix("/" + bucket.getId().getPath().replace("_bucket", ""));
             getBuilder(ItemTags.create(bucketTag)).add(bucket);
         }
-        MekanismTagBuilder<Fluid> floatableTag = getBuilder(FluidTags.ENTITY_FLOATABLE);
-        //TODO - 26.4: Re-implement floatable tag (and also add to swimmable tags)
-        /*int waterDensity = NeoForgeMod.WATER_TYPE.value().getDensity();
-        for (FluidRegistryObject<MekanismFluid, LiquidBlock, ? extends BucketItem> entry : register.getEntries()) {
-            //If it is less dense than water allow it to be considered as a fluid that entities can float in
-            if (entry.getFluidType().getDensity() <= waterDensity) {
-                floatableTag.add(entry.key(), entry.getFlowingFluid().key());
-            }
-        }*/
     }
 }

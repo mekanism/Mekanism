@@ -12,6 +12,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.material.Fluid;
 
 /// Provides access to pre-existing tag keys for various functionality that we use tags for.
 ///
@@ -161,6 +162,20 @@ public class MekanismAPITags {
 
         private static TagKey<EntityType<?>> tag(String name) {
             return TagKey.create(Registries.ENTITY_TYPE, rl(name));
+        }
+    }
+
+    /// @since 10.8.0
+    public static class Fluids {
+
+        private Fluids() {
+        }
+
+        /// Represents any fluids that the Electrolytic Breathing unit can separate hydrogen and water out of.
+        public static final TagKey<Fluid> BREATHING_UNIT_CAN_SEPARATE = tag("breathing_unit_can_separate");
+
+        private static TagKey<Fluid> tag(String name) {
+            return TagKey.create(Registries.FLUID, rl(name));
         }
     }
 

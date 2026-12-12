@@ -16,6 +16,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -92,6 +93,13 @@ public class GeneratorsTagProvider extends BaseTagProvider {
         getBuilder(GeneratorTags.Fluids.DEUTERIUM).add(GeneratorsFluids.DEUTERIUM);
         getBuilder(GeneratorTags.Fluids.FUSION_FUEL).add(GeneratorsFluids.FUSION_FUEL);
         getBuilder(GeneratorTags.Fluids.TRITIUM).add(GeneratorsFluids.TRITIUM);
+
+        getBuilder(FluidTags.ENTITY_FLOATABLE).add(
+              GeneratorsFluids.BIOETHANOL,
+              GeneratorsFluids.DEUTERIUM,
+              GeneratorsFluids.FUSION_FUEL,
+              GeneratorsFluids.TRITIUM
+        );
     }
 
     private void addGases() {
