@@ -78,6 +78,7 @@ public class GeneratorsConfig extends BaseMekanismConfig {
     public final CachedLongValue fusionEnergyCapacity;
     public final CachedLongValue fusionWaterPerInjection;
     public final CachedLongValue fusionSteamPerInjection;
+    public final CachedIntValue fusionJoulesPerEnergy;
 
     GeneratorsConfig() {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -232,6 +233,8 @@ public class GeneratorsConfig extends BaseMekanismConfig {
                   .defineInRange("waterPerInjection", baseMaxWater, 1, Long.MAX_VALUE / FusionReactorMultiblockData.MAX_INJECTION));
             fusionSteamPerInjection = CachedLongValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_STEAM_INJECTION.applyToBuilder(builder)
                   .defineInRange("steamPerInjection", 100L * baseMaxWater, 1, Long.MAX_VALUE / FusionReactorMultiblockData.MAX_INJECTION));
+            fusionJoulesPerEnergy = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_JOULES_PER_ENERGY.applyToBuilder(builder)
+                  .defineInRange("joulesPerEnergy", 500, 1, Integer.MAX_VALUE));
         }
         builder.pop();
 

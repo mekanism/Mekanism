@@ -104,6 +104,8 @@ public enum GeneratorsConfigTranslations implements IConfigTranslation {
           "Amount of water (mB) per injection rate that the fusion reactor can store. Max = injectionRate * waterPerInjection"),
     SERVER_FUSION_STEAM_INJECTION("server.fusion.injection.steam", "Steam Per Injection",
           "Amount of steam (mB) per injection rate that the fusion reactor can store. Max = injectionRate * steamPerInjection"),
+    SERVER_FUSION_JOULES_PER_ENERGY("server.fusion.joules_per_energy", "Joules per unit of power (FE)",
+          "Conversion rate between electricity and heat joules, affects laser input and passive power output"),
 
     //STORAGE CONFIG FILE
 

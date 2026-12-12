@@ -219,11 +219,12 @@ public class FusionReactorMultiblockData extends MultiblockData {
 
     public void addTemperatureFromEnergyInput(long energyAdded, TransactionContext transaction) {
         if (energyAdded > 0) {
+            long joulesAdded = energyAdded * MekanismGeneratorsConfig.generators.fusionJoulesPerEnergy.get();
             plasmaJournal.updateSnapshots(transaction);
             if (isBurning()) {
-                plasmaJournal.temperature += (double) energyAdded / PLASMA_HEAT_CAPACITY;
+                plasmaJournal.temperature += (double) joulesAdded / PLASMA_HEAT_CAPACITY;
             } else {
-                plasmaJournal.temperature += ((double) energyAdded / PLASMA_HEAT_CAPACITY) * 10;
+                plasmaJournal.temperature += ((double) joulesAdded / PLASMA_HEAT_CAPACITY) * 10;
             }
         }
     }
@@ -410,7 +411,7 @@ public class FusionReactorMultiblockData extends MultiblockData {
         if (Math.abs(caseAirHeat) > HeatAPI.EPSILON) {
             heatCapacitor.handleHeat(-caseAirHeat, transaction);
             lastEnvironmentLoss = caseAirHeat;
-            int powerGen = MathUtils.clampToInt(caseAirHeat * MekanismGeneratorsConfig.generators.fusionThermocoupleEfficiency.get());
+            int powerGen = MathUtils.clampToInt(caseAirHeat / MekanismGeneratorsConfig.generators.fusionJoulesPerEnergy.get() * MekanismGeneratorsConfig.generators.fusionThermocoupleEfficiency.get());
             if (powerGen > 0) {
                 energyContainer.insert(powerGen, transaction, AutomationType.INTERNAL);
             }
@@ -537,7 +538,7 @@ public class FusionReactorMultiblockData extends MultiblockData {
     public long getPassiveGeneration(boolean active, boolean current) {
         double temperature = current ? getLastCaseTemp() : getMaxCasingTemperature(active);
         return MathUtils.clampToLong(MekanismGeneratorsConfig.generators.fusionThermocoupleEfficiency.get() *
-                                     MekanismGeneratorsConfig.generators.fusionCasingThermalConductivity.get() * temperature);
+                                     MekanismGeneratorsConfig.generators.fusionCasingThermalConductivity.get() * temperature / MekanismGeneratorsConfig.generators.fusionJoulesPerEnergy.get());
     }
 
     public int getSteamPerTick(boolean current) {

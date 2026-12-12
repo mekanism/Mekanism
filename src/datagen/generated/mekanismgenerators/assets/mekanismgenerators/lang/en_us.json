@@ -110,6 +110,8 @@
   "configuration.mekanismgenerators.server.fusion.injection.steam.tooltip": "Amount of steam (mB) per injection rate that the fusion reactor can store. Max = injectionRate * steamPerInjection",
   "configuration.mekanismgenerators.server.fusion.injection.water": "Water Per Injection",
   "configuration.mekanismgenerators.server.fusion.injection.water.tooltip": "Amount of water (mB) per injection rate that the fusion reactor can store. Max = injectionRate * waterPerInjection",
+  "configuration.mekanismgenerators.server.fusion.joules_per_energy": "Joules per unit of power (FE)",
+  "configuration.mekanismgenerators.server.fusion.joules_per_energy.tooltip": "Conversion rate between electricity and heat joules, affects laser input and passive power output",
   "configuration.mekanismgenerators.server.fusion.thermocouple_efficiency": "Thermocouple Efficiency",
   "configuration.mekanismgenerators.server.fusion.thermocouple_efficiency.tooltip": "The fraction of the heat dissipated from the case that is converted to Joules.",
   "configuration.mekanismgenerators.server.fusion.tooltip": "Settings for configuring Fusion Reactors",
