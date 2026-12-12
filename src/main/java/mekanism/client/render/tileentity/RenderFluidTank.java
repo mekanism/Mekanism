@@ -54,6 +54,7 @@ public class RenderFluidTank extends MekanismTileEntityRenderer<TileEntityFluidT
         if (!valveFluid.isEmpty() && !gaseous) {
             state.valveMinY = valveMinY(state.fluidScale);
             state.valveFluidTexture = MekanismRenderer.getValveTexture(valveFluid);
+            state.valveTint = MekanismRenderer.getColorARGB(valveFluid, state.fluidScale);
         } else {
             state.valveFluidTexture = null;
         }
@@ -69,7 +70,7 @@ public class RenderFluidTank extends MekanismTileEntityRenderer<TileEntityFluidT
         }
         if (state.valveFluidTexture != null) {
             RenderResizableCuboid.renderCube(RenderResizableCuboid.SideRender.HORIZONTAL, VALVE_MIN_XZ, state.valveMinY, VALVE_MIN_XZ, VALVE_MAX_XZ, VALVE_MAX_Y, VALVE_MAX_XZ,
-                  poseStack, renderType, nodeCollector, state.fluidTint, state.lightCoords, OverlayTexture.NO_OVERLAY, RenderResizableCuboid.FaceDisplay.FRONT, camera.pos,
+                  poseStack, renderType, nodeCollector, state.valveTint, state.lightCoords, OverlayTexture.NO_OVERLAY, RenderResizableCuboid.FaceDisplay.FRONT, camera.pos,
                   Vec3.atLowerCornerOf(state.blockPos), state.valveFluidTexture);
         }
     }
@@ -89,6 +90,7 @@ public class RenderFluidTank extends MekanismTileEntityRenderer<TileEntityFluidT
 
         public float contentsMaxY;
         public int fluidTint = CommonColors.WHITE;
+        public int valveTint = CommonColors.WHITE;
         public float fluidScale;
         public float valveMinY;
         public RenderResizableCuboid.@Nullable TexturePicker fluidTexture;
