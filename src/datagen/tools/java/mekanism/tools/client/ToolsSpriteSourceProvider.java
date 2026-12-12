@@ -11,7 +11,7 @@ import net.minecraft.data.PackOutput;
 public class ToolsSpriteSourceProvider extends BaseSpriteSourceProvider {
 
     public ToolsSpriteSourceProvider(PackOutput output, CompletableFuture<Provider> reloadableLookupProvider) {
-        super(output, MekanismTools.MODID, reloadableLookupProvider);
+        super(output, reloadableLookupProvider);
     }
 
     @Override

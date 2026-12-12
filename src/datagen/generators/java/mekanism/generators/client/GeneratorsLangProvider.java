@@ -22,7 +22,7 @@ import net.minecraft.data.PackOutput;
 public class GeneratorsLangProvider extends BaseLanguageProvider {
 
     public GeneratorsLangProvider(PackOutput output) {
-        super(output, MekanismGenerators.MODID, Objects.requireNonNull(MekanismGenerators.instance));
+        super(output, Objects.requireNonNull(MekanismGenerators.instance));
     }
 
     @Override

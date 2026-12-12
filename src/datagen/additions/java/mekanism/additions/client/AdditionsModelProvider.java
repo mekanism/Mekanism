@@ -1,7 +1,6 @@
 package mekanism.additions.client;
 
 import java.util.List;
-import mekanism.additions.common.MekanismAdditions;
 import mekanism.additions.common.block.BlockGlowPanel;
 import mekanism.additions.common.item.ItemWalkieTalkie;
 import mekanism.additions.common.registries.AdditionsBlocks;
@@ -35,7 +34,7 @@ import net.minecraft.world.level.block.Block;
 public class AdditionsModelProvider extends BaseModelProvider {
 
     public AdditionsModelProvider(PackOutput output, ResourceManager clientResources) {
-        super(output, MekanismAdditions.MODID, clientResources);
+        super(output, clientResources);
     }
 
     private static ItemModel.Unbaked tintedModel(Identifier location, EnumColor color) {

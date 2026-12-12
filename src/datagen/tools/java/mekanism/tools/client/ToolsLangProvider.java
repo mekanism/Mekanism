@@ -25,7 +25,7 @@ import net.minecraft.data.PackOutput;
 public class ToolsLangProvider extends BaseLanguageProvider {
 
     public ToolsLangProvider(PackOutput output) {
-        super(output, MekanismTools.MODID, Objects.requireNonNull(MekanismTools.instance));
+        super(output, Objects.requireNonNull(MekanismTools.instance));
     }
 
     @Override

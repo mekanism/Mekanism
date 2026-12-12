@@ -10,7 +10,7 @@ import net.minecraft.data.PackOutput;
 public class AdditionsSpriteSourceProvider extends BaseSpriteSourceProvider {
 
     public AdditionsSpriteSourceProvider(PackOutput output, CompletableFuture<Provider> reloadableLookupProvider) {
-        super(output, MekanismAdditions.MODID, reloadableLookupProvider);
+        super(output, reloadableLookupProvider);
     }
 
     @Override

@@ -55,16 +55,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.BucketItem;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueOutput.TypedOutputList;
@@ -244,9 +241,8 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
         if (fluidState.isEmpty() || !fluidState.isSource() || !(blockState.getBlock() instanceof BucketPickup bucketPickup)) {
             return false;
         }
-        boolean pickedUpFluid = false;
-        //TODO - 26.4: Ask apex how his fluid works and how to make sure we construct the fluid stack correctly
-        Fluid sourceFluid = fluidState.getType();
+        FluidResource sourceFluid = fluidState.getFluidTypeFromLevel(level, pos);
+        FluidStack pickedUpStack;
         try (Transaction subTransaction = Transaction.open(transaction)) {
             FluidStack fluidStack = getOutput(sourceFluid, hasFilter);
             if (!activeType.isEmpty() && !activeType.matches(fluidStack)) {
@@ -267,54 +263,55 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
             //If it can be picked up by a bucket, and we actually want to pick it up, do so to update the fluid type we are doing
             //Note we only attempt taking if it is not water, or we want to pump water sources
             // otherwise we assume the type from the fluid state is correct
-            ItemStack pickedUpStack = bucketPickup.pickupBlock(null, level, pos, blockState);
+            pickedUpStack = bucketPickup.pickupFluid(null, level, pos, blockState);
             if (pickedUpStack.isEmpty()) {
                 //Couldn't actually pick it up, exit
                 return false;
-            } else if (pickedUpStack.getItem() instanceof BucketItem bucket) {
-                //This isn't the best validation check given it may not return a bucket, but it is good enough for now
-                if (sourceFluid == bucket.content) {
-                    //Same type as expected, commit the insertion and mark things as having happened
-                    subTransaction.commit();
-                    suck(level, fluidType, pos, addRecurring);
-                    return true;
-                }
-                sourceFluid = bucket.content;
-                pickedUpFluid = true;
+            }
+            //This isn't the best validation check given it may not return a bucket, but it is good enough for now
+            if (sourceFluid.matches(pickedUpStack) && pickedUpStack.amount() == FluidInstance.BUCKET_VOLUME) {
+                //Same type and amount as expected, commit the insertion and mark things as having happened
+                subTransaction.commit();
+                suck(level, fluidType, pos, addRecurring);
+                return true;
             }
         }
-        if (pickedUpFluid) {
-            try (Transaction subTransaction = Transaction.open(transaction)) {
-                //Update the fluid stack in case something somehow changed about the type making sure that we replace to heavy water if we got heavy water
-                FluidStack fluidStack = getOutput(sourceFluid, hasFilter);
-                //Note: We don't validate the active type matching, as if the tank is empty we would rather try inserting it
-                // rather than voiding the picked up fluid
-                FluidResource fluidType = FluidResource.of(fluidStack);
-                int amountProduced = fluidStack.amount();
-                int inserted = fluidTank.insert(fluidType, amountProduced, subTransaction, AutomationType.INTERNAL);
-                if (inserted > 0) {
-                    subTransaction.commit();
-                    suck(level, fluidType, pos, addRecurring);
-                    if (inserted < amountProduced) {
-                        //If we can't insert everything that we would pump up, log a warning
-                        Mekanism.logger.warn("Fluid removed without successfully picking the full thing up. Fluid {} at {} in {} was valid, but after picking up was {}. "
-                                             + "Accepted {} out of attempted {}.", fluidState.getType(), pos, level.dimension().identifier(), sourceFluid, inserted, amountProduced);
+        try (Transaction subTransaction = Transaction.open(transaction)) {
+            //Update the fluid stack in case something somehow changed about the type making sure that we replace to heavy water if we got heavy water
+            // and to get the proper amount
+            FluidStack fluidStack = getOutput(pickedUpStack, hasFilter);
+            //Note: We don't validate the active type matching, as if the tank is empty we would rather try inserting it
+            // rather than voiding the picked up fluid
+            FluidResource fluidType = FluidResource.of(fluidStack);
+            int amountProduced = fluidStack.amount();
+            int inserted = fluidTank.insert(fluidType, amountProduced, subTransaction, AutomationType.INTERNAL);
+            if (inserted > 0) {
+                subTransaction.commit();
+                suck(level, fluidType, pos, addRecurring);
+                if (inserted < amountProduced) {
+                    //If we can't insert everything that we would pump up, log a warning
+                    if (sourceFluid.matches(pickedUpStack)) {
+                        Mekanism.logger.warn("Fluid removed without successfully picking the full thing up. Fluid was {} at {} in {}, Accepted {} out of attempted {}.",
+                              sourceFluid, pos, level.dimension().identifier(), inserted, amountProduced);
+                    } else {
+                        Mekanism.logger.warn("Fluid removed without successfully picking the full thing up. Fluid {} at {} in {} was valid, but after picking up was {}. Accepted {} out of attempted {}.",
+                              sourceFluid, pos, level.dimension().identifier(), pickedUpStack, inserted, amountProduced);
                     }
-                    return true;
                 }
+                return true;
             }
+            Mekanism.logger.warn("Fluid removed without successfully picking up. Fluid {} at {} in {} was valid, but after picking up was {}.", sourceFluid, pos,
+                  level.dimension().identifier(), pickedUpStack);
+            return false;
         }
-        Mekanism.logger.warn("Fluid removed without successfully picking up. Fluid {} at {} in {} was valid, but after picking up was {}.",
-              fluidState.getType(), pos, level.dimension().identifier(), sourceFluid);
-        return false;
     }
 
-    private boolean isInfiniteSource(ServerLevel level, Fluid sourceFluid) {
+    private boolean isInfiniteSource(ServerLevel level, FluidResource sourceFluid) {
         if (!MekanismConfig.general.pumpInfiniteFluidSources.get()) {
-            if (sourceFluid == Fluids.WATER) {
+            if (sourceFluid.is(FluidIds.WATER)) {
                 //If we don't pump infinite sources, only pump it if water conversion is turned off
                 return level.getGameRules().get(GameRules.WATER_SOURCE_CONVERSION);
-            } else if (sourceFluid == Fluids.LAVA) {
+            } else if (sourceFluid.is(FluidIds.LAVA)) {
                 //If we don't pump infinite sources, only pump it if lava conversion is turned off
                 return level.getGameRules().get(GameRules.LAVA_SOURCE_CONVERSION);
             }
@@ -323,11 +320,18 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
         return false;
     }
 
-    private FluidStack getOutput(Fluid sourceFluid, boolean hasFilter) {
-        if (hasFilter && sourceFluid == Fluids.WATER) {
+    private FluidStack getOutput(FluidResource sourceFluid, boolean hasFilter) {
+        if (hasFilter && sourceFluid.is(FluidIds.WATER)) {
             return MekanismFluids.HEAVY_WATER.asStack(MekanismConfig.general.pumpHeavyWaterAmount.get());
         }
-        return new FluidStack(sourceFluid, FluidInstance.BUCKET_VOLUME);
+        return sourceFluid.toStack(FluidInstance.BUCKET_VOLUME);
+    }
+
+    private FluidStack getOutput(FluidStack sourceFluid, boolean hasFilter) {
+        if (hasFilter && sourceFluid.is(FluidIds.WATER)) {
+            return MekanismFluids.HEAVY_WATER.asStack(MekanismConfig.general.pumpHeavyWaterAmount.get());
+        }
+        return sourceFluid;
     }
 
     private void suck(ServerLevel level, FluidResource fluidType, BlockPos pos, boolean addRecurring) {

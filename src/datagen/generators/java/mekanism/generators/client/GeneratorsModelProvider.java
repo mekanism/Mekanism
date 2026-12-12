@@ -2,7 +2,6 @@ package mekanism.generators.client;
 
 import mekanism.client.model.BaseModelProvider;
 import mekanism.generators.client.render.item.RenderWindGeneratorItem;
-import mekanism.generators.common.MekanismGenerators;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import mekanism.generators.common.registries.GeneratorsFluids;
 import mekanism.generators.common.registries.GeneratorsItems;
@@ -14,7 +13,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 public class GeneratorsModelProvider extends BaseModelProvider {
 
     public GeneratorsModelProvider(PackOutput output, ResourceManager clientResources) {
-        super(output, MekanismGenerators.MODID, clientResources);
+        super(output, clientResources);
     }
 
     @Override

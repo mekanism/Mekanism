@@ -12,7 +12,6 @@ import mekanism.api.text.EnumColor;
 import mekanism.api.text.IHasTranslationKey;
 import mekanism.api.upgrade.UpgradeIds;
 import mekanism.client.recipe_viewer.alias.MekanismAliases;
-import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.advancements.MekanismAdvancements;
 import mekanism.common.config.MekanismConfig;
@@ -82,7 +81,7 @@ import net.minecraft.world.item.Item;
 public class MekanismLangProvider extends BaseLanguageProvider {
 
     public MekanismLangProvider(PackOutput output) {
-        super(output, Mekanism.MODID);
+        super(output);
     }
 
     @Override

@@ -12,14 +12,9 @@ public abstract class BaseSoundProvider extends SoundDefinitionsProvider {
 
     private final String modid;
 
-    protected BaseSoundProvider(PackOutput output, String modid) {
-        super(output, modid);
-        this.modid = modid;
-    }
-
-    @Override
-    public String getName() {
-        return super.getName() + ": " + modid;
+    protected BaseSoundProvider(PackOutput output) {
+        super(output);
+        this.modid = output.getModIdOrThrow();
     }
 
     protected void addSoundEventWithSubtitle(SoundEventRegistryObject<?> soundEventRO, String path) {

@@ -45,24 +45,24 @@ public abstract class BaseLanguageProvider extends LanguageProvider {
     protected final String basicModName;
     private final String modid;
 
-    protected BaseLanguageProvider(PackOutput output, String modid) {
-        this(output, modid, Mekanism.MOD_NAME);
+    protected BaseLanguageProvider(PackOutput output) {
+        this(output, Mekanism.MOD_NAME);
     }
 
-    protected BaseLanguageProvider(PackOutput output, String modid, IModModule module) {
-        this(output, modid, Mekanism.MOD_NAME + ": " + module.getName());
+    protected BaseLanguageProvider(PackOutput output, IModModule module) {
+        this(output, Mekanism.MOD_NAME + ": " + module.getName());
     }
 
-    private BaseLanguageProvider(PackOutput output, String modid, String modName) {
-        super(output, modid, "en_us");
-        this.modid = modid;
+    private BaseLanguageProvider(PackOutput output, String modName) {
+        super(output, "en_us");
+        this.modid = output.getModIdOrThrow();
         this.modName = modName;
         this.basicModName = modName.replace(":", "");
         altProviders = new ConvertibleLanguageProvider[]{
-              new UpsideDownLanguageProvider(output, modid),
-              new NonAmericanLanguageProvider(output, modid, "en_au"),
-              new NonAmericanLanguageProvider(output, modid, "en_gb"),
-              new NonAmericanLanguageProvider(output, modid, "en_ca")
+              new UpsideDownLanguageProvider(output),
+              new NonAmericanLanguageProvider(output, "en_au"),
+              new NonAmericanLanguageProvider(output, "en_gb"),
+              new NonAmericanLanguageProvider(output, "en_ca")
         };
     }
 

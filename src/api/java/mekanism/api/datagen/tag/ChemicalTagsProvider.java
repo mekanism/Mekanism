@@ -10,7 +10,7 @@ import net.minecraft.data.tags.TagsProvider;
 /// Helper class for implementing tag providers for chemicals.
 public abstract class ChemicalTagsProvider extends TagsProvider<Chemical> {
 
-    protected ChemicalTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider, String modid) {
-        super(packOutput, MekanismRegistries.Keys.CHEMICAL, lookupProvider, modid);
+    protected ChemicalTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(packOutput, MekanismRegistries.Keys.CHEMICAL, lookupProvider);
     }
 }

@@ -47,8 +47,8 @@ public abstract class BaseModelProvider extends ModelProvider {
     /// Blocks to ignore for validation of everything generated (i.e. a manual blockstate exists in the normal source set)
     private final Set<ResourceKey<Block>> manuallyGeneratedBlockStates = new HashSet<>();
 
-    public BaseModelProvider(PackOutput output, String modId, ResourceManager clientResources) {
-        super(output, modId);
+    public BaseModelProvider(PackOutput output, ResourceManager clientResources) {
+        super(output);
         this.clientResources = clientResources;
     }
 
@@ -149,7 +149,7 @@ public abstract class BaseModelProvider extends ModelProvider {
         for (Holder<Item> holder : register.getBucketEntries()) {
             //Note: We expect this to always be the case
             if (holder.value() instanceof BucketItem bucket) {
-                itemModels.itemModelOutput.accept(bucket, new DynamicFluidContainerModel.Unbaked(DEFAULT_BUCKET, bucket.content, true, false, true));
+                itemModels.itemModelOutput.accept(bucket, new DynamicFluidContainerModel.Unbaked(DEFAULT_BUCKET, bucket.getContent(), true, false, true));
             }
         }
     }

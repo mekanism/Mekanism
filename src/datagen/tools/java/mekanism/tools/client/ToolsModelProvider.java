@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 public class ToolsModelProvider extends BaseModelProvider {
 
     public ToolsModelProvider(PackOutput output, ResourceManager clientResources) {
-        super(output, MekanismTools.MODID, clientResources);
+        super(output, clientResources);
     }
 
     @Override

@@ -26,7 +26,7 @@ import net.minecraft.world.item.SpawnEggItem;
 public class AdditionsLangProvider extends BaseLanguageProvider {
 
     public AdditionsLangProvider(PackOutput output) {
-        super(output, MekanismAdditions.MODID, Objects.requireNonNull(MekanismAdditions.instance));
+        super(output, Objects.requireNonNull(MekanismAdditions.instance));
     }
 
     @Override

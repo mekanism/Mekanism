@@ -95,7 +95,7 @@ public abstract class BaseTagProvider implements DataProvider {
 
     @SuppressWarnings("unchecked")
     private <TYPE> TagsProvider<TYPE> createDummyTagsProvider(ResourceKey<?> registry, Map<TagKey<?>, TagBuilder> tagTypeMap) {
-        return new TagsProvider<>(output, (ResourceKey<? extends Registry<TYPE>>) registry, lookupProvider, modid) {
+        return new TagsProvider<>(output, (ResourceKey<? extends Registry<TYPE>>) registry, lookupProvider) {
             @Override
             protected void addTags(HolderLookup.Provider lookupProvider) {
                 //Add each tag builder to the wrapped provider's builder

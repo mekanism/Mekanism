@@ -42,8 +42,8 @@ public class NonAmericanLanguageProvider extends ConvertibleLanguageProvider {
         map.put(key.toLowerCase(Locale.ROOT), value.toLowerCase(Locale.ROOT));
     }
 
-    public NonAmericanLanguageProvider(PackOutput output, String modid, String locale) {
-        super(output, modid, locale);
+    public NonAmericanLanguageProvider(PackOutput output, String locale) {
+        super(output, locale);
     }
 
     @Override

@@ -70,7 +70,7 @@ ext {
             'emi'             : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.ALL, perModule: PerModule.MODULE_ONLY),
             'farmers_delight' : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.DATA_ONLY),
             'framedblocks'    : new IntegrationSettings(shouldCompile: false),
-            'gender'          : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.DATA_ONLY, perModule: PerModule.DATA_ONLY),
+            'gender'          : new IntegrationSettings(shouldCompile: true, scope: IntegrationScope.DATA_ONLY, perModule: PerModule.DATA_ONLY),
             'jade'            : new IntegrationSettings(shouldCompile: false),
             'jei'             : new IntegrationSettings(shouldCompile: true, perModule: PerModule.MODULE_ONLY),
             'nerb'            : new IntegrationSettings(shouldCompile: true),

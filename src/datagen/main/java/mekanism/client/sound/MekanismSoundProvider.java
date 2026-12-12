@@ -1,14 +1,13 @@
 package mekanism.client.sound;
 
 import java.util.function.UnaryOperator;
-import mekanism.common.Mekanism;
 import mekanism.common.registries.MekanismSounds;
 import net.minecraft.data.PackOutput;
 
 public class MekanismSoundProvider extends BaseSoundProvider {
 
     public MekanismSoundProvider(PackOutput output) {
-        super(output, Mekanism.MODID);
+        super(output);
     }
 
     @Override

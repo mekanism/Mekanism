@@ -1,14 +1,13 @@
 package mekanism.generators.client;
 
 import mekanism.client.sound.BaseSoundProvider;
-import mekanism.generators.common.MekanismGenerators;
 import mekanism.generators.common.registries.GeneratorsSounds;
 import net.minecraft.data.PackOutput;
 
 public class GeneratorsSoundProvider extends BaseSoundProvider {
 
     public GeneratorsSoundProvider(PackOutput output) {
-        super(output, MekanismGenerators.MODID);
+        super(output);
     }
 
     @Override

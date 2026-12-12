@@ -103,7 +103,7 @@ public class MekanismModelProvider extends BaseModelProvider {
     }
 
     public MekanismModelProvider(PackOutput packOutput, ResourceManager clientResources) {
-        super(packOutput, Mekanism.MODID, clientResources);
+        super(packOutput, clientResources);
         markManualBlocks();
     }
 

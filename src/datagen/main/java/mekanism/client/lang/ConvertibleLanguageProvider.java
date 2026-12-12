@@ -7,8 +7,8 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 
 public abstract class ConvertibleLanguageProvider extends LanguageProvider {
 
-    public ConvertibleLanguageProvider(PackOutput output, String modid, String locale) {
-        super(output, modid, locale);
+    public ConvertibleLanguageProvider(PackOutput output, String locale) {
+        super(output, locale);
     }
 
     public abstract void convert(String key, String raw, List<Component> splitEnglish);

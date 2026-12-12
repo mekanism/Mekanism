@@ -121,11 +121,7 @@ public class MekanismRenderer {
     public static <INSTANCE extends TypedInstance<Fluid> & DataComponentGetter> int getColorARGB(INSTANCE instance) {
         FluidModel fluidModel = getFluidModel(instance);
         FluidTintSource tintSource = fluidModel.fluidTintSource();
-        if (tintSource == null) {
-            return CommonColors.WHITE;
-        }
-        //TODO - 26.4: Switch to the method for checking based on the stack
-        return tintSource.color(instance.typeHolder().value().defaultFluidState());
+        return tintSource == null ? CommonColors.WHITE : tintSource.colorAsStack(instance);
     }
 
     public static int getColorARGB(FluidResource fluidType, float fluidScale) {

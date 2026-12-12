@@ -11,7 +11,7 @@ import net.minecraft.data.PackOutput;
 public class MekanismSpriteSourceProvider extends BaseSpriteSourceProvider {
 
     public MekanismSpriteSourceProvider(PackOutput output, CompletableFuture<Provider> reloadableLookupProvider) {
-        super(output, Mekanism.MODID, reloadableLookupProvider);
+        super(output, reloadableLookupProvider);
     }
 
     @Override
