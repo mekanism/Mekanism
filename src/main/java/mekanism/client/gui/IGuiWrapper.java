@@ -59,7 +59,7 @@ public interface IGuiWrapper extends ContainerEventHandler, IFancyFontRenderer {
         return false;
     }
 
-    default void checkWindowFocus(GuiWindow windowClicked) {
+    default void checkWindowFocus(GuiWindow windowClicked, boolean isLeftMouse) {
         Mekanism.logger.error("Tried to call 'checkWindowFocus' but unsupported in {}", getClass().getName());
     }
 

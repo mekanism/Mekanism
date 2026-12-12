@@ -16,6 +16,7 @@ import mekanism.common.inventory.container.SelectedWindowData.WindowType;
 import mekanism.common.lib.Color;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -25,7 +26,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jspecify.annotations.Nullable;
 
-public class GuiWindow extends GuiElement implements IGUIWindow {
+public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
 
     private static final Color OVERLAY_COLOR = Color.rgbai(60, 60, 60, 128);
 
@@ -97,21 +98,12 @@ public class GuiWindow extends GuiElement implements IGUIWindow {
         return interactionStrategy;
     }
 
-    @Override
-    public final boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        //TODO - 26.4: Do more testing that this behaves properly
-        gui().checkWindowFocus(this);
-        boolean ret = mouseClickedElement(event, isDoubleClick);
+    public boolean mouseClickedPre(MouseButtonEvent event, boolean isDoubleClick) {
         // drag 'safe area'
         if (isMouseOver(event.x(), event.y())) {
-            if (event.y() < getY() + 18) {
-                setDragging(true);
-                dragX = event.x();
-                dragY = event.y();
-                prevDX = 0;
-                prevDY = 0;
-            }
-        } else if (!ret && interactionStrategy.allowContainer()) {
+            //Allow the normal mouse clicked code to handle this
+            return false;
+        } else if (interactionStrategy.allowContainer()) {
             if (gui() instanceof GuiMekanism<?> gui) {
                 AbstractContainerMenu c = gui.getMenu();
                 if (!(c instanceof IEmptyContainer)) {
@@ -123,11 +115,26 @@ public class GuiWindow extends GuiElement implements IGUIWindow {
             }
         }
         //If we didn't interact, and we don't always allow interacting, pretend we did interact in order to prevent background clicking
-        return ret || !interactionStrategy.allowAll();
+        return !interactionStrategy.allowAll();
     }
 
-    protected boolean mouseClickedElement(MouseButtonEvent event, boolean isDoubleClick) {
-        return super.mouseClicked(event, isDoubleClick);
+    @Override
+    public final boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        boolean ret = super.mouseClicked(event, isDoubleClick);
+        // drag 'safe area'
+        if (isMouseOver(event.x(), event.y()) && event.y() < getY() + 18) {
+            setDragging(true);
+            dragX = event.x();
+            dragY = event.y();
+            prevDX = 0;
+            prevDY = 0;
+        }
+        //Note: We already blocked out the case of interaction strategy in pre
+        //TODO - 26.4: Do more testing that this behaves properly
+        if (ret) {
+            gui().checkWindowFocus(this, event.isLeftMouse());
+        }
+        return ret;
     }
 
     @Override

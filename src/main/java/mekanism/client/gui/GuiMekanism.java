@@ -31,6 +31,7 @@ import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import mekanism.common.lib.collection.LRU;
 import mekanism.common.tile.component.config.DataType;
 import mekanism.common.tile.interfaces.ISideConfiguration;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -255,6 +256,14 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
+    public void update(DeltaTracker deltaTracker) {
+        super.update(deltaTracker);
+        for (GuiWindow window : windows) {
+            window.update(deltaTracker);
+        }
+    }
+
+    @Override
     protected void containerTick() {
         super.containerTick();
         //TODO - 26.4: Look into vanilla's new Updatable interface
@@ -326,6 +335,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
             combinedChildren = List.of(topWindow);
         }
         //TODO - 26.4: Test and re-evaluate if this can be cleaned up or needs to change in any way to account for newer vanilla changes
+        // Also figure out about calling setTabOrderGroup
         ContainerEventHandler handlerWithWindows = new ContainerEventHandler() {
             @Override
             public List<? extends GuiEventListener> children() {
@@ -527,15 +537,35 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    public void checkWindowFocus(GuiWindow windowClicked) {
-        GuiWindow top = windows.peek();
-        // this check prevents us from moving the window to the top of the stack if the clicked window opened up an additional window
-        if (top != windowClicked) {
-            //noinspection DataFlowIssue: if null, we won't be in this loop
-            top.onFocusLost();
-            windows.moveUp(windowClicked);
-            windowClicked.onFocused();
+    public void checkWindowFocus(GuiWindow windowClicked, boolean isLeftMouse) {
+        if (windows.contains(windowClicked)) {
+            GuiWindow top = windows.peek();
+            //Validate that the focused window is still one of our windows, as if it wasn't focused/on top, and
+            // it is being closed, we don't want to update and mark it as focused, as our defocusing code won't
+            // run as we ran it when we pressed the button
+            setFocused(windowClicked);
+            if (isLeftMouse) {
+                setDragging(true);
+            }
+            // this check prevents us from moving the window to the top of the stack if the clicked window opened up an additional window
+            if (top != windowClicked) {
+                //noinspection DataFlowIssue: if null, we won't be in this loop
+                top.onFocusLost();
+                windows.moveUp(windowClicked);
+                windowClicked.onFocused();
+            }
         }
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        for (GuiWindow overlay : windows) {
+            if (overlay.mouseClickedPre(event, isDoubleClick)) {
+                checkWindowFocus(overlay, event.isLeftMouse());
+                return true;
+            }
+        }
+        return super.mouseClicked(event, isDoubleClick);
     }
 
     @Override

@@ -6,6 +6,7 @@ import mekanism.client.gui.recipe_book.VirtualRecipeBookComponent;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.SelectedWindowData;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -19,6 +20,7 @@ import net.minecraft.client.renderer.Rect2i;
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
 
+//TODO - 26.4: AbstractRecipeBookScreen has a lot of input overrides now, we should make sure we can handle them for things like repeat last recipe
 public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngredientHelper {
 
     private static final int Y_OFFSET = 10;
@@ -78,7 +80,7 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
     public void close() {
         super.close();
         if (!isPinned()) {//Don't toggle it if it is pinned as then we want it to be staying open
-            this.recipeBook.toggleVisibility();
+            this.recipeBook.setVisible(false);
         }
     }
 
@@ -94,7 +96,29 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
     }
 
     @Override
+    public boolean mouseClickedPre(MouseButtonEvent event, boolean isDoubleClick) {
+        if (isMouseOverCheckWindows(event.x(), event.y())) {
+            if (minecraft.options.keyRepeatRecipeOrTrade.matchesMouse(event) && this.recipeBook.tryRepeatLastRecipe(event.hasShiftDown())) {
+                return true;
+            } else if (this.recipeBook.mouseClicked(event, isDoubleClick)) {
+                setFocused(this.recipeBook);
+                return true;
+            }
+        }
+        return super.mouseClickedPre(event, isDoubleClick);
+    }
+
+    @Override
     public boolean keyPressed(KeyEvent event) {
+        if (this.recipeBook.isVisible() && !minecraft.player.isSpectator()) {
+            if (minecraft.options.keyChat.matches(event) && this.recipeBook.focusSearchBox()) {
+                setFocused(this.recipeBook);
+                return true;
+            }
+        }
+        if (minecraft.options.keyRepeatRecipeOrTrade.matches(event) && !this.recipeBook.capturesInput() && recipeBook.tryRepeatLastRecipe(event.hasShiftDown())) {
+            return true;
+        }
         return this.recipeBook.keyPressed(event) || super.keyPressed(event);
     }
 
@@ -114,15 +138,6 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
     }
 
     @Override
-    public boolean mouseClickedElement(MouseButtonEvent event, boolean doubleClick) {
-        if (this.recipeBook.mouseClicked(event, doubleClick)) {
-            setFocused(this.recipeBook);
-            return true;
-        }
-        return super.mouseClickedElement(event, doubleClick);
-    }
-
-    @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         return this.recipeBook.mouseDragged(event, dx, dy) || super.mouseDragged(event, dx, dy);
     }
@@ -136,6 +151,12 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
     public void tick() {
         super.tick();
         this.recipeBook.tick();
+    }
+
+    @Override
+    public void update(DeltaTracker deltaTracker) {
+        super.update(deltaTracker);
+        this.recipeBook.update(deltaTracker);
     }
 
     @Override

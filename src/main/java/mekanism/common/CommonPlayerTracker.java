@@ -40,12 +40,11 @@ public class CommonPlayerTracker {
 
     @SubscribeEvent
     public void onPlayerLoginEvent(PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            if (MekanismConfig.general.enableAlphaWarning.getAsBoolean()) {
-                player.sendSystemMessage(ALPHA_WARNING);
-            }
-            MekanismCriteriaTriggers.LOGGED_IN.value().trigger(player);
+        ServerPlayer player = event.getEntity();
+        if (MekanismConfig.general.enableAlphaWarning.getAsBoolean()) {
+            player.sendSystemMessage(ALPHA_WARNING);
         }
+        MekanismCriteriaTriggers.LOGGED_IN.value().trigger(player);
     }
 
     @SubscribeEvent
@@ -55,21 +54,21 @@ public class CommonPlayerTracker {
 
     @SubscribeEvent
     public void onPlayerDimChangedEvent(PlayerChangedDimensionEvent event) {
-        ServerPlayer player = (ServerPlayer) event.getEntity();
+        ServerPlayer player = event.getEntity();
         Mekanism.playerState.clearPlayer(player);
         PlayerExposure.updateClientRadiation(player);
     }
 
     @SubscribeEvent
     public void onPlayerStartTrackingEvent(PlayerEvent.StartTracking event) {
-        if (event.getTarget() instanceof Player player && event.getEntity() instanceof ServerPlayer serverPlayer) {
-            PacketDistributor.sendToPlayer(serverPlayer, new PacketPlayerData(player.getUUID()));
+        if (event.getTarget() instanceof Player player) {
+            PacketDistributor.sendToPlayer(event.getEntity(), new PacketPlayerData(player.getUUID()));
         }
     }
 
     @SubscribeEvent
     public void respawnEvent(PlayerEvent.PlayerRespawnEvent event) {
-        ServerPlayer player = (ServerPlayer) event.getEntity();
+        ServerPlayer player = event.getEntity();
         PlayerExposure.updateClientRadiation(player);
         PacketDistributor.sendToAllPlayers(new PacketResetPlayerClient(player.getUUID()));
     }

@@ -9,8 +9,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.components.tabs.TabManager;
+import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -25,6 +28,9 @@ import org.jspecify.annotations.Nullable;
 
 //TODO - 26.4: Double check nothing changed that might have broken this, the overlay, or the ghost slots
 //TODO - 26.4: Clean up access necessary ATs
+//TODO - 26.4: Fix clicking on slots not clearing ghost recipe
+//TODO - 26.4: Fix tooltips for recipe book showing through other windows
+//TODO - 26.4: Lang keys for mekanism recipe book categories
 public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> extends RecipeBookComponent<MENU> implements IRecipeViewerIngredientHelper {
 
     private boolean initializing;
@@ -88,6 +94,16 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
         }
     }
 
+    public boolean tryRepeatLastRecipe(boolean useMaxItems) {
+        return isVisible() && !this.minecraft.player.isSpectator() && repeatLastRecipe(useMaxItems);
+    }
+
+    @Override
+    protected boolean isOffsetNextToMainGUI() {
+        // Return true from this so that placing a recipe doesn't make the recipe book vanish
+        return true;
+    }
+
     @Override
     protected void tryPlaceRecipe(RecipeCollection recipeCollection, RecipeDisplayId recipe, boolean useMaxItems) {
         if (recipeCollection.isCraftable(recipe) || !recipe.equals(this.lastPlacedRecipe)) {
@@ -97,7 +113,7 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
     }
 
     public boolean isMouseOverTab(double mouseX, double mouseY) {
-        return tabBar != null && tabBar.isMouseOver(mouseX, mouseY);
+        return tabBar.isMouseOver(mouseX, mouseY);
     }
 
     @Override
@@ -129,23 +145,33 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
         setVisible(true);
     }
 
-    //TODO - 26.4: Should we implement IMoveableWidget?
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<AbstractWidget> children() {
+        return (List<AbstractWidget>) super.children();
+    }
+
     public void move(int changeX, int changeY) {
         x += changeX;
         y += changeY;
 
-        //TODO - 26.4: Should we just call initVisuals?
         if (magnifierIconPlacement != null) {
             magnifierIconPlacement = new ScreenRectangle(new ScreenPosition(
                   magnifierIconPlacement.left() + changeX,
                   magnifierIconPlacement.top() + changeY
             ), magnifierIconPlacement.width(), magnifierIconPlacement.height());
         }
-        recipeBookPage.init(minecraft);
-        recipeBookPage.updateArrowButtons();
-        for (AbstractWidget child : this.children) {
+        for (AbstractWidget child : children()) {
             if (child.isVisible()) {
                 child.setPosition(child.getX() + changeX, child.getY() + changeY);
+                //Handle the tab bar tabs
+                if (child instanceof ContainerEventHandler childWithChildren) {
+                    for (GuiEventListener grandChild : childWithChildren.children()) {
+                        if (grandChild instanceof LayoutElement element) {
+                            element.setPosition(element.getX() + changeX, element.getY() + changeY);
+                        }
+                    }
+                }
             }
         }
     }
@@ -158,10 +184,11 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
         graphics.blit(GuiPipeline.TEXTURED, RECIPE_BOOK_LOCATION, getX() + offset, getY() + offset, 1 + offset, 1 + offset,
               IMAGE_WIDTH - 2 * offset, IMAGE_HEIGHT - 2 * offset, 256, 256);
         if (this.overlay.isVisible()) {
-            graphics.extractWithoutMouse(() -> this.children.forEach(child -> child.extractRenderState(graphics)));
+            graphics.extractWithoutMouse(() -> children().forEach(child -> child.extractRenderState(graphics)));
         } else {
-            this.children.forEach(child -> child.extractRenderState(graphics));
+            children().forEach(child -> child.extractRenderState(graphics));
         }
+        //TODO - 26.4: Move this next stratum call to the above items pass?
         graphics.nextStratum();
         this.overlay.extractRenderState(graphics);
     }

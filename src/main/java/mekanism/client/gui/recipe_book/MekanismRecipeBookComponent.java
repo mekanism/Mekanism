@@ -15,6 +15,8 @@ import mekanism.common.recipe.lookup.IRecipeLookupHandler.RecipeContainers;
 import mekanism.common.registration.impl.RecipeBookCategoryDeferredRegister.MekanismRecipeBookTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.recipebook.GhostSlots;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -26,6 +28,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.inventory.RecipeBookMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -36,6 +39,7 @@ import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.neoforged.neoforge.client.recipebook.RecipeOverlayButtonCreator;
+import org.jspecify.annotations.Nullable;
 
 public class MekanismRecipeBookComponent<MENU extends RecipeBookMenu> extends VirtualRecipeBookComponent<MENU> {
 
@@ -165,7 +169,6 @@ public class MekanismRecipeBookComponent<MENU extends RecipeBookMenu> extends Vi
         }
     }
 
-    //TODO - 26.4: GhostSlots#extractRenderState?
     @Override
     protected void fillGhostRecipe(GhostSlots ghostSlots, RecipeDisplay recipe, ContextMap context) {
         List<SlotDisplay> inputIngredients;
@@ -202,6 +205,18 @@ public class MekanismRecipeBookComponent<MENU extends RecipeBookMenu> extends Vi
             }
             ghostOutputs.get(i).setGhostData(output, recipeContext, context, slotSelectTime, true);
         }
+    }
+
+    @Nullable
+    @Override
+    public Tooltip getGhostSlotTooltip(Slot slot) {
+        //Our ghost elements are responsible for rendering the tooltips
+        return null;
+    }
+
+    @Override
+    public void extractGhostRecipe(GuiGraphicsExtractor graphics, int xOffset, int yOffset, boolean isResultSlotBig) {
+        //Our ghost elements are responsible for rendering their contents
     }
 
     @Override

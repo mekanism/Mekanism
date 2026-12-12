@@ -14,6 +14,7 @@ import mekanism.client.gui.element.window.GuiWindow;
 import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.client.render.IFancyFontRenderer;
 import mekanism.common.Mekanism;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
@@ -21,6 +22,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -60,6 +62,7 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     /// Children that don't get drawn or checked for beyond transferring data. This is mainly a helper to make it easier to update positioning information of background
     /// helpers.
     private final List<GuiElement> positionOnlyChildren = new ArrayList<>();
+    private final List<Updatable> updatables = new ArrayList<>();
 
     private IGuiWrapper gui;
     @Nullable
@@ -142,6 +145,9 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
 
     protected <ELEMENT extends GuiElement> ELEMENT addChild(ELEMENT element) {
         children.add(element);
+        if (element instanceof Updatable updatable) {
+            updatables.add(updatable);
+        }
         if (isOverlay) {
             element.isOverlay = true;
         }
@@ -192,6 +198,14 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     public void visitWidgets(Consumer<AbstractWidget> consumer) {
         super.visitWidgets(consumer);
         children.forEach(consumer);
+    }
+
+    //TODO - 26.4: Re-evaluate if we should just make GuiElement implement Updatable, or how we should handle it.
+    // This default exists for gui windows and other things that may be updatable and have children that are updatable
+    public void update(DeltaTracker deltaTracker) {
+        for (Updatable updatable : this.updatables) {
+            updatable.update(deltaTracker);
+        }
     }
 
     public void tick() {
@@ -436,6 +450,7 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
             return true;
         } else if (!children.isEmpty()) {
             //If we can't find a child, but we do have some, allow clearing whatever focus we currently have
+            //TODO - 26.4: Re-evaluate this clear call, vanilla doesn't seem to do that?
             clearFocus();
         }
         return super.mouseClicked(event, isDoubleClick);
@@ -536,10 +551,12 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         if (isHovering) {
             //If the mouse is over this element, check if there is a window that would intercept the mouse
             GuiWindow window = gui.getWindowHovering(mouseX, mouseY);
-            if (window != null && !window.childrenContainsElement(e -> e == this)) {
-                //If there is and this element is not part of that window,
-                // then mark that our mouse is not over the element
-                isHovering = false;
+            if (window != null) {
+                if (window != this && !window.childrenContainsElement(e -> e == this)) {
+                    //If there is and this element is not part of that window,
+                    // then mark that our mouse is not over the element
+                    return false;
+                }
             }
         }
         return isHovering;

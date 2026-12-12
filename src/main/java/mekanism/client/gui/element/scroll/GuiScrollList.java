@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
 
+//TODO - 26.4: Evaluate AbstractSelectionList#update if we need to do something similar to that here
 public abstract class GuiScrollList extends GuiScrollableElement {
 
     protected static final Identifier SELECTION = Mekanism.rl("scroll/list_selection");

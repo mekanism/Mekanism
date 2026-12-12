@@ -45,22 +45,11 @@ public class MekanismRecipeBookTabButton extends ItemTabButton {
 
     @Override
     protected void extractIconRendering(GuiGraphicsExtractor graphics, int iconX, int iconY) {
-        //TODO - 26.4: Validate this
-        /*int moveLeft = this.selected ? -2 : 0;
-        if (secondaryIcon != null) {
-            extractIcon(graphics, getX() + 14 + moveLeft, getY() + 5, secondaryIcon);
-        }
-        extractPrimaryIcon(graphics, moveLeft);*/
         //Render second first so that if it is a sprite it renders behind the primary
         if (secondaryIcon != null) {
             extractIcon(graphics, iconX + this.secondaryIconSpacing, iconY, secondaryIcon);
         }
         extractIcon(graphics, iconX, iconY, primaryIcon);
-    }
-
-    private void extractPrimaryIcon(GuiGraphicsExtractor graphics, int moveLeft) {
-        int x = getX() + moveLeft + (secondaryIcon == null ? 9 : 3);
-        extractIcon(graphics, x, getY() + 5, primaryIcon);
     }
 
     private void extractIcon(GuiGraphicsExtractor graphics, int x, int y, Object object) {
