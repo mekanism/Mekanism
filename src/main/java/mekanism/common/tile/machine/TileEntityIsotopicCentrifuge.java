@@ -150,6 +150,7 @@ public class TileEntityIsotopicCentrifuge extends TileEntityExponentialMachine<C
         energySlot.fillContainerOrConvert(null);
         inputSlot.fillTankFromSlot(null);
         outputSlot.drainTankIntoSlot(null);
+        updateAndProcessRecipe(level);
         return sendUpdatePacket;
     }
 
