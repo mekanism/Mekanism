@@ -387,20 +387,22 @@ public class FusionReactorMultiblockData extends MultiblockData {
         }
 
         //Transfer from casing to water if necessary
-        double caseWaterHeat = MekanismGeneratorsConfig.generators.fusionWaterHeatingRatio.get() * (heatCapacitor.getTemperature() - biomeAmbientTemp);
         double lostToWater = 0;
-        if (caseWaterHeat > 0 && !waterTank.isEmpty() && Math.abs(caseWaterHeat) > HeatAPI.EPSILON) {
-            ChemicalResource steam = ChemicalUtils.getResource(registryAccess, ChemicalIds.STEAM);
-            if (!steam.isEmpty()) {
-                try (Transaction subTransaction = Transaction.open(transaction)) {
-                    int waterToVaporize = (int) (HeatUtils.getSteamEnergyEfficiency() * caseWaterHeat / HeatUtils.getWaterThermalEnthalpy());
-                    int vaporized = waterTank.extract(waterTank.resource(), Math.min(waterToVaporize, steamTank.getNeededAsInt(steam)), subTransaction, AutomationType.INTERNAL);
-                    if (vaporized > 0) {
-                        //Note: We don't validate the full amount could be inserted as we allow venting the excess steam
-                        steamTank.insert(steam, vaporized, subTransaction, AutomationType.INTERNAL);
-                        lostToWater = vaporized * HeatUtils.getWaterThermalEnthalpy() / HeatUtils.getSteamEnergyEfficiency();
-                        heatCapacitor.handleHeat(-lostToWater, subTransaction);
-                        subTransaction.commit();
+        if (!waterTank.isEmpty()) {
+            double caseWaterHeat = MekanismGeneratorsConfig.generators.fusionWaterHeatingRatio.get() * (heatCapacitor.getTemperature() - biomeAmbientTemp);
+            if (caseWaterHeat > HeatAPI.EPSILON) {
+                ChemicalResource steam = ChemicalUtils.getResource(registryAccess, ChemicalIds.STEAM);
+                if (!steam.isEmpty()) {//Validate a datapack didn't remove steam as a chemical
+                    try (Transaction subTransaction = Transaction.open(transaction)) {
+                        int waterToVaporize = (int) (HeatUtils.getSteamEnergyEfficiency() * caseWaterHeat / HeatUtils.getWaterThermalEnthalpy());
+                        int vaporized = waterTank.extract(waterTank.resource(), Math.min(waterToVaporize, steamTank.getNeededAsInt(steam)), subTransaction, AutomationType.INTERNAL);
+                        if (vaporized > 0) {
+                            //Note: We don't validate the full amount could be inserted as we allow venting the excess steam
+                            steamTank.insert(steam, vaporized, subTransaction, AutomationType.INTERNAL);
+                            lostToWater = vaporized * HeatUtils.getWaterThermalEnthalpy() / HeatUtils.getSteamEnergyEfficiency();
+                            heatCapacitor.handleHeat(-lostToWater, subTransaction);
+                            subTransaction.commit();
+                        }
                     }
                 }
             }
