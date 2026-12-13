@@ -35,7 +35,7 @@ public class GuiFusionReactorController extends GuiMekanismTile<TileEntityFusion
             addRenderableWidget(new GuiEnergyTab(this, gui -> {
                 FusionReactorMultiblockData multiblock = tile.getMultiblock();
                 return List.of(MekanismLang.STORING.translate(gui.energyDisplayOf(multiblock.energyContainer())),
-                      GeneratorsLang.PRODUCING_AMOUNT.translate(gui.energyDisplayOf(multiblock.getPassiveGeneration(false, true))));
+                      GeneratorsLang.PRODUCING_AMOUNT.translate(gui.energyDisplayOf(multiblock.getLastPassiveGen())));
             }));
             addRenderableWidget(new GuiHeatTab(this, () -> {
                 FusionReactorMultiblockData multiblock = tile.getMultiblock();

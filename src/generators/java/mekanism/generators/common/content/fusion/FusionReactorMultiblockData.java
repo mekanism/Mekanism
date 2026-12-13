@@ -45,6 +45,7 @@ import mekanism.common.util.ItemAccessUtils;
 import mekanism.common.util.ResourceUtils;
 import mekanism.common.util.WorldUtils;
 import mekanism.generators.common.GeneratorTags;
+import mekanism.generators.common.config.GeneratorsConfig;
 import mekanism.generators.common.config.MekanismGeneratorsConfig;
 import mekanism.generators.common.registries.GeneratorsDamageTypes;
 import mekanism.generators.common.registries.GeneratorsDataComponents;
@@ -88,6 +89,8 @@ public class FusionReactorMultiblockData extends MultiblockData {
     private static final double INVERSE_INSULATION = 100_000;
     //Heat transfer metrics
     private static final double PLASMA_CASE_CONDUCTIVITY = 0.2;
+    //with default configs, how much heat is handled by the thermocouple at 98 (air cooled). Measured in-game
+    private static final double DEFAULT_AIR_COOL_MAX_THERMOCOUPLE_AT_98 = 980_000_001 * GeneratorsConfig.DEFAULT_FUSION_THERMOCOUPLE_EFFICIENCY;
 
     private final List<CapabilityOutputTarget<EnergyHandler>> energyOutputTargets = new ArrayList<>();
     private final List<CapabilityOutputTarget<ResourceHandler<ChemicalResource>>> chemicalOutputTargets = new ArrayList<>();
@@ -98,6 +101,9 @@ public class FusionReactorMultiblockData extends MultiblockData {
 
     @ContainerSync
     private final IEnergyContainer energyContainer;
+    @ContainerSync
+    private int lastPassiveGen;
+
     final BasicHeatCapacitor heatCapacitor;
 
     @ContainerSync(tags = HEAT_TAB)
@@ -411,11 +417,24 @@ public class FusionReactorMultiblockData extends MultiblockData {
         if (Math.abs(caseAirHeat) > HeatAPI.EPSILON) {
             heatCapacitor.handleHeat(-caseAirHeat, transaction);
             lastEnvironmentLoss = caseAirHeat;
-            int powerGen = MathUtils.clampToInt(caseAirHeat / MekanismGeneratorsConfig.generators.fusionJoulesPerEnergy.get() * MekanismGeneratorsConfig.generators.fusionThermocoupleEfficiency.get());
+            int powerGen = Math.max(0, calculatePassiveGen(caseAirHeat));
+            lastPassiveGen = powerGen;
             if (powerGen > 0) {
                 energyContainer.insert(powerGen, transaction, AutomationType.INTERNAL);
             }
+        } else {
+            lastPassiveGen = 0;
         }
+    }
+
+    private static int calculatePassiveGen(double lostToAir) {
+        double thermocoupleHandledHeat = lostToAir * MekanismGeneratorsConfig.generators.fusionThermocoupleEfficiency.get();
+        double ratioTo98Burn = thermocoupleHandledHeat / DEFAULT_AIR_COOL_MAX_THERMOCOUPLE_AT_98;
+        return MathUtils.clampToInt(ratioTo98Burn * MekanismGeneratorsConfig.generators.fusionMaxPassiveGen.get());
+    }
+
+    public int getLastPassiveGen() {
+        return lastPassiveGen;
     }
 
     @Override
@@ -535,10 +554,13 @@ public class FusionReactorMultiblockData extends MultiblockData {
                (energyPerFusionFuel * BURN_RATIO * (PLASMA_CASE_CONDUCTIVITY + k + caseAirConductivity) - PLASMA_CASE_CONDUCTIVITY * (k + caseAirConductivity));
     }
 
-    public long getPassiveGeneration(boolean active, boolean current) {
-        double temperature = current ? getLastCaseTemp() : getMaxCasingTemperature(active);
-        return MathUtils.clampToLong(MekanismGeneratorsConfig.generators.fusionThermocoupleEfficiency.get() *
-                                     MekanismGeneratorsConfig.generators.fusionCasingThermalConductivity.get() * temperature / MekanismGeneratorsConfig.generators.fusionJoulesPerEnergy.get());
+    @ComputerMethod(nameOverride = "getPassiveGeneration")//todo - 26.4: decide if the computer method should be renamed
+    public long getMaxPassiveGeneration(boolean active) {
+        double temperature = getMaxCasingTemperature(active);
+
+        double caseAirHeat = MekanismGeneratorsConfig.generators.fusionCasingThermalConductivity.get() * (temperature - biomeAmbientTemp);
+
+        return calculatePassiveGen(caseAirHeat);
     }
 
     public int getSteamPerTick(boolean current) {
@@ -564,13 +586,8 @@ public class FusionReactorMultiblockData extends MultiblockData {
     }
 
     @ComputerMethod
-    long getPassiveGeneration(boolean active) {
-        return getPassiveGeneration(active, false);
-    }
-
-    @ComputerMethod
     long getProductionRate() {
-        return getPassiveGeneration(false, true);
+        return getLastPassiveGen();
     }
     //End computer related methods
 

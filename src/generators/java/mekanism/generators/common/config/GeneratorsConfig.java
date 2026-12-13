@@ -21,6 +21,7 @@ public class GeneratorsConfig extends BaseMekanismConfig {
     public static final int DEFAULT_BLADES_PER_COIL = 4;
     public static final int DEFAULT_ENERGY_PER_TURBINE_COIL = Math.toIntExact(Math.round(Math.ceil(1000.0 / ((double) TurbineValidator.MAX_BLADES / DEFAULT_BLADES_PER_COIL))));//total max of 1000ish for max number of (default) coils.
     private static final int DEFAULT_FUSION_BURN_TEMP = 100_000_000;
+    public static final double DEFAULT_FUSION_THERMOCOUPLE_EFFICIENCY = 0.02D;
     private final ModConfigSpec configSpec;
 
     public final CachedIntValue advancedSolarGeneration;
@@ -79,6 +80,7 @@ public class GeneratorsConfig extends BaseMekanismConfig {
     public final CachedLongValue fusionWaterPerInjection;
     public final CachedLongValue fusionSteamPerInjection;
     public final CachedIntValue fusionJoulesPerEnergy;
+    public final CachedIntValue fusionMaxPassiveGen;
 
     GeneratorsConfig() {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -219,7 +221,7 @@ public class GeneratorsConfig extends BaseMekanismConfig {
             fusionFuelBurnTemp = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_FUEL_BURN_TEMP.applyToBuilder(builder)
                   .defineInRange("fuelBurnTemp", (double) DEFAULT_FUSION_BURN_TEMP, 1, Integer.MAX_VALUE));
             fusionThermocoupleEfficiency = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_THERMOCOUPLE_EFFICIENCY.applyToBuilder(builder)
-                  .defineInRange("thermocoupleEfficiency", 0.02D, 0D, 1D));
+                  .defineInRange("thermocoupleEfficiency", DEFAULT_FUSION_THERMOCOUPLE_EFFICIENCY, 0D, 1D));
             fusionCasingThermalConductivity = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_THERMAL_CONDUCTIVITY.applyToBuilder(builder)
                   .defineInRange("casingThermalConductivity", 0.1D, 0.001D, 1D));
             fusionWaterHeatingRatio = CachedDoubleValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_HEATING_RATE.applyToBuilder(builder)
@@ -234,7 +236,9 @@ public class GeneratorsConfig extends BaseMekanismConfig {
             fusionSteamPerInjection = CachedLongValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_STEAM_INJECTION.applyToBuilder(builder)
                   .defineInRange("steamPerInjection", 100L * baseMaxWater, 1, Long.MAX_VALUE / FusionReactorMultiblockData.MAX_INJECTION));
             fusionJoulesPerEnergy = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_JOULES_PER_ENERGY.applyToBuilder(builder)
-                  .defineInRange("joulesPerEnergy", 500, 1, Integer.MAX_VALUE));
+                  .defineInRange("joulesPerEnergy", 20, 1, Integer.MAX_VALUE));
+            fusionMaxPassiveGen = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_MAX_PASSIVE_GEN.applyToBuilder(builder)
+                  .defineInRange("maxPassiveGen", 1000, 1, Integer.MAX_VALUE));
         }
         builder.pop();
 

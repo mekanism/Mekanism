@@ -105,7 +105,9 @@ public enum GeneratorsConfigTranslations implements IConfigTranslation {
     SERVER_FUSION_STEAM_INJECTION("server.fusion.injection.steam", "Steam Per Injection",
           "Amount of steam (mB) per injection rate that the fusion reactor can store. Max = injectionRate * steamPerInjection"),
     SERVER_FUSION_JOULES_PER_ENERGY("server.fusion.joules_per_energy", "Joules per unit of power (FE)",
-          "Conversion rate between electricity and heat joules, affects laser input and passive power output"),
+          "Conversion rate between electricity and heat joules, affects laser input."),
+    SERVER_FUSION_MAX_PASSIVE_GEN("server.fusion.max_passive_gen", "Maximum Passive Generation (FE)",
+          "The maximum passive generation of an air cooled reactor at 98 injection rate and default thermocouple efficiency & burn temperatures. Direct D-T injection at higher rates will generate more."),
 
     //STORAGE CONFIG FILE
 
