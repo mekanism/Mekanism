@@ -158,6 +158,7 @@ public abstract class GuiTankGauge<RESOURCE extends Resource, CONTAINER extends 
             amount = container.amountAsLong();
         }
         Player player = gui().getPlayer();
+        //TODO - 26.4: Better tooltip creation
         return getContentsTooltips(type, amount, TooltipContext.of(gui().getLevel(), player), player, getTooltipFlag());
     }
 

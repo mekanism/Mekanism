@@ -61,7 +61,7 @@ public class MekanismRecipeBookComponent<MENU extends RecipeBookMenu> extends Vi
         //Note: Cache index doesn't matter here as the point is to just figure out how many inputs there are
         RecipeContainers recipeContainers = recipeLookup.getRecipeContainers(0);
         RecipeOverlayButtonCreator buttonCreator = (parent, x, y, id, recipe, context, isCraftable, selectTime) ->
-              MekanismOverlayRecipeButton.construct(parent, x, y, id, recipe, context, isCraftable, selectTime, fontSupplier, recipeContainers.inputs());
+              new MekanismOverlayRecipeButton(parent, x, y, id, recipe, context, isCraftable, selectTime, fontSupplier, recipeContainers.inputs());
         super(menu, Stream.concat(
               //Append the category as the first tab in the same way TabInfo(SearchRecipeBookCategory category) would construct it
               Stream.of(new RecipeBookComponent.TabInfo(new ItemStack(Items.COMPASS), Optional.empty(), bookCategories, Component.translatable("gui.recipebook.tab.all"))),

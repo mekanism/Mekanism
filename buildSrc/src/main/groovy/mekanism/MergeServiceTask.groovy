@@ -35,9 +35,9 @@ abstract class MergeServiceTask extends DefaultTask {
     @Inject
     protected abstract ProjectLayout getProjectLayout()
 
-    protected void mergeServices(List<String> toExclude, FileCollection files) {
+    protected void mergeServices(List<String> toExclude, FileCollection files, boolean allowEmpty = false) {
         for (def entry : getReverseLookup(serviceFilter, files, 'META-INF').entrySet()) {
-            mergeSimpleLines(toExclude, entry.key, entry.value)
+            mergeSimpleLines(toExclude, entry.key, entry.value, allowEmpty)
         }
     }
 
@@ -61,9 +61,9 @@ abstract class MergeServiceTask extends DefaultTask {
         return reverseLookup
     }
 
-    protected void mergeSimpleLines(List<String> toExclude, String outputPath, List<String> paths) {
+    protected void mergeSimpleLines(List<String> toExclude, String outputPath, List<String> paths, boolean allowEmpty = false) {
         //logger.quiet('{} appeared {} times', outputPath, paths.size())
-        if (paths.size() < 2) {
+        if (paths.size() < 2 && !allowEmpty) {
             //Skip any there is only a single element for
             return
         }

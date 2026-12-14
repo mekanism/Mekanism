@@ -18,7 +18,6 @@ abstract class MergeServiceDescriptors extends MergeServiceTask {
 
     @TaskAction
     protected void merge() {
-        def toExclude = []
-        mergeServices(toExclude, resources)
+        mergeServices([], resources, true)
     }
 }

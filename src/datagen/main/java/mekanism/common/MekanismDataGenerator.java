@@ -173,7 +173,7 @@ public class MekanismDataGenerator {
             if (compatRecipeDatagen == null) {
                 throw new IllegalStateException("Mod: " + compatModId + " does not have a compat recipe service present");
             }
-            PersistingDisabledProvidersProvider.skipNothingInSubPack(event.subpack(directory, registry -> registry.recipe(compatRecipeDatagen)));
+            PersistingDisabledProvidersProvider.skipNothingInSubPack(event.subpack(directory, registry -> registry.gatherFor(Mekanism.MODID).recipe(compatRecipeDatagen)));
         } else {
             Mekanism.logger.warn("Skipping and persisting existing data generated compat recipes for {}.", compatModId);
             //Data generator to help with persisting data when porting across MC versions when optional deps aren't updated yet

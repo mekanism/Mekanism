@@ -2,6 +2,7 @@ package mekanism.common.tile.laser;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
 import mekanism.api.SerializationConstants;
@@ -171,14 +172,14 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
                     boolean updateDamage = false;
                     //TODO - V11: Add a laser reflector capability that shields can implement to cause the laser beam to be reflected
                     // maybe even implement this ability but don't add it to any of our things yet?
-                    float damageBlocked = damageShield(level, livingEntity, from, damage);
-                    if (damageBlocked > 0) {
+                    Optional<Float> damageBlocked = damageShield(level, livingEntity, from, damage);
+                    if (damageBlocked.isPresent()) {
                         if (livingEntity instanceof ServerPlayer player) {
                             //If the entity is a player trigger the advancement criteria for blocking a laser with a shield
                             MekanismCriteriaTriggers.BLOCK_LASER.value().trigger(player);
                         }
                         //Remove however much energy we were able to block
-                        remainingEnergy -= MathUtils.clampToInt(energyPerDamage * damageBlocked);
+                        remainingEnergy -= MathUtils.clampToInt(energyPerDamage * damageBlocked.get());
                         if (remainingEnergy == 0) {
                             //If we absorbed it all then update the position the laser is going to and break
                             to = from.with(axis, entity.position().get(axis));
@@ -376,48 +377,47 @@ public abstract class TileEntityBasicLaser extends TileEntityMekanism {
     /// @return The amount of damage that was blocked
     ///
     /// @implNote most logic copied from [net.minecraft.world.entity.LivingEntity#applyItemBlocking]
-    private float damageShield(Level level, LivingEntity livingEntity, Vec3 from, float damage) {
-        DamageSource source = MekanismDamageTypes.LASER.source(level, from);
-        //Absorb part of the damage based on the given absorption ratio
-        DamageContainer damageContainer = new DamageContainer(source, damage);
+    private Optional<Float> damageShield(Level level, LivingEntity livingEntity, Vec3 from, float damage) {
         //Note: Even though we fire this even here manually, it doesn't cause issues with the damage pipeline
         // as if we do block damage, then we won't end up firing the normal pipeline
         ItemStack blockingWith = livingEntity.getItemBlockingWith();
         if (blockingWith == null) {
-            return 0;
+            return Optional.empty();
         }
         BlocksAttacks blocksAttacks = blockingWith.get(DataComponents.BLOCKS_ATTACKS);
         if (blocksAttacks == null) {
-            return 0;
+            return Optional.empty();
         }
+        DamageSource source = MekanismDamageTypes.LASER.source(level, from);
+        //Absorb part of the damage based on the given absorption ratio
         HolderSet<DamageType> bypassedBy = blocksAttacks.bypassedBy().orElse(null);
         boolean originallyBlocked = bypassedBy != null && !bypassedBy.contains(source.typeHolder());
-        float damageBlocked = 0;
+        Optional<Float> damageBlocked = Optional.empty();
         //assuming if it was bypassed we don't need to calculate this?
         if (originallyBlocked) {
             double angle = getAngle(livingEntity, from);
-            //TODO - 26.4: Re-evaluate this
-            damageBlocked = blocksAttacks.resolveBlockedDamage(source, damage, angle).orElse(0F);
+            damageBlocked = blocksAttacks.resolveBlockedDamage(source, damage, angle);
         }
+        DamageContainer damageContainer = new DamageContainer(source, damage);
         LivingShieldBlockEvent event = CommonHooks.onDamageBlock(livingEntity, damageContainer, damageBlocked, originallyBlocked);
         if (!event.getBlocked()) {
             //Blocking was not allowed, return we didn't block any damage
-            return 0;
+            return Optional.empty();
         }
+        damageBlocked = event.getOptionalBlockedDamage();
         int shieldDamage = event.shieldDamage();
         if (shieldDamage > 0) {
             //Only damage the shield if the shield isn't setup to block damage for free
-            blocksAttacks.hurtBlockingItem(level, blockingWith, livingEntity, livingEntity.getUsedItemHand(), damageBlocked, shieldDamage);
+            blocksAttacks.hurtBlockingItem(level, blockingWith, livingEntity, livingEntity.getUsedItemHand(), damageBlocked.orElse(0F), shieldDamage);
         }
-        damageBlocked = event.getBlockedDamage();
-        if (livingEntity instanceof Player player && damageBlocked > 0 && damageBlocked < 3.4028235E37F) {
-            player.awardStat(Stats.DAMAGE_BLOCKED_BY_SHIELD, Math.round(damageBlocked * 10F));
+        if (livingEntity instanceof Player player && damageBlocked.isPresent() && damageBlocked.get() < 3.4028235E37F) {
+            player.awardStat(Stats.DAMAGE_BLOCKED_BY_SHIELD, Math.round(damageBlocked.get() * 10F));
         }
         return damageBlocked;
     }
 
     private static double getAngle(LivingEntity livingEntity, Vec3 from) {
-        Vec3 viewVector = livingEntity.calculateViewVector(0.0F, livingEntity.getYHeadRot());
+        Vec3 viewVector = LivingEntity.calculateViewVector(0.0F, livingEntity.getYHeadRot());
         Vec3 vectorTo = from.subtract(livingEntity.position());
         vectorTo = new Vec3(vectorTo.x, 0.0, vectorTo.z).normalize();
         return Math.acos(vectorTo.dot(viewVector));
