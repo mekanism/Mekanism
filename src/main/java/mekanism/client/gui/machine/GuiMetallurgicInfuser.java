@@ -13,7 +13,6 @@ import mekanism.client.gui.recipe_book.BookComponentType;
 import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import mekanism.common.tile.machine.TileEntityMetallurgicInfuser;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -35,12 +34,5 @@ public class GuiMetallurgicInfuser extends GuiConfigurableTile<TileEntityMetallu
         addRecipeBookComponent(new GuiChemicalBar(this, GuiTankBar.getProvider(tile.infusionTank, tile.getChemicalTanks()), 7, 15, 4, 52, false), BookComponentType.EXTRA)
               .warning(WarningType.NO_MATCHING_RECIPE, tile.getWarningCheck(RecipeError.NOT_ENOUGH_SECONDARY_INPUT));
         addRenderableWidget(new GuiDumpButton(this, tile, 16, 59));
-    }
-
-    @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
     }
 }

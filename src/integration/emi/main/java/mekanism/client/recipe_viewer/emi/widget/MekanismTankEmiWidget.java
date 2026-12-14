@@ -74,11 +74,7 @@ public class MekanismTankEmiWidget extends SlotWidget {
             GuiUtils.drawTiledSprite(graphics, x, y, height, width, desiredHeight, sprite, TilingDirection.UP_RIGHT, color);
         }
         if (this.gauge != null) {
-            Matrix3x2fStack matrix = graphics.pose();
-            matrix.pushMatrix();
-            matrix.translate(this.gauge.getGuiLeft(), this.gauge.getGuiTop());
             this.gauge.drawBarOverlay(graphics);
-            matrix.popMatrix();
         }
     }
 }

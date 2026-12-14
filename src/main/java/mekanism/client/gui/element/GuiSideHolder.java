@@ -11,11 +11,11 @@ import net.minecraft.resources.Identifier;
 public abstract class GuiSideHolder extends GuiElement {
 
     public static GuiSideHolder armorHolder(IGuiWrapper gui) {
-        return create(gui, -26, 62, 98, true, true, SpecialColors.TAB_ARMOR_SLOTS);
+        return create(gui, -26, 62, 98, true, SpecialColors.TAB_ARMOR_SLOTS);
     }
 
-    public static GuiSideHolder create(IGuiWrapper gui, int x, int y, int height, boolean left, boolean slotHolder, ColorRegistryObject tabColor) {
-        return new GuiSideHolder(gui, x, y, height, left, slotHolder) {
+    public static GuiSideHolder create(IGuiWrapper gui, int x, int y, int height, boolean left, ColorRegistryObject tabColor) {
+        return new GuiSideHolder(gui, x, y, height, left) {
             @Override
             protected int getTabColor() {
                 return tabColor.argb();
@@ -27,43 +27,26 @@ public abstract class GuiSideHolder extends GuiElement {
     private static final Identifier HOLDER_RIGHT = Mekanism.rl("holder_right");
 
     protected final boolean left;
-    private final boolean slotHolder;
 
-    protected GuiSideHolder(IGuiWrapper gui, int x, int y, int height, boolean left, boolean slotHolder) {
+    protected GuiSideHolder(IGuiWrapper gui, int x, int y, int height, boolean left) {
         super(gui, x, y, 26, height);
         this.left = left;
-        this.slotHolder = slotHolder;
-        active = false;
-        if (!this.slotHolder) {
-            setButtonBackground(ButtonBackground.DEFAULT);
-        }
+        this.active = false;
     }
 
     protected abstract int getTabColor();
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor guiGraphics) {
-        super.renderWidget(guiGraphics);
-        if (this.slotHolder) {
-            //Slot holders need to draw here to render behind the slots instead of in front of them
-            draw(guiGraphics);
-        }
-    }
-
-    @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
-        if (!this.slotHolder) {
-            draw(guiGraphics);
-        }
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        extractHolderRenderState(graphics);
     }
 
     protected final Identifier getResource() {
         return left ? HOLDER_LEFT : HOLDER_RIGHT;
     }
 
-    protected void draw(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, getResource(), relativeX, relativeY, width, height, getTabColor());
+    protected void extractHolderRenderState(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, getResource(), getX(), getY(), width, height, getTabColor());
     }
-
 }

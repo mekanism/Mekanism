@@ -78,11 +78,11 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, getGaugeColor().getResourceLocation(), getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, getGaugeColor().getResourceLocation(), getX(), getY(), getWidth(), getHeight());
         if (!dummy) {
-            renderContents(guiGraphics);
+            renderContents(graphics);
         }
     }
 
@@ -90,44 +90,47 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
         return false;
     }
 
-    public void renderContents(GuiGraphicsExtractor guiGraphics) {
+    public void renderContents(GuiGraphicsExtractor graphics) {
+        int x = getX();
+        int y = getY();
         boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
         if (warning) {
             //Draw background (we do it regardless of if we are full or not as if the thing being drawn has transparency we may as well show the background)
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, WARNING_BACKGROUND_TEXTURE, relativeX + 1, relativeY + 1, width - 2, height - 2);
+            graphics.blitSprite(GuiPipeline.TEXTURED, WARNING_BACKGROUND_TEXTURE, x + 1, y + 1, width - 2, height - 2);
         }
         boolean isRenderingGhost = isRenderingGhost();
         int scale = getScaledLevel();
         TextureAtlasSprite icon = getIcon();
         if (scale > 0 && icon != null) {
             if (isRenderingGhost) {
-                GuiUtils.fill(guiGraphics, relativeX + 1, relativeY + 1, width - 2, height - 2, 0x30FF0000);
+                GuiUtils.fill(graphics, x + 1, y + 1, width - 2, height - 2, 0x30FF0000);
             }
-            GuiUtils.drawTiledSprite(guiGraphics, relativeX + 1, relativeY + 1, height - 2, width - 2, scale, icon, TilingDirection.UP_RIGHT, getRenderColor());
+            GuiUtils.drawTiledSprite(graphics, x + 1, y + 1, height - 2, width - 2, scale, icon, TilingDirection.UP_RIGHT, getRenderColor());
             if (isRenderingGhost) {
-                GuiUtils.fill(guiGraphics, relativeX + 1, relativeY + 1, width - 2, height - 2, 0x30FFFFFF);
+                GuiUtils.fill(graphics, x + 1, y + 1, width - 2, height - 2, 0x30FFFFFF);
             }
             if (warning && (scale / (double) (height - 2)) > 0.98) {
                 //If we have a warning and the gauge is entirely filled (or almost completely filled, > 95%), draw a warning vertically next to it
                 int halfWidth = (width - 2) / 2;
-                int x0 = relativeX + 1 + halfWidth;
-                int y0 = relativeY + 1;
+                //TODO - 26.4: Test this functions properly for scissor position
+                int x0 = x + 1 + halfWidth;
+                int y0 = y + 1;
                 //Note: We also scissor the drawing to start after half the dimension so that we are sure it will properly line up with the background
-                guiGraphics.enableScissor(x0, y0, x0 + halfWidth, y0 + height - 2);
-                guiGraphics.blitSprite(GuiPipeline.TEXTURED, WARNING_TEXTURE, relativeX + 1, relativeY + 1, width - 2, height - 2);
-                guiGraphics.disableScissor();
+                graphics.enableScissor(x0, y0, x0 + halfWidth, y0 + height - 2);
+                graphics.blitSprite(GuiPipeline.TEXTURED, WARNING_TEXTURE, x + 1, y + 1, width - 2, height - 2);
+                graphics.disableScissor();
             }
         }
         //Draw the bar overlay
-        drawBarOverlay(guiGraphics);
+        drawBarOverlay(graphics);
     }
 
-    public void drawBarOverlay(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, gaugeType.getGaugeOverlay().getBarOverlay(), relativeX + 1, relativeY + 1, getButtonWidth() - 2, getButtonHeight() - 2);
+    public void drawBarOverlay(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, gaugeType.getGaugeOverlay().getBarOverlay(), getX() + 1, getY() + 1, getWidth() - 2, getHeight() - 2);
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         if (dummy) {
             return;
         }

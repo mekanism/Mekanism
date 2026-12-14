@@ -24,9 +24,9 @@ public class GuiRobitSkinSelect extends GuiWindow {
     public GuiRobitSkinSelect(GuiRobitMain gui, int x, int y, EntityRobit robit) {
         super(gui, x, y, 168, 190, WindowType.SKIN_SELECT);
         this.robit = robit;
-        selection = addChild(new GuiRobitSkinSelectScroll(gui(), relativeX + 6, relativeY + 18, this.robit, () -> gui.getMenu().getUnlockedSkins()));
-        addChild(new TranslationButton(gui, relativeX + width / 2 - 61, relativeY + 165, 60, 20, MekanismLang.BUTTON_CANCEL, this::close));
-        addChild(new TranslationButton(gui, relativeX + width / 2 + 1, relativeY + 165, 60, 20, MekanismLang.BUTTON_CONFIRM, (element, event, isDoubleClick) -> {
+        selection = addChild(new GuiRobitSkinSelectScroll(gui(), getRelativeX() + 6, getRelativeY() + 18, this.robit, () -> gui.getMenu().getUnlockedSkins()));
+        addChild(new TranslationButton(gui, getRelativeX() + width / 2 - 61, getRelativeY() + 165, 60, 20, MekanismLang.BUTTON_CANCEL, this::close));
+        addChild(new TranslationButton(gui, getRelativeX() + width / 2 + 1, getRelativeY() + 165, 60, 20, MekanismLang.BUTTON_CONFIRM, (element, event, isDoubleClick) -> {
             ResourceKey<RobitSkin> selectedSkin = selection.getSelectedSkin();
             if (selectedSkin != this.robit.getSkinId()) {
                 PacketUtils.sendToServer(new PacketRobitSkin(this.robit, selectedSkin));
@@ -45,15 +45,9 @@ public class GuiRobitSkinSelect extends GuiWindow {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        drawTitleText(guiGraphics, MekanismLang.ROBIT_SKIN_SELECT.translate(), 7);
-    }
-
-    @Override
-    public boolean isMouseOver(double mouseX, double mouseY) {
-        // only allow clicks here
-        return true;
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        drawTitleText(graphics, MekanismLang.ROBIT_SKIN_SELECT.translate(), getX(), getY() + 7);
     }
 
     @Override

@@ -89,13 +89,12 @@ public class GuiPortableTeleporter extends GuiMekanism<PortableTeleporterContain
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         if (status == null) {
-            renderTitleText(guiGraphics);
+            renderTitleText(graphics);
         } else {
-            renderTitleTextWithOffset(guiGraphics, status.getRelativeRight());
+            renderTitleTextWithOffset(graphics, status.getRelativeRight());
         }
-        super.drawForegroundText(guiGraphics);
     }
 
     @Override

@@ -47,9 +47,8 @@ public class GuiChemicalInfuser extends GuiConfigurableTile<TileEntityChemicalIn
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleTextWithOffset(guiGraphics, 1, CENTER_GAUGE_X, 4, TextAlignment.LEFT);
-        renderInventoryText(guiGraphics, CENTER_GAUGE_X);
-        super.drawForegroundText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleTextWithOffset(graphics, 1, CENTER_GAUGE_X, 4, TextAlignment.LEFT);
+        renderInventoryText(graphics, CENTER_GAUGE_X);
     }
 }

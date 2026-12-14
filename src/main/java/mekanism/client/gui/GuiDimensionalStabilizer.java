@@ -78,7 +78,7 @@ public class GuiDimensionalStabilizer extends GuiMekanismTile<TileEntityDimensio
                         private Tooltip lastTooltip;
 
                         @Override
-                        public void updateTooltip(int mouseX, int mouseY) {
+                        protected void updateTooltip() {
                             List<Component> tooltips = new ArrayList<>();
                             tooltips.add(MekanismLang.STABILIZER_CENTER.translate(EnumColor.INDIGO, chunkX, EnumColor.INDIGO, chunkZ));
                             //TODO: Can we eventually optimize this further such as if we know that we have 1 enabled as we are enabling either radius 2 or "3" (nothing)
@@ -133,10 +133,9 @@ public class GuiDimensionalStabilizer extends GuiMekanismTile<TileEntityDimensio
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        drawScrollingString(guiGraphics, MekanismLang.NORTH_SHORT.translate(), 49, 41, TextAlignment.CENTER, titleTextColor(), 15, 2, false);
-        super.drawForegroundText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleText(graphics);
+        renderInventoryText(graphics);
+        drawScrollingString(graphics, MekanismLang.NORTH_SHORT.translate(), 49, 41, TextAlignment.CENTER, titleTextColor(), 15, 2, false);
     }
 }

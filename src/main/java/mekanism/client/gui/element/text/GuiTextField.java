@@ -220,26 +220,24 @@ public class GuiTextField extends GuiElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
-        backgroundType.render(this, guiGraphics);
-        Matrix3x2fStack matrix = guiGraphics.pose();
-        matrix.pushMatrix();
-        //Translate to the top left before attempting to render the text field as vanilla renders widgets from the top left
-        matrix.translate(-getGuiLeft(), -getGuiTop());
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        backgroundType.render(this, graphics);
         if (textScale == 1F) {
-            textField.extractRenderState(guiGraphics);
+            textField.extractRenderState(graphics);
         } else {
             // hacky. we should write our own renderer at some point.
             float reverse = (1 - textScale) / textScale;
-            matrix.scale(textScale, textScale);
+            Matrix3x2fStack pose = graphics.pose();
+            pose.pushMatrix();
+            pose.scale(textScale, textScale);
             //Note: We use 4 instead of half line height (4.5) as text fields use 8 for calculating text positioning
-            matrix.translate(textField.getX() * reverse, (textField.getY() + 4) * reverse);
-            textField.extractRenderState(guiGraphics);
+            pose.translate(textField.getX() * reverse, (textField.getY() + 4) * reverse);
+            textField.extractRenderState(graphics);
+            pose.popMatrix();
         }
-        matrix.popMatrix();
         if (iconType != null) {
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, iconType.getIcon(), relativeX + 2, relativeY + (height / 2) - Mth.ceil(iconType.getHeight() / 2F), iconType.getWidth(), iconType.getHeight());
+            graphics.blitSprite(GuiPipeline.TEXTURED, iconType.getIcon(), getX() + 2, getY() + (height / 2) - Mth.ceil(iconType.getHeight() / 2F), iconType.getWidth(), iconType.getHeight());
         }
     }
 

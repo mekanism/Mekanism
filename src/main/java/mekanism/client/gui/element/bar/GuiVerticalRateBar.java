@@ -16,11 +16,11 @@ public class GuiVerticalRateBar extends GuiBar<IBarInfoHandler> {
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
+    protected void renderBarContents(GuiGraphicsExtractor graphics, double handlerLevel) {
         int barHeight = height - 2;
         int barWidth = width - 2;
         int progressHeight = calculateSize(handlerLevel, barHeight);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, RATE_BAR, barWidth, barHeight, 0, barHeight - progressHeight,
-              relativeX + 1, relativeY + 1 + barHeight - progressHeight, barWidth, progressHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, RATE_BAR, barWidth, barHeight, 0, barHeight - progressHeight,
+              getX() + 1, getY() + 1 + barHeight - progressHeight, barWidth, progressHeight);
     }
 }

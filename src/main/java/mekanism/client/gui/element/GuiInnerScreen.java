@@ -101,12 +101,14 @@ public class GuiInnerScreen extends GuiTexturedElement {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         List<Component> list = getRenderStrings();
         if (!list.isEmpty()) {
+            int x = getX();
+            int y = getY();
             int lineHeight = font().lineHeight;
-            int minY = relativeY + padding;
+            int minY = y + padding;
             int maxY = minY + lineHeight;
             int heightToNextLine = lineHeight + spacing;
             if (verticalAlignment == VerticalPositioning.CENTERED) {
@@ -114,19 +116,19 @@ public class GuiInnerScreen extends GuiTexturedElement {
                 float center = (getHeight() - totalHeight) / 2F;
                 //If center is not evenly divisible, this will make it so that when we divide to find the target y in scrolling string
                 // it gets the correct position
-                minY = relativeY + Mth.floor(center);
-                maxY = relativeY + lineHeight + Mth.ceil(center);
+                minY = y + Mth.floor(center);
+                maxY = y + lineHeight + Mth.ceil(center);
             } else if (verticalAlignment == VerticalPositioning.BOTTOM) {
                 int totalHeight = heightToNextLine * list.size() - spacing;
-                minY = getRelativeBottom() - padding - totalHeight;
+                minY = getBottom() - padding - totalHeight;
                 maxY = minY + lineHeight;
             }
-            int minX = relativeX + padding;
+            int minX = x + padding;
             int screenTextColor = screenTextColor();
             for (int i = 0, size = list.size(); i < size; i++) {
                 Component text = list.get(i);
-                int maxX = relativeX + getMaxTextWidth(i) - padding;
-                drawScaledScrollingString(guiGraphics, text, minX, minY, maxX, maxY, textAlignment, screenTextColor, false, textScale, getTimeOpened());
+                int maxX = x + getMaxTextWidth(i) - padding;
+                drawScaledScrollingString(graphics, text, minX, minY, maxX, maxY, textAlignment, screenTextColor, false, textScale, getTimeOpened());
                 minY += heightToNextLine;
                 maxY += heightToNextLine;
             }
@@ -134,7 +136,7 @@ public class GuiInnerScreen extends GuiTexturedElement {
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         if (tooltipStrings != null) {
             List<Component> list = tooltipStrings.get();
             if (!list.equals(lastInfo)) {

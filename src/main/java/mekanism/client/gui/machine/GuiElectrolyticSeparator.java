@@ -50,12 +50,11 @@ public class GuiElectrolyticSeparator extends GuiConfigurableTile<TileEntityElec
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         if (fluidGauge == null) {
-            renderTitleText(guiGraphics);
+            renderTitleText(graphics);
         } else {
-            renderTitleTextWithOffset(guiGraphics, fluidGauge.getRelativeRight());
+            renderTitleTextWithOffset(graphics, fluidGauge.getRelativeRight());
         }
-        super.drawForegroundText(guiGraphics);
     }
 }

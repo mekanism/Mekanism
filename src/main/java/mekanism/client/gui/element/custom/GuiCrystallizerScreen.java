@@ -28,10 +28,10 @@ public class GuiCrystallizerScreen extends GuiInnerScreen {
     public GuiCrystallizerScreen(IGuiWrapper gui, int x, int y, int width, int height, IOreInfo oreInfo) {
         super(gui, x, y, width, height);
         this.oreInfo = oreInfo;
-        int slotX = relativeX + this.width - 18;
-        this.slot = addChild(new GuiSlot(SlotType.DARK, gui, slotX, relativeY));
+        int slotX = getRelativeRight() - 18;
+        this.slot = addChild(new GuiSlot(SlotType.DARK, gui, slotX, getRelativeY()));
         if (this.oreInfo.usesSequencedDisplay()) {
-            this.slotDisplay = addChild(new GuiSequencedSlotDisplay(gui, slotX + 1, relativeY + 1, this.oreInfo::slotDisplay));
+            this.slotDisplay = addChild(new GuiSequencedSlotDisplay(gui, slotX + 1, getRelativeY() + 1, this.oreInfo::slotDisplay));
             updateSlotContents();
         } else {
             this.slotDisplay = null;

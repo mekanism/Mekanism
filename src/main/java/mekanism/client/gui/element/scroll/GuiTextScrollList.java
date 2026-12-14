@@ -58,29 +58,23 @@ public class GuiTextScrollList extends GuiScrollList {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
+    public void renderElements(GuiGraphicsExtractor graphics) {
+        //Draw Selected
+        int scrollIndex = getCurrentSelection();
+        if (selected != -1 && selected >= scrollIndex && selected <= scrollIndex + getFocusedElements() - 1) {
+            graphics.blitSprite(GuiPipeline.TEXTURED, SELECTION, getX() + 1, getY() + 1 + (selected - scrollIndex) * elementHeight, barXShift - 2, elementHeight);
+        }
         if (!textEntries.isEmpty()) {
             //Render the text into the entries
-            int scrollIndex = getCurrentSelection();
             int focusedElements = getFocusedElements();
             int maxElements = getMaxElements();
             for (int i = 0; i < focusedElements; i++) {
                 int index = scrollIndex + i;
                 if (index < maxElements) {
-                    drawScaledScrollingString(guiGraphics, TextComponentUtil.getString(textEntries.get(index)), 0, 2 + elementHeight * i, TextAlignment.LEFT,
+                    drawScaledScrollingString(graphics, TextComponentUtil.getString(textEntries.get(index)), getX(), getY() + 2 + elementHeight * i, TextAlignment.LEFT,
                           screenTextColor(), barXShift, 2, false, 0.8F);
                 }
             }
-        }
-    }
-
-    @Override
-    public void renderElements(GuiGraphicsExtractor guiGraphics) {
-        //Draw Selected
-        int scrollIndex = getCurrentSelection();
-        if (selected != -1 && selected >= scrollIndex && selected <= scrollIndex + getFocusedElements() - 1) {
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, SELECTION, relativeX + 1, relativeY + 1 + (selected - scrollIndex) * elementHeight, barXShift - 2, elementHeight);
         }
     }
 

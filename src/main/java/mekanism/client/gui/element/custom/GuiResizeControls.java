@@ -14,11 +14,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.Nullable;
 
 public class GuiResizeControls extends GuiSideHolder {
 
-    @Nullable
     private static final Tooltip COMPENSATE = TooltipUtils.create(MekanismLang.QIO_COMPENSATE_TOOLTIP);
 
     private final MekanismImageButton expandButton, shrinkButton;
@@ -29,10 +27,10 @@ public class GuiResizeControls extends GuiSideHolder {
     private static final Identifier PLUS = Mekanism.rl("button/plus");
 
     public <GUI extends IGuiWrapper & ResizeController> GuiResizeControls(GUI gui, int y) {
-        super(gui, -26, y, 40, true, false);
-        expandButton = addChild(new MekanismImageButton(gui, relativeX + 4, relativeY + 5, 19, 9, PLUS,
+        super(gui, -26, y, 40, true);
+        expandButton = addChild(new MekanismImageButton(gui, getRelativeX() + 4, getRelativeY() + 5, 19, 9, PLUS,
               (_, event, _) -> handleResize(ResizeType.EXPAND_Y, event.hasShiftDown())));
-        shrinkButton = addChild(new MekanismImageButton(gui, relativeX + 4, relativeY + 26, 19, 9, MINUS,
+        shrinkButton = addChild(new MekanismImageButton(gui, getRelativeX() + 4, getRelativeY() + 26, 19, 9, MINUS,
               (_, event, _) -> handleResize(ResizeType.SHRINK_Y, event.hasShiftDown())));
         updateButtonState();
         active = true;
@@ -47,7 +45,7 @@ public class GuiResizeControls extends GuiSideHolder {
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         if (tooltipTicks > 0 && !expandButton.active) {
             setTooltip(COMPENSATE);
         } else {
@@ -56,9 +54,9 @@ public class GuiResizeControls extends GuiSideHolder {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        drawScaledScrollingString(guiGraphics, MekanismLang.HEIGHT.translate(), 0, 16, TextAlignment.CENTER, titleTextColor(), 4, false, 0.6F);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        drawScaledScrollingString(graphics, MekanismLang.HEIGHT.translate(), getX(), getY() + 16, TextAlignment.CENTER, titleTextColor(), 4, false, 0.6F);
     }
 
     @Override

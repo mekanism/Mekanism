@@ -10,7 +10,6 @@ import mekanism.client.SpecialColors;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.window.GuiCraftingWindow;
 import mekanism.client.gui.element.window.GuiWindow;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.content.qio.IQIOCraftingWindowHolder;
@@ -42,8 +41,8 @@ public class GuiCraftingWindowTab extends GuiWindowCreatorTab<@Nullable Void, Gu
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
-        setTooltip(tooltips.computeIfAbsent(currentWindows, c -> TooltipUtils.create(MekanismLang.CRAFTING_TAB.translate(c, IQIOCraftingWindowHolder.MAX_CRAFTING_WINDOWS))));
+    protected void updateTooltip() {
+        setTooltip(tooltips.computeIfAbsent(currentWindows, c -> Tooltip.create(MekanismLang.CRAFTING_TAB.translate(c, IQIOCraftingWindowHolder.MAX_CRAFTING_WINDOWS))));
     }
 
     @Override

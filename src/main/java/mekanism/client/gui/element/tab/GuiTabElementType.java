@@ -2,7 +2,7 @@ package mekanism.client.gui.element.tab;
 
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiInsetElement;
-import mekanism.client.gui.tooltip.TooltipUtils;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -13,7 +13,7 @@ public abstract class GuiTabElementType<TILE extends BlockEntity, TAB extends En
     public GuiTabElementType(IGuiWrapper gui, TILE tile, TAB type) {
         super(type.getResource(), gui, tile, -26, type.getYPos(), 26, 18, true);
         tabType = type;
-        setTooltip(TooltipUtils.create(tabType.getDescription()));
+        setTooltip(Tooltip.create(tabType.getDescription()));
     }
 
     @Override

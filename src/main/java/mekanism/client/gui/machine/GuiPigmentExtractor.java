@@ -49,10 +49,9 @@ public class GuiPigmentExtractor extends GuiConfigurableTile<TileEntityPigmentEx
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics, ENERGY_BAR_X);
-        super.drawForegroundText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleText(graphics);
+        renderInventoryText(graphics, ENERGY_BAR_X);
     }
 
     private class PigmentColorDetails implements ColorDetails {

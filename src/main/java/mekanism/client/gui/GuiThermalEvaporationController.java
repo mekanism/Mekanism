@@ -93,13 +93,12 @@ public class GuiThermalEvaporationController extends GuiMekanismTile<TileEntityT
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         if (inputGauge == null) {
-            renderTitleText(guiGraphics);
+            renderTitleText(graphics);
         } else {
-            renderTitleTextWithOffset(guiGraphics, inputGauge.getRelativeRight(), OUTPUT_GAUGE_X);
+            renderTitleTextWithOffset(graphics, inputGauge.getRelativeRight(), OUTPUT_GAUGE_X);
         }
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
+        renderInventoryText(graphics);
     }
 }

@@ -6,7 +6,6 @@ import mekanism.client.gui.element.gauge.GuiFluidGauge;
 import mekanism.client.gui.element.tab.GuiContainerEditModeTab;
 import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.tile.TileEntityFluidTank;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -24,12 +23,5 @@ public class GuiFluidTank extends GuiMekanismTile<TileEntityFluidTank, MekanismT
         super.addGuiElements();
         addRenderableWidget(new GuiContainerEditModeTab<>(this, tile));
         addRenderableWidget(new GuiFluidGauge(() -> tile.fluidTank, tile::getFluidTanks, GaugeType.WIDE, this, 48, 18));
-    }
-
-    @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
     }
 }

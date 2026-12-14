@@ -52,10 +52,9 @@ public class ItemStackToEnergyRecipeCategory extends HolderRecipeCategory<ItemSt
     }
 
     @Override
-    protected void renderElements(RecipeHolder<ItemStackToEnergyRecipe> recipeHolder, IRecipeSlotsView recipeSlotView, GuiGraphicsExtractor guiGraphics, int x, int y) {
-        super.renderElements(recipeHolder, recipeSlotView, guiGraphics, x, y);
+    public void draw(RecipeHolder<ItemStackToEnergyRecipe> recipeHolder, IRecipeSlotsView recipeSlotView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
+        super.draw(recipeHolder, recipeSlotView, guiGraphics, mouseX, mouseY);
         if (getOutputEnergy(recipeHolder, recipeSlotView) > 0) {
-            //Manually draw the contents of the recipe
             gauge.renderContents(guiGraphics);
         }
     }

@@ -24,9 +24,9 @@ public class GuiStateTexture extends GuiTexturedElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         Identifier resource = onSupplier.getAsBoolean() ? onTexture : offTexture;
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, resource, relativeX + 2, relativeY + 2, width - 4, height - 4);
+        graphics.blitSprite(GuiPipeline.TEXTURED, resource, getX() + 2, getY() + 2, width - 4, height - 4);
     }
 }

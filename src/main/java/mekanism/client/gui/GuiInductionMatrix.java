@@ -17,7 +17,6 @@ import mekanism.common.MekanismLang;
 import mekanism.common.content.matrix.MatrixMultiblockData;
 import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.tile.multiblock.TileEntityInductionCasing;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -32,7 +31,7 @@ public class GuiInductionMatrix extends GuiMekanismTile<TileEntityInductionCasin
     @Override
     protected void addGuiElements() {
         //Add the side holder before the slots, as it holds a couple of the slots
-        addRenderableWidget(GuiSideHolder.create(this, -26, 36, 98, true, true, SpecialColors.TAB_ARMOR_SLOTS));
+        addRenderableWidget(GuiSideHolder.create(this, -26, 36, 98, true, SpecialColors.TAB_ARMOR_SLOTS));
         addRenderableWidget(new GuiElementHolder(this, 141, 16, 26, 56));
         super.addGuiElements();
         addRenderableWidget(new GuiSlot(SlotType.INNER_HOLDER_SLOT, this, 145, 20));
@@ -62,12 +61,5 @@ public class GuiInductionMatrix extends GuiMekanismTile<TileEntityInductionCasin
                   MekanismLang.MATRIX_INPUT_RATE.translate(gui.energyDisplayOf(multiblock.getLastInput())),
                   MekanismLang.MATRIX_OUTPUT_RATE.translate(gui.energyDisplayOf(multiblock.getLastOutput())));
         }));
-    }
-
-    @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
     }
 }

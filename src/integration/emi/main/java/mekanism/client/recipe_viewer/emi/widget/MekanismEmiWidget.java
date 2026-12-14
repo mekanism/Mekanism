@@ -33,15 +33,7 @@ public class MekanismEmiWidget extends Widget {
 
     @Override
     public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        Matrix3x2fStack pose = guiGraphics.pose();
-        pose.pushMatrix();
-        pose.translate(element.getGuiLeft(), element.getGuiTop());
-        element.renderShifted(guiGraphics);
-        element.onDrawBackgroundBoth(guiGraphics);
-        pose.popMatrix();
-        element.onRenderForegroundBoth(guiGraphics);
-        pose.popMatrix();
-        pose.popMatrix();
+        element.extractRenderState(guiGraphics);
     }
 
     @Override

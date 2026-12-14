@@ -3,7 +3,6 @@ package mekanism.client.gui.element.button;
 import java.util.function.BooleanSupplier;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
@@ -36,8 +35,8 @@ public class ToggleButton extends MekanismImageButton {
         super(gui, x, y, width, height, toggle, onPress);
         this.toggled = toggled;
         this.flipped = flipped;
-        this.yes = TooltipUtils.create(yes);
-        this.no = TooltipUtils.create(no);
+        this.yes = Tooltip.create(yes);
+        this.no = Tooltip.create(no);
     }
 
     @Override
@@ -46,7 +45,7 @@ public class ToggleButton extends MekanismImageButton {
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         setTooltip(toggled.getAsBoolean() ? yes : no);
     }
 }

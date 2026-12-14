@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.slot;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -13,7 +12,6 @@ import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.recipe_book.IGhostRecipeComponent;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerGhostTarget;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
 import mekanism.client.render.MekanismRenderer;
@@ -22,12 +20,13 @@ import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.warning.ISupportsWarning;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
-import mekanism.common.item.ItemConfigurator;
 import mekanism.common.lib.transmitter.TransmissionType;
+import mekanism.common.registries.MekanismItems;
 import mekanism.common.tile.component.config.ConfigInfo;
 import mekanism.common.tile.component.config.DataType;
 import mekanism.common.tile.component.config.slot.InventorySlotInfo;
 import mekanism.common.tile.interfaces.ISideConfiguration;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
@@ -35,11 +34,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.recipebook.SlotSelectTime;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
@@ -69,18 +71,17 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
     @Nullable
     private SlotOverlay overlay;
     @Nullable
-    private Function<GuiSlot, List<Component>> onHover;
+    private Function<GuiSlot, Tooltip> onHover;
     @Nullable
     private IClickable onClick;
+    @Nullable
+    private Supplier<Holder<SoundEvent>> clickSound;
+    //Default to the value from SimpleSoundInstance.forUI
+    private float clickVolume = 0.25F;
     private boolean renderHover;
-    private boolean renderAboveSlots;
     ///Hacky int to get around and draw the recipe book overlay properly for the precision sawmill. Do not touch.
     @Internal
     public int bigOutputIndex;
-
-    private List<Component> lastInfo = Collections.emptyList();
-    @Nullable
-    private Tooltip lastTooltip;
 
     @Nullable
     private IGhostIngredientConsumer ghostHandler;
@@ -119,14 +120,14 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
         return this;
     }
 
-    public GuiSlot hover(Function<GuiSlot, List<Component>> onHover) {
+    public GuiSlot hover(Function<GuiSlot, Tooltip> onHover) {
         this.onHover = onHover;
         return this;
     }
 
     public GuiSlot click(IClickable onClick) {
         //Use default click sound and default volume from SimpleSoundInstance.forUI
-        return click(onClick, 0.25F, BUTTON_CLICK_SOUND);
+        return click(onClick, 0.25F, () -> SoundEvents.UI_BUTTON_CLICK);
     }
 
     public GuiSlot click(IClickable onClick, float clickVolume, Holder<SoundEvent> clickSound) {
@@ -165,26 +166,22 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
         return this;
     }
 
+    @Deprecated(forRemoval = true)//TODO - 26.4: Test these things render properly then remove call to this
     public GuiSlot setRenderAboveSlots() {
-        this.renderAboveSlots = true;
+        //this.renderAboveSlots = true;
         return this;
     }
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor guiGraphics) {
-        if (!renderAboveSlots) {
-            draw(guiGraphics);
+    public void playDownSound(SoundManager soundHandler) {
+        if (clickSound != null) {
+            soundHandler.play(SimpleSoundInstance.forUI(clickSound.get(), 1, clickVolume));
         }
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        if (renderAboveSlots) {
-            draw(guiGraphics);
-        }
-    }
-
-    private void draw(GuiGraphicsExtractor guiGraphics) {
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         if (slotType != null) {
             Identifier texture;
             if (warningSupplier != null && warningSupplier.getAsBoolean()) {
@@ -192,34 +189,45 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
             } else {
                 texture = slotType.getTexture();
             }
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, texture, relativeX, relativeY, width, height);
+            graphics.blitSprite(GuiPipeline.TEXTURED, texture, getX(), getY(), width, height);
         }
         if (overlaySupplier != null) {
             overlay = overlaySupplier.get();
         }
         if (overlay != null) {
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, overlay.getTexture(), relativeX, relativeY, width, height);
+            graphics.blitSprite(GuiPipeline.TEXTURED, overlay.getTexture(), getX(), getY(), width, height);
         }
-        drawContents(guiGraphics);
+        drawContents(graphics);
+        //TODO - 26.4: Does this need to be in extractElementRenderStateAfterItems?
+        if (renderHover && isHovered()) {
+            int xPos = getX() + 1;
+            int yPos = getY() + 1;
+            graphics.fill(xPos, yPos, xPos + 16, yPos + 16, DEFAULT_HOVER_COLOR);
+        }
+        if (overlayColorSupplier != null) {
+            int xPos = getX() + 1;
+            int yPos = getY() + 1;
+            graphics.fill(xPos, yPos, xPos + 16, yPos + 16, overlayColorSupplier.getAsInt());
+        }
     }
 
-    protected void drawContents(GuiGraphicsExtractor guiGraphics) {
-        if (tryDrawGhost(guiGraphics)) {
+    protected void drawContents(GuiGraphicsExtractor graphics) {
+        if (tryDrawGhost(graphics)) {
             //Skip normal rendering
             return;
         }
         if (validityCheck != null) {
             ItemStack invalid = validityCheck.get();
             if (!invalid.isEmpty()) {
-                int xPos = relativeX + 1;
-                int yPos = relativeY + 1;
-                guiGraphics.fill(xPos, yPos, xPos + 16, yPos + 16, INVALID_SLOT_COLOR);
-                guiGraphics.item(invalid, xPos, yPos);
+                int xPos = getX() + 1;
+                int yPos = getY() + 1;
+                graphics.fill(xPos, yPos, xPos + 16, yPos + 16, INVALID_SLOT_COLOR);
+                graphics.item(invalid, xPos, yPos);
             }
         } else if (storedStackSupplier != null) {
             ItemStack stored = storedStackSupplier.get();
             if (!stored.isEmpty()) {
-                guiGraphics.item(stored, relativeX + 1, relativeY + 1);
+                graphics.item(stored, getX() + 1, getY() + 1);
             }
         }
     }
@@ -229,8 +237,8 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
             return false;
         }
         ItemStack currentGhost = ghostRecipeData.getCurrent();
-        int xPos = relativeX + 1;
-        int yPos = relativeY + 1;
+        int xPos = getX() + 1;
+        int yPos = getY() + 1;
         if (ghostRecipeData.isResultSlot() && slotType == null) {
             if (bigOutputIndex == 1) {
                 //Hacky way to draw the precision sawmill output correctly
@@ -249,52 +257,25 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
             graphics.fill(xPos, yPos, xPos + 16, yPos + 16, 0x30FFFFFF);
         }
         if (ghostRecipeData.isResultSlot()) {
-            graphics.itemDecorations(minecraft.font, currentGhost, xPos, yPos);
+            graphics.itemDecorations(font(), currentGhost, xPos, yPos);
         } else {
             //If it isn't a result slot we still need to display the item count
-            graphics.pose().pushMatrix();
-            graphics.itemCount(minecraft.font, currentGhost, xPos, yPos, null);
-            graphics.pose().popMatrix();
+            graphics.itemCount(font(), currentGhost, xPos, yPos, null);
         }
         return true;
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        boolean hovered = checkWindows(guiGraphics.mouseX(), guiGraphics.mouseY(), isHovered());
-        if (renderHover && hovered) {
-            int xPos = relativeX + 1;
-            int yPos = relativeY + 1;
-            guiGraphics.fill(xPos, yPos, xPos + 16, yPos + 16, DEFAULT_HOVER_COLOR);
-        }
-        if (overlayColorSupplier != null) {
-            int xPos = relativeX + 1;
-            int yPos = relativeY + 1;
-            guiGraphics.fill(xPos, yPos, xPos + 16, yPos + 16, overlayColorSupplier.getAsInt());
-        }
-        if (hovered) {
-            renderToolTip(guiGraphics);
-        }
-    }
-
-    @Override
-    public void renderToolTip(GuiGraphicsExtractor graphics) {
+    protected void updateTooltip() {
+        Tooltip tooltip = null;
         if (ghostRecipeData != null) {
             ItemStack currentGhost = ghostRecipeData.getCurrent();
-            graphics.setComponentTooltipForNextFrame(minecraft.font, Screen.getTooltipFromItem(minecraft, currentGhost), graphics.mouseX(), graphics.mouseY(), currentGhost,
-                  currentGhost.get(DataComponents.TOOLTIP_STYLE));
+            List<Component> lines = Screen.getTooltipFromItem(Minecraft.getInstance(), currentGhost);
+            tooltip = Tooltip.createForItem(lines, CommonComponents.joinLines(lines), currentGhost);
+        } else if (onHover != null) {
+            tooltip = onHover.apply(this);
         }
-        super.renderToolTip(graphics);
-    }
-
-    @Override
-    public void updateTooltip(int mouseX, int mouseY) {
-        ItemStack stack = gui().getCarriedItem();
-        List<Component> list = Collections.emptyList();
-        if (onHover != null) {
-            list = onHover.apply(this);
-        }
-        if (list.isEmpty() && !stack.isEmpty() && stack.getItem() instanceof ItemConfigurator && gui() instanceof GuiMekanismTile<?, ?> gui &&
+        if (tooltip == null && gui().getCarriedItem().is(MekanismItems.CONFIGURATOR) && gui() instanceof GuiMekanismTile<?, ?> gui &&
             gui.getTileEntity() instanceof ISideConfiguration config) {
             IInventorySlot inventorySlot = gui.getHoveredInventorySlot();
             if (inventorySlot != null) {
@@ -303,18 +284,14 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
                     for (DataType type : info.getSupportedDataTypes()) {
                         if (info.getSlotInfo(type) instanceof InventorySlotInfo slotInfo && slotInfo.hasSlot(inventorySlot)) {
                             EnumColor color = type.getColor();
-                            list = List.of(MekanismLang.GENERIC_WITH_PARENTHESIS.translateColored(color, type, color.getName()));
+                            tooltip = Tooltip.create(MekanismLang.GENERIC_WITH_PARENTHESIS.translateColored(color, type, color.getName()));
                             break;
                         }
                     }
                 }
             }
         }
-        if (!list.equals(lastInfo)) {
-            lastInfo = list;
-            lastTooltip = TooltipUtils.create(list);
-        }
-        setTooltip(lastTooltip);
+        setTooltip(tooltip);
     }
 
     @Override
@@ -322,7 +299,7 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
         if (onClick != null && isValidClickButton(event.buttonInfo())) {
             if (event.x() >= getX() + borderSize() && event.y() >= getY() + borderSize() && event.x() < getRight() - borderSize() && event.y() < getBottom() - borderSize()) {
                 if (onClick.onClick(this, event, isDoubleClick)) {
-                    playDownSound(minecraft.getSoundManager());
+                    playDownSound(Minecraft.getInstance().getSoundManager());
                     return true;
                 }
                 //If clicking the slot fails check super as maybe it has children that can handle clicks

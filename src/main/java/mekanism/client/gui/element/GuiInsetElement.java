@@ -7,6 +7,9 @@ import mekanism.common.inventory.warning.ISupportsWarning;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -20,17 +23,18 @@ public abstract class GuiInsetElement<DATA_SOURCE extends @Nullable Object> exte
 
     @Nullable
     protected BooleanSupplier warningSupplier;
+    @Nullable
+    private WidgetSprites buttonBackground = DEFAULT_BUTTON_BACKGROUND;
 
     public GuiInsetElement(Identifier overlay, IGuiWrapper gui, DATA_SOURCE dataSource, int x, int y, int height, int innerSize, boolean left) {
-        super(gui, x, y, height, left, false);
+        super(gui, x, y, height, left);
         this.overlay = overlay;
         this.dataSource = dataSource;
         this.innerWidth = innerSize;
         this.innerHeight = innerSize;
         //TODO: decide what to do if this doesn't divide nicely
         this.border = (this.width - this.innerWidth) / 2;
-        this.clickSound = BUTTON_CLICK_SOUND;
-        active = true;
+        this.active = true;
     }
 
     @Override
@@ -39,32 +43,24 @@ public abstract class GuiInsetElement<DATA_SOURCE extends @Nullable Object> exte
         return this;
     }
 
-    @Override
-    public boolean isMouseOver(double xAxis, double yAxis) {
-        //TODO: override isHovered
-        int buttonX = getGuiLeft() + getButtonX();
-        int buttonY = getGuiTop() + getButtonY();
-        return this.active && isVisible() && xAxis >= buttonX && xAxis < buttonX + getButtonWidth() && yAxis >= buttonY && yAxis < buttonY + getButtonHeight();
+    public void setButtonBackground(@Nullable WidgetSprites buttonBackground) {
+        this.buttonBackground = buttonBackground;
     }
 
     @Override
-    protected int getButtonX() {
-        return super.getButtonX() + border + (left ? 1 : -1);
+    protected boolean areCoordinatesOverElement(double x, double y) {
+        int buttonX = getX() + getLeftInset();
+        int buttonY = getY() + getVerticalInset();
+        //Tweak default area check for if the position over the element
+        return x >= buttonX && y >= buttonY && x < buttonX + innerWidth && y < buttonY + innerHeight;
     }
 
-    @Override
-    protected int getButtonY() {
-        return super.getButtonY() + border;
+    private int getLeftInset() {
+        return border + (left ? 1 : -1);
     }
 
-    @Override
-    protected int getButtonWidth() {
-        return innerWidth;
-    }
-
-    @Override
-    protected int getButtonHeight() {
-        return innerHeight;
+    private int getVerticalInset() {
+        return border;
     }
 
     protected Identifier getOverlay() {
@@ -72,25 +68,37 @@ public abstract class GuiInsetElement<DATA_SOURCE extends @Nullable Object> exte
     }
 
     @Override
-    protected void draw(GuiGraphicsExtractor guiGraphics) {
+    protected void extractHolderRenderState(GuiGraphicsExtractor graphics) {
         boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
         if (warning) {
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, getResource(), relativeX, relativeY, width, height);
+            graphics.blitSprite(GuiPipeline.TEXTURED, getResource(), getX(), getY(), width, height);
             //Draw the warning overlay (multiply-blended)
-            guiGraphics.blitSprite(MekanismGuiPipelines.GUI_TEXTURED_DST_COLOR, WARNING_TEXTURE, relativeX, relativeY, width, height);
+            graphics.blitSprite(MekanismGuiPipelines.GUI_TEXTURED_DST_COLOR, WARNING_TEXTURE, getX(), getY(), width, height);
         } else {
-            super.draw(guiGraphics);
+            super.extractHolderRenderState(graphics);
         }
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        int buttonX = getX() + getLeftInset();
+        int buttonY = getY() + getVerticalInset();
         //Draw the button background
-        if (buttonBackground != ButtonBackground.NONE) {
+        if (buttonBackground != null) {
             //Validate the background didn't get set to none by a child
-            drawButton(guiGraphics);
+            graphics.blitSprite(GuiPipeline.TEXTURED, buttonBackground.get(this.active, isHighlighted()), buttonX, buttonY, innerWidth, innerHeight);
         }
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, getOverlay(), getButtonX(), getButtonY(), innerWidth, innerHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, getOverlay(), buttonX, buttonY, innerWidth, innerHeight);
+    }
+
+    @Override
+    public ScreenRectangle getRectangle() {
+        return new ScreenRectangle(getX() + getLeftInset(), getY() + getVerticalInset(), innerWidth, innerHeight);
+    }
+
+    @Override
+    public void playDownSound(SoundManager soundHandler) {
+        playButtonClickSound(soundHandler);
     }
 }

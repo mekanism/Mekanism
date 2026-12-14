@@ -1,7 +1,7 @@
 package mekanism.client.gui.element.scroll;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -18,8 +18,11 @@ import mekanism.common.inventory.ISlotClickHandler.IScrollableSlot;
 import mekanism.common.util.UnitDisplayUtils;
 import mekanism.common.util.text.TextUtils;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.Rect2i;
@@ -47,16 +50,16 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
         this.ySlots = ySlots;
         this.slotList = slotList;
         this.clickHandler = clickHandler;
-        scrollBar = addChild(new GuiScrollBar(gui, relativeX + SLOT_SIZE * xSlots + 4, y, SLOT_SIZE * ySlots,
+        scrollBar = addChild(new GuiScrollBar(gui, getRelativeX() + SLOT_SIZE * xSlots + 4, y, SLOT_SIZE * ySlots,
               () -> Mth.ceil((double) getSlotList().size() / this.xSlots), () -> this.ySlots));
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         List<IScrollableSlot> list = getSlotList();
         SlotType slotType = list.isEmpty() ? SlotType.DARK : SlotType.NORMAL;
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, slotType.getTexture(), relativeX, relativeY, SLOT_SIZE * xSlots, SLOT_SIZE * ySlots);
+        graphics.blitSprite(GuiPipeline.TEXTURED, slotType.getTexture(), getX(), getY(), SLOT_SIZE * xSlots, SLOT_SIZE * ySlots);
         if (!list.isEmpty()) {
             int slotStart = scrollBar.getCurrentSelection() * xSlots, max = xSlots * ySlots;
             for (int i = 0; i < max; i++) {
@@ -65,30 +68,40 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
                 if (slot >= list.size()) {
                     break;
                 }
-                renderSlot(guiGraphics, list.get(slot), SLOT_SIZE * (i % xSlots), SLOT_SIZE * (i / xSlots));
+                renderSlot(graphics, list.get(slot), SLOT_SIZE * (i % xSlots), SLOT_SIZE * (i / xSlots));
+            }
+        }
+        //If we are hovering the element, check if we are hovering the specific sub part of it
+        if (isHovered()) {
+            //TODO - 26.4: Test this
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
+            int slotX = (mouseX - getX()) / SLOT_SIZE, slotY = (mouseY - getY()) / SLOT_SIZE;
+            if (slotX >= 0 && slotY >= 0 && slotX < xSlots && slotY < ySlots) {
+                int slotStartX = getX() + slotX * SLOT_SIZE + 1, slotStartY = getY() + slotY * SLOT_SIZE + 1;
+                if (mouseX >= slotStartX && mouseX < slotStartX + INNER_SIZE && mouseY >= slotStartY && mouseY < slotStartY + INNER_SIZE) {
+                    graphics.fill(slotStartX, slotStartY, slotStartX + INNER_SIZE, slotStartY + INNER_SIZE, GuiSlot.DEFAULT_HOVER_COLOR);
+                }
             }
         }
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        int xAxis = guiGraphics.mouseX() - getGuiLeft(), yAxis = guiGraphics.mouseY() - getGuiTop();
-        int slotX = (xAxis - relativeX) / SLOT_SIZE, slotY = (yAxis - relativeY) / SLOT_SIZE;
-        if (slotX >= 0 && slotY >= 0 && slotX < xSlots && slotY < ySlots) {
-            int slotStartX = relativeX + slotX * SLOT_SIZE + 1, slotStartY = relativeY + slotY * SLOT_SIZE + 1;
-            if (xAxis >= slotStartX && xAxis < slotStartX + INNER_SIZE && yAxis >= slotStartY && yAxis < slotStartY + INNER_SIZE && checkWindows(guiGraphics.mouseX(), guiGraphics.mouseY())) {
-                guiGraphics.fill(slotStartX, slotStartY, slotStartX + INNER_SIZE, slotStartY + INNER_SIZE, GuiSlot.DEFAULT_HOVER_COLOR);
-            }
-        }
-    }
-
-    @Override
-    public void renderToolTip(GuiGraphicsExtractor guiGraphics) {
-        super.renderToolTip(guiGraphics);
-        IScrollableSlot slot = getSlot(guiGraphics.mouseX(), guiGraphics.mouseY());
+    protected void updateTooltip(int mouseX, int mouseY) {
+        IScrollableSlot slot = getSlot(mouseX, mouseY);
         if (slot != null) {
-            renderSlotTooltip(guiGraphics, slot, guiGraphics.mouseX(), guiGraphics.mouseY());
+            ItemStack stack = slot.itemType().toStack();
+            if (stack.isEmpty()) {//Sanity check
+                return;
+            }
+            List<Component> lines = Screen.getTooltipFromItem(Minecraft.getInstance(), stack);
+            long count = slot.count();
+            if (count >= 10_000) {
+                //If the slot's displayed count is truncated, make sure we also add the actual amount to the tooltip
+                lines = new ArrayList<>(lines);
+                lines.add(MekanismLang.QIO_STORED_COUNT.translateColored(EnumColor.GRAY, EnumColor.INDIGO, TextUtils.format(count)));
+            }
+            setTooltip(Tooltip.createForItem(lines, stack));
         }
     }
 
@@ -136,15 +149,15 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
         return list.get(slot);
     }
 
-    private void renderSlot(GuiGraphicsExtractor guiGraphics, IScrollableSlot slot, int slotX, int slotY) {
+    private void renderSlot(GuiGraphicsExtractor graphics, IScrollableSlot slot, int slotX, int slotY) {
         ItemStack stack = slot.itemType().toStack();
         if (stack.isEmpty()) {//Sanity check
             return;
         }
-        int itemX = relativeX + slotX + 1;
-        int itemY = relativeY + slotY + 1;
-        guiGraphics.item(stack, itemX, itemY);
-        guiGraphics.itemDecorations(font(), stack, itemX, itemY, "");
+        int itemX = getX() + slotX + 1;
+        int itemY = getY() + slotY + 1;
+        graphics.item(stack, itemX, itemY);
+        graphics.itemDecorations(font(), stack, itemX, itemY, "");
         long count = slot.count();
         Component text = null;
         if (count == 0) {
@@ -161,26 +174,11 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
             }
         }
         if (text != null) {
-            renderSlotText(guiGraphics, text, slotX + 1, slotY + 1);
+            renderSlotText(graphics, text, slotX + 1, slotY + 1);
         }
     }
 
-    private void renderSlotTooltip(GuiGraphicsExtractor guiGraphics, IScrollableSlot slot, int slotX, int slotY) {
-        ItemStack stack = slot.itemType().toStack();
-        if (stack.isEmpty()) {//Sanity check
-            return;
-        }
-        long count = slot.count();
-        if (count < 10_000) {
-            guiGraphics.setTooltipForNextFrame(font(), stack, slotX, slotY);
-        } else {
-            //If the slot's displayed count is truncated, make sure we also add the actual amount to the tooltip
-            gui().renderItemTooltipWithExtra(guiGraphics, stack, slotX, slotY, Collections.singletonList(MekanismLang.QIO_STORED_COUNT.translateColored(EnumColor.GRAY,
-                  EnumColor.INDIGO, TextUtils.format(count))));
-        }
-    }
-
-    private void renderSlotText(GuiGraphicsExtractor guiGraphics, Component text, int x, int y) {
+    private void renderSlotText(GuiGraphicsExtractor graphics, Component text, int x, int y) {
         float scale = 0.6F;
         float scaledWidth = font().width(text) * scale;
         if (scaledWidth >= INNER_SIZE) {
@@ -188,7 +186,8 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
             //Note: If it would still overflow, then we just let the scrolling text handle it
             scale = 0.5F;
         }
-        drawScaledScrollingString(guiGraphics, text, x, y + 9, TextAlignment.RIGHT, CommonColors.WHITE, INNER_SIZE, 0, true, scale);
+        //TODO - 26.4: Check if this renders correctly or if it is trying to derelative itself (it probably is)
+        drawScaledScrollingString(graphics, text, x, y + 9, TextAlignment.RIGHT, CommonColors.WHITE, INNER_SIZE, 0, true, scale);
     }
 
     private List<IScrollableSlot> getSlotList() {

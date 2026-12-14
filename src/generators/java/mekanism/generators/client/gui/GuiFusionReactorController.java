@@ -51,11 +51,10 @@ public class GuiFusionReactorController extends GuiMekanismTile<TileEntityFusion
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        drawScrollingString(guiGraphics, MekanismLang.MULTIBLOCK_FORMED.translate(), 0, 16, TextAlignment.LEFT, titleTextColor(), 13, false);
-        super.drawForegroundText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleText(graphics);
+        renderInventoryText(graphics);
+        drawScrollingString(graphics, MekanismLang.MULTIBLOCK_FORMED.translate(), 0, 16, TextAlignment.LEFT, titleTextColor(), 13, false);
     }
 
     @Override

@@ -40,10 +40,9 @@ public class GuiTeleporter extends GuiMekanismTile<TileEntityTeleporter, Mekanis
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleTextWithOffset(guiGraphics, status == null ? 0 : status.getRelativeRight(), tile.getEnergySlotX());
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleTextWithOffset(graphics, status == null ? 0 : status.getRelativeRight(), tile.getEnergySlotX());
+        renderInventoryText(graphics);
     }
 
     @Override

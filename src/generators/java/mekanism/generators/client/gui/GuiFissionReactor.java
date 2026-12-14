@@ -36,7 +36,6 @@ import mekanism.generators.common.tile.fission.TileEntityFissionReactorCasing;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import org.joml.Matrix3x2fStack;
 
 public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorCasing, MekanismTileContainer<TileEntityFissionReactorCasing>> {
 
@@ -78,20 +77,15 @@ public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorC
               (element, _, _) -> PacketUtils.sendToServer(new PacketGeneratorsGuiInteract(GeneratorsGuiInteraction.FISSION_ACTIVE,
                     ((GuiFissionReactor) element.gui()).tile, 1)), () -> EnumColor.DARK_GREEN) {
             @Override
-            public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-                super.renderForeground(guiGraphics);
+            protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+                super.extractElementRenderState(graphics);
                 if (!active && tile.getMultiblock().isForceDisabled()) {
                     active = true;
                     //Temporarily set active to true, so we can easily check if the mouse is over the button
                     // Note: We can't just use the delayed tooltip rendering as it doesn't work for inactive buttons
-                    if (isMouseOverCheckWindows(guiGraphics.mouseX(), guiGraphics.mouseY())) {
-                        Matrix3x2fStack matrix = guiGraphics.pose();
-                        matrix.pushMatrix();
-                        //Offset to fix rendering position
-                        matrix.translate(-getGuiLeft(), -getGuiTop());
+                    if (isMouseOver(graphics.mouseX(), graphics.mouseY())) {
                         //Tooltip.MAX_WIDTH = 170
-                        guiGraphics.setTooltipForNextFrame(font, font.split(GeneratorsLang.FISSION_FORCE_DISABLED.translate(), 170), guiGraphics.mouseX(), guiGraphics.mouseY());
-                        matrix.popMatrix();
+                        graphics.setTooltipForNextFrame(font, font.split(GeneratorsLang.FISSION_FORCE_DISABLED.translate(), 170), graphics.mouseX(), graphics.mouseY());
                     }
                     active = false;
                 }
@@ -122,12 +116,11 @@ public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorC
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        drawScrollingString(guiGraphics, MekanismLang.TEMPERATURE_LONG.translate(""), 0, 93, TextAlignment.LEFT, titleTextColor(), 5, false);
-        drawScrollingString(guiGraphics, GeneratorsLang.FISSION_HEAT_GRAPH.translate(), 0, 114, TextAlignment.LEFT, titleTextColor(), 5, false);
-        super.drawForegroundText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleText(graphics);
+        renderInventoryText(graphics);
+        drawScrollingString(graphics, MekanismLang.TEMPERATURE_LONG.translate(""), 0, 93, TextAlignment.LEFT, titleTextColor(), 5, false);
+        drawScrollingString(graphics, GeneratorsLang.FISSION_HEAT_GRAPH.translate(), 0, 114, TextAlignment.LEFT, titleTextColor(), 5, false);
     }
 
     @Override

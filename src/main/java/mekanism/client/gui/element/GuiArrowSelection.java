@@ -20,17 +20,17 @@ public class GuiArrowSelection extends GuiTexturedElement {
     }
 
     @Override
-    public boolean isMouseOver(double xAxis, double yAxis) {
-        //TODO: override isHovered
-        return this.active && isVisible() && xAxis >= getX() + 16 && xAxis < getRight() - 1 && yAxis >= getY() + 1 && yAxis < getBottom() - 1;
+    protected boolean areCoordinatesOverElement(double x, double y) {
+        //Tweak default area check for if the position over the element
+        return x >= getX() + 16 && y >= getY() + 1 && x < getRight() - 1 && y < getBottom() - 1;
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         Component component = targetText.get();
         if (component != null) {
-            drawScrollingString(guiGraphics, component, getWidth(), 6, TextAlignment.LEFT, screenTextColor(), 15, 1, false);
+            drawScrollingString(graphics, component, getRight(), getY() + 6, TextAlignment.LEFT, screenTextColor(), 15, 1, false);
         }
     }
 }

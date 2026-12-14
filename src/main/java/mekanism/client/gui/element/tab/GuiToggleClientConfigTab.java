@@ -2,7 +2,6 @@ package mekanism.client.gui.element.tab;
 
 import mekanism.client.SpecialColors;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.config.value.CachedBooleanValue;
 import net.minecraft.client.gui.components.Tooltip;
@@ -23,12 +22,12 @@ public class GuiToggleClientConfigTab extends GuiInsetToggleElement<IGuiWrapper>
           Component trueTooltip, Component falseTooltip) {
         super(gui, gui, left ? -26 : gui.getImageWidth(), y, 26, 18, left, overlay, flipped, config);
         this.config = config;
-        this.falseTooltip = TooltipUtils.create(falseTooltip);
-        this.trueTooltip = TooltipUtils.create(trueTooltip);
+        this.falseTooltip = Tooltip.create(falseTooltip);
+        this.trueTooltip = Tooltip.create(trueTooltip);
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         setTooltip(config.get() ? trueTooltip : falseTooltip);
     }
 

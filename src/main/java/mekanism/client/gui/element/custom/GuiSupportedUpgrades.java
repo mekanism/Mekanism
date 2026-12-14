@@ -73,10 +73,10 @@ public class GuiSupportedUpgrades extends GuiElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         //Draw the background
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiElementHolder.HOLDER, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+        graphics.blitSprite(GuiPipeline.TEXTURED, GuiElementHolder.HOLDER, getX(), getY(), getWidth(), getHeight());
         int backgroundColor = Color.argb(GuiElementHolder.getBackgroundColor()).alpha(0.5).argb();
         Registry<Upgrade> upgrades = upgradeRegistry.get();
         if (upgrades != null) {
@@ -84,33 +84,28 @@ public class GuiSupportedUpgrades extends GuiElement {
                 Reference<Upgrade> upgrade = upgrades.get(i).orElse(null);
                 if (upgrade != null) {
                     UpgradePos pos = getUpgradePos(i);
-                    int xPos = relativeX + 1 + pos.x;
-                    int yPos = relativeY + 1 + pos.y;
-                    gui().renderItem(guiGraphics, IUpgradeHelper.INSTANCE.asStack(upgrade), xPos, yPos, 0.75F);
+                    int xPos = getX() + 1 + pos.x;
+                    int yPos = getY() + 1 + pos.y;
+                    gui().renderItem(graphics, IUpgradeHelper.INSTANCE.asStack(upgrade), xPos, yPos, 0.75F);
                     if (!upgrade.is(supportedUpgrades)) {
                         //Make the upgrade appear faded if it is not supported
-                        guiGraphics.fill(xPos, yPos, xPos + ELEMENT_SIZE, yPos + ELEMENT_SIZE, backgroundColor);
+                        graphics.fill(xPos, yPos, xPos + ELEMENT_SIZE, yPos + ELEMENT_SIZE, backgroundColor);
                     }
                 }
             }
         }
-    }
-
-    @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
         //Note: We don't have to specify where the upgrades start, because the upgrades get moved out of the way. This is only a scrolling string
         // in case the translation needs more space than the entire width of the first row
-        drawScrollingString(guiGraphics, SUPPORTED, 0, 3, TextAlignment.LEFT, titleTextColor(), 2, false);
+        drawScrollingString(graphics, SUPPORTED, getX(), getY() + 3, TextAlignment.LEFT, titleTextColor(), 2, false);
     }
 
     @Override
-    protected ScreenRectangle getTooltipRectangle(int mouseX, int mouseY) {
-        return cachedTooltipRect == null ? super.getTooltipRectangle(mouseX, mouseY) : cachedTooltipRect;
+    protected ScreenRectangle getTooltipRectangle() {
+        return cachedTooltipRect == null ? super.getTooltipRectangle() : cachedTooltipRect;
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip(int mouseX, int mouseY) {
         Registry<Upgrade> upgrades = upgradeRegistry.get();
         int size = upgrades == null ? 0 : upgrades.size();
         int relativeMouseX = mouseX - getX() - 1;

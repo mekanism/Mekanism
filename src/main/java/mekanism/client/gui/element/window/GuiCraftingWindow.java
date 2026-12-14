@@ -36,14 +36,14 @@ public class GuiCraftingWindow extends GuiWindow {
         slots = new ArrayList<>();
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 3; column++) {
-                slots.add(addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, relativeX + 8 + column * 18, relativeY + 18 + row * 18,
+                slots.add(addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, getRelativeX() + 8 + column * 18, getRelativeY() + 18 + row * 18,
                       this.container.getCraftingWindowSlot(this.index, row * 3 + column))));
             }
         }
-        addChild(GuiTexturedElement.rightArrow(gui, relativeX + 70, relativeY + 38).recipeViewerCrafting());
-        slots.add(addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, relativeX + 100, relativeY + 36,
+        addChild(GuiTexturedElement.rightArrow(gui, getRelativeX() + 70, getRelativeY() + 38).recipeViewerCrafting());
+        slots.add(addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, getRelativeX() + 100, getRelativeY() + 36,
               this.container.getCraftingWindowSlot(this.index, 9))));
-        addChild(new MekanismImageButton(gui, relativeX + width - 20, relativeY + height - 20, 14, Mekanism.rl("button/clear_sides"),
+        addChild(new MekanismImageButton(gui, getRelativeRight() - 20, getRelativeBottom() - 20, 14, Mekanism.rl("button/clear_sides"),
               (_, event, _) -> PacketUtils.sendToServer(new PacketQIOClearCraftingWindow(index, event.hasShiftDown()))))
               .setTooltip(MekanismLang.CRAFTING_WINDOW_CLEAR);
     }
@@ -62,9 +62,9 @@ public class GuiCraftingWindow extends GuiWindow {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         //Increment index by one, so we show: 1, 2, and 3 instead of 0, 1, and 2
-        drawTitleText(guiGraphics, MekanismLang.CRAFTING_WINDOW.translate(index + 1), 6);
+        drawTitleText(graphics, MekanismLang.CRAFTING_WINDOW.translate(index + 1), getX(), getY() + 6);
     }
 }

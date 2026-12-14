@@ -16,10 +16,10 @@ public class GuiHorizontalRateBar extends GuiBar<IBarInfoHandler> {
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
+    protected void renderBarContents(GuiGraphicsExtractor graphics, double handlerLevel) {
         int barWidth = width - 2;
         int barHeight = height - 2;
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, RATE_BAR, barWidth, barHeight, 0, 0, relativeX + 1, relativeY + 1,
+        graphics.blitSprite(GuiPipeline.TEXTURED, RATE_BAR, barWidth, barHeight, 0, 0, getX() + 1, getY() + 1,
               calculateSize(handlerLevel, barWidth), barHeight);
     }
 }

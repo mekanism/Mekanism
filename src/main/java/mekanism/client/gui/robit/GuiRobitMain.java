@@ -32,19 +32,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.UnknownNullability;
-import org.jspecify.annotations.Nullable;
 
 public class GuiRobitMain extends GuiMekanism<MainRobitContainer> {
 
-    @Nullable
     static final Tooltip ROBIT = TooltipUtils.create(MekanismLang.ROBIT);
-    @Nullable
     static final Tooltip ROBIT_CRAFTING = TooltipUtils.create(MekanismLang.ROBIT_CRAFTING);
-    @Nullable
     static final Tooltip ROBIT_INVENTORY = TooltipUtils.create(MekanismLang.ROBIT_INVENTORY);
-    @Nullable
     static final Tooltip ROBIT_SMELTING = TooltipUtils.create(MekanismLang.ROBIT_SMELTING);
-    @Nullable
     static final Tooltip ROBIT_REPAIR = TooltipUtils.create(MekanismLang.ROBIT_REPAIR);
 
     private final EntityRobit robit;
@@ -69,7 +63,7 @@ public class GuiRobitMain extends GuiMekanism<MainRobitContainer> {
     protected void addGuiElements() {
         super.addGuiElements();
         addRenderableWidget(new GuiSecurityTab(this, robit, 120));
-        addRenderableWidget(GuiSideHolder.create(this, imageWidth, 6, 106, false, false, SpecialColors.TAB_ROBIT_MENU));
+        addRenderableWidget(GuiSideHolder.create(this, imageWidth, 6, 106, false, SpecialColors.TAB_ROBIT_MENU));
         addRenderableWidget(new GuiInnerScreen(this, 27, 16, 122, 56, () -> List.of(
               MekanismLang.ROBIT_GREETING.translate(robit.getName()),
               CommonComponents.EMPTY,
@@ -119,9 +113,8 @@ public class GuiRobitMain extends GuiMekanism<MainRobitContainer> {
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleText(graphics);
     }
 
     @Override

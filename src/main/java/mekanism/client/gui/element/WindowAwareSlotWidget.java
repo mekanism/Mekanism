@@ -18,10 +18,11 @@ public class WindowAwareSlotWidget extends SlotWidget {
         return this.gui;
     }
 
+    /// Override to ensure we also check that no window is blocking it
     @Override
-    public boolean isMouseOver(double mouseX, double mouseY) {
+    protected final boolean areCoordinatesInRectangle(double x, double y) {
         // overridden to prevent slot interactions when a GuiElement is blocking
-        return super.isMouseOver(mouseX, mouseY) && noWindowBlocking(mouseX, mouseY);
+        return super.areCoordinatesInRectangle(x, y) && noWindowBlocking(x, y);
     }
 
     protected boolean noWindowBlocking(double mouseX, double mouseY) {

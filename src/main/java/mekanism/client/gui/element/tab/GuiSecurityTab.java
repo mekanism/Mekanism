@@ -71,7 +71,7 @@ public class GuiSecurityTab extends GuiInsetElement<SecurityInfoProvider<?>> {
     }
 
     public GuiSecurityTab(IGuiWrapper gui, InteractionHand hand) {
-        this(gui, new SecurityInfoProvider<>(IItemSecurityUtils.INSTANCE, () -> ItemAccessUtils.playerHandAccess(minecraft.player, hand)), 34, hand);
+        this(gui, new SecurityInfoProvider<>(IItemSecurityUtils.INSTANCE, () -> ItemAccessUtils.playerHandAccess(gui.getPlayer(), hand)), 34, hand);
     }
 
     private GuiSecurityTab(IGuiWrapper gui, SecurityInfoProvider<?> provider, int y, @Nullable InteractionHand hand) {
@@ -94,13 +94,13 @@ public class GuiSecurityTab extends GuiInsetElement<SecurityInfoProvider<?>> {
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         ISecurityObject security = dataSource.securityObject();
         if (security != null) {
             SecurityData data = SecurityUtils.get().getFinalData(security, true);
             List<Component> info = new ArrayList<>(3);
             info.add(MekanismLang.SECURITY.translateColored(EnumColor.GRAY, data.mode()));
-            info.add(OwnerDisplay.of(minecraft.player, security.getOwnerUUID(), security.getOwnerName()).getTextComponent());
+            info.add(OwnerDisplay.of(gui().getPlayer(), security.getOwnerUUID(), security.getOwnerName()).getTextComponent());
             if (data.override()) {
                 info.add(MekanismLang.SECURITY_OVERRIDDEN.translateColored(EnumColor.RED));
             }
@@ -118,7 +118,7 @@ public class GuiSecurityTab extends GuiInsetElement<SecurityInfoProvider<?>> {
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         ISecurityObject security = dataSource.securityObject();
-        if (security != null && minecraft.player != null && security.ownerMatches(minecraft.player)) {
+        if (security != null && security.ownerMatches(gui().getPlayer())) {
             if (currentHand != null) {
                 PacketUtils.sendToServer(new PacketItemGuiInteract(event.isLeftMouse() ? ItemGuiInteraction.NEXT_SECURITY_MODE : ItemGuiInteraction.PREVIOUS_SECURITY_MODE, currentHand));
             } else {

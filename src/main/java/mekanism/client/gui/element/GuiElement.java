@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.GuiMekanism;
 import mekanism.client.gui.GuiUtils;
@@ -19,10 +18,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.Updatable;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -32,31 +31,29 @@ import net.minecraft.client.gui.navigation.FocusNavigationEvent.InitialFocus;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent.TabNavigation;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.CommonColors;
-import org.joml.Matrix3x2fStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.neoforge.client.ClientTooltipFlag;
 import org.jspecify.annotations.Nullable;
 
 //Note: We don't just extend AbstractContainerWidget as we want to be able to reference default implementations of AbstractWidget
+//TODO - 26.4: Do we want to extend AbstractContainerWidget instead? I don't think we necessarily have any things unless they are scrolling related that the above comment pertains to
 public abstract class GuiElement extends AbstractWidget implements IFancyFontRenderer, ContainerEventHandler, IMoveableWidget {
 
     public static final Identifier WARNING_BACKGROUND_TEXTURE = Mekanism.rl("warning_background");
     public static final Identifier WARNING_TEXTURE = Mekanism.rl("warning");
-    protected static Supplier<Holder<SoundEvent>> BUTTON_CLICK_SOUND = () -> SoundEvents.UI_BUTTON_CLICK;
+    public static final WidgetSprites DEFAULT_BUTTON_BACKGROUND = createButtonBackground(Mekanism.rl("button"));
+    public static final WidgetSprites DIGITAL_BUTTON_BACKGROUND = createButtonBackground(Mekanism.rl("button_digital"));
 
-    public static final Minecraft minecraft = Minecraft.getInstance();
-
-    protected ButtonBackground buttonBackground = ButtonBackground.NONE;
+    private static WidgetSprites createButtonBackground(Identifier base) {
+        return new WidgetSprites(base, base.withSuffix("_inactive"), base.withSuffix("_focus"));
+    }
 
     private final List<GuiElement> children = new ArrayList<>();
     /// Children that don't get drawn or checked for beyond transferring data. This is mainly a helper to make it easier to update positioning information of background
@@ -65,12 +62,8 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     private final List<Updatable> updatables = new ArrayList<>();
 
     private IGuiWrapper gui;
-    @Nullable
-    protected Supplier<Holder<SoundEvent>> clickSound;
-    //Default to the value from SimpleSoundInstance.forUI
-    protected float clickVolume = 0.25F;
-    protected int relativeX;
-    protected int relativeY;
+    private int relativeX;
+    private int relativeY;
     public boolean isOverlay;
 
     @Nullable
@@ -88,10 +81,7 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         super(gui.getLeftPos() + x, gui.getTopPos() + y, width, height, text);
     }
 
-    protected void setClickSound(Holder<SoundEvent> clickSound) {
-        this.clickSound = () -> clickSound;
-    }
-
+    //TODO - 26.4: Try to add support for this
     @Override
     public void updateWidgetNarration(NarrationElementOutput output) {
         //TODO: See GuiMekanism#addRenderableWidget for more details, and also figure out how to make this properly support nested narratables
@@ -108,6 +98,7 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     /// Only works under [GuiMekanism]
     ///
     /// This exists because [AbstractWidget#extractRenderState(GuiGraphicsExtractor)] is final
+    @Deprecated(forRemoval = true)//TODO - 26.4: Get rid of this
     public void updateBeforeExtract() {
     }
 
@@ -134,7 +125,7 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     @Override
     public final void transferToNewGuiInternal(IGuiWrapper gui) {
         this.gui = gui;
-        for (GuiElement guiElement : children) {
+        for (GuiElement guiElement : children()) {
             guiElement.transferToNewGuiInternal(gui);
         }
         //Transfer position only children as well
@@ -181,23 +172,80 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     }
 
     @Override
-    public ScreenRectangle getRectangle() {
-        return new ScreenRectangle(getGuiLeft() + getButtonX(), getGuiTop() + getButtonY(), getButtonWidth(), getButtonHeight());
-    }
-
-    protected ScreenRectangle getTooltipRectangle(int mouseX, int mouseY) {
-        return getRectangle();
-    }
-
-    @Override
-    public List<GuiElement> children() {
+    public final List<GuiElement> children() {
         return children;
     }
 
     @Override
     public void visitWidgets(Consumer<AbstractWidget> consumer) {
         super.visitWidgets(consumer);
-        children.forEach(consumer);
+        for (GuiElement child : children()) {
+            child.visitWidgets(consumer);
+        }
+    }
+
+    @Override
+    public void resize(int prevLeft, int prevTop, int left, int top) {
+        IMoveableWidget.super.resize(prevLeft, prevTop, left, top);
+        for (GuiElement guiElement : children()) {
+            guiElement.resize(prevLeft, prevTop, left, top);
+        }
+        for (GuiElement child : positionOnlyChildren) {
+            child.resize(prevLeft, prevTop, left, top);
+        }
+    }
+
+    public final boolean childrenContainsElement(Predicate<GuiElement> checker) {
+        for (GuiElement child : children()) {
+            if (checker.test(child) || child.childrenContainsElement(checker)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public void move(int changeX, int changeY) {
+        IMoveableWidget.super.move(changeX, changeY);
+        for (GuiElement child : children()) {
+            child.move(changeX, changeY);
+        }
+        for (GuiElement child : positionOnlyChildren) {
+            child.move(changeX, changeY);
+        }
+    }
+
+    public void onWindowClose() {
+        for (GuiElement child : children()) {
+            child.onWindowClose();
+        }
+    }
+
+    public boolean hasPersistentData() {
+        return children().stream().anyMatch(GuiElement::hasPersistentData);
+    }
+
+    public void syncFrom(GuiElement element) {
+        int numChildren = children().size();
+        if (numChildren > 0) {
+            for (int i = 0; i < element.children().size(); i++) {
+                GuiElement prevChild = element.children().get(i);
+                if (prevChild.hasPersistentData() && i < numChildren) {
+                    GuiElement child = children().get(i);
+                    // we're forced to assume that the children list is the same before and after the resize.
+                    // for verification, we run a lightweight class equality check
+                    if (child.getClass() == prevChild.getClass()) {
+                        child.syncFrom(prevChild);
+                    }
+                }
+            }
+        }
+    }
+
+    public void openPinnedWindows() {
+        for (GuiElement child : children()) {
+            child.openPinnedWindows();
+        }
     }
 
     //TODO - 26.4: Re-evaluate if we should just make GuiElement implement Updatable, or how we should handle it.
@@ -209,143 +257,35 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     }
 
     public void tick() {
-        children.forEach(GuiElement::tick);
-    }
-
-    @Override
-    public void resize(int prevLeft, int prevTop, int left, int top) {
-        IMoveableWidget.super.resize(prevLeft, prevTop, left, top);
-        for (GuiElement guiElement : children) {
-            guiElement.resize(prevLeft, prevTop, left, top);
-        }
-        for (GuiElement child : positionOnlyChildren) {
-            child.resize(prevLeft, prevTop, left, top);
+        for (GuiElement child : children()) {
+            child.tick();
         }
     }
 
-    public final boolean childrenContainsElement(Predicate<GuiElement> checker) {
-        for (GuiElement child : children) {
-            if (child.containsElement(checker)) {
-                return true;
-            }
-        }
-        return false;
+    protected ScreenRectangle getTooltipRectangle() {
+        return getRectangle();
     }
 
-    public boolean containsElement(Predicate<GuiElement> checker) {
-        return checker.test(this) || childrenContainsElement(checker);
+    //TODO - 26.4: Re-evaluate this and if we can update the tooltip in a spot that doesn't then require the mouse positioning
+    @Deprecated(forRemoval = true)
+    protected void updateTooltip(int mouseX, int mouseY) {
+        updateTooltip();
     }
 
-    @Override
-    public void move(int changeX, int changeY) {
-        IMoveableWidget.super.move(changeX, changeY);
-        for (GuiElement child : children) {
-            child.move(changeX, changeY);
-        }
-        for (GuiElement child : positionOnlyChildren) {
-            child.move(changeX, changeY);
-        }
-    }
-
-    public void onWindowClose() {
-        children.forEach(GuiElement::onWindowClose);
-    }
-
-    public boolean hasPersistentData() {
-        return children.stream().anyMatch(GuiElement::hasPersistentData);
-    }
-
-    public void syncFrom(GuiElement element) {
-        int numChildren = children.size();
-        if (numChildren > 0) {
-            for (int i = 0; i < element.children.size(); i++) {
-                GuiElement prevChild = element.children.get(i);
-                if (prevChild.hasPersistentData() && i < numChildren) {
-                    GuiElement child = children.get(i);
-                    // we're forced to assume that the children list is the same before and after the resize.
-                    // for verification, we run a lightweight class equality check
-                    if (child.getClass() == prevChild.getClass()) {
-                        child.syncFrom(prevChild);
-                    }
-                }
-            }
-        }
-    }
-
-    public final void onRenderForegroundBoth(GuiGraphicsExtractor guiGraphics) {
-        onRenderForeground(guiGraphics, false);
-        onRenderForeground(guiGraphics, true);
-    }
-
-    public final void onRenderForeground(GuiGraphicsExtractor guiGraphics, boolean aboveItemsPass) {
-        if (visible) {
-            if (renderForegroundAboveItems() == aboveItemsPass) {
-                // render background overlay and children above everything else
-                renderBackgroundOverlay(guiGraphics);
-                // render children just above background overlay
-                for (GuiElement guiElement : children) {
-                    guiElement.renderShifted(guiGraphics);
-                }
-                for (GuiElement guiElement : children) {
-                    guiElement.onDrawBackground(guiGraphics, aboveItemsPass);
-                }
-                renderForeground(guiGraphics);
-            }
-            // translate forward to render child foreground
-            for (GuiElement child : children) {
-                // Note: Does not apply to compounding with grandchildren as we want those to compound
-                child.onRenderForeground(guiGraphics, aboveItemsPass);
-            }
-        }
-    }
-
-    public boolean renderForegroundAboveItems() {
-        //Children elements have their background rendered as part of our foreground
-        return children.stream().anyMatch(element -> element.renderForegroundAboveItems() || element.renderBackgroundAboveItems());
-    }
-
-    public boolean renderBackgroundAboveItems() {
-        return false;
-    }
-
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        drawButtonText(guiGraphics);
-    }
-
-    public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics) {
-    }
-
-    public void openPinnedWindows() {
-        children.forEach(GuiElement::openPinnedWindows);
-    }
-
-    //TODO: Evaluate if we can somehow move the remaining uses to the new tooltip system
-    public void renderToolTip(GuiGraphicsExtractor guiGraphics) {
-        int mouseX = guiGraphics.mouseX();
-        int mouseY = guiGraphics.mouseY();
-        updateTooltip(mouseX, mouseY);
-        //If there is a tooltip, update it for the next render pass
-        // We also call it regardless of whether the backing tooltip is null so that we properly mark wasDisplayed as false
-        //Note: We only call this method if we are hovering the proper spot
-        //TODO - 26.3: For things like tooltips of fluids and chemicals do we want to try to have ClientHooks.gatherTooltipComponents go off,
-        // similar to what GuiSlot's override of this method does for ghost slots?
-        tooltip.refreshTooltipForNextRenderPass(guiGraphics, mouseX, mouseY, true, isFocused(), getTooltipRectangle(mouseX, mouseY));
-        //We do this before child renders so that if one has a tooltip then they can override the target tooltip
-        for (GuiElement child : children) {
-            if (child.isMouseOver(mouseX, mouseY)) {
-                child.renderToolTip(guiGraphics);
-            }
-        }
-    }
-
-    public void updateTooltip(int mouseX, int mouseY) {
-        //TODO: Update child tooltips? Currently sort of is handled by renderTooltip
+    protected void updateTooltip() {
     }
 
     @Override
     protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics) {
-        //TODO - 26.3: Can we move the logic from renderTooltip and GuiMekanism#extractTooltip here?
-        //tooltip.refreshTooltipForNextRenderPass(graphics, mouseX, mouseY, isMouseOverCheckWindows(mouseX, mouseY), isFocused(), getTooltipRectangle(mouseX, mouseY));
+        //Based on SlotWidget#extractTooltipForNextRenderPass
+        //TODO - 26.4: Do we need the active check here?
+        if (isActive() && isHighlighted()) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
+            updateTooltip(mouseX, mouseY);
+            //Instead of calling super we use our own tooltip rectangle
+            tooltip.refreshTooltipForNextRenderPass(graphics, graphics.mouseX(), graphics.mouseY(), isHovered(), isFocused(), getTooltipRectangle());
+        }
     }
 
     @Override
@@ -360,11 +300,7 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
 
     @Override
     public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
-        if (checkWindows(mouseX, mouseY)) {
-            //If we are not covered by a window, try to locate which child we are over going in reverse order to what super does
-            return Optional.ofNullable(GuiUtils.findChild(children, mouseX, mouseY, GuiElement::isMouseOver));
-        }
-        return Optional.empty();
+        return Optional.ofNullable(GuiUtils.findChild(children(), mouseX, mouseY, AbstractWidget::isMouseOver));
     }
 
     @Nullable
@@ -442,13 +378,13 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     //TODO - 1.20: Do we want things like the merged bars/gauges to have setFocused also mark the "children" as focused?
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        GuiElement clickedChild = GuiUtils.findChild(children, event, isDoubleClick, GuiElement::mouseClicked);
+        GuiElement clickedChild = GuiUtils.findChild(children(), event, isDoubleClick, GuiElement::mouseClicked);
         //Note: This setFocused call is outside the clickedChild find, so that if we couldn't find one
         // then we un-focus whatever child is currently focused
         if (clickedChild != null) {
             setFocused(clickedChild);
             return true;
-        } else if (!children.isEmpty()) {
+        } else if (!children().isEmpty()) {
             //If we can't find a child, but we do have some, allow clearing whatever focus we currently have
             //TODO - 26.4: Re-evaluate this clear call, vanilla doesn't seem to do that?
             clearFocus();
@@ -458,19 +394,20 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        return GuiUtils.checkChildren(children, event, GuiElement::keyPressed) || super.keyPressed(event);
+        return GuiUtils.checkChildren(children(), event, GuiElement::keyPressed) || super.keyPressed(event);
     }
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return GuiUtils.checkChildrenChar(children, event, GuiElement::charTyped) || super.charTyped(event);
+        return GuiUtils.checkChildrenChar(children(), event, GuiElement::charTyped) || super.charTyped(event);
     }
 
+    //TODO - 26.4: Do we need to override mouseScrolled?
     @Override
     protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         //TODO - 1.20.4: For this and onRelease etc do we want to somewhat do something like ContainerEventHandler does
         // where it only does the focused element?
-        for (GuiElement element : children) {
+        for (GuiElement element : children()) {
             element.onDrag(event, deltaX, deltaY);
         }
         super.onDrag(event, deltaX, deltaY);
@@ -479,14 +416,14 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     @Override
     public void onRelease(MouseButtonEvent event) {
         setDragging(false);
-        for (GuiElement element : children) {
+        for (GuiElement element : children()) {
             element.onRelease(event);
         }
         super.onRelease(event);
     }
 
     @Override
-    public Font font() {
+    public final Font font() {
         return gui.font();
     }
 
@@ -495,114 +432,68 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         return getWidth();
     }
 
-    public void setButtonBackground(ButtonBackground buttonBackground) {
-        this.buttonBackground = buttonBackground;
+    /// Override to ensure we also check that no window is blocking it
+    @Override
+    protected final boolean areCoordinatesInRectangle(double x, double y) {
+        boolean inRectangle = areCoordinatesOverElement(x, y);
+        if (!inRectangle) {
+            inRectangle = GuiUtils.checkChildren(children(), x, y, GuiElement::areChildCoordinatesInRectangle);
+        }
+        return inRectangle && hasNoOverlappingWindow(x, y);
     }
 
-    //TODO - 26.3: I am guessing mojang removed the duplicate behavior and made it so that it just checks the one method. Validate that there isn't anything else we are meant to override instead
-    /*@Override
-    protected boolean clicked(double mouseX, double mouseY) {
-        //The code for clicked and isMouseOver is the same. Overriding it here lets us override isMouseOver in subclasses
-        // and have it propagate to clicking
-        return isMouseOver(mouseX, mouseY);
-    }*/
-
-    /// Override this to render the button with a different x position than this GuiElement
-    protected int getButtonX() {
-        //TODO: Re-evaluate uses of relativeX and see what would be more logical to have using this/getButtonY/Width/Height and potentially just override this in more locations
-        return relativeX;
+    protected boolean areChildCoordinatesInRectangle(double x, double y) {
+        //When checking children just do the broader area check to simplify the logic
+        // We also can skip checking windows and just let the parent element check if they are covered by the window or not properly
+        boolean inRectangle = super.areCoordinatesInRectangle(x, y);
+        return inRectangle || GuiUtils.checkChildren(children(), x, y, GuiElement::areChildCoordinatesInRectangle);
     }
 
-    /// Override this to render the button with a different y position than this GuiElement
-    protected int getButtonY() {
-        return relativeY;
+    protected boolean areCoordinatesOverElement(double x, double y) {
+        return super.areCoordinatesInRectangle(x, y);
     }
 
-    /// Override this to render the button with a different width than this GuiElement
-    protected int getButtonWidth() {
-        return width;
-    }
-
-    /// Override this to render the button with a different height than this GuiElement
-    protected int getButtonHeight() {
-        return height;
+    protected boolean hasNoOverlappingWindow(double x, double y) {
+        //If the mouse is over this element, check if there is a window that would intercept the mouse
+        GuiWindow window = gui.getWindowHovering(x, y);
+        //If there is and this element is not part of that window, then mark that our mouse is not over the element
+        return window == null || window.childrenContainsElement(e -> e == this);
     }
 
     @Override
-    public boolean isMouseOver(double mouseX, double mouseY) {
-        return super.isMouseOver(mouseX, mouseY) || GuiUtils.checkChildren(children, mouseX, mouseY, GuiElement::isMouseOver);
-    }
-
-    /// Does the same as [#isMouseOver(double, double)], but validates there is no window in the way
-    public final boolean isMouseOverCheckWindows(double mouseX, double mouseY) {
-        //TODO: Ideally we would have the various places that call this instead check isHovered if we can properly override setting that
-        //TODO - 26.3: Override and reimplement AbstractWidget#extractRenderState ? And replace what it sets the isHovered check to be?
-        boolean isHovering = isMouseOver(mouseX, mouseY);
-        return checkWindows(mouseX, mouseY, isHovering);
-    }
-
-    /// Helper to correct potentially inaccurate hovering or in bounds checks.
-    protected final boolean checkWindows(double mouseX, double mouseY) {
-        return checkWindows(mouseX, mouseY, true);
-    }
-
-    /// Helper to correct potentially inaccurate hovering or in bounds checks.
-    protected final boolean checkWindows(double mouseX, double mouseY, boolean isHovering) {
-        if (isHovering) {
-            //If the mouse is over this element, check if there is a window that would intercept the mouse
-            GuiWindow window = gui.getWindowHovering(mouseX, mouseY);
-            if (window != null) {
-                if (window != this && !window.childrenContainsElement(e -> e == this)) {
-                    //If there is and this element is not part of that window,
-                    // then mark that our mouse is not over the element
-                    return false;
-                }
-            }
-        }
-        return isHovering;
-    }
-
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        if (buttonBackground != ButtonBackground.NONE) {
-            drawButton(guiGraphics);
-        }
-    }
-
-    public final void onDrawBackgroundBoth(GuiGraphicsExtractor guiGraphics) {
-        onDrawBackground(guiGraphics, false);
-        onDrawBackground(guiGraphics, true);
-    }
-
-    public final void onDrawBackground(GuiGraphicsExtractor guiGraphics, boolean aboveItemsPass) {
-        if (isVisible() && renderBackgroundAboveItems() == aboveItemsPass) {
-            drawBackground(guiGraphics);
-        }
-    }
-
-    public final void renderShifted(GuiGraphicsExtractor guiGraphics) {
-        //Copy of super.extractRenderState, except doesn't update the tooltip for the next render pass, as we handle that via renderTooltip
-        if (isVisible()) {
-            //TODO - 26.3: Do we need to add support for guiGraphics.containsPointInScissor(mouseX, mouseY) to more places where we do adhoc mouse over checks?
-            int mouseX = guiGraphics.mouseX();
-            int mouseY = guiGraphics.mouseY();
-            this.isHovered = guiGraphics.containsPointInScissor(mouseX, mouseY) && mouseX >= this.getX() && mouseY >= this.getY() &&
-                             mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
-            renderWidget(guiGraphics);
-        }
-    }
-
-    @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+    public final void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         //Note: Vanilla ensures visibility is checked before calling this method
-        Matrix3x2fStack matrix = guiGraphics.pose();
-        matrix.pushMatrix();
-        // fix render offset to be as we expect things to be for how we implement our render methods (based on relatives)
-        matrix.translate(getGuiLeft(), getGuiTop());
-        renderShifted(guiGraphics);
-        matrix.popMatrix();
+        extractElementRenderState(graphics);
+        //Render children just above the background
+        extractChildrenRenderState(graphics);
     }
 
-    public void renderWidget(GuiGraphicsExtractor guiGraphics) {
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+    }
+
+    protected void extractChildrenRenderState(GuiGraphicsExtractor graphics) {
+        for (GuiElement child : children()) {
+            child.extractRenderState(graphics);
+        }
+    }
+
+    //TODO - 26.4: Move things over to and implement this as appropriate
+    public final void extractWidgetRenderStateAfterItems(GuiGraphicsExtractor graphics) {
+        extractElementRenderStateAfterItems(graphics);
+        extractChildrenRenderStateAfterItems(graphics);
+    }
+
+    protected void extractElementRenderStateAfterItems(GuiGraphicsExtractor graphics) {
+    }
+
+    protected void extractChildrenRenderStateAfterItems(GuiGraphicsExtractor graphics) {
+        for (GuiElement child : children()) {
+            child.extractWidgetRenderStateAfterItems(graphics);
+        }
+    }
+
+    public boolean hasRenderingAboveItems() {
+        return children().stream().anyMatch(GuiElement::hasRenderingAboveItems);
     }
 
     @Override
@@ -613,61 +504,12 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         return this.active ? activeButtonTextColor() : inactiveButtonTextColor();
     }
 
-    protected int getButtonTextColor(int mouseX, int mouseY) {
-        return getLabelTextColor();
-    }
-
-    protected boolean displayButtonTextShadow() {
-        return true;
-    }
-
-    protected void drawButtonText(GuiGraphicsExtractor guiGraphics) {
-        Component text = getMessage();
-        //Only attempt to draw the message if we have a message to draw
-        if (!text.getString().isEmpty()) {
-            int color = ARGB.color(alpha, getButtonTextColor(guiGraphics.mouseX(), guiGraphics.mouseY()));
-            //Note: We add one to the button height as it is considered bounds, and we want to include the bottom pixel of the button in our calculations of where the text should land
-            //Note: We call super as currently getButtonX and getButtonY already factor in the relative positioning
-            IFancyFontRenderer.super.drawScrollingString(guiGraphics, text, getButtonX(), getButtonY(), TextAlignment.CENTER, color, getButtonWidth(),
-                  getButtonHeight() + 1, 2, displayButtonTextShadow(), getTimeOpened());
-        }
-    }
-
-    @Nullable
-    protected Identifier getButtonVariant(boolean hoveredOrFocused) {
-        if (!this.active) {
-            return buttonBackground.inactive();
-        } else if (hoveredOrFocused) {
-            return buttonBackground.focus();
-        }
-        return buttonBackground.base();
-    }
-
-    protected int getButtonBlitColor() {
-        return CommonColors.WHITE;//no color by default
-    }
-
-    protected void drawButton(GuiGraphicsExtractor guiGraphics) {
-        Identifier texture = getButtonVariant(isMouseOverCheckWindows(guiGraphics.mouseX(), guiGraphics.mouseY()));
-        if (texture != null) {
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, texture, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight(), getButtonBlitColor());
-        }
+    protected TooltipFlag getTooltipFlag() {
+        return ClientTooltipFlag.of(Minecraft.getInstance().options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
     }
 
     @Override
     public void playDownSound(SoundManager soundHandler) {
-        if (clickSound != null) {
-            playClickSound(soundHandler, clickSound, clickVolume);
-        }
-    }
-
-    protected static void playClickSound(Supplier<Holder<SoundEvent>> sound) {
-        //Default to the value from SimpleSoundInstance.forUI
-        playClickSound(minecraft.getSoundManager(), sound, 0.25F);
-    }
-
-    private static void playClickSound(SoundManager soundHandler, Supplier<Holder<SoundEvent>> sound, float clickVolume) {
-        soundHandler.play(SimpleSoundInstance.forUI(sound.get(), 1.0F, clickVolume));
     }
 
     @Override
@@ -675,56 +517,10 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         return gui.getTimeOpened();
     }
 
-    @Override
-    public final void drawScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int height, int maxLengthPad,
-          boolean shadow, long msVisible) {
-        IFancyFontRenderer.super.drawScrollingString(graphics, text, relativeX + x, relativeY + y, alignment, color, width, height, maxLengthPad, shadow, msVisible);
-    }
-
-    @Override
-    public final void drawScaledScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int height, int maxLengthPad,
-          boolean shadow, float scale, long msVisible) {
-        IFancyFontRenderer.super.drawScaledScrollingString(graphics, text, relativeX + x, relativeY + y, alignment, color, width, height, maxLengthPad, shadow, scale, msVisible);
-    }
-
-    public enum ButtonBackground {
-        DEFAULT(Mekanism.rl("button")),
-        DIGITAL(Mekanism.rl("button_digital")),
-        NONE(null);
-
-        @Nullable
-        private final Identifier base;
-        @Nullable
-        private final Identifier focus;
-        @Nullable
-        private final Identifier inactive;//i.e. disabled?
-
-        ButtonBackground(@Nullable Identifier base) {
-            this.base = base;
-            this.focus = base == null ? null : base.withSuffix("_focus");
-            this.inactive = base == null ? null : base.withSuffix("_inactive");
-        }
-
-        @Nullable
-        public Identifier base() {
-            return base;
-        }
-
-        @Nullable
-        public Identifier focus() {
-            return focus;
-        }
-
-        @Nullable
-        public Identifier inactive() {
-            return inactive;
-        }
-    }
-
     @FunctionalInterface
     public interface IClickable {
 
         //TODO: Can we make the element be a generic type? It might allow for making the implementations non-capturing
-        boolean onClick(GuiElement element, MouseButtonEvent event, boolean isDoubleClick);
+        boolean onClick(GuiElement element, InputWithModifiers event, boolean isDoubleClick);
     }
 }

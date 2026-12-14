@@ -12,7 +12,6 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.scroll.GuiInstallableScrollList;
 import mekanism.client.gui.element.slot.SlotType;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.generators.common.base.IReactorLogic;
 import mekanism.generators.common.base.IReactorLogicMode;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -55,33 +54,25 @@ public class ReactorLogicButton<TYPE extends Enum<TYPE> & IReactorLogicMode<TYPE
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         TYPE mode = modeSupplier.get();
         if (mode != null) {
             int color = mode.getColor().getPackedColor();
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, mode == tile.getMode() ? GuiInstallableScrollList.SELECTED : GuiInstallableScrollList.BASE,
-                  relativeX, relativeY, getButtonWidth(), getButtonHeight(), color);
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, SlotType.NORMAL.getTexture(), relativeX + 2, relativeY + 2, SlotType.SLOT_SIZE, SlotType.SLOT_SIZE, color);
+            graphics.blitSprite(GuiPipeline.TEXTURED, mode == tile.getMode() ? GuiInstallableScrollList.SELECTED : GuiInstallableScrollList.BASE,
+                  getX(), getY(), getWidth(), getHeight(), color);
+            graphics.blitSprite(GuiPipeline.TEXTURED, SlotType.NORMAL.getTexture(), getX() + 2, getY() + 2, SlotType.SLOT_SIZE, SlotType.SLOT_SIZE, color);
+            graphics.item(mode.getRenderStack(), getX() + 3, getY() + 3);
+            drawScrollingString(graphics, TextComponentUtil.build(EnumColor.WHITE, mode), getX() + 20, getY() + 2, TextAlignment.LEFT, titleTextColor(), width - 20, 2, false);
         }
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        TYPE mode = modeSupplier.get();
-        if (mode != null) {
-            guiGraphics.item(mode.getRenderStack(), relativeX + 3, relativeY + 3);
-            drawScrollingString(guiGraphics, TextComponentUtil.build(EnumColor.WHITE, mode), 20, 2, TextAlignment.LEFT, titleTextColor(), width - 20, 2, false);
-            super.renderForeground(guiGraphics);
-        }
-    }
-
-    @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         TYPE mode = modeSupplier.get();
         if (mode == null) {
             clearTooltip();
         } else {
-            setTooltip(typeTooltips.computeIfAbsent(mode, m -> TooltipUtils.create(m.getDescription())));
+            setTooltip(typeTooltips.computeIfAbsent(mode, m -> Tooltip.create(m.getDescription())));
         }
     }
 }

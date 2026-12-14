@@ -26,8 +26,8 @@ public abstract class GuiScrollableElement extends GuiElement {
     protected GuiScrollableElement(IGuiWrapper gui, int x, int y, int width, int height, int barXShift, int barYShift, int barWidth, int barHeight, int maxBarHeight) {
         super(gui, x, y, width, height);
         this.barXShift = barXShift;
-        this.barX = relativeX + barXShift;
-        this.barY = relativeY + barYShift;
+        this.barX = getX() + barXShift;
+        this.barY = getY() + barYShift;
         this.barWidth = barWidth;
         this.barHeight = barHeight;
         this.maxBarHeight = maxBarHeight;
@@ -50,12 +50,9 @@ public abstract class GuiScrollableElement extends GuiElement {
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         super.onClick(event, isDoubleClick);
         int scroll = getScroll();
-        int x = getGuiLeft() + barX;
-        int y = getGuiTop() + barY;
-        if (event.x() >= x && event.x() <= x + barWidth && event.y() >= y + scroll && event.y() <= y + scroll + barHeight) {
+        if (event.x() >= barX && event.x() <= barX + barWidth && event.y() >= barY + scroll && event.y() <= barY + scroll + barHeight) {
             if (needsScrollBars()) {
-                double yAxis = event.y() - getGuiTop();
-                dragOffset = (int) (yAxis - (scroll + barY));
+                dragOffset = (int) (event.y() - (scroll + barY));
                 //Mark that we are dragging so that we can continue to "drag" even if our mouse goes off of being over the element
                 setDragging(true);
             } else {
@@ -68,8 +65,7 @@ public abstract class GuiScrollableElement extends GuiElement {
     protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
         if (isDragging() && needsScrollBars()) {
-            double yAxis = event.y() - getGuiTop();
-            this.scroll = Math.clamp((yAxis - barY - dragOffset) / getMax(), 0, 1);
+            this.scroll = Math.clamp((event.y() - barY - dragOffset) / getMax(), 0, 1);
         }
     }
 
@@ -122,10 +118,10 @@ public abstract class GuiScrollableElement extends GuiElement {
         return false;
     }
 
-    protected void drawScrollBar(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, BORDER_TEXTURE, barX - 1, barY - 1, 6, maxBarHeight + 2);
+    protected void drawScrollBar(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, BORDER_TEXTURE, barX - 1, barY - 1, 6, maxBarHeight + 2);
         //Scroll bar
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, BAR_TEXTURE, barX, barY + getScroll(), barWidth, barHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BAR_TEXTURE, barX, barY + getScroll(), barWidth, barHeight);
     }
 
     @Override

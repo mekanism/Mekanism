@@ -2,15 +2,18 @@ package mekanism.client.gui.element.button;
 
 import java.util.function.BooleanSupplier;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.registries.MekanismSounds;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import org.jspecify.annotations.Nullable;
 
 public class RadioButton extends MekanismButton {
@@ -30,25 +33,28 @@ public class RadioButton extends MekanismButton {
     public RadioButton(IGuiWrapper gui, int x, int y, BooleanSupplier toggled, IClickable onPress, Component toggledComponent, Component altComponent) {
         super(gui, x, y, RADIO_SIZE, RADIO_SIZE, CommonComponents.EMPTY, onPress);
         this.toggled = toggled;
-        this.toggledComponent = TooltipUtils.create(toggledComponent);
-        this.altComponent = TooltipUtils.create(altComponent);
-        this.clickSound = () -> this.toggled.getAsBoolean() ? MekanismSounds.BEEP_OFF : MekanismSounds.BEEP_ON;
-        this.clickVolume = 1.0F;
+        this.toggledComponent = Tooltip.create(toggledComponent);
+        this.altComponent = Tooltip.create(altComponent);
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         if (toggled.getAsBoolean()) {
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, SELECTED, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+            graphics.blitSprite(GuiPipeline.TEXTURED, SELECTED, getX(), getY(), getWidth(), getHeight());
         } else {
-            Identifier sprite = checkWindows(guiGraphics.mouseX(), guiGraphics.mouseY(), isHighlighted()) ? HOVERED : BASE;
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, sprite, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+            graphics.blitSprite(GuiPipeline.TEXTURED, isHighlighted() ? HOVERED : BASE, getX(), getY(), getWidth(), getHeight());
         }
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         setTooltip(toggled.getAsBoolean() ? toggledComponent : altComponent);
+    }
+
+    @Override
+    public void playDownSound(SoundManager soundHandler) {
+        Holder<SoundEvent> clickSound = this.toggled.getAsBoolean() ? MekanismSounds.BEEP_OFF : MekanismSounds.BEEP_ON;
+        soundHandler.play(SimpleSoundInstance.forUI(clickSound, 1, 1));
     }
 }

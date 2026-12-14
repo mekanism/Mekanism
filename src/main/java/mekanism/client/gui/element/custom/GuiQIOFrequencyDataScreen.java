@@ -36,7 +36,7 @@ public class GuiQIOFrequencyDataScreen extends GuiInnerScreen {
                 return freq == null ? null : MekanismLang.QIO_ITEMS_DETAIL.translateColored(EnumColor.GRAY, EnumColor.INDIGO,
                       TextUtils.format(freq.getTotalItemCount()), TextUtils.format(freq.getTotalItemCountCapacity()));
             }
-        }, relativeX + 11, relativeY + 20, 50));
+        }, getRelativeX() + 11, getRelativeY() + 20, 50));
         addChild(new GuiDigitalBar(gui, new IBarInfoHandler() {
             @Override
             public double getLevel() {
@@ -51,17 +51,19 @@ public class GuiQIOFrequencyDataScreen extends GuiInnerScreen {
                 return freq == null ? null : MekanismLang.QIO_TYPES_DETAIL.translateColored(EnumColor.GRAY, EnumColor.INDIGO,
                       TextUtils.format(freq.getTotalItemTypes(true)), TextUtils.format(freq.getTotalItemTypeCapacity()));
             }
-        }, relativeX + 83, relativeY + 20, 50));
+        }, getRelativeX() + 83, getRelativeY() + 20, 50));
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        int x = getX();
+        int y = getY();
         QIOFrequency freq = frequencySupplier.get();
         if (freq != null) {
-            drawScaledScrollingString(guiGraphics, MekanismLang.FREQUENCY.translate(freq.getName()), 0, 5, TextAlignment.LEFT, screenTextColor(), 5, false, 0.8F);
+            drawScaledScrollingString(graphics, MekanismLang.FREQUENCY.translate(freq.getName()), x, y + 5, TextAlignment.LEFT, screenTextColor(), 5, false, 0.8F);
         }
-        drawScaledScrollingString(guiGraphics, MekanismLang.QIO_ITEMS.translate(), 11, 32, TextAlignment.CENTER, screenTextColor(), 50, 0, false, 0.8F);
-        drawScaledScrollingString(guiGraphics, MekanismLang.QIO_TYPES.translate(), 83, 32, TextAlignment.CENTER, screenTextColor(), 50, 0, false, 0.8F);
+        drawScaledScrollingString(graphics, MekanismLang.QIO_ITEMS.translate(), x + 11, y + 32, TextAlignment.CENTER, screenTextColor(), 50, 0, false, 0.8F);
+        drawScaledScrollingString(graphics, MekanismLang.QIO_TYPES.translate(), x + 83, y + 32, TextAlignment.CENTER, screenTextColor(), 50, 0, false, 0.8F);
     }
 }

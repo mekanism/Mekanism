@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.function.IntPredicate;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.text.ILangEntry;
-import mekanism.client.MekanismClient;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.text.GuiTextField;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerGhostTarget.IGhostIngredientConsumer;
@@ -15,6 +14,7 @@ import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.interfaces.ITileFilterHolder;
 import mekanism.common.util.RegistryUtils;
 import mekanism.common.util.text.InputValidator;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.TypedInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -113,7 +113,7 @@ public abstract class GuiModIDFilter<FILTER extends IModIDFilter<FILTER>, TILE e
             success = true;
         }
         if (click) {
-            playClickSound(BUTTON_CLICK_SOUND);
+            playButtonClickSound(Minecraft.getInstance().getSoundManager());
         }
         return success;
     }

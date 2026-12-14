@@ -8,6 +8,7 @@ import mekanism.common.MekanismLang;
 import mekanism.common.content.filter.IItemStackFilter;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.interfaces.ITileFilterHolder;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -53,6 +54,6 @@ public abstract class GuiItemStackFilter<FILTER extends IItemStackFilter<FILTER>
 
     protected void setFilterStackWithSound(ItemResource itemType) {
         setFilterStack(itemType);
-        playClickSound(BUTTON_CLICK_SOUND);
+        playButtonClickSound(Minecraft.getInstance().getSoundManager());
     }
 }

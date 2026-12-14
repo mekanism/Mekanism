@@ -32,7 +32,7 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
 
     protected abstract List<TYPE> getCurrentInstalled();
 
-    protected abstract void drawName(GuiGraphicsExtractor guiGraphics, TYPE type, int multipliedElement);
+    protected abstract void drawName(GuiGraphicsExtractor graphics, TYPE type, int multipliedElement);
 
     protected abstract ItemStack getRenderStack(TYPE type);
 
@@ -69,23 +69,23 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         int currentSelection = getCurrentSelection();
         List<TYPE> currentInstalled = getCurrentInstalled();
         int max = Math.min(getFocusedElements(), currentInstalled.size());
         for (int i = 0; i < max; i++) {
-            drawName(guiGraphics, currentInstalled.get(currentSelection + i), 3 + i * elementHeight);
+            drawName(graphics, currentInstalled.get(currentSelection + i), 3 + i * elementHeight);
         }
     }
 
-    protected void drawNameText(GuiGraphicsExtractor guiGraphics, int y, Component name, int color, float scale) {
-        drawScaledScrollingString(guiGraphics, name, 13, y, TextAlignment.LEFT, color, barXShift - 16, 0, false, scale);
+    protected void drawNameText(GuiGraphicsExtractor graphics, int y, Component name, int color, float scale) {
+        drawScaledScrollingString(graphics, name, getX() + 13, getY() + y, TextAlignment.LEFT, color, barXShift - 16, 0, false, scale);
     }
 
     @Override
-    protected ScreenRectangle getTooltipRectangle(int mouseX, int mouseY) {
-        return cachedTooltipRect == null ? super.getTooltipRectangle(mouseX, mouseY) : cachedTooltipRect;
+    protected ScreenRectangle getTooltipRectangle() {
+        return cachedTooltipRect == null ? super.getTooltipRectangle() : cachedTooltipRect;
     }
 
     protected int getColor(TYPE type) {
@@ -93,9 +93,7 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
     }
 
     @Override
-    public void renderElements(GuiGraphicsExtractor guiGraphics) {
-        int mouseX = guiGraphics.mouseX();
-        int mouseY = guiGraphics.mouseY();
+    public void renderElements(GuiGraphicsExtractor graphics) {
         //Draw elements
         List<TYPE> currentInstalled = getCurrentInstalled();
         int currentSelection = getCurrentSelection();
@@ -109,7 +107,7 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
             if (type == getSelection()) {
                 texture = SELECTED;
                 slotTexture = SELECTED_SLOT;
-            } else if (mouseX >= getX() + 1 && mouseX < getX() + barXShift - 1 && mouseY >= shiftedY && mouseY < shiftedY + elementHeight) {
+            } else if (graphics.mouseX() >= getX() + 1 && graphics.mouseX() < getX() + barXShift - 1 && graphics.mouseY() >= shiftedY && graphics.mouseY() < shiftedY + elementHeight) {
                 texture = HOVERED;
                 slotTexture = HOVERED_SLOT;
             } else {
@@ -117,11 +115,11 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
                 slotTexture = BASE_SLOT;
             }
             int color = getColor(type);
-            int targetX = relativeX + 1;
-            int targetY = relativeY + 1 + multipliedElement;
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, texture, targetX, targetY, width - 8, elementHeight, color);
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, slotTexture, targetX + 1, targetY + 1, 10, 10, color);
-            gui().renderItem(guiGraphics, getRenderStack(type), relativeX + 3, relativeY + 3 + i * elementHeight, 0.5F);
+            int targetX = getX() + 1;
+            int targetY = getY() + 1 + multipliedElement;
+            graphics.blitSprite(GuiPipeline.TEXTURED, texture, targetX, targetY, width - 8, elementHeight, color);
+            graphics.blitSprite(GuiPipeline.TEXTURED, slotTexture, targetX + 1, targetY + 1, 10, 10, color);
+            gui().renderItem(graphics, getRenderStack(type), getX() + 3, getY() + 3 + i * elementHeight, 0.5F);
         }
     }
 }

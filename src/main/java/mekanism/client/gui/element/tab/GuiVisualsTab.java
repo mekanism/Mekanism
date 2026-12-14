@@ -20,9 +20,9 @@ public class GuiVisualsTab extends GuiInsetElement<IHasVisualization> {
     private static final Component OFF = MekanismLang.VISUALS.translate(OnOff.OFF);
     private static final Component TOO_BIG = MekanismLang.VISUALS_TOO_BIG.translateColored(EnumColor.RED);
     @Nullable
-    private static final Tooltip VISUALS_ON = TooltipUtils.create(ON);
+    private static final Tooltip VISUALS_ON = Tooltip.create(ON);
     @Nullable
-    private static final Tooltip VISUALS_OFF = TooltipUtils.create(OFF);
+    private static final Tooltip VISUALS_OFF = Tooltip.create(OFF);
     @Nullable
     private static final Tooltip VISUALS_ON_TOO_BIG = TooltipUtils.create(ON, TOO_BIG);
     @Nullable
@@ -33,7 +33,7 @@ public class GuiVisualsTab extends GuiInsetElement<IHasVisualization> {
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         if (dataSource.canDisplayVisuals()) {
             setTooltip(dataSource.isClientRendering() ? VISUALS_ON : VISUALS_OFF);
         } else {

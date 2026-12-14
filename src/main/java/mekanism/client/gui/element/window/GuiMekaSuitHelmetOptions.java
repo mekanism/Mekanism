@@ -15,26 +15,26 @@ public class GuiMekaSuitHelmetOptions extends GuiWindow {
     public GuiMekaSuitHelmetOptions(IGuiWrapper gui, int x, int y) {
         super(gui, x, y, 140, 140, WindowType.MEKA_SUIT_HELMET);
         interactionStrategy = InteractionStrategy.NONE;
-        addChild(new GuiColorPickerSlot(gui, relativeX + 12, relativeY + 32, false, HUDColor.REGULAR::getColor, rgb -> {
+        addChild(new GuiColorPickerSlot(gui, getRelativeX() + 12, getRelativeY() + 32, false, HUDColor.REGULAR::getColor, rgb -> {
             MekanismConfig.client.hudColor.set(rgb);
             MekanismConfig.client.save();
         }));
-        addChild(new GuiColorPickerSlot(gui, relativeX + 61, relativeY + 32, false, HUDColor.WARNING::getColor, rgb -> {
+        addChild(new GuiColorPickerSlot(gui, getRelativeX() + 61, getRelativeY() + 32, false, HUDColor.WARNING::getColor, rgb -> {
             MekanismConfig.client.hudWarningColor.set(rgb);
             MekanismConfig.client.save();
         }));
-        addChild(new GuiColorPickerSlot(gui, relativeX + 110, relativeY + 32, false, HUDColor.DANGER::getColor, rgb -> {
+        addChild(new GuiColorPickerSlot(gui, getRelativeX() + 110, getRelativeY() + 32, false, HUDColor.DANGER::getColor, rgb -> {
             MekanismConfig.client.hudDangerColor.set(rgb);
             MekanismConfig.client.save();
         }));
 
-        GuiSlider opacitySlider = addChild(new GuiSlider(gui, relativeX + 10, relativeY + 62, 120, value -> {
+        GuiSlider opacitySlider = addChild(new GuiSlider(gui, getRelativeX() + 10, getRelativeY() + 62, 120, value -> {
             MekanismConfig.client.hudOpacity.set(value);
             MekanismConfig.client.save();
         }));
         opacitySlider.setValue(MekanismConfig.client.hudOpacity.get());
 
-        GuiSlider jitterSlider = addChild(new GuiSlider(gui, relativeX + 10, relativeY + 87, 120, value -> {
+        GuiSlider jitterSlider = addChild(new GuiSlider(gui, getRelativeX() + 10, getRelativeY() + 87, 120, value -> {
             //Jitter is on a scale of [1, 100]
             // so we need to multiply the [0, 1] value by 99 to get it to [0, 99]
             // and then add 1 to shift it to [1, 100]
@@ -46,7 +46,7 @@ public class GuiMekaSuitHelmetOptions extends GuiWindow {
         // and then divide by 99 to get it to [0, 1]
         jitterSlider.setValue((MekanismConfig.client.hudJitter.get() - 1) / 99);
 
-        addChild(new GuiScreenSwitch(gui, relativeX + 7, relativeY + 112, 126, MekanismLang.COMPASS.translate(), MekanismConfig.client.hudCompassEnabled,
+        addChild(new GuiScreenSwitch(gui, getRelativeX() + 7, getRelativeY() + 112, 126, MekanismLang.COMPASS.translate(), MekanismConfig.client.hudCompassEnabled,
               (_, _, _) -> {
                   MekanismConfig.client.hudCompassEnabled.set(!MekanismConfig.client.hudCompassEnabled.get());
                   MekanismConfig.client.save();
@@ -55,17 +55,19 @@ public class GuiMekaSuitHelmetOptions extends GuiWindow {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
 
-        drawTitleText(guiGraphics, MekanismLang.HELMET_OPTIONS.translate(), 6);
-        drawScrollingString(guiGraphics, MekanismLang.HUD_OVERLAY.translate(), 0, 20, TextAlignment.LEFT, headingTextColor(), 7, false);
+        int x = getX();
+        int y = getY();
+        drawTitleText(graphics, MekanismLang.HELMET_OPTIONS.translate(), getX(), getY() + 6);
+        drawScrollingString(graphics, MekanismLang.HUD_OVERLAY.translate(), x, y + 20, TextAlignment.LEFT, headingTextColor(), 7, false);
 
-        drawScaledScrollingString(guiGraphics, MekanismLang.DEFAULT.translate(), 6, 52, TextAlignment.CENTER, subheadingTextColor(), 32, 0, false, 0.8F);
-        drawScaledScrollingString(guiGraphics, MekanismLang.WARNING.translate(), 55, 52, TextAlignment.CENTER, subheadingTextColor(), 32, 0, false, 0.8F);
-        drawScaledScrollingString(guiGraphics, MekanismLang.DANGER.translate(), 104, 52, TextAlignment.CENTER, subheadingTextColor(), 32, 0, false, 0.8F);
+        drawScaledScrollingString(graphics, MekanismLang.DEFAULT.translate(), x + 6, y + 52, TextAlignment.CENTER, subheadingTextColor(), 32, 0, false, 0.8F);
+        drawScaledScrollingString(graphics, MekanismLang.WARNING.translate(), x + 55, y + 52, TextAlignment.CENTER, subheadingTextColor(), 32, 0, false, 0.8F);
+        drawScaledScrollingString(graphics, MekanismLang.DANGER.translate(), x + 104, y + 52, TextAlignment.CENTER, subheadingTextColor(), 32, 0, false, 0.8F);
 
-        drawScaledScrollingString(guiGraphics, MekanismLang.OPACITY.translate(Math.round(MekanismConfig.client.hudOpacity.get() * 100)), 0, 75, TextAlignment.CENTER, subheadingTextColor(), 4, false, 0.8F);
-        drawScaledScrollingString(guiGraphics, MekanismLang.JITTER.translate((int) MekanismConfig.client.hudJitter.get()), 0, 100, TextAlignment.CENTER, subheadingTextColor(), 4, false, 0.8F);
+        drawScaledScrollingString(graphics, MekanismLang.OPACITY.translate(Math.round(MekanismConfig.client.hudOpacity.get() * 100)), x, y + 75, TextAlignment.CENTER, subheadingTextColor(), 4, false, 0.8F);
+        drawScaledScrollingString(graphics, MekanismLang.JITTER.translate((int) MekanismConfig.client.hudJitter.get()), x, y + 100, TextAlignment.CENTER, subheadingTextColor(), 4, false, 0.8F);
     }
 }

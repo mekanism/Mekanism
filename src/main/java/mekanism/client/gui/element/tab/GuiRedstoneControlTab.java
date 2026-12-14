@@ -5,7 +5,6 @@ import java.util.Map;
 import mekanism.client.SpecialColors;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiInsetElement;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.network.PacketUtils;
 import mekanism.common.network.to_server.PacketGuiInteract;
@@ -31,8 +30,8 @@ public class GuiRedstoneControlTab extends GuiInsetElement<TileEntityMekanism> {
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
-        setTooltip(tooltips.computeIfAbsent(dataSource.getControlType(), type -> TooltipUtils.create(type.getTextComponent())));
+    protected void updateTooltip() {
+        setTooltip(tooltips.computeIfAbsent(dataSource.getControlType(), type -> Tooltip.create(type.getTextComponent())));
     }
 
     @Override

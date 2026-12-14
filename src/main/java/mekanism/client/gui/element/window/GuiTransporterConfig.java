@@ -38,13 +38,13 @@ public class GuiTransporterConfig<TILE extends TileEntityMekanism & ISideConfigu
         }
         this.tile = tile;
         interactionStrategy = InteractionStrategy.ALL;
-        addChild(new GuiInnerScreen(gui, relativeX + 38, relativeY + 15, 80, 12,
+        addChild(new GuiInnerScreen(gui, getRelativeX() + 38, getRelativeY() + 15, 80, 12,
               () -> Collections.singletonList(MekanismLang.STRICT_INPUT_ENABLED.translate(OnOff.of(tile.getEjector().hasStrictInput())))));
-        addChild(new GuiSlot(SlotType.NORMAL, gui, relativeX + 111, relativeY + 48));
-        addChild(new MekanismImageButton(gui, relativeX + 136, relativeY + 6, 14, Mekanism.rl("button/exclamation"),
+        addChild(new GuiSlot(SlotType.NORMAL, gui, getRelativeX() + 111, getRelativeY() + 48));
+        addChild(new MekanismImageButton(gui, getRelativeX() + 136, getRelativeY() + 6, 14, Mekanism.rl("button/exclamation"),
               (_, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.STRICT_INPUT, this.tile)))
         ).setTooltip(MekanismLang.STRICT_INPUT);
-        addChild(new ColorButton(gui, relativeX + 112, relativeY + 49, 16, 16, () -> this.tile.getEjector().getOutputColor(),
+        addChild(new ColorButton(gui, getRelativeX() + 112, getRelativeY() + 49, 16, 16, () -> this.tile.getEjector().getOutputColor(),
               (_, event, _) -> PacketUtils.sendToServer(new PacketEjectColor(this.tile.getBlockPos(), MekClickType.left(event.hasShiftDown()))),
               (_, _, _) -> PacketUtils.sendToServer(new PacketEjectColor(this.tile.getBlockPos(), MekClickType.RIGHT))));
         addSideDataButton(RelativeSide.BOTTOM, 41, 64 + 16);
@@ -58,7 +58,7 @@ public class GuiTransporterConfig<TILE extends TileEntityMekanism & ISideConfigu
     }
 
     private void addSideDataButton(RelativeSide side, int xPos, int yPos) {
-        SideDataButton button = addChild(new SideDataButton(gui(), relativeX + xPos, relativeY + yPos, side,
+        SideDataButton button = addChild(new SideDataButton(gui(), getRelativeX() + xPos, getRelativeY() + yPos, side,
               () -> tile.getConfig().getDataType(TransmissionType.ITEM, side), () -> tile.getEjector().getInputColor(side), tile, PacketInputColor::new, false));
         if (!tile.getEjector().isInputSideEnabled(side)) {
             button.active = false;
@@ -73,11 +73,11 @@ public class GuiTransporterConfig<TILE extends TileEntityMekanism & ISideConfigu
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        drawTitleText(guiGraphics, MekanismLang.TRANSPORTER_CONFIG.translate(), 5);
-        drawScrollingString(guiGraphics, MekanismLang.INPUT.translate(), 18, 105, TextAlignment.CENTER, subheadingTextColor(), 68, 0, false);
-        drawScrollingString(guiGraphics, MekanismLang.OUTPUT.translate(), 86, 68, TextAlignment.CENTER, subheadingTextColor(), width - 86, 4, false);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        drawTitleText(graphics, MekanismLang.TRANSPORTER_CONFIG.translate(), getX(), getY() + 5);
+        drawScrollingString(graphics, MekanismLang.INPUT.translate(), getX() + 18, getY() + 105, TextAlignment.CENTER, subheadingTextColor(), 68, 0, false);
+        drawScrollingString(graphics, MekanismLang.OUTPUT.translate(), getX() + 86, getY() + 68, TextAlignment.CENTER, subheadingTextColor(), width - 86, 4, false);
     }
 
     @Override

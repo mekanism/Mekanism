@@ -29,7 +29,7 @@ public class GuiSorterModIDFilter extends GuiModIDFilter<SorterModIDFilter, Tile
 
     @Override
     protected int getLeftButtonX() {
-        return relativeX + 24;
+        return getRelativeX() + 24;
     }
 
     @Override
@@ -56,9 +56,9 @@ public class GuiSorterModIDFilter extends GuiModIDFilter<SorterModIDFilter, Tile
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        renderSorterForeground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        extractSorterRenderState(graphics);
     }
 
     @Override

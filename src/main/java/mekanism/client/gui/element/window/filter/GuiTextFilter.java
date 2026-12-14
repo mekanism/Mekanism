@@ -25,7 +25,7 @@ public abstract class GuiTextFilter<FILTER extends IFilter<FILTER>, TILE extends
     @Override
     protected void init() {
         super.init();
-        text = addChild(new GuiTextField(gui(), this, relativeX + 31, relativeY + 4 + getScreenHeight(), getScreenWidth() - 4, 12))
+        text = addChild(new GuiTextField(gui(), this, getRelativeX() + 31, getRelativeY() + 4 + getScreenHeight(), getScreenWidth() - 4, 12))
               .setMaxLength(SorterFilter.MAX_LENGTH)
               .setInputValidator(getInputValidator())
               .setInputTransformer(getInputTransformer())

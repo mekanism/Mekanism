@@ -58,9 +58,8 @@ public class GuiModificationStation extends GuiMekanismTile<TileEntityModificati
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleTextWithOffset(guiGraphics, 24);
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleTextWithOffset(graphics, 24);
+        renderInventoryText(graphics);
     }
 }

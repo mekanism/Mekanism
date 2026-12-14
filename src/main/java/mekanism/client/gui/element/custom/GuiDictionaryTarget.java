@@ -5,6 +5,7 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.stream.IntStream;
@@ -15,7 +16,6 @@ import mekanism.client.gui.GuiUtils.TilingDirection;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.item.GuiDictionary.DictionaryTagType;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerGhostTarget;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.FluidTextureType;
@@ -24,21 +24,28 @@ import mekanism.common.base.TagCache;
 import mekanism.common.block.interfaces.IHasTileEntity;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.util.ItemAccessUtils;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Block;
@@ -68,38 +75,41 @@ public class GuiDictionaryTarget extends GuiElement implements IRecipeViewerGhos
 
     private void setTarget(@Nullable Object target) {
         this.target = target;
-        if (target == null || target instanceof ItemStack) {
-            lastTooltip = null;
-        } else {
-            lastTooltip = TooltipUtils.create(TextComponentUtil.build(this.target));
-        }
+        this.lastTooltip = switch (target) {
+            case null -> null;
+            case ItemStack stack -> Tooltip.createForItem(Screen.getTooltipFromItem(Minecraft.getInstance(), stack), stack);
+            case FluidStack stack -> {
+                Player player = gui().getPlayer();
+                List<Component> lines = stack.getTooltipLines(TooltipContext.of(gui().getLevel(), player), player, getTooltipFlag());
+                Component narration = lines.size() > 1 ? CommonComponents.joinLines(lines.subList(1, lines.size())) : null;
+                yield Tooltip.createForFluid(lines, narration, stack);
+            }
+            case ChemicalStack stack -> {
+                Player player = gui().getPlayer();
+                List<Component> lines = stack.getTooltipLines(TooltipContext.of(gui().getLevel(), player), player, getTooltipFlag());
+                Component narration = lines.size() > 1 ? CommonComponents.joinLines(lines.subList(1, lines.size())) : null;
+                yield Tooltip.createForObject(lines, narration, ItemStack.EMPTY, Optional.empty(), null, TooltipDisplay.DEFAULT);
+            }
+            default -> Tooltip.create(TextComponentUtil.build(this.target));
+        };
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         if (target instanceof ItemStack stack) {
-            guiGraphics.item(stack, relativeX, relativeY);
+            graphics.item(stack, getX(), getY());
         } else if (target instanceof FluidStack stack) {
             if (!stack.isEmpty()) {
-                GuiUtils.drawTiledSprite(guiGraphics, relativeX, relativeY, width, height, MekanismRenderer.getFluidTexture(stack, FluidTextureType.STILL), TilingDirection.DOWN_RIGHT, MekanismRenderer.getColorARGB(stack));
+                GuiUtils.drawTiledSprite(graphics, getX(), getY(), width, height, MekanismRenderer.getFluidTexture(stack, FluidTextureType.STILL), TilingDirection.DOWN_RIGHT, MekanismRenderer.getColorARGB(stack));
             }
         } else if (target instanceof ChemicalStack stack) {
-            GuiUtils.drawTiledSprite(guiGraphics, relativeX, relativeY, width, height, MekanismRenderer.getChemicalTexture(stack), TilingDirection.DOWN_RIGHT, MekanismRenderer.color(stack));
+            GuiUtils.drawTiledSprite(graphics, getX(), getY(), width, height, MekanismRenderer.getChemicalTexture(stack), TilingDirection.DOWN_RIGHT, MekanismRenderer.color(stack));
         }
     }
 
     @Override
-    public void renderToolTip(GuiGraphicsExtractor guiGraphics) {
-        super.renderToolTip(guiGraphics);
-        if (target instanceof ItemStack stack) {
-            //TODO - 26.3: Validate this (and all other places we now use setTooltipForNextFrame) is an acceptable replacement for the old setTooltip,
-            // and we don't have to do something to allow it to be this frame
-            guiGraphics.setTooltipForNextFrame(font(), stack, guiGraphics.mouseX(), guiGraphics.mouseY());
-        }
-    }
-
-    @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         setTooltip(lastTooltip);
     }
 
@@ -205,7 +215,7 @@ public class GuiDictionaryTarget extends GuiElement implements IRecipeViewerGhos
         }
         //Update the list being viewed
         tagSetter.accept(this, tags.keySet());
-        playClickSound(BUTTON_CLICK_SOUND);
+        playButtonClickSound(Minecraft.getInstance().getSoundManager());
     }
 
     private <RESOURCE extends RegisteredResource<?>> void collectTags(DictionaryTagType tagType, @Nullable ResourceHandler<RESOURCE> handler) {

@@ -27,13 +27,13 @@ public class GuiQIOItemStackFilter extends GuiItemStackFilter<QIOItemStackFilter
 
     @Override
     protected int getLeftButtonX() {
-        return relativeX + 29;
+        return getRelativeX() + 29;
     }
 
     @Override
     protected void init() {
         super.init();
-        addChild(new MekanismImageButton(gui(), relativeX + 148, relativeY + 18, 11, Mekanism.rl("button/fuzzy"), (_, _, _) -> {
+        addChild(new MekanismImageButton(gui(), getRelativeX() + 148, getRelativeY() + 18, 11, Mekanism.rl("button/fuzzy"), (_, _, _) -> {
             filter.fuzzyMode = !filter.fuzzyMode;
             return true;
         })).setTooltip(MekanismLang.FUZZY_MODE);
@@ -45,8 +45,8 @@ public class GuiQIOItemStackFilter extends GuiItemStackFilter<QIOItemStackFilter
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        drawScrollingString(guiGraphics, OnOff.of(filter.fuzzyMode).getTextComponent(), 159, 20, TextAlignment.LEFT, titleTextColor(), width - 161, 2, false);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        drawScrollingString(graphics, OnOff.of(filter.fuzzyMode).getTextComponent(), getX() + 159, getY() + 20, TextAlignment.LEFT, titleTextColor(), width - 161, 2, false);
     }
 }

@@ -59,7 +59,6 @@ import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.display.FluidStackContentsFactory;
-import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
 
 //TODO: Re-evaluate this extending AbstractContainerEventHandler
@@ -200,28 +199,9 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
 
     @Override
     public void draw(RECIPE recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
-        //Translate back by our offset so that we are effectively rendering the foreground starting at 0, 0
-        // This is needed to make sure that we render things like crystallizer text in the correct spot
-        // If this ends up causing issues elsewhere we will need to look into it further
-        Matrix3x2fStack matrix = guiGraphics.pose();
-        matrix.pushMatrix();
-        matrix.translate(getLeftPos(), getTopPos());
-        renderElements(recipe, recipeSlotsView, guiGraphics, (int) mouseX, (int) mouseY);
-        matrix.popMatrix();
-    }
-
-    protected void renderElements(RECIPE recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, int x, int y) {
-        Matrix3x2fStack matrix = guiGraphics.pose();
         for (GuiElement guiElement : guiElements) {
-            guiElement.renderShifted(guiGraphics);
-        }
-        for (GuiElement e : guiElements) {
-            e.onDrawBackgroundBoth(guiGraphics);
-        }
-        for (GuiElement element : guiElements) {
-            matrix.pushMatrix();
-            element.onRenderForegroundBoth(guiGraphics);
-            matrix.popMatrix();
+            //TODO - 26.4: Double check if we should be calling this or extractWidgetRenderState?
+            guiElement.extractRenderState(guiGraphics);
         }
     }
 

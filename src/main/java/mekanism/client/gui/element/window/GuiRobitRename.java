@@ -17,12 +17,12 @@ public class GuiRobitRename extends GuiWindow {
     public GuiRobitRename(IGuiWrapper gui, int x, int y, EntityRobit robit) {
         super(gui, x, y, 172, 58, WindowType.RENAME);
         this.robit = robit;
-        GuiTextField nameChangeField = addChild(new GuiTextField(gui, this, relativeX + 21, relativeY + 17, width - 42, 12))
+        GuiTextField nameChangeField = addChild(new GuiTextField(gui, this, getRelativeX() + 21, getRelativeY() + 17, width - 42, 12))
               .setEnterHandler(this::changeName)
               .setMaxLength(PacketRobitName.MAX_NAME_LENGTH);
         nameChangeField.setCanLoseFocus(false);
         nameChangeField.allowColoredText();
-        addChild(new TranslationButton(gui, relativeX + 56, relativeY + 32, 60, 20, MekanismLang.BUTTON_CONFIRM, (_, _, _) -> changeName(nameChangeField)));
+        addChild(new TranslationButton(gui, getRelativeX() + 56, getRelativeY() + 32, 60, 20, MekanismLang.BUTTON_CONFIRM, (_, _, _) -> changeName(nameChangeField)));
         setFocused(nameChangeField);
     }
 
@@ -37,15 +37,9 @@ public class GuiRobitRename extends GuiWindow {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        drawTitleText(guiGraphics, MekanismLang.ROBIT_RENAME.translate(), 7);
-    }
-
-    @Override
-    public boolean isMouseOver(double mouseX, double mouseY) {
-        // only allow clicks here
-        return true;
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        drawTitleText(graphics, MekanismLang.ROBIT_RENAME.translate(), getX(), getY() + 7);
     }
 
     @Override

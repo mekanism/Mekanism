@@ -20,9 +20,9 @@ abstract class MiniElement<TYPE> {
         this.yPos = yPos;
     }
 
-    protected abstract void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY);
+    protected abstract void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY);
 
-    protected abstract void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY);
+    protected abstract void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY);
 
     protected abstract void click(double mouseX, double mouseY);
 

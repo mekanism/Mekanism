@@ -55,7 +55,7 @@ public class GuiEnergyTab extends GuiTexturedElement {
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         List<Component> info = new ArrayList<>(infoHandler.apply(gui()));
         info.add(MekanismLang.UNIT.translate(MekanismLang.ENERGY_FORGE));
         if (!info.equals(lastInfo)) {

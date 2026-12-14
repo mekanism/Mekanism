@@ -10,6 +10,8 @@ import mekanism.common.registries.MekanismSounds;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 
 public class GuiDigitalIconToggle<TYPE extends Enum<TYPE> & IToggleEnum<TYPE>> extends GuiInnerScreen {
 
@@ -22,20 +24,23 @@ public class GuiDigitalIconToggle<TYPE extends Enum<TYPE> & IToggleEnum<TYPE>> e
         this.typeSupplier = typeSupplier;
         this.typeSetter = typeSetter;
         this.options = enumClass.getEnumConstants();
-        setClickSound(MekanismSounds.BEEP_ON);
-        this.clickVolume = 1.0F;
         tooltip(() -> Collections.singletonList(this.typeSupplier.get().getTooltip()));
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, typeSupplier.get().getIcon(), relativeX + 3, relativeY + 3, width - 6, height - 6);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, typeSupplier.get().getIcon(), getX() + 3, getY() + 3, width - 6, height - 6);
     }
 
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         TYPE nextType = MathUtils.getByIndexMod(options, typeSupplier.get().ordinal() + 1);
         typeSetter.accept(nextType);
+    }
+
+    @Override
+    public void playDownSound(SoundManager soundHandler) {
+        soundHandler.play(SimpleSoundInstance.forUI(MekanismSounds.BEEP_ON, 1, 1));
     }
 }

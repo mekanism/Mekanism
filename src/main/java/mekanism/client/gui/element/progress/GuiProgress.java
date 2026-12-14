@@ -48,10 +48,10 @@ public class GuiProgress extends GuiTexturedElement implements ISupportsWarning<
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         boolean isActive = handler.isActive();
         if (isActive || !handler.skipBackgroundIfInactive()) {
-            super.drawBackground(guiGraphics);
+            super.extractElementRenderState(graphics);
         }
         if (isActive) {
             boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
@@ -67,14 +67,14 @@ public class GuiProgress extends GuiTexturedElement implements ISupportsWarning<
                 if (type.isReverse()) {
                     innerOffsetY += type.getHeight() - progressHeight;
                 }
-                blit(guiGraphics, texture, relativeX, relativeY + innerOffsetY, 0, innerOffsetY, width, progressHeight, progress, warning);
+                blit(graphics, texture, getX(), getY() + innerOffsetY, 0, innerOffsetY, width, progressHeight, progress, warning);
             } else {
                 int innerOffsetX = type == ProgressType.BAR ? 1 : 0;
                 int progressWidth = calculateProgressSize(progress, width - 2 * innerOffsetX);
                 if (type.isReverse()) {
                     innerOffsetX += type.getWidth() - progressWidth;
                 }
-                blit(guiGraphics, texture, relativeX + innerOffsetX, relativeY, innerOffsetX, 0, progressWidth, height, progress, warning);
+                blit(graphics, texture, getX() + innerOffsetX, getY(), innerOffsetX, 0, progressWidth, height, progress, warning);
             }
         }
     }
@@ -110,7 +110,7 @@ public class GuiProgress extends GuiTexturedElement implements ISupportsWarning<
         return this;
     }
 
-    private void blit(GuiGraphicsExtractor guiGraphics, Identifier texture, int x, int y, int uOffset, int vOffset, int width, int height, float progress, boolean warning) {
+    private void blit(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int uOffset, int vOffset, int width, int height, float progress, boolean warning) {
         if (!warning && colorDetails != null) {
             int colorFrom = colorDetails.getColorFrom();
             int colorTo = colorDetails.getColorTo();
@@ -124,11 +124,11 @@ public class GuiProgress extends GuiTexturedElement implements ISupportsWarning<
                     from = colorFrom;
                     to = ARGB.srgbLerp(progress, colorFrom, colorTo);
                 }
-                guiGraphics.submitGuiElementRenderState(new ColoredBlitRenderState(guiGraphics, texture, x, y, uOffset, vOffset, width, height, type.getWidth(), type.getHeight(), from, to, type.isVertical()));
+                graphics.submitGuiElementRenderState(new ColoredBlitRenderState(graphics, texture, x, y, uOffset, vOffset, width, height, type.getWidth(), type.getHeight(), from, to, type.isVertical()));
                 return;
             }//No coloring needed, just use the normal blit method
         }//If we are drawing a warning or don't have any color details just draw it normally
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, texture, type.getWidth(), type.getHeight(), uOffset, vOffset, x, y, width, height);
+        graphics.blitSprite(GuiPipeline.TEXTURED, texture, type.getWidth(), type.getHeight(), uOffset, vOffset, x, y, width, height);
     }
 
     public interface ColorDetails {

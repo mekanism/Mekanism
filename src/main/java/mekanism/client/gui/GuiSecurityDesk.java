@@ -178,11 +178,11 @@ public class GuiSecurityDesk extends GuiMekanismTile<TileEntitySecurityDesk, Mek
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleText(graphics);
         Component ownerComponent = OwnerDisplay.of(tile.getOwnerUUID(), tile.getOwnerName()).getTextComponent();
-        renderInventoryTextAndOther(guiGraphics, ownerComponent);
-        drawScrollingString(guiGraphics, MekanismLang.TRUSTED_PLAYERS.translate(), 13, 57, TextAlignment.CENTER, subheadingTextColor(), 122, 0, false);
+        renderInventoryTextAndOther(graphics, ownerComponent);
+        drawScrollingString(graphics, MekanismLang.TRUSTED_PLAYERS.translate(), 13, 57, TextAlignment.CENTER, subheadingTextColor(), 122, 0, false);
         SecurityFrequency frequency = tile.getFreq();
         Component frequencyText;
         if (frequency == null) {
@@ -190,8 +190,7 @@ public class GuiSecurityDesk extends GuiMekanismTile<TileEntitySecurityDesk, Mek
         } else {
             frequencyText = MekanismLang.SECURITY.translate(frequency.getSecurity());
         }
-        drawScrollingString(guiGraphics, frequencyText, 13, 103, TextAlignment.LEFT, titleTextColor(), 122, 0, false);
-        drawScrollingString(guiGraphics, MekanismLang.SECURITY_ADD.translate(), 1, 70, TextAlignment.RIGHT, titleTextColor(), TRUSTED_X - 1, 3, false);
-        super.drawForegroundText(guiGraphics);
+        drawScrollingString(graphics, frequencyText, 13, 103, TextAlignment.LEFT, titleTextColor(), 122, 0, false);
+        drawScrollingString(graphics, MekanismLang.SECURITY_ADD.translate(), 1, 70, TextAlignment.RIGHT, titleTextColor(), TRUSTED_X - 1, 3, false);
     }
 }

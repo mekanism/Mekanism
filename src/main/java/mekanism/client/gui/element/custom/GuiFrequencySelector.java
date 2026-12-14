@@ -62,22 +62,22 @@ public class GuiFrequencySelector<FREQ extends Frequency> extends GuiElement {
         super(frequencySelector, 27, yStart, 132, 121);
         this.frequencySelector = frequencySelector;
         boolean hasColor = frequencySelector instanceof IGuiColorFrequencySelector;
-        scrollList = addChild(new GuiTextScrollList(frequencySelector, relativeX, relativeY + 22, 122, 42));
-        publicButton = addChild(new MekanismImageButton(frequencySelector, relativeX, relativeY, 38, 20, Mekanism.rl("security/button_public"),
+        scrollList = addChild(new GuiTextScrollList(frequencySelector, getRelativeX(), getRelativeY() + 22, 122, 42));
+        publicButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX(), getRelativeY(), 38, 20, Mekanism.rl("security/button_public"),
               (_, _, _) -> {
                   this.securityMode = SecurityMode.PUBLIC;
                   this.scrollList.clearSelection();
                   updateButtons();
                   return true;
               })).setTooltip(MekanismLang.PUBLIC_MODE);
-        trustedButton = addChild(new MekanismImageButton(frequencySelector, relativeX + 42, relativeY, 38, 20, Mekanism.rl("security/button_trusted"),
+        trustedButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX() + 42, getRelativeY(), 38, 20, Mekanism.rl("security/button_trusted"),
               (_, _, _) -> {
                   this.securityMode = SecurityMode.TRUSTED;
                   this.scrollList.clearSelection();
                   updateButtons();
                   return true;
               })).setTooltip(MekanismLang.TRUSTED_MODE);
-        privateButton = addChild(new MekanismImageButton(frequencySelector, relativeX + 84, relativeY, 38, 20, Mekanism.rl("security/button_private"),
+        privateButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX() + 84, getRelativeY(), 38, 20, Mekanism.rl("security/button_private"),
               (_, _, _) -> {
                   this.securityMode = SecurityMode.PRIVATE;
                   this.scrollList.clearSelection();
@@ -85,7 +85,7 @@ public class GuiFrequencySelector<FREQ extends Frequency> extends GuiElement {
                   return true;
               })).setTooltip(MekanismLang.PRIVATE_MODE);
         int buttonWidth = hasColor ? 50 : 60;
-        setButton = addChild(new TranslationButton(frequencySelector, relativeX, relativeY + 113, buttonWidth, 18, MekanismLang.BUTTON_SET, (_, _, _) -> {
+        setButton = addChild(new TranslationButton(frequencySelector, getRelativeX(), getRelativeY() + 113, buttonWidth, 18, MekanismLang.BUTTON_SET, (_, _, _) -> {
             int selection = this.scrollList.getSelection();
             if (selection != -1) {
                 Frequency frequency = getFrequencies().get(selection);
@@ -96,7 +96,7 @@ public class GuiFrequencySelector<FREQ extends Frequency> extends GuiElement {
             updateButtons();
             return true;
         }));
-        deleteButton = addChild(new TranslationButton(frequencySelector, relativeX + 2 + buttonWidth, relativeY + 113, buttonWidth, 18, MekanismLang.BUTTON_DELETE, (_, _, _) -> {
+        deleteButton = addChild(new TranslationButton(frequencySelector, getRelativeX() + 2 + buttonWidth, getRelativeY() + 113, buttonWidth, 18, MekanismLang.BUTTON_DELETE, (_, _, _) -> {
             GuiConfirmationDialog.show(gui(), MekanismLang.FREQUENCY_DELETE_CONFIRM.translate(), () -> {
                 int selection = this.scrollList.getSelection();
                 if (selection != -1) {
@@ -111,9 +111,9 @@ public class GuiFrequencySelector<FREQ extends Frequency> extends GuiElement {
             return true;
         }));
         if (hasColor) {
-            addChild(new GuiSlot(SlotType.NORMAL, frequencySelector, relativeX + 104, relativeY + 113));
+            addChild(new GuiSlot(SlotType.NORMAL, frequencySelector, getRelativeX() + 104, getRelativeY() + 113));
             IGuiColorFrequencySelector<?> colorFrequencySelector = (IGuiColorFrequencySelector<?>) frequencySelector;
-            addChild(new ColorButton(frequencySelector, relativeX + 105, relativeY + 114, 16, 16, () -> {
+            addChild(new ColorButton(frequencySelector, getRelativeX() + 105, getRelativeY() + 114, 16, 16, () -> {
                 IColorableFrequency frequency = colorFrequencySelector.getFrequency();
                 return frequency == null ? null : frequency.getColor();
             }, (_, _, _) -> {
@@ -124,7 +124,7 @@ public class GuiFrequencySelector<FREQ extends Frequency> extends GuiElement {
                 return true;
             }));
         }
-        frequencyField = addChild(new GuiTextField(frequencySelector, this, relativeX + 23, relativeY + 99, 98, 11))
+        frequencyField = addChild(new GuiTextField(frequencySelector, this, getRelativeX() + 23, getRelativeY() + 99, 98, 11))
               .setBackground(BackgroundType.INNER_SCREEN)
               .setEnterHandler(this::setFrequency)
               .setInputValidator(InputValidator.LETTER_OR_DIGIT.or(InputValidator.FREQUENCY_CHARS))
@@ -209,8 +209,8 @@ public class GuiFrequencySelector<FREQ extends Frequency> extends GuiElement {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         FREQ frequency = frequencySelector.getFrequency();
         Component frequencyName;
         Component ownerComponent;
@@ -226,14 +226,16 @@ public class GuiFrequencySelector<FREQ extends Frequency> extends GuiElement {
             ownerComponent = OwnerDisplay.of(Minecraft.getInstance().player, frequency.getOwner(), frequency.getOwnerName(), false).getTextComponent();
             frequencySecurity = frequency.getSecurity();
         }
-        int textEnd = getGuiWidth() - relativeX - 10;
-        drawScrollingString(guiGraphics, MekanismLang.FREQUENCY.translate(frequencyName), 0, 67, TextAlignment.LEFT, titleTextColor(), textEnd, 0, false);
-        drawScrollingString(guiGraphics, ownerComponent, 0, 77, TextAlignment.LEFT, titleTextColor(), textEnd, 0, false);
-        drawScrollingString(guiGraphics, MekanismLang.SECURITY.translate(frequencySecurity), 0, 87, TextAlignment.LEFT, titleTextColor(), textEnd, 0, false);
+        int x = getX();
+        int y = getY();
+        int textEnd = getGuiWidth() - getRelativeX() - 10;
+        drawScrollingString(graphics, MekanismLang.FREQUENCY.translate(frequencyName), x, y + 67, TextAlignment.LEFT, titleTextColor(), textEnd, 0, false);
+        drawScrollingString(graphics, ownerComponent, x, y + 77, TextAlignment.LEFT, titleTextColor(), textEnd, 0, false);
+        drawScrollingString(graphics, MekanismLang.SECURITY.translate(frequencySecurity), x, y + 87, TextAlignment.LEFT, titleTextColor(), textEnd, 0, false);
 
         //If it gets to wide, allow it to go to the left of the area
         //TODO: Re-evaluate this behavior, and if we should define some min bound in a different way
-        drawScrollingString(guiGraphics, MekanismLang.SET.translate(), -relativeX, 100, TextAlignment.RIGHT, titleTextColor(), frequencyField.getRelativeX(), 5, false);
+        drawScrollingString(graphics, MekanismLang.SET.translate(), getGuiLeft(), y + 100, TextAlignment.RIGHT, titleTextColor(), frequencyField.getRelativeX(), 5, false);
     }
 
     public interface IGuiFrequencySelector<FREQ extends Frequency> {

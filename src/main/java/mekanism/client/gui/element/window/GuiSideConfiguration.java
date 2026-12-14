@@ -35,8 +35,9 @@ import mekanism.common.tile.component.config.ConfigInfo;
 import mekanism.common.tile.component.config.DataType;
 import mekanism.common.tile.interfaces.ISideConfiguration;
 import mekanism.common.util.text.BooleanStateDisplay.OnOff;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.InputWithModifiers;
 import org.jspecify.annotations.Nullable;
 
 public class GuiSideConfiguration<TILE extends TileEntityMekanism & ISideConfiguration> extends GuiWindow {
@@ -59,7 +60,7 @@ public class GuiSideConfiguration<TILE extends TileEntityMekanism & ISideConfigu
         setCurrentType(transmissions.getFirst());
         //TODO: Try to make the GUI look a bit better as it still seems a bit off with the scales and such
         // Maybe we want to eventually add some sort of "in world preview" type thing
-        addChild(new GuiInnerScreen(gui, relativeX + 38, relativeY + 25, 80, 12, () -> {
+        addChild(new GuiInnerScreen(gui, getRelativeX() + 38, getRelativeY() + 25, 80, 12, () -> {
             ConfigInfo config = getCurrentConfig();
             if (config == null || !config.canEject()) {
                 return Collections.singletonList(MekanismLang.NO_EJECT.translate());
@@ -73,15 +74,16 @@ public class GuiSideConfiguration<TILE extends TileEntityMekanism & ISideConfigu
             return Collections.emptyList();
         }));
         for (int i = 0; i < transmissions.size(); i++) {
-            GuiConfigTypeTab tab = new GuiConfigTypeTab(gui, transmissions.get(i), relativeX + (i < 4 ? -26 : width), relativeY + 2 + 28 * (i % 4), this, i < 4);
+            GuiConfigTypeTab tab = new GuiConfigTypeTab(gui, transmissions.get(i), getRelativeX() + (i < 4 ? -26 : width), getRelativeY() + 2 + 28 * (i % 4), this, i < 4);
             addChild(tab);
             configTabs.add(tab);
         }
-        ejectButton = addChild(new MekanismImageButton(gui, relativeX + 136, relativeY + 6, 14, Mekanism.rl("button/auto_eject"),
+        ejectButton = addChild(new MekanismImageButton(gui, getRelativeX() + 136, getRelativeY() + 6, 14, Mekanism.rl("button/auto_eject"),
               (_, _, _) -> PacketUtils.sendToServer(new PacketEjectConfiguration(this.tile.getBlockPos(), currentType))))
               .setTooltip(MekanismLang.AUTO_EJECT);
-        addChild(new TooltipToggleButton(gui, relativeX + 136, relativeY + 95, 14, Mekanism.rl("button/clear_sides"),
-              () -> getTargetType(minecraft.hasShiftDown(), DataType::getNext) == DataType.NONE, (_, event, _) -> {
+        //TODO - 26.4: Try to get event context here that we can query for if shift is down
+        addChild(new TooltipToggleButton(gui, getRelativeX() + 136, getRelativeY() + 95, 14, Mekanism.rl("button/clear_sides"),
+              () -> getTargetType(Minecraft.getInstance().hasShiftDown(), DataType::getNext) == DataType.NONE, (_, event, _) -> {
             DataType targetType = getTargetType(event, DataType::getNext);
             return PacketUtils.sendToServer(new PacketBatchConfiguration(this.tile.getBlockPos(), event.hasShiftDown() ? null : currentType, targetType));
         }, (_, event, _) -> {
@@ -99,7 +101,7 @@ public class GuiSideConfiguration<TILE extends TileEntityMekanism & ISideConfigu
         PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CONTAINER_TRACK_SIDE_CONFIG, tile, MekanismContainer.SIDE_CONFIG_WINDOW));
     }
 
-    private DataType getTargetType(MouseButtonEvent event, BiFunction<DataType, Predicate<DataType>, DataType> shift) {
+    private DataType getTargetType(InputWithModifiers event, BiFunction<DataType, Predicate<DataType>, DataType> shift) {
         return getTargetType(event.hasShiftDown(), shift);
     }
 
@@ -128,7 +130,7 @@ public class GuiSideConfiguration<TILE extends TileEntityMekanism & ISideConfigu
     }
 
     private void addSideDataButton(RelativeSide side, int xPos, int yPos) {
-        sideConfigButtons.put(side, addChild(new SideDataButton(gui(), relativeX + xPos, relativeY + yPos, side,
+        sideConfigButtons.put(side, addChild(new SideDataButton(gui(), getRelativeX() + xPos, getRelativeY() + yPos, side,
               () -> tile.getConfig().getDataType(currentType, side), () -> {
             DataType dataType = tile.getConfig().getDataType(currentType, side);
             return dataType == null ? EnumColor.GRAY : dataType.getColor();
@@ -172,10 +174,10 @@ public class GuiSideConfiguration<TILE extends TileEntityMekanism & ISideConfigu
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        drawTitleText(guiGraphics, MekanismLang.CONFIG_TYPE.translate(currentType), 5);
-        drawScrollingString(guiGraphics, MekanismLang.SLOTS.translate(), 0, 120, TextAlignment.CENTER, subheadingTextColor(), 4, false);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        drawTitleText(graphics, MekanismLang.CONFIG_TYPE.translate(currentType), getX(), getY() + 5);
+        drawScrollingString(graphics, MekanismLang.SLOTS.translate(), getX(), getY() + 120, TextAlignment.CENTER, subheadingTextColor(), 4, false);
     }
 
     @Override

@@ -65,12 +65,12 @@ public class GuiChemicalBar extends GuiTankBar<ChemicalResource, IChemicalTank> 
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
+    protected void renderBarContents(GuiGraphicsExtractor graphics, double handlerLevel) {
         if (ghostRecipeData == null) {
-            super.renderBarContents(guiGraphics, handlerLevel);
+            super.renderBarContents(graphics, handlerLevel);
         } else {
             ChemicalStack current = ghostRecipeData.getCurrent();
-            renderBarGhostContents(guiGraphics, MekanismRenderer.getChemicalTexture(current), MekanismRenderer.color(current),
+            renderBarGhostContents(graphics, MekanismRenderer.getChemicalTexture(current), MekanismRenderer.color(current),
                   ghostRecipeData.getCurrent().amount(), ghostRecipeData.extraData());
         }
     }

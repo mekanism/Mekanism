@@ -32,7 +32,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.neoforge.client.ClientTooltipFlag;
 import net.neoforged.neoforge.transfer.resource.Resource;
 import org.jspecify.annotations.Nullable;
 
@@ -54,12 +53,13 @@ public abstract class GuiTankBar<RESOURCE extends Resource, CONTAINER extends IR
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         CONTAINER container = getContainer();
-        TooltipFlag tooltipFlag = ClientTooltipFlag.of(minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
-        List<Component> info = getContentsTooltips(container.resource(), container.amountAsLong(), TooltipContext.of(minecraft.level, minecraft.player), minecraft.player, tooltipFlag);
+        Player player = gui().getPlayer();
+        List<Component> info = getContentsTooltips(container.resource(), container.amountAsLong(), TooltipContext.of(gui().getLevel(), player), player, getTooltipFlag());
         if (!info.equals(lastInfo)) {
             lastInfo = info;
+            //TODO - 26.4: Better tooltip creation
             lastTooltip = TooltipUtils.create(info);
         }
         setTooltip(lastTooltip);
@@ -81,29 +81,29 @@ public abstract class GuiTankBar<RESOURCE extends Resource, CONTAINER extends IR
 
     protected abstract TextureAtlasSprite getIcon(RESOURCE resource);
 
-    protected void renderBarGhostContents(GuiGraphicsExtractor guiGraphics, TextureAtlasSprite icon, int tint, int amount, int maxMb) {
-        GuiUtils.fill(guiGraphics, relativeX + 1, relativeY + 1, width - 2, height - 2, 0x30FF0000);
+    protected void renderBarGhostContents(GuiGraphicsExtractor graphics, TextureAtlasSprite icon, int tint, int amount, int maxMb) {
+        GuiUtils.fill(graphics, getX() + 1, getY() + 1, width - 2, height - 2, 0x30FF0000);
         double scale = maxMb == 0 ? 0 : amount / (double) maxMb;
         //Calculate a scaled level between 0.25 and 0.75 of the bar being filled
-        renderBarContentsDirect(guiGraphics, icon, tint, 0.25 + scale / 2);
-        GuiUtils.fill(guiGraphics, relativeX + 1, relativeY + 1, width - 2, height - 2, 0x30FFFFFF);
+        renderBarContentsDirect(graphics, icon, tint, 0.25 + scale / 2);
+        GuiUtils.fill(graphics, getX() + 1, getY() + 1, width - 2, height - 2, 0x30FFFFFF);
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
+    protected void renderBarContents(GuiGraphicsExtractor graphics, double handlerLevel) {
         CONTAINER container = getContainer();
         if (!container.isEmpty()) {
             RESOURCE stored = container.resource();
-            renderBarContentsDirect(guiGraphics, getIcon(stored), getRenderColor(stored), handlerLevel);
+            renderBarContentsDirect(graphics, getIcon(stored), getRenderColor(stored), handlerLevel);
         }
     }
 
-    private void renderBarContentsDirect(GuiGraphicsExtractor guiGraphics, TextureAtlasSprite icon, int tint, double handlerLevel) {
+    private void renderBarContentsDirect(GuiGraphicsExtractor graphics, TextureAtlasSprite icon, int tint, double handlerLevel) {
         int targetSize = calculateSize(handlerLevel, (horizontal ? width : height) - 2);
         if (horizontal) {
-            GuiUtils.drawTiledSprite(guiGraphics, relativeX + 1, relativeY + 1, targetSize, height - 2, icon, TilingDirection.DOWN_RIGHT, tint);
+            GuiUtils.drawTiledSprite(graphics, getX() + 1, getY() + 1, targetSize, height - 2, icon, TilingDirection.DOWN_RIGHT, tint);
         } else {
-            GuiUtils.drawTiledSprite(guiGraphics, relativeX + 1, relativeY + 1, height - 2, width - 2, targetSize, icon, TilingDirection.DOWN_RIGHT, tint);
+            GuiUtils.drawTiledSprite(graphics, getX() + 1, getY() + 1, height - 2, width - 2, targetSize, icon, TilingDirection.DOWN_RIGHT, tint);
         }
     }
 

@@ -3,7 +3,6 @@ package mekanism.client.gui.item;
 import mekanism.client.gui.GuiMekanism;
 import mekanism.client.gui.element.tab.GuiSecurityTab;
 import mekanism.common.inventory.container.item.PersonalStorageItemContainer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -18,12 +17,5 @@ public class GuiPersonalStorageItem extends GuiMekanism<PersonalStorageItemConta
     protected void addGuiElements() {
         super.addGuiElements();
         addRenderableWidget(new GuiSecurityTab(this, menu.getHand()));
-    }
-
-    @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
     }
 }

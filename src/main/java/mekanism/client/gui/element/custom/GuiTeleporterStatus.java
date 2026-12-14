@@ -8,9 +8,10 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiTexturedElement;
 import mekanism.common.Mekanism;
 import mekanism.common.tile.TileEntityTeleporter.TeleporterStatus;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.Nullable;
 
 public class GuiTeleporterStatus extends GuiTexturedElement {
 
@@ -28,14 +29,13 @@ public class GuiTeleporterStatus extends GuiTexturedElement {
         super(NO_FREQUENCY, gui, 6, 6, 18, 18);
         this.hasFrequency = hasFrequency;
         this.statusSupplier = statusSupplier;
-        setButtonBackground(ButtonBackground.DEFAULT);
     }
 
-    @Nullable
     @Override
-    protected Identifier getButtonVariant(boolean hoveredOrFocused) {
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         //Don't allow hovering or focussing the button to outline it
-        return buttonBackground.base();
+        graphics.blitSprite(GuiPipeline.TEXTURED, Mekanism.rl("button"), getX(), getY(), getWidth(), getHeight());
+        super.extractElementRenderState(graphics);
     }
 
     @Override
@@ -52,7 +52,7 @@ public class GuiTeleporterStatus extends GuiTexturedElement {
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         TeleporterStatus status = hasFrequency.getAsBoolean() ? statusSupplier.get() : TeleporterStatus.NO_FREQUENCY;
         Tooltip statusDisplay = CACHED_TOOLTIPS.computeIfAbsent(status, s -> Tooltip.create(s.getTextComponent()));
         setTooltip(statusDisplay);

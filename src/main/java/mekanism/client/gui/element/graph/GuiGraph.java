@@ -7,7 +7,6 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiInnerScreen;
 import mekanism.client.gui.element.GuiTexturedElement;
 import mekanism.client.gui.element.graph.GuiGraph.GraphDataHandler;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -36,26 +35,26 @@ public abstract class GuiGraph<COLLECTION extends Collection<?>, HANDLER extends
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         //Draw Black and border
-        super.drawBackground(guiGraphics);
+        super.extractElementRenderState(graphics);
         //Draw the graph
         int size = graphData.size();
-        int x = relativeX + 1;
-        int y = relativeY + 1;
+        int x = getX() + 1;
+        int y = getY() + 1;
         int height = this.height - 2;
-        int hoverIndex = guiGraphics.mouseX() - getX();
-        int mouseY = guiGraphics.mouseY();
+        int hoverIndex = graphics.mouseX() - getX();
+        int mouseY = graphics.mouseY();
         for (int i = 0; i < size; i++) {
             int relativeHeight = getRelativeHeight(i, height);
             int xStart = x + i;
             int yStart = y + height - relativeHeight;
-            GuiUtils.fill(guiGraphics, xStart, yStart, 1, 1, SpecialColors.GRAPH_GRAPHED_VALUE.argb());
-            GuiUtils.fill(guiGraphics, xStart, yStart, 1, relativeHeight, ARGB.color(0.2F + 0.8F * i / size, SpecialColors.GRAPH_INTEGRAL.argb()));
+            GuiUtils.fill(graphics, xStart, yStart, 1, 1, SpecialColors.GRAPH_GRAPHED_VALUE.argb());
+            GuiUtils.fill(graphics, xStart, yStart, 1, relativeHeight, ARGB.color(0.2F + 0.8F * i / size, SpecialColors.GRAPH_INTEGRAL.argb()));
 
             if (hoverIndex == i && mouseY >= getY() && mouseY < getY() + height) {
-                GuiUtils.fill(guiGraphics, xStart, y, 1, height, ARGB.color(0.5F, SpecialColors.GRAPH_HOVERED_COLUMN.argb()));
-                GuiUtils.fill(guiGraphics, xStart, yStart, 1, 1, SpecialColors.GRAPH_HOVERED_VALUE.argb());
+                GuiUtils.fill(graphics, xStart, y, 1, height, ARGB.color(0.5F, SpecialColors.GRAPH_HOVERED_COLUMN.argb()));
+                GuiUtils.fill(graphics, xStart, yStart, 1, 1, SpecialColors.GRAPH_HOVERED_VALUE.argb());
             }
         }
     }
@@ -65,20 +64,20 @@ public abstract class GuiGraph<COLLECTION extends Collection<?>, HANDLER extends
     protected abstract Component getDataDisplay(int hoverIndex);
 
     @Override
-    protected ScreenRectangle getTooltipRectangle(int mouseX, int mouseY) {
-        return cachedTooltipRect == null ? super.getTooltipRectangle(mouseX, mouseY) : cachedTooltipRect;
+    protected ScreenRectangle getTooltipRectangle() {
+        return cachedTooltipRect == null ? super.getTooltipRectangle() : cachedTooltipRect;
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip(int mouseX, int mouseY) {
         int hoverIndex = mouseX - getX();
         if (hoverIndex >= 0 && hoverIndex < graphData.size()) {
             Component info = getDataDisplay(hoverIndex);
             if (!info.equals(lastInfo)) {
                 lastInfo = info;
-                lastTooltip = TooltipUtils.create(info);
+                lastTooltip = Tooltip.create(info);
             }
-            cachedTooltipRect = new ScreenRectangle(getX(), getGuiTop() + getButtonY(), 1, getButtonHeight());
+            cachedTooltipRect = new ScreenRectangle(getX(), getGuiTop() + getRelativeY(), 1, getHeight());
         } else {
             lastInfo = null;
             lastTooltip = null;

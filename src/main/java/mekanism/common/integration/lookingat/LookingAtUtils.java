@@ -33,6 +33,7 @@ import mekanism.common.util.text.TextUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -79,7 +80,7 @@ public class LookingAtUtils {
         }
     }
 
-    public static void addInfoOrRedirect(LookingAtHelper info, Level level, BlockPos pos, BlockState state, @Nullable BlockEntity tile, boolean displayTanks, boolean displayFluidTanks) {
+    public static void addInfoOrRedirect(LookingAtHelper info, Player player, Level level, BlockPos pos, BlockState state, @Nullable BlockEntity tile, boolean displayTanks, boolean displayFluidTanks) {
         if (tile instanceof TileEntityBoundingBlock boundingBlock) {
             //If we are a bounding block that has a position set, redirect the check to the main location
             tile = boundingBlock.getMainTile();
@@ -90,14 +91,14 @@ public class LookingAtUtils {
             pos = tile.getBlockPos();
             state = tile.getBlockState();
         }
-        addInfo(info, level, pos, state, tile, displayTanks, displayFluidTanks);
+        addInfo(info, player, level, pos, state, tile, displayTanks, displayFluidTanks);
     }
 
-    private static void addInfo(LookingAtHelper info, Level level, BlockPos pos, BlockState state, @Nullable BlockEntity tile, boolean displayTanks, boolean displayFluidTanks) {
+    private static void addInfo(LookingAtHelper info, Player player, Level level, BlockPos pos, BlockState state, @Nullable BlockEntity tile, boolean displayTanks, boolean displayFluidTanks) {
         if (tile != null) {
             BlockData blockData = tile.components().getOrDefault(MekanismDataComponents.BLOCK_DATA, BlockData.NONE);
             if (blockData.hasData()) {
-                blockData.addDataToTooltip(TooltipContext.of(level), info::addText, TooltipFlag.NORMAL);
+                blockData.addDataToTooltip(TooltipContext.of(level, player), info::addText, TooltipFlag.NORMAL);
             }
             if (tile instanceof TileEntityBin bin && bin.getBinSlot().isLocked()) {
                 info.addText(MekanismLang.LOCKED.translateColored(EnumColor.AQUA, EnumColor.GRAY, bin.getBinSlot().getLockType()));

@@ -13,6 +13,7 @@ import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
 import mekanism.client.gui.element.tab.GuiWarningTab;
 import mekanism.client.gui.element.window.GuiWindow;
+import mekanism.client.gui.element.window.GuiWindow.ClickProcessing;
 import mekanism.client.gui.recipe_book.BookComponentType;
 import mekanism.client.gui.recipe_book.IGhostRecipeComponent;
 import mekanism.client.gui.recipe_book.MekanismRecipeBookComponent;
@@ -56,11 +57,10 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
-import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
 
 public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> extends AbstractContainerScreen<CONTAINER> implements IGuiWrapper, RecipeUpdateListener {
-    
+
     public static final Identifier BASE_BACKGROUND_SLICE = Mekanism.rl("base");
     public static final Identifier SHADOW = Mekanism.rl("shadow");
     public static final Identifier BLUR = Mekanism.rl("blur");
@@ -195,36 +195,22 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
                 guiElement.updateBeforeExtract();
             }
         });
+        //TODO - 26.4: Do we need to extra the window's render state? I think yes, as otherwise hovering is technically wrong
         super.extractRenderState(graphics);
     }
 
     @Override
     public void extractContents(GuiGraphicsExtractor graphics) {
         super.extractContents(graphics);
-        //After we render all the contents and moved to the furthest stratum that vanilla will use
-        // excluding things like tooltips or the currently carried item which should both render above windows:
-        // shift the matrix to relative coordinates again, and add a new stratum for each window
-        Matrix3x2fStack pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate(leftPos, topPos);
         //Render any base things that should be above items
         boolean pushedStratum = false;
-        for (Renderable action : renderables) {
-            if (action instanceof GuiElement element) {
-                boolean rendersBackgroundAboveItems = element.renderBackgroundAboveItems();
-                boolean rendersForegroundAboveItems = element.renderForegroundAboveItems();
-                if (rendersBackgroundAboveItems || rendersForegroundAboveItems) {
-                    if (!pushedStratum) {//Only bother pushing the stratum once between all children
-                        pushedStratum = true;
-                        graphics.nextStratum();
-                    }
-                    if (rendersBackgroundAboveItems) {
-                        element.onDrawBackground(graphics, true);
-                    }
-                    if (rendersForegroundAboveItems) {
-                        element.onRenderForeground(graphics, true);
-                    }
+        for (Renderable renderable : this.renderables) {
+            if (renderable instanceof GuiElement element && element.hasRenderingAboveItems()) {
+                if (!pushedStratum) {//Only bother pushing the stratum once between all children
+                    pushedStratum = true;
+                    graphics.nextStratum();
                 }
+                element.extractWidgetRenderStateAfterItems(graphics);
             }
         }
 
@@ -233,18 +219,16 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
             //Each window should be above everything else
             graphics.nextStratum();
             GuiWindow overlay = iter.next();
-            //Note: We don't support gui windows trying to render their background above items as that already happens anyway as part of this
-            overlay.onRenderForeground(graphics, false);
-            if (overlay.renderForegroundAboveItems()) {
+            overlay.extractRenderState(graphics);
+            if (overlay.hasRenderingAboveItems()) {
                 graphics.nextStratum();
-                overlay.onRenderForeground(graphics, true);
+                overlay.extractWidgetRenderStateAfterItems(graphics);
             }
             if (iter.hasNext()) {
                 // if this isn't the focused window, render a 'blur' effect over it
                 overlay.renderBlur(graphics);
             }
         }
-        pose.popMatrix();
     }
 
     protected <T extends GuiElement> T addRenderableWidget(T element) {
@@ -280,38 +264,39 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         return lastMSInitialized;
     }
 
-    protected void renderTitleText(GuiGraphicsExtractor guiGraphics) {
-        drawTitleText(guiGraphics, title, titleLabelY);
+    protected void renderTitleText(GuiGraphicsExtractor graphics) {
+        //TODO - 26.4: Should we look this up from titleLabelX? Why were we using zero instead of that?
+        drawTitleText(graphics, title, 0, titleLabelY);
     }
 
-    protected void renderTitleTextWithOffset(GuiGraphicsExtractor guiGraphics, int x) {
-        renderTitleTextWithOffset(guiGraphics, x, getImageWidth());
+    protected void renderTitleTextWithOffset(GuiGraphicsExtractor graphics, int x) {
+        renderTitleTextWithOffset(graphics, x, getImageWidth());
     }
 
-    protected void renderTitleTextWithOffset(GuiGraphicsExtractor guiGraphics, int x, int end) {
-        drawTitleTextTextWithOffset(guiGraphics, title, x, titleLabelY, end);
+    protected void renderTitleTextWithOffset(GuiGraphicsExtractor graphics, int x, int end) {
+        drawTitleTextTextWithOffset(graphics, title, x, titleLabelY, end);
     }
 
-    protected void renderTitleTextWithOffset(GuiGraphicsExtractor guiGraphics, int x, int end, int maxLengthPad, TextAlignment alignment) {
-        drawTitleTextTextWithOffset(guiGraphics, title, x, titleLabelY, end, maxLengthPad, alignment);
+    protected void renderTitleTextWithOffset(GuiGraphicsExtractor graphics, int x, int end, int maxLengthPad, TextAlignment alignment) {
+        drawTitleTextTextWithOffset(graphics, title, x, titleLabelY, end, maxLengthPad, alignment);
     }
 
-    protected void renderInventoryText(GuiGraphicsExtractor guiGraphics) {
-        renderInventoryText(guiGraphics, getImageWidth());
+    protected void renderInventoryText(GuiGraphicsExtractor graphics) {
+        renderInventoryText(graphics, getImageWidth());
     }
 
-    protected void renderInventoryText(GuiGraphicsExtractor guiGraphics, int end) {
-        drawScrollingString(guiGraphics, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TextAlignment.LEFT, titleTextColor(), end - inventoryLabelX - 6, 0, false);
+    protected void renderInventoryText(GuiGraphicsExtractor graphics, int end) {
+        drawScrollingString(graphics, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TextAlignment.LEFT, titleTextColor(), end - inventoryLabelX - 6, 0, false);
     }
 
-    protected void renderInventoryTextAndOther(GuiGraphicsExtractor guiGraphics, Component rightAlignedText) {
-        renderInventoryTextAndOther(guiGraphics, rightAlignedText, 0);
+    protected void renderInventoryTextAndOther(GuiGraphicsExtractor graphics, Component rightAlignedText) {
+        renderInventoryTextAndOther(graphics, rightAlignedText, 0);
     }
 
-    protected void renderInventoryTextAndOther(GuiGraphicsExtractor guiGraphics, Component rightAlignedText, int rightEndPad) {
-        drawScrollingString(guiGraphics, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TextAlignment.LEFT, titleTextColor(), 53, 0, false);
+    protected void renderInventoryTextAndOther(GuiGraphicsExtractor graphics, Component rightAlignedText, int rightEndPad) {
+        drawScrollingString(graphics, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TextAlignment.LEFT, titleTextColor(), 53, 0, false);
         int rightStart = inventoryLabelX + 50;
-        drawScrollingString(guiGraphics, rightAlignedText, rightStart, inventoryLabelY, TextAlignment.RIGHT, titleTextColor(), getImageWidth() - rightStart - rightEndPad, 6, false);
+        drawScrollingString(graphics, rightAlignedText, rightStart, inventoryLabelY, TextAlignment.RIGHT, titleTextColor(), getImageWidth() - rightStart - rightEndPad, 6, false);
     }
 
     @Override
@@ -398,18 +383,13 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         return handleNavigationWithWindows(navigation, ContainerEventHandler::handleArrowNavigation);
     }
 
-    @Nullable
-    protected GuiElement findElementOver(double mouseX, double mouseY) {
-        GuiElement window = getWindowHovering(mouseX, mouseY);
-        if (window == null) {
-            return (GuiElement) GuiUtils.findChild(children(), mouseX, mouseY, (child, x, y) -> child instanceof GuiElement && child.isMouseOver(x, y));
-        }
-        return window;
-    }
-
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY) {
-        return super.hasClickedOutside(mouseX, mouseY) && findElementOver(mouseX, mouseY) == null;
+        if (super.hasClickedOutside(mouseX, mouseY)) {
+            GuiElement window = getWindowHovering(mouseX, mouseY);
+            return window == null && GuiUtils.findChild(children(), mouseX, mouseY, GuiEventListener::isMouseOver) == null;
+        }
+        return false;
     }
 
     @Override
@@ -472,43 +452,23 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
-        for (GuiEventListener c : children()) {
-            if (c instanceof GuiElement element) {
-                element.onDrawBackground(guiGraphics, false);
-            }
-        }
-        drawForegroundText(guiGraphics);
-        // first render general foregrounds
-        for (GuiEventListener widget : children()) {
-            if (widget instanceof GuiElement element) {
-                element.onRenderForeground(guiGraphics, false);
-            }
-        }
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleText(graphics);
+        renderInventoryText(graphics);
+        extractMisc(graphics);
     }
 
-    //TODO - 26.4: Tooltips
-    /*@Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.extractTooltip(guiGraphics, mouseX, mouseY);
-        GuiElement tooltipElement = findElementOver(mouseX, mouseY);
-        if (tooltipElement != null) {
-            tooltipElement.renderToolTip(guiGraphics);
-        }
-    }*/
-
-
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
+    //TODO - 26.4: Re-evaluate this method and where we call it from
+    protected void extractMisc(GuiGraphicsExtractor graphics) {
     }
 
     @Override
     public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
         GuiWindow window = getWindowHovering(mouseX, mouseY);
-        //TODO - 26.4: Test this instead of calling super
         return window == null ? Optional.ofNullable(GuiUtils.findChild(children(), mouseX, mouseY, GuiEventListener::isMouseOver)) : Optional.of(window);
     }
 
-    @Override
+    @Override//TODO - 26.4: Re-evaluate this
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         // first try to send the mouse event to our focused window
         GuiWindow top = windows.peek();
@@ -560,9 +520,12 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         for (GuiWindow overlay : windows) {
-            if (overlay.mouseClickedPre(event, isDoubleClick)) {
+            ClickProcessing clickProcessing = overlay.mouseClickedPre(event, isDoubleClick);
+            if (clickProcessing == ClickProcessing.SUCCESS) {
                 checkWindowFocus(overlay, event.isLeftMouse());
                 return true;
+            } else if (clickProcessing == ClickProcessing.CONSUME) {
+                return overlay.mouseClicked(event, isDoubleClick);
             }
         }
         return super.mouseClicked(event, isDoubleClick);
@@ -614,7 +577,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         if (this.recipeBookComponent == null) {
             tooltipProvider = SlotWidget.defaultTooltip(this.minecraft);
         } else {
-            //TODO - 26.4: Make sure the ghost slot tooltip stuff actually works
+            //TODO - 26.4: Make sure the ghost slot tooltip stuff actually works (crafting robit screen for example)
             tooltipProvider = SlotWidget.defaultTooltipWithCustomEmpty(this.minecraft, this.recipeBookComponent::getGhostSlotTooltip);
         }
         for (Slot slot : this.menu.slots) {
@@ -636,13 +599,6 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
             return focused.isActive() ? focused : null;
         }
         return focused;
-    }
-
-    @Override
-    protected boolean isHovering(int x, int y, int width, int height, double mouseX, double mouseY) {
-        // overridden to prevent slot interactions when a GuiElement is blocking
-        return super.isHovering(x, y, width, height, mouseX, mouseY) && getWindowHovering(mouseX, mouseY) == null &&
-               overNoButtons(null, mouseX, mouseY);
     }
 
     protected boolean skipOutputSlotRender() {
@@ -810,9 +766,11 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
 
     @Nullable
     @Override
-    public GuiWindow getWindowHovering(double mouseX, double mouseY) {
+    public GuiWindow getWindowHovering(double mouseX, double mouseY, @Nullable GuiWindow fromWindow) {
         for (GuiWindow w : windows) {
-            if (w.isMouseOver(mouseX, mouseY)) {
+            if (w == fromWindow || w.isMouseOver(mouseX, mouseY)) {
+                //TODO - 26.4: Can the isMouseOver check be converted to an isHovered() check?
+                // It seems like it sometimes bugs out (but maybe that was due to not having the short circuit for fromWindow)
                 return w;
             }
         }

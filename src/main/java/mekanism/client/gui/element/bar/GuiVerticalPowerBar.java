@@ -41,10 +41,10 @@ public class GuiVerticalPowerBar extends GuiBar<IBarInfoHandler> {
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
+    protected void renderBarContents(GuiGraphicsExtractor graphics, double handlerLevel) {
         int barWidth = width - 2;
         int barHeight = height - 2;
         int targetHeight = calculateSize(handlerLevel, barHeight);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, ENERGY_BAR, relativeX + 1, relativeY + height - 1 - targetHeight, barWidth, targetHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, ENERGY_BAR, getX() + 1, getY() + height - 1 - targetHeight, barWidth, targetHeight);
     }
 }

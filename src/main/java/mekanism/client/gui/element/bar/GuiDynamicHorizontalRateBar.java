@@ -30,15 +30,15 @@ public class GuiDynamicHorizontalRateBar extends GuiBar<IBarInfoHandler> {
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
+    protected void renderBarContents(GuiGraphicsExtractor graphics, double handlerLevel) {
+        int x0 = getX() + 1;
+        int y0 = getY() + 1;
         int barWidth = width - 2;
         int barHeight = height - 2;
         int targetWidth = calculateSize(handlerLevel, barWidth);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, RATE_BAR, relativeX + 1, relativeY + 1, targetWidth, barHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, RATE_BAR, x0 + 1, y0, targetWidth, barHeight);
         for (int i = 0; i < targetWidth; i++) {
-            int x0 = relativeX + 1 + i;
-            int y0 = relativeY + 1;
-            guiGraphics.fill(MekanismGuiPipelines.GUI_DST_COLOR, x0, y0, x0 + 1, y0 + barHeight, colorFunction.getColor(i / (float) barWidth).argb());
+            graphics.fill(MekanismGuiPipelines.GUI_DST_COLOR, x0 + i, y0, x0 + i + 1, y0 + barHeight, colorFunction.getColor(i / (float) barWidth).argb());
         }
     }
 }

@@ -88,9 +88,8 @@ public class GuiFactory extends GuiConfigurableTile<TileEntityFactory<?>, Factor
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics, dumpButton == null ? getImageWidth() : dumpButton.getRelativeX());
-        super.drawForegroundText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleText(graphics);
+        renderInventoryText(graphics, dumpButton == null ? getImageWidth() : dumpButton.getRelativeX());
     }
 }

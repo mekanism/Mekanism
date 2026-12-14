@@ -5,7 +5,6 @@ import java.util.Locale;
 import java.util.function.IntPredicate;
 import mekanism.api.text.ILangEntry;
 import mekanism.api.text.TextComponentUtil;
-import mekanism.client.MekanismClient;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.button.MekanismImageButton;
 import mekanism.client.gui.element.text.GuiTextField;
@@ -43,7 +42,7 @@ public class GuiOredictionificatorFilter extends GuiTextFilter<Oredictionificato
     @Override
     protected void init() {
         super.init();
-        addChild(new MekanismImageButton(gui(), relativeX + 3, relativeY + 38, 12, Mekanism.rl("button/left"), (_, _, _) -> {
+        addChild(new MekanismImageButton(gui(), getRelativeX() + 3, getRelativeY() + 38, 12, Mekanism.rl("button/left"), (_, _, _) -> {
             if (filter.hasFilter()) {
                 filter.previous();
                 slotDisplay.updateStackList();
@@ -51,7 +50,7 @@ public class GuiOredictionificatorFilter extends GuiTextFilter<Oredictionificato
             }
             return false;
         })).setTooltip(MekanismLang.LAST_ITEM);
-        addChild(new MekanismImageButton(gui(), relativeX + 16, relativeY + 38, 12, Mekanism.rl("button/right"), (_, _, _) -> {
+        addChild(new MekanismImageButton(gui(), getRelativeX() + 16, getRelativeY() + 38, 12, Mekanism.rl("button/right"), (_, _, _) -> {
             if (filter.hasFilter()) {
                 filter.next();
                 slotDisplay.updateStackList();

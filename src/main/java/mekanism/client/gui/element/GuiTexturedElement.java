@@ -43,9 +43,9 @@ public class GuiTexturedElement extends GuiElement implements IRecipeViewerRecip
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, getResource(), getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, getResource(), getX(), getY(), getWidth(), getHeight());
     }
 
     protected Identifier getResource() {

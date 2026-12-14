@@ -7,16 +7,17 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.button.GuiCloseButton;
 import mekanism.client.gui.element.button.GuiPinButton;
-import mekanism.client.render.MekanismRenderer;
 import mekanism.common.inventory.container.IEmptyContainer;
 import mekanism.common.inventory.container.IGUIWindow;
 import mekanism.common.inventory.container.SelectedWindowData;
 import mekanism.common.inventory.container.SelectedWindowData.WindowPosition;
 import mekanism.common.inventory.container.SelectedWindowData.WindowType;
 import mekanism.common.lib.Color;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Updatable;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -43,6 +44,14 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
 
     protected InteractionStrategy interactionStrategy = InteractionStrategy.CONTAINER;
 
+    private static int getGuiScaledWidth() {
+        return Minecraft.getInstance().getWindow().getGuiScaledWidth();
+    }
+
+    private static int getGuiScaledHeight() {
+        return Minecraft.getInstance().getWindow().getGuiScaledHeight();
+    }
+
     private static int calculateTarget(int lastPosition, int start, int size, int scaledSize, int defaultValue) {
         if (lastPosition == Integer.MAX_VALUE) {
             return defaultValue;
@@ -62,8 +71,8 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
 
     public GuiWindow(IGuiWrapper gui, int x, int y, int width, int height, SelectedWindowData windowData) {
         WindowPosition lastPosition = windowData.getLastPosition();
-        int targetX = calculateTarget(lastPosition.x(), gui.getLeftPos(), width, minecraft.getWindow().getGuiScaledWidth(), x);
-        int targetY = calculateTarget(lastPosition.y(), gui.getTopPos(), height, minecraft.getWindow().getGuiScaledHeight(), y);
+        int targetX = calculateTarget(lastPosition.x(), gui.getLeftPos(), width, getGuiScaledWidth(), x);
+        int targetY = calculateTarget(lastPosition.y(), gui.getTopPos(), height, getGuiScaledHeight(), y);
         this.pinned = lastPosition.pinned();
         this.windowData = windowData;
         super(gui, targetX, targetY, width, height);
@@ -73,7 +82,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         if (!isFocusOverlay()) {
             addCloseButton();
             if (canPin()) {
-                addChild(new GuiPinButton(gui(), relativeX + 16, relativeY + 6, this));
+                addChild(new GuiPinButton(gui(), getRelativeX() + 16, getRelativeY() + 6, this));
             }
         }
     }
@@ -91,19 +100,29 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     }
 
     protected void addCloseButton() {
-        addChild(new GuiCloseButton(gui(), relativeX + 6, relativeY + 6, this));
+        addChild(new GuiCloseButton(gui(), getRelativeX() + 6, getRelativeY() + 6, this));
     }
 
     public final InteractionStrategy getInteractionStrategy() {
         return interactionStrategy;
     }
 
-    public boolean mouseClickedPre(MouseButtonEvent event, boolean isDoubleClick) {
+    public ClickProcessing mouseClickedPre(MouseButtonEvent event, boolean isDoubleClick) {
+        //If we don't allow interacting with the container that means we don't allow interacting with anything, so consume the click, otherwise skip the click
+        return interactionStrategy.allowContainer() ? ClickProcessing.CONTINUE : ClickProcessing.CONSUME;
+    }
+
+    @Override
+    public final boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        boolean ret = super.mouseClicked(event, isDoubleClick);
         // drag 'safe area'
-        if (isMouseOver(event.x(), event.y())) {
-            //Allow the normal mouse clicked code to handle this
-            return false;
-        } else if (interactionStrategy.allowContainer()) {
+        if (isHovered() && event.y() < getY() + 18) {
+            setDragging(true);
+            dragX = event.x();
+            dragY = event.y();
+            prevDX = 0;
+            prevDY = 0;
+        } else if (!ret && interactionStrategy.allowContainer()) {
             if (gui() instanceof GuiMekanism<?> gui) {
                 AbstractContainerMenu c = gui.getMenu();
                 if (!(c instanceof IEmptyContainer)) {
@@ -113,21 +132,6 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
                     }
                 }
             }
-        }
-        //If we didn't interact, and we don't always allow interacting, pretend we did interact in order to prevent background clicking
-        return !interactionStrategy.allowAll();
-    }
-
-    @Override
-    public final boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        boolean ret = super.mouseClicked(event, isDoubleClick);
-        // drag 'safe area'
-        if (isMouseOver(event.x(), event.y()) && event.y() < getY() + 18) {
-            setDragging(true);
-            dragX = event.x();
-            dragY = event.y();
-            prevDX = 0;
-            prevDY = 0;
         }
         //Note: We already blocked out the case of interaction strategy in pre
         //TODO - 26.4: Do more testing that this behaves properly
@@ -142,8 +146,8 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         super.onDrag(event, deltaX, deltaY);
         if (isDragging()) {
             int newDX = (int) Math.round(event.x() - dragX), newDY = (int) Math.round(event.y() - dragY);
-            int changeX = Math.clamp(newDX - prevDX, -getX(), minecraft.getWindow().getGuiScaledWidth() - getRight());
-            int changeY = Math.clamp(newDY - prevDY, -getY(), minecraft.getWindow().getGuiScaledHeight() - getBottom());
+            int changeX = Math.clamp(newDX - prevDX, -getX(), getGuiScaledWidth() - getRight());
+            int changeY = Math.clamp(newDY - prevDY, -getY(), getGuiScaledHeight() - getBottom());
             prevDX = newDX;
             prevDY = newDY;
             move(changeX, changeY);
@@ -151,13 +155,22 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     }
 
     @Override
-    public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics) {
+    protected boolean hasNoOverlappingWindow(double x, double y) {
+        //If the mouse is over this element, check if there is a window that would intercept the mouse
+        GuiWindow window = gui().getWindowHovering(x, y, this);
+        //TODO - 2.64: Can window ever be null here as we only call it if we are hovering?
+        return window == null || window == this;
+    }
+
+    @Override
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         if (isFocusOverlay()) {
-            MekanismRenderer.renderColorOverlay(guiGraphics, -getGuiLeft(), -getGuiTop(), OVERLAY_COLOR.argb());
+            graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), OVERLAY_COLOR.argb());
         } else {
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiMekanism.SHADOW, relativeX - 3, relativeY - 3, width + 6, height + 6, ARGB.color(0.75F, CommonColors.WHITE));
+            graphics.blitSprite(GuiPipeline.TEXTURED, GuiMekanism.SHADOW, getX() - 3, getY() - 3, width + 6, height + 6, ARGB.color(0.75F, CommonColors.WHITE));
         }
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiMekanism.BASE_BACKGROUND_SLICE, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+        graphics.blitSprite(GuiPipeline.TEXTURED, GuiMekanism.BASE_BACKGROUND_SLICE, getX(), getY(), getWidth(), getHeight());
     }
 
     @Override
@@ -189,11 +202,11 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         }
     }
 
-    public void renderBlur(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiMekanism.BLUR, relativeX, relativeY, width, height, ARGB.color(0.3F, CommonColors.WHITE));
+    public void renderBlur(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, GuiMekanism.BLUR, getX(), getY(), width, height, ARGB.color(0.3F, CommonColors.WHITE));
     }
 
-    public final boolean togglePinned(GuiElement toggler, MouseButtonEvent event, boolean isDoubleClick) {
+    public final boolean togglePinned(GuiElement toggler, InputWithModifiers event, boolean isDoubleClick) {
         togglePinned();
         return true;
     }
@@ -206,7 +219,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         return pinned;
     }
 
-    public final boolean close(GuiElement closer, MouseButtonEvent event, boolean isDoubleClick) {
+    public final boolean close(GuiElement closer, InputWithModifiers event, boolean isDoubleClick) {
         close();
         return true;
     }
@@ -218,7 +231,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
             closeListener.accept(this);
         }
         //Only save new position when we are finally closing a specific window
-        windowData.updateLastPosition(relativeX, relativeY, pinned);
+        windowData.updateLastPosition(getRelativeX(), getRelativeY(), pinned);
     }
 
     protected boolean isFocusOverlay() {
@@ -226,12 +239,18 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     }
 
     @Override
-    public void drawTitleText(GuiGraphicsExtractor guiGraphics, Component text, int y) {
+    protected boolean areCoordinatesOverElement(double mouseX, double mouseY) {
+        //If this is a focus overlay, treat all positions as being for this window
+        return isFocusOverlay() || super.areCoordinatesOverElement(mouseX, mouseY);
+    }
+
+    @Override
+    public void drawTitleText(GuiGraphicsExtractor graphics, Component text, int x, int y) {
         if (isFocusOverlay()) {
-            super.drawTitleText(guiGraphics, text, y);
+            super.drawTitleText(graphics, text, x, y);
         } else {
             //Adjust spacing for close button and any other buttons like side config's auto eject
-            drawTitleTextTextWithOffset(guiGraphics, text, getTitlePadStart(), y, getImageWidth() - getTitlePadEnd());
+            drawTitleTextTextWithOffset(graphics, text, x + getTitlePadStart(), y, getX() + getImageWidth() - getTitlePadEnd());
         }
     }
 
@@ -243,13 +262,19 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         return 12;
     }
 
+    /// @apiNote Only used if not a [#isFocusOverlay()]
+    protected int getTitlePadEnd() {
+        return 0;
+    }
+
     protected boolean canPin() {
         return windowData.type().canPin();
     }
 
-    /// @apiNote Only used if not a [#isFocusOverlay()]
-    protected int getTitlePadEnd() {
-        return 0;
+    public enum ClickProcessing {
+        CONTINUE,
+        CONSUME,
+        SUCCESS
     }
 
     public enum InteractionStrategy {

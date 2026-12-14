@@ -130,7 +130,7 @@ public class ChemicalEmiStack extends EmiStack {
         if (level == null) {
             return TooltipContext.EMPTY;
         } else if (Minecraft.getInstance().isSameThread()) {
-            return Item.TooltipContext.of(level);
+            return Item.TooltipContext.of(level, Minecraft.getInstance().player);
         }
         // Don't provide world as context, as it is not thread safe
         return Item.TooltipContext.of(level.registryAccess());

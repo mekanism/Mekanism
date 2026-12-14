@@ -19,8 +19,8 @@ public class GuiBigLight extends GuiTexturedElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, lightSupplier.getAsBoolean() ? ENABLED : DISABLED, relativeX + 1, relativeY + 1, width - 2, height - 2);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, lightSupplier.getAsBoolean() ? ENABLED : DISABLED, getX() + 1, getY() + 1, width - 2, height - 2);
     }
 }

@@ -14,7 +14,6 @@ import org.jspecify.annotations.Nullable;
 
 public class ColorButton extends MekanismButton {
 
-    @Nullable
     private static final Tooltip NONE = TooltipUtils.create(MekanismLang.NONE);
 
     private final Map<EnumColor, Tooltip> tooltips = new EnumMap<>(EnumColor.class);
@@ -23,21 +22,23 @@ public class ColorButton extends MekanismButton {
     public ColorButton(IGuiWrapper gui, int x, int y, int width, int height, Supplier<@Nullable EnumColor> colorSupplier, IClickable onPress, IClickable onRightClick) {
         super(gui, x, y, width, height, CommonComponents.EMPTY, onPress, onRightClick);
         this.colorSupplier = colorSupplier;
+        setButtonBackground(null);
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+    public void extractButtonBackground(GuiGraphicsExtractor graphics) {
+        super.extractButtonBackground(graphics);
         EnumColor color = colorSupplier.get();
         if (color != null) {
-            guiGraphics.fill(getButtonX(), getButtonY(), getButtonX() + getButtonWidth(), getButtonY() + getButtonHeight(), color.getPackedColor());
+            graphics.fill(getX(), getY(), getRight(), getBottom(), color.getPackedColor());
         }
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         EnumColor color = colorSupplier.get();
         if (color != null) {
-            setTooltip(tooltips.computeIfAbsent(color, c -> TooltipUtils.create(c.getColoredName())));
+            setTooltip(tooltips.computeIfAbsent(color, c -> Tooltip.create(c.getColoredName())));
         } else {
             setTooltip(NONE);
         }

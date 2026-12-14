@@ -34,20 +34,16 @@ public class GuiEntityPreview extends GuiElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiInnerScreen.SCREEN, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
-    }
-
-    @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, GuiInnerScreen.SCREEN, getX(), getY(), getWidth(), getHeight());
         LivingEntityRenderState preview = this.preview.get();
         //Apply our rotation to the render state (copied from InventoryScreen#renderEntityInInventory)
         preview.bodyRot = Mth.wrapDegrees(180.0F + rotation * 20.0F);
         preview.yRot = Mth.wrapDegrees(rotation * 20.0F);
         preview.xRot = 0;
-        guiGraphics.entity(preview, scale, PREVIEW_TRANSLATION, PREVIEW_ANGLE, null, getX(), getY(), getRight(), getBottom());
+        //TODO - 26.4: Test this positioning
+        graphics.entity(preview, scale, PREVIEW_TRANSLATION, PREVIEW_ANGLE, null, getX(), getY(), getRight(), getBottom());
     }
 
     @Override
@@ -66,7 +62,7 @@ public class GuiEntityPreview extends GuiElement {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (isMouseOver(mouseX, mouseY)) {
+        if (isHovered()) {
             rotation = Mth.wrapDegrees(rotation + (float) scrollY);
             return true;
         }

@@ -6,7 +6,6 @@ import mekanism.api.text.EnumColor;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.window.GuiColorWindow;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.MekanismLang;
 import mekanism.common.lib.Color;
 import mekanism.common.util.text.TextUtils;
@@ -32,23 +31,23 @@ public class GuiColorPickerSlot extends GuiElement {
         this.handlesAlpha = handlesAlpha;
         this.supplier = supplier;
         this.consumer = consumer;
-        addChild(new GuiElementHolder(gui, relativeX, relativeY, 18, 18));
+        addChild(new GuiElementHolder(gui, getRelativeX(), getRelativeY(), 18, 18));
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         Color color = supplier.get();
         if (!color.equals(lastColor)) {
             lastColor = color;
-            lastTooltip = TooltipUtils.create(MekanismLang.GENERIC_HEX.translateColored(EnumColor.GRAY, TextUtils.hex(false, 3, color.rgb())));
+            lastTooltip = Tooltip.create(MekanismLang.GENERIC_HEX.translateColored(EnumColor.GRAY, TextUtils.hex(false, 3, color.rgb())));
         }
         setTooltip(lastTooltip);
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        GuiUtils.fill(guiGraphics, relativeX + 1, relativeY + 1, width - 2, height - 2, supplier.get().argb());
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        GuiUtils.fill(graphics, getX() + 1, getY() + 1, width - 2, height - 2, supplier.get().argb());
     }
 
     @Override

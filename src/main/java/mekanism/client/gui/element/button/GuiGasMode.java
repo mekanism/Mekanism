@@ -48,15 +48,15 @@ public class GuiGasMode extends MekanismImageButton {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         //Draw the text next to the button
-        int start = textSide == TextAlignment.RIGHT ? -69 : getWidth();
-        drawScrollingString(guiGraphics, gasModeSupplier.get().getTextComponent(), start, 1, textSide, titleTextColor(), 69, 2, false);
-        super.renderForeground(guiGraphics);
+        int start = textSide == TextAlignment.RIGHT ? getX() - 69 : getRight();
+        drawScrollingString(graphics, gasModeSupplier.get().getTextComponent(), start, getY() + 1, textSide, titleTextColor(), 69, 2, false);
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         if (dumpExcess != null) {
             GasMode dumpMode = gasModeSupplier.get();
             if (dumpMode != GasMode.IDLE) {

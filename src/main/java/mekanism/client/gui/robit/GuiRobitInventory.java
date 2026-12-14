@@ -1,7 +1,6 @@
 package mekanism.client.gui.robit;
 
 import mekanism.common.inventory.container.entity.robit.RobitContainer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -11,13 +10,6 @@ public class GuiRobitInventory extends GuiRobit<RobitContainer> {
         super(container, inv, title);
         inventoryLabelY += 1;
         dynamicSlots = true;
-    }
-
-    @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
     }
 
     @Override

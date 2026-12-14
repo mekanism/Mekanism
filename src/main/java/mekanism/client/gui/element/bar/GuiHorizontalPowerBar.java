@@ -41,7 +41,7 @@ public class GuiHorizontalPowerBar extends GuiBar<IBarInfoHandler> {
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, ENERGY_BAR, relativeX + 1, relativeY + 1, calculateSize(handlerLevel, width - 2), height - 2);
+    protected void renderBarContents(GuiGraphicsExtractor graphics, double handlerLevel) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, ENERGY_BAR, getX() + 1, getY() + 1, calculateSize(handlerLevel, width - 2), height - 2);
     }
 }

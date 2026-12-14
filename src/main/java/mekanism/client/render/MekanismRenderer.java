@@ -156,10 +156,6 @@ public class MekanismRenderer {
         return ARGB.color(alpha, argb);
     }
 
-    public static void renderColorOverlay(GuiGraphicsExtractor guiGraphics, int x, int y, int color) {
-        guiGraphics.fill(x, y, guiGraphics.guiWidth(), guiGraphics.guiHeight(), color);
-    }
-
     public static boolean isRunningNormally() {
         Minecraft minecraft = Minecraft.getInstance();
         return !minecraft.isPaused() && MekanismUtils.isTickingNormally(minecraft.level);

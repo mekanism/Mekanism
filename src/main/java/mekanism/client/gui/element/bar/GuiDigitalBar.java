@@ -17,7 +17,7 @@ public class GuiDigitalBar extends GuiBar<IBarInfoHandler> {
     }
 
     @Override
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, INTERNAL, relativeX + 1, relativeY + 1, calculateSize(handlerLevel, width - 2), height - 2);
+    protected void renderBarContents(GuiGraphicsExtractor graphics, double handlerLevel) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, INTERNAL, getX() + 1, getY() + 1, calculateSize(handlerLevel, width - 2), height - 2);
     }
 }

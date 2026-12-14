@@ -108,11 +108,10 @@ public class GuiRotaryCondensentrator extends GuiConfigurableTile<TileEntityRota
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleText(graphics);
         ILangEntry modeLang = tile.getMode() ? MekanismLang.DECONDENSENTRATING : MekanismLang.CONDENSENTRATING;
-        drawScrollingString(guiGraphics, modeLang.translate(), 4, imageHeight - 92, TextAlignment.LEFT, titleTextColor(), ENERGY_BAR_X - 4, 2, false);
-        super.drawForegroundText(guiGraphics);
+        drawScrollingString(graphics, modeLang.translate(), 4, imageHeight - 92, TextAlignment.LEFT, titleTextColor(), ENERGY_BAR_X - 4, 2, false);
     }
 
     @Override

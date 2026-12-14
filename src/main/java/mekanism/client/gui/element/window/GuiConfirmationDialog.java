@@ -21,8 +21,8 @@ public class GuiConfirmationDialog extends GuiWindow {
         this.wrappedTextRenderer = renderer.replaceFont(this);
         active = true;
 
-        addChild(new TranslationButton(gui, relativeX + width / 2 - 51, relativeY + height - 24, 50, 18, MekanismLang.BUTTON_CANCEL, this::close));
-        addChild(new TranslationButton(gui, relativeX + width / 2 + 1, relativeY + height - 24, 50, 18, MekanismLang.BUTTON_CONFIRM, (element, event, isDoubleClick) -> {
+        addChild(new TranslationButton(gui, getRelativeX() + width / 2 - 51, getRelativeBottom() - 24, 50, 18, MekanismLang.BUTTON_CANCEL, this::close));
+        addChild(new TranslationButton(gui, getRelativeX() + width / 2 + 1, getRelativeBottom() - 24, 50, 18, MekanismLang.BUTTON_CONFIRM, (element, event, isDoubleClick) -> {
             onConfirm.run();
             return close(element, event, isDoubleClick);
         }, type.getColorSupplier()));
@@ -36,15 +36,9 @@ public class GuiConfirmationDialog extends GuiWindow {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        wrappedTextRenderer.render(guiGraphics, relativeX + PADDING, relativeY + 6, width - 2 * PADDING, TextAlignment.CENTER, titleTextColor());
-    }
-
-    @Override
-    public boolean isMouseOver(double mouseX, double mouseY) {
-        // only allow clicks here
-        return true;
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        wrappedTextRenderer.render(graphics, getX() + PADDING, getY() + 6, width - 2 * PADDING, TextAlignment.CENTER, titleTextColor());
     }
 
     @Override

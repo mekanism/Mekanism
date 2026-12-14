@@ -37,7 +37,7 @@ public class GuiHeatTab extends GuiTexturedElement {
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         List<Component> info = new ArrayList<>(infoHandler.get());
         info.add(MekanismLang.UNIT.translate(MekanismConfig.local.tempUnit.get()));
         if (!info.equals(lastInfo)) {

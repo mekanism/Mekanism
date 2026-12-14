@@ -24,7 +24,7 @@ public class WTHITDataProvider implements IDataProvider<BlockEntity> {
             BlockPos pos = hitResult.getBlockPos();
             BlockState state = tile == null ? level.getBlockState(pos) : tile.getBlockState();
             WTHITLookingAtHelper helper = new WTHITLookingAtHelper();
-            LookingAtUtils.addInfoOrRedirect(helper, level, pos, state, tile, true, true);
+            LookingAtUtils.addInfoOrRedirect(helper, serverAccessor.getPlayer(), level, pos, state, tile, true, true);
             dataWriter.add(WTHITLookingAtHelper.TYPE, result -> result.add(helper));
         }
     }

@@ -19,40 +19,40 @@ public class GuiUtils {
     private GuiUtils() {
     }
 
-    public static void fill(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, int color) {
+    public static void fill(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
         if (width != 0 && height != 0) {
-            guiGraphics.fill(x, y, x + width, y + height, color);
+            graphics.fill(x, y, x + width, y + height, color);
         }
     }
 
-    public static void drawBackdrop(GuiGraphicsExtractor guiGraphics, Minecraft minecraft, int x, int y, int width, float alphaMultiplier) {
-        drawBackdrop(guiGraphics, minecraft, x, y, width, minecraft.font.lineHeight, alphaMultiplier);
+    public static void drawBackdrop(GuiGraphicsExtractor graphics, Minecraft minecraft, int x, int y, int width, float alphaMultiplier) {
+        drawBackdrop(graphics, minecraft, x, y, width, minecraft.font.lineHeight, alphaMultiplier);
     }
 
-    public static void drawBackdrop(GuiGraphicsExtractor guiGraphics, Minecraft minecraft, int x, int y, int width, int height, float alphaMultiplier) {
+    public static void drawBackdrop(GuiGraphicsExtractor graphics, Minecraft minecraft, int x, int y, int width, int height, float alphaMultiplier) {
         //Slightly modified copy of Gui#drawBackdrop so that we can support it in places that can't directly call it
         int backgroundColor = minecraft.options.getBackgroundColor(0.0F);
         if (backgroundColor != 0) {
-            guiGraphics.fill(x - 2, y - 2, x + width + 2, y + height + 2, ARGB.multiplyAlpha(backgroundColor, alphaMultiplier));
+            graphics.fill(x - 2, y - 2, x + width + 2, y + height + 2, ARGB.multiplyAlpha(backgroundColor, alphaMultiplier));
         }
     }
 
-    public static void drawTiledSprite(GuiGraphicsExtractor guiGraphics, int xPosition, int yPosition, int yOffset, int desiredWidth, int desiredHeight,
+    public static void drawTiledSprite(GuiGraphicsExtractor graphics, int xPosition, int yPosition, int yOffset, int desiredWidth, int desiredHeight,
           TextureAtlasSprite sprite, TilingDirection tilingDirection, int color) {
-        drawTiledSprite(guiGraphics, xPosition, yPosition + yOffset - desiredHeight, desiredWidth, desiredHeight, sprite, tilingDirection, color);
+        drawTiledSprite(graphics, xPosition, yPosition + yOffset - desiredHeight, desiredWidth, desiredHeight, sprite, tilingDirection, color);
     }
 
-    public static void drawTiledSprite(GuiGraphicsExtractor guiGraphics, int xPosition, int yPosition, int desiredWidth, int desiredHeight, TextureAtlasSprite sprite,
+    public static void drawTiledSprite(GuiGraphicsExtractor graphics, int xPosition, int yPosition, int desiredWidth, int desiredHeight, TextureAtlasSprite sprite,
           TilingDirection tilingDirection, int color) {
         if (desiredWidth == 0 || desiredHeight == 0) {
             return;
         }
         SpriteContents spriteContents = sprite.contents();
-        guiGraphics.enableScissor(xPosition, yPosition, xPosition + desiredWidth, yPosition + desiredHeight);
+        graphics.enableScissor(xPosition, yPosition, xPosition + desiredWidth, yPosition + desiredHeight);
         {
             int xShift = tilingDirection.getXShift(desiredWidth, spriteContents.width());
             int yShift = tilingDirection.getYShift(desiredHeight, spriteContents.height());
-            guiGraphics.blitTiledSprite(
+            graphics.blitTiledSprite(
                   GuiPipeline.TEXTURED,
                   sprite,
                   xPosition - xShift,
@@ -68,7 +68,7 @@ public class GuiUtils {
                   color
             );
         }
-        guiGraphics.disableScissor();
+        graphics.disableScissor();
     }
 
     // reverse-order iteration over children w/ built-in GuiElement check, runs a basic anyMatch with checker

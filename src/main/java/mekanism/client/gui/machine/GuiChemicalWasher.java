@@ -31,7 +31,7 @@ public class GuiChemicalWasher extends GuiConfigurableTile<TileEntityChemicalWas
     @Override
     protected void addGuiElements() {
         //Add the side holder before the slots, as it holds a couple of the slots
-        addRenderableWidget(GuiSideHolder.create(this, -26, 66, 57, true, true, SpecialColors.TAB_CHEMICAL_WASHER));
+        addRenderableWidget(GuiSideHolder.create(this, -26, 66, 57, true, SpecialColors.TAB_CHEMICAL_WASHER));
         super.addGuiElements();
         addRenderableWidget(GuiTexturedElement.downArrow(this, -17, 90));
         addRenderableWidget(new GuiHorizontalPowerBar(this, tile.energyContainer(), 115, 75))
@@ -49,8 +49,7 @@ public class GuiChemicalWasher extends GuiConfigurableTile<TileEntityChemicalWas
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleText(graphics);
     }
 }

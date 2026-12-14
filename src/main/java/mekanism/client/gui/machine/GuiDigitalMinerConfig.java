@@ -127,13 +127,13 @@ public class GuiDigitalMinerConfig extends GuiFilterHolder<MinerFilter<?>, TileE
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        super.drawForegroundText(guiGraphics);
-        renderTitleTextWithOffset(guiGraphics, 14);//Adjust spacing for back button
-        drawScreenText(guiGraphics, MekanismLang.FILTER_COUNT.translate(getFilterManager().count()), 0, 5);
-        drawScreenText(guiGraphics, MekanismLang.MINER_RADIUS.translate(tile.getRadius()), 0, 18);
-        drawScreenText(guiGraphics, MekanismLang.MIN_DIGITAL_MINER.translate(tile.getMinY()), 0, 44);
-        drawScreenText(guiGraphics, MekanismLang.MAX_DIGITAL_MINER.translate(tile.getMaxY()), 0, 71);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderInventoryText(graphics);
+        renderTitleTextWithOffset(graphics, 14);//Adjust spacing for back button
+        drawScreenText(graphics, MekanismLang.FILTER_COUNT.translate(getFilterManager().count()), 0, 5);
+        drawScreenText(graphics, MekanismLang.MINER_RADIUS.translate(tile.getRadius()), 0, 18);
+        drawScreenText(graphics, MekanismLang.MIN_DIGITAL_MINER.translate(tile.getMinY()), 0, 44);
+        drawScreenText(graphics, MekanismLang.MAX_DIGITAL_MINER.translate(tile.getMaxY()), 0, 71);
     }
 
     @Override

@@ -1,8 +1,8 @@
 package mekanism.client.gui;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.window.GuiWindow;
 import mekanism.client.render.IFancyFontRenderer;
 import mekanism.common.Mekanism;
@@ -13,10 +13,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.components.inventory.SlotGroup;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
@@ -27,6 +25,10 @@ public interface IGuiWrapper extends ContainerEventHandler, IFancyFontRenderer {
 
     default ItemStack getCarriedItem() {
         return ItemStack.EMPTY;
+    }
+
+    default Player getPlayer() {
+        return Minecraft.getInstance().player;
     }
 
     default Level getLevel() {
@@ -70,7 +72,7 @@ public interface IGuiWrapper extends ContainerEventHandler, IFancyFontRenderer {
         } else {
             children = window.children();
         }
-        return GuiUtils.findChild(children, mouseX, mouseY, (child, x, y) -> !(child instanceof SlotGroup) && child.isMouseOver(x, y)) == null;
+        return GuiUtils.findChild(children, mouseX, mouseY, (child, x, y) -> child instanceof GuiElement && child.isMouseOver(x, y)) == null;
     }
 
     default boolean currentlyQuickCrafting() {
@@ -79,6 +81,11 @@ public interface IGuiWrapper extends ContainerEventHandler, IFancyFontRenderer {
 
     @Nullable
     default GuiWindow getWindowHovering(double mouseX, double mouseY) {
+        return getWindowHovering(mouseX, mouseY, null);
+    }
+
+    @Nullable
+    default GuiWindow getWindowHovering(double mouseX, double mouseY, @Nullable GuiWindow fromWindow) {
         return null;
     }
 
@@ -100,24 +107,14 @@ public interface IGuiWrapper extends ContainerEventHandler, IFancyFontRenderer {
     }
 
     //TODO - 26.3: Make this render via a PiP so that it supports scaling to sizes greater than one? Maybe we can hijack OversizedItemRenderState?
-    default void renderItem(GuiGraphicsExtractor guiGraphics, ItemStack stack, int x, int y, float scale) {
+    default void renderItem(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, float scale) {
         if (!stack.isEmpty()) {
-            Matrix3x2fStack pose = guiGraphics.pose();
+            Matrix3x2fStack pose = graphics.pose();
             pose.pushMatrix();
             pose.translate(x, y);
             pose.scale(scale, scale);
-            guiGraphics.item(stack, 0, 0);
+            graphics.item(stack, 0, 0);
             pose.popMatrix();
-        }
-    }
-
-    default void renderItemTooltipWithExtra(GuiGraphicsExtractor guiGraphics, ItemStack stack, int xAxis, int yAxis, List<Component> toAppend) {
-        if (toAppend.isEmpty()) {
-            guiGraphics.setTooltipForNextFrame(font(), stack, xAxis, yAxis);
-        } else {
-            List<Component> tooltip = new ArrayList<>(Screen.getTooltipFromItem(Minecraft.getInstance(), stack));
-            tooltip.addAll(toAppend);
-            guiGraphics.setTooltipForNextFrame(font(), tooltip, stack.getTooltipImage(), stack, xAxis, yAxis);
         }
     }
 

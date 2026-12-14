@@ -45,31 +45,30 @@ public class GuiTurbineStats extends GuiMekanismTile<TileEntityTurbineCasing, Em
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleText(graphics);
         TurbineMultiblockData multiblock = tile.getMultiblock();
         if (multiblock.isFormed()) {
             Component limiting = GeneratorsLang.IS_LIMITING.translateColored(EnumColor.DARK_RED);
             int lowerVolume = multiblock.lowerVolume;
             int dispersers = multiblock.getDispersers();
             int vents = multiblock.vents;
-            drawScrollingString(guiGraphics, GeneratorsLang.TURBINE_TANK_VOLUME.translate(lowerVolume), 0, 26, TextAlignment.LEFT, titleTextColor(), 6, false);
+            drawScrollingString(graphics, GeneratorsLang.TURBINE_TANK_VOLUME.translate(lowerVolume), 0, 26, TextAlignment.LEFT, titleTextColor(), 6, false);
             boolean dispersersLimiting = lowerVolume * dispersers * MekanismGeneratorsConfig.generators.turbineDisperserChemicalFlow.get()
                                          < vents * MekanismGeneratorsConfig.generators.turbineVentChemicalFlow.get();
             boolean ventsLimiting = lowerVolume * dispersers * MekanismGeneratorsConfig.generators.turbineDisperserChemicalFlow.get()
                                     > vents * MekanismGeneratorsConfig.generators.turbineVentChemicalFlow.get();
-            drawScrollingString(guiGraphics, GeneratorsLang.TURBINE_STEAM_FLOW.translate(), 0, 40, TextAlignment.LEFT, subheadingTextColor(), 6, false);
-            drawScrollingString(guiGraphics, GeneratorsLang.TURBINE_DISPERSERS.translate(dispersers, dispersersLimiting ? limiting : ""), 4, 49, TextAlignment.LEFT, titleTextColor(), this.getImageWidth() - 4, 6, false);
-            drawScrollingString(guiGraphics, GeneratorsLang.TURBINE_VENTS.translate(vents, ventsLimiting ? limiting : ""), 4, 58, TextAlignment.LEFT, titleTextColor(), this.getImageWidth() - 4, 6, false);
+            drawScrollingString(graphics, GeneratorsLang.TURBINE_STEAM_FLOW.translate(), 0, 40, TextAlignment.LEFT, subheadingTextColor(), 6, false);
+            drawScrollingString(graphics, GeneratorsLang.TURBINE_DISPERSERS.translate(dispersers, dispersersLimiting ? limiting : ""), 4, 49, TextAlignment.LEFT, titleTextColor(), this.getImageWidth() - 4, 6, false);
+            drawScrollingString(graphics, GeneratorsLang.TURBINE_VENTS.translate(vents, ventsLimiting ? limiting : ""), 4, 58, TextAlignment.LEFT, titleTextColor(), this.getImageWidth() - 4, 6, false);
             int coils = multiblock.coils;
             int blades = multiblock.blades();
-            drawScrollingString(guiGraphics, GeneratorsLang.TURBINE_PRODUCTION.translate(), 0, 72, TextAlignment.LEFT, subheadingTextColor(), 6, false);
+            drawScrollingString(graphics, GeneratorsLang.TURBINE_PRODUCTION.translate(), 0, 72, TextAlignment.LEFT, subheadingTextColor(), 6, false);
             int bladesPerCoil = MekanismGeneratorsConfig.generators.turbineBladesPerCoil.get();
-            drawScrollingString(guiGraphics, GeneratorsLang.TURBINE_BLADES.translate(blades, blades < TurbineValidator.MAX_BLADES && coils * bladesPerCoil > blades ? limiting : ""), 4, 81, TextAlignment.LEFT, titleTextColor(), this.getImageWidth() - 4, 6, false);
-            drawScrollingString(guiGraphics, GeneratorsLang.TURBINE_COILS.translate(coils, coils * bladesPerCoil < blades ? limiting : ""), 4, 90, TextAlignment.LEFT, titleTextColor(), this.getImageWidth() - 4, 6, false);
-            drawScrollingString(guiGraphics, GeneratorsLang.TURBINE_MAX_PRODUCTION.translate(energyDisplayOf(multiblock.getMaxProduction())), 0, 104, TextAlignment.LEFT, titleTextColor(), 6, false);
-            drawScrollingString(guiGraphics, GeneratorsLang.TURBINE_MAX_WATER_OUTPUT.translate(TextUtils.format(multiblock.getMaxWaterOutput())), 0, 113, TextAlignment.LEFT, titleTextColor(), 6, false);
+            drawScrollingString(graphics, GeneratorsLang.TURBINE_BLADES.translate(blades, blades < TurbineValidator.MAX_BLADES && coils * bladesPerCoil > blades ? limiting : ""), 4, 81, TextAlignment.LEFT, titleTextColor(), this.getImageWidth() - 4, 6, false);
+            drawScrollingString(graphics, GeneratorsLang.TURBINE_COILS.translate(coils, coils * bladesPerCoil < blades ? limiting : ""), 4, 90, TextAlignment.LEFT, titleTextColor(), this.getImageWidth() - 4, 6, false);
+            drawScrollingString(graphics, GeneratorsLang.TURBINE_MAX_PRODUCTION.translate(energyDisplayOf(multiblock.getMaxProduction())), 0, 104, TextAlignment.LEFT, titleTextColor(), 6, false);
+            drawScrollingString(graphics, GeneratorsLang.TURBINE_MAX_WATER_OUTPUT.translate(TextUtils.format(multiblock.getMaxWaterOutput())), 0, 113, TextAlignment.LEFT, titleTextColor(), 6, false);
         }
-        super.drawForegroundText(guiGraphics);
     }
 }

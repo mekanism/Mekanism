@@ -9,30 +9,17 @@ import mekanism.common.MekanismLang;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentUtils;
-import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 
 public class TooltipUtils {
 
-    @Nullable
     public static final Tooltip BACK = create(MekanismLang.BACK);
 
     private TooltipUtils() {
     }
 
-    @Nullable
     public static Tooltip create(ILangEntry langEntry) {
-        return create(langEntry.translate());
-    }
-
-    @Nullable
-    @Contract("null -> null")
-    public static Tooltip create(@Nullable Component message) {
-        if (message == null) {
-            return null;
-        }
-        return Tooltip.create(message);
+        return Tooltip.create(langEntry.translate());
     }
 
     @Nullable
@@ -62,8 +49,8 @@ public class TooltipUtils {
         if (messages.isEmpty()) {
             return null;
         } else if (messages.size() == 1) {
-            return create(messages.getFirst());
+            return Tooltip.create(messages.getFirst());
         }
-        return Tooltip.create(ComponentUtils.formatList(messages, CommonComponents.NEW_LINE));
+        return Tooltip.create(CommonComponents.joinLines(messages));
     }
 }

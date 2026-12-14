@@ -51,9 +51,9 @@ public class GuiSequencedSlotDisplay extends GuiElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
-        guiGraphics.item(renderStack, relativeX, relativeY);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        graphics.item(renderStack, getX(), getY());
     }
 
     public void updateStackList() {

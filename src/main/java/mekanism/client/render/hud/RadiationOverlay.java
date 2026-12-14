@@ -1,7 +1,6 @@
 package mekanism.client.render.hud;
 
 import mekanism.api.radiation.IRadiationManager;
-import mekanism.client.render.MekanismRenderer;
 import mekanism.common.lib.radiation.RadiationManager;
 import mekanism.common.lib.radiation.RadiationScale;
 import mekanism.common.registries.MekanismAttachmentTypes;
@@ -45,7 +44,7 @@ public class RadiationOverlay implements HudLayer {
             if (severity > IRadiationManager.INSTANCE.baselineRadiation()) {
                 int effect = (int) (prevRadiation * 0xFF);
                 int color = (0x701E1E << 8) + effect;
-                MekanismRenderer.renderColorOverlay(graphics, 0, 0, color);
+                graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), color);
             }
         }
     }

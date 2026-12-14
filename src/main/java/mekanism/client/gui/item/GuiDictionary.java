@@ -54,14 +54,13 @@ public class GuiDictionary extends GuiMekanism<DictionaryContainer> {
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         if (target == null) {
-            renderTitleText(guiGraphics);
+            renderTitleText(graphics);
         } else {
-            renderTitleTextWithOffset(guiGraphics, target.getRelativeRight());
+            renderTitleTextWithOffset(graphics, target.getRelativeRight());
         }
-        renderInventoryTextAndOther(guiGraphics, MekanismLang.DICTIONARY_TAG_TYPE.translate(), imageWidth - DROPDOWN_X - 5);
-        super.drawForegroundText(guiGraphics);
+        renderInventoryTextAndOther(graphics, MekanismLang.DICTIONARY_TAG_TYPE.translate(), imageWidth - DROPDOWN_X - 5);
     }
 
     @Override

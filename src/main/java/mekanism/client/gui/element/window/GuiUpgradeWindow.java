@@ -50,21 +50,21 @@ public class GuiUpgradeWindow extends GuiWindow {
         this.tile = tile;
         interactionStrategy = InteractionStrategy.ALL;
         TileComponentUpgrade upgradeComponent = Objects.requireNonNull(this.tile.getComponent(), "Attempted to create an upgrade window for a tile that doesn't support upgrades");
-        scrollList = addChild(new GuiUpgradeScrollList(gui, relativeX + 6, relativeY + 18, 50, upgradeComponent, () -> {
+        scrollList = addChild(new GuiUpgradeScrollList(gui, getRelativeX() + 6, getRelativeY() + 18, 50, upgradeComponent, () -> {
             updateEnabledButtons();
             msSelected = Util.getMillis();
         }));
-        addChild(new GuiSupportedUpgrades(gui, relativeX + 6, relativeY + 68, upgradeComponent.getSupportedTypes(), tile::getUpgradeRegistry));
-        rightScreen = addChild(new GuiInnerScreen(gui, scrollList.getRelativeRight(), relativeY + 18, 59, 50));
-        addChild(new GuiProgress(upgradeComponent::getScaledUpgradeProgress, ProgressType.INSTALLING, gui, rightScreen.getRelativeRight() + 3, relativeY + 37));
-        addChild(new GuiProgress(() -> 0, ProgressType.UNINSTALLING, gui, rightScreen.getRelativeRight() + 3, relativeY + 58));
-        removeButton = addChild(new DigitalButton(gui, scrollList.getRelativeRight() + 1, relativeY + 54, 56, 12, MekanismLang.UPGRADE_UNINSTALL, (_, event, _) -> {
+        addChild(new GuiSupportedUpgrades(gui, getRelativeX() + 6, getRelativeY() + 68, upgradeComponent.getSupportedTypes(), tile::getUpgradeRegistry));
+        rightScreen = addChild(new GuiInnerScreen(gui, scrollList.getRelativeRight(), getRelativeY() + 18, 59, 50));
+        addChild(new GuiProgress(upgradeComponent::getScaledUpgradeProgress, ProgressType.INSTALLING, gui, rightScreen.getRelativeRight() + 3, getRelativeY() + 37));
+        addChild(new GuiProgress(() -> 0, ProgressType.UNINSTALLING, gui, rightScreen.getRelativeRight() + 3, getRelativeY() + 58));
+        removeButton = addChild(new DigitalButton(gui, scrollList.getRelativeRight() + 1, getRelativeY() + 54, 56, 12, MekanismLang.UPGRADE_UNINSTALL, (_, event, _) -> {
             Holder<Upgrade> selectedType = scrollList.getSelection();
             return selectedType != null && PacketUtils.sendToServer(new PacketRemoveUpgrade(this.tile.getBlockPos(), selectedType, event.hasShiftDown()));
         })).setTooltip(MekanismLang.UPGRADE_UNINSTALL_TOOLTIP);
         MekanismTileContainer<?> container = (MekanismTileContainer<?>) ((GuiMekanism<?>) gui()).getMenu();
-        addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, rightScreen.getRelativeRight() + 2, relativeY + 18, container.getUpgradeSlot()));
-        addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, rightScreen.getRelativeRight() + 2, relativeY + 72, container.getUpgradeOutputSlot()));
+        addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, rightScreen.getRelativeRight() + 2, getRelativeY() + 18, container.getUpgradeSlot()));
+        addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, rightScreen.getRelativeRight() + 2, getRelativeY() + 72, container.getUpgradeOutputSlot()));
         updateEnabledButtons();
         container.startTracking(MekanismContainer.UPGRADE_WINDOW, upgradeComponent);
         PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CONTAINER_TRACK_UPGRADES, this.tile, MekanismContainer.UPGRADE_WINDOW));
@@ -82,9 +82,9 @@ public class GuiUpgradeWindow extends GuiWindow {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        drawTitleText(guiGraphics, MekanismLang.UPGRADES.translate(), 5);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        drawTitleText(graphics, MekanismLang.UPGRADES.translate(), getX(), getY() + 5);
         Holder<Upgrade> selectedType = scrollList.getSelection();
         if (selectedType != null) {
             int amount = tile.getUpgrades(selectedType);
@@ -94,19 +94,19 @@ public class GuiUpgradeWindow extends GuiWindow {
                 upgradeTypeData.put(selectedType, textRenderer);
             }
             int screenWidth = rightScreen.getWidth() - 2;
-            int lines = textRenderer.renderWithScale(guiGraphics, rightScreen.getRelativeX() + 2, rightScreen.getRelativeY() + 2, TextAlignment.LEFT, screenTextColor(),
+            int lines = textRenderer.renderWithScale(graphics, rightScreen.getX() + 2, rightScreen.getY() + 2, TextAlignment.LEFT, screenTextColor(),
                   screenWidth - 2, 0.6F);
-            int textY = 4 + 6 * lines;
-            rightScreen.drawScaledScrollingString(guiGraphics, MekanismLang.UPGRADE_COUNT.translate(amount, selectedType.value().max()), 0, textY,  TextAlignment.LEFT,
+            int textY = getY() + 4 + 6 * lines;
+            rightScreen.drawScaledScrollingString(graphics, MekanismLang.UPGRADE_COUNT.translate(amount, selectedType.value().max()), getX(), textY,  TextAlignment.LEFT,
                   screenTextColor(), screenWidth, 2, false, 0.6F, msSelected);
             for (Component component : tile.getUpgradeWindowInfo(selectedType)) {
                 //Note: We add the six here instead of after to account for the line above this for loop that draws the upgrade count
                 textY += 6;
-                rightScreen.drawScaledScrollingString(guiGraphics, component, 0, textY, TextAlignment.LEFT, screenTextColor(), screenWidth, 2,
+                rightScreen.drawScaledScrollingString(graphics, component, getX(), textY, TextAlignment.LEFT, screenTextColor(), screenWidth, 2,
                       false, 0.6F, msSelected);
             }
         } else {
-            noSelection.renderWithScale(guiGraphics, rightScreen.getRelativeX() + 2, rightScreen.getRelativeY() + 2, TextAlignment.LEFT, screenTextColor(), 56, 0.8F);
+            noSelection.renderWithScale(graphics, rightScreen.getX() + 2, rightScreen.getY() + 2, TextAlignment.LEFT, screenTextColor(), 56, 0.8F);
         }
     }
 }

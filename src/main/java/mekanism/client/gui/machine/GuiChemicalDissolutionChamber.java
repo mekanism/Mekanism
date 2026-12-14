@@ -45,12 +45,11 @@ public class GuiChemicalDissolutionChamber extends GuiConfigurableTile<TileEntit
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         if (inputGauge == null) {
-            renderTitleText(guiGraphics);
+            renderTitleText(graphics);
         } else {
-            renderTitleTextWithOffset(guiGraphics, inputGauge.getRelativeRight());
+            renderTitleTextWithOffset(graphics, inputGauge.getRelativeRight());
         }
-        super.drawForegroundText(guiGraphics);
     }
 }

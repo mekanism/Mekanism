@@ -97,10 +97,8 @@ public class GuiQIORedstoneAdapter extends GuiMekanismTile<TileEntityQIORedstone
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        guiGraphics.item(tile.getItemType().toStack(), 8, 31);
-        super.drawForegroundText(guiGraphics);
+    protected void extractMisc(GuiGraphicsExtractor graphics) {
+        super.extractMisc(graphics);
+        graphics.item(tile.getItemType().toStack(), 8, 31);
     }
 }

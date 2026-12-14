@@ -20,7 +20,6 @@ import mekanism.common.tile.machine.TileEntityResistiveHeater;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.UnitDisplayUtils.TemperatureUnit;
 import mekanism.common.util.text.InputValidator;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -60,13 +59,6 @@ public class GuiResistiveHeater extends GuiMekanismTile<TileEntityResistiveHeate
               .configureDigitalInput(this::setEnergyUsage)
               .setMaxLength(7);
         setInitialFocus(energyUsageField);
-    }
-
-    @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
     }
 
     private void setEnergyUsage(GuiTextField energyUsageField) {

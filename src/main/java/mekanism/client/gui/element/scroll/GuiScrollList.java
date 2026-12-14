@@ -33,17 +33,17 @@ public abstract class GuiScrollList extends GuiScrollableElement {
 
     public abstract void clearSelection();
 
-    protected abstract void renderElements(GuiGraphicsExtractor guiGraphics);
+    protected abstract void renderElements(GuiGraphicsExtractor graphics);
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         //Draw the background
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, background, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+        graphics.blitSprite(GuiPipeline.TEXTURED, background, getX(), getY(), getWidth(), getHeight());
         //Draw Scroll
-        drawScrollBar(guiGraphics);
+        drawScrollBar(graphics);
         //Draw the elements
-        renderElements(guiGraphics);
+        renderElements(graphics);
     }
 
     @Override
@@ -67,6 +67,6 @@ public abstract class GuiScrollList extends GuiScrollableElement {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        return isMouseOver(mouseX, mouseY) && adjustScroll(scrollY) || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return isHovered() && adjustScroll(scrollY) || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 }

@@ -7,7 +7,6 @@ import mekanism.client.SpecialColors;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiInsetElement;
 import mekanism.client.gui.element.window.GuiSideConfiguration;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.lib.transmitter.TransmissionType;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -41,8 +40,8 @@ public class GuiConfigTypeTab extends GuiInsetElement<@Nullable Void> {
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
-        setTooltip(typeTooltips.computeIfAbsent(transmission, trans -> TooltipUtils.create(TextComponentUtil.build(trans))));
+    protected void updateTooltip() {
+        setTooltip(typeTooltips.computeIfAbsent(transmission, trans -> Tooltip.create(TextComponentUtil.build(trans))));
     }
 
     @Override

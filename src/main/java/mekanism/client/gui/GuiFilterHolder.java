@@ -60,10 +60,10 @@ public abstract class GuiFilterHolder<FILTER extends IFilter<?>, TILE extends Ti
         }
     }
 
-    protected void drawScreenText(GuiGraphicsExtractor guiGraphics, Component text, int x, int y) {
+    protected void drawScreenText(GuiGraphicsExtractor graphics, Component text, int x, int y) {
         //TODO: Do we want to make usages of this method eventually set the text to be rendered within the gui element for the screen?
         if (leftScreen != null) {//Validate it was properly set
-            leftScreen.drawScaledScrollingString(guiGraphics, text, x, y, TextAlignment.LEFT, screenTextColor(), leftScreen.getImageWidth() - x, 5, false, 0.8F);
+            leftScreen.drawScaledScrollingString(graphics, text, x, y, TextAlignment.LEFT, screenTextColor(), leftScreen.getImageWidth() - x, 5, false, 0.8F);
         }
     }
 
@@ -80,11 +80,5 @@ public abstract class GuiFilterHolder<FILTER extends IFilter<?>, TILE extends Ti
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double xDelta, double yDelta) {
         return super.mouseScrolled(mouseX, mouseY, xDelta, yDelta) || scrollBar != null && scrollBar.adjustScroll(yDelta);
-    }
-
-    @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        super.drawForegroundText(guiGraphics);
-        renderInventoryText(guiGraphics);
     }
 }

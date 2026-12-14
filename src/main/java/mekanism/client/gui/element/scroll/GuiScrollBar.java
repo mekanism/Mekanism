@@ -23,11 +23,11 @@ public class GuiScrollBar extends GuiScrollableElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         //Draw background and border
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiElementHolder.HOLDER, relativeX, relativeY, barWidth + 2, height);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, needsScrollBars() ? BAR : BAR_INACTIVE, barX, barY + getScroll(), barWidth, barHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, GuiElementHolder.HOLDER, getX(), getY(), barWidth + 2, height);
+        graphics.blitSprite(GuiPipeline.TEXTURED, needsScrollBars() ? BAR : BAR_INACTIVE, barX, barY + getScroll(), barWidth, barHeight);
     }
 
     @Override

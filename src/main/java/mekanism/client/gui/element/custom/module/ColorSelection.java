@@ -53,20 +53,21 @@ class ColorSelection extends MiniElement<Integer> {
     }
 
     @Override
-    protected void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int xTarget = getRelativeX() + OFFSET_X;
         int yTarget = getRelativeY() + OFFSET_Y;
-        guiGraphics.outline(xTarget, yTarget, 18, 18, GuiTextField.SCREEN_COLOR.getAsInt());
+        graphics.outline(xTarget, yTarget, 18, 18, GuiTextField.SCREEN_COLOR.getAsInt());
         //Render the transparency grid inside it
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiColorWindow.TRANSPARENCY_GRID, xTarget + 1, yTarget + 1, 16, 16);
+        graphics.blitSprite(GuiPipeline.TEXTURED, GuiColorWindow.TRANSPARENCY_GRID, xTarget + 1, yTarget + 1, 16, 16);
         //Draw color
-        GuiUtils.fill(guiGraphics, xTarget + 1, yTarget + 1, 16, 16, data.get());
+        GuiUtils.fill(graphics, xTarget + 1, yTarget + 1, 16, 16, data.get());
     }
 
     @Override
-    protected void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int textColor = parent.screenTextColor();
-        parent.drawScaledScrollingString(guiGraphics, description, xPos, yPos, TextAlignment.LEFT, textColor, OFFSET_X, 3, false, 0.8F);
+        //TODO - 26.4: Not updated
+        parent.drawScaledScrollingString(graphics, description, xPos, yPos, TextAlignment.LEFT, textColor, OFFSET_X, 3, false, 0.8F);
         String hex;
         if (supportsAlpha) {
             hex = TextUtils.hex(false, 4, data.get());
@@ -74,7 +75,7 @@ class ColorSelection extends MiniElement<Integer> {
             hex = TextUtils.hex(false, 3, getColor().rgb());
         }
         //TODO: Do we want to draw the hex in the RGB color it is set to (intentionally ignore alpha)
-        parent.drawScrollingString(guiGraphics, MekanismLang.GENERIC_HEX.translate(hex), xPos, yPos + 11, TextAlignment.LEFT, textColor, OFFSET_X, 3, false);
+        parent.drawScrollingString(graphics, MekanismLang.GENERIC_HEX.translate(hex), xPos, yPos + 11, TextAlignment.LEFT, textColor, OFFSET_X, 3, false);
     }
 
     @Override

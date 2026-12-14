@@ -2,43 +2,31 @@ package mekanism.client.gui.element.button;
 
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.resources.Identifier;
 
 public class FilterSelectButton extends MekanismButton {
 
-    private static final Identifier UP_ARROW = Mekanism.rl("button/filter_arrow/up");
-    private static final Identifier UP_ARROW_HOVERED = Mekanism.rl("button/filter_arrow/up_hovered");
-    private static final Identifier DOWN_ARROW = Mekanism.rl("button/filter_arrow/down");
-    private static final Identifier DOWN_ARROW_HOVERED = Mekanism.rl("button/filter_arrow/down_hovered");
+    private static final WidgetSprites UP_ARROW = new WidgetSprites(Mekanism.rl("button/filter_arrow/up"), Mekanism.rl("button/filter_arrow/up_hovered"));
+    private static final WidgetSprites DOWN_ARROW = new WidgetSprites(Mekanism.rl("button/filter_arrow/down"), Mekanism.rl("button/filter_arrow/down_hovered"));
 
-    private final Identifier texture;
-    private final Identifier hoveredTexture;
     private final boolean down;
 
     public FilterSelectButton(IGuiWrapper gui, int x, int y, boolean down, IClickable onPress) {
         super(gui, x, y, 11, 7, CommonComponents.EMPTY, onPress);
         this.down = down;
-        this.texture = this.down ? DOWN_ARROW : UP_ARROW;
-        this.hoveredTexture = this.down ? DOWN_ARROW_HOVERED : UP_ARROW_HOVERED;
+        setButtonBackground(this.down ? DOWN_ARROW : UP_ARROW);
     }
 
+    /// Tweak default area check for if the position over the element
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        Identifier sprite = isMouseOverCheckWindows(guiGraphics.mouseX(), guiGraphics.mouseY()) ? hoveredTexture : texture;
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, sprite, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
-    }
-
-    @Override
-    public boolean isMouseOver(double xAxis, double yAxis) {
-        if (super.isMouseOver(xAxis, yAxis)) {
+    public boolean areCoordinatesOverElement(double x, double y) {
+        if (super.areCoordinatesOverElement(x, y)) {
             //First we do a basic check to see if we are over the button if it was a rectangle rather than a triangle.
-            double xShifted = xAxis - getX();
-            double yShifted = yAxis - getY();
+            double xShifted = x - getX();
+            double yShifted = y - getY();
             //Next we check it against the shapes of the different buttons
-            if (down) {
+            if (this.down) {
                 if (yShifted < 2) {
                     return true;
                 } else if (yShifted < 3) {

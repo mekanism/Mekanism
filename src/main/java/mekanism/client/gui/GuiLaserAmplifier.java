@@ -50,20 +50,19 @@ public class GuiLaserAmplifier extends GuiMekanismTile<TileEntityLaserAmplifier,
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         int start = energyGauge == null ? 0 : energyGauge.getRelativeRight();
-        renderTitleTextWithOffset(guiGraphics, start);
-        renderInventoryText(guiGraphics);
+        renderTitleTextWithOffset(graphics, start);
+        renderInventoryText(graphics);
         Component delay;
         if (tile.getDelay() > 0) {
             delay = MekanismLang.DELAY.translate(tile.getDelay());
         } else {
             delay = MekanismLang.NO_DELAY.translate();
         }
-        drawScrollingString(guiGraphics, delay, start, 30, TextAlignment.LEFT, titleTextColor(), TEXT_BOX_START - start, 2, false);
-        drawScrollingString(guiGraphics, MekanismLang.MIN.translate(energyDisplayOf(tile.getMinThreshold())), start, 45, TextAlignment.LEFT, titleTextColor(), TEXT_BOX_START - start, 2, false);
-        drawScrollingString(guiGraphics, MekanismLang.MAX.translate(energyDisplayOf(tile.getMaxThreshold())), start, 60, TextAlignment.LEFT, titleTextColor(), TEXT_BOX_START - start, 2, false);
-        super.drawForegroundText(guiGraphics);
+        drawScrollingString(graphics, delay, start, 30, TextAlignment.LEFT, titleTextColor(), TEXT_BOX_START - start, 2, false);
+        drawScrollingString(graphics, MekanismLang.MIN.translate(energyDisplayOf(tile.getMinThreshold())), start, 45, TextAlignment.LEFT, titleTextColor(), TEXT_BOX_START - start, 2, false);
+        drawScrollingString(graphics, MekanismLang.MAX.translate(energyDisplayOf(tile.getMaxThreshold())), start, 60, TextAlignment.LEFT, titleTextColor(), TEXT_BOX_START - start, 2, false);
     }
 
     private void setText(GuiTextField text, GuiInteraction interaction) {

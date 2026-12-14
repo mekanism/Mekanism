@@ -68,14 +68,14 @@ public class GuiRadialSelector extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         // center of screen
-        float centerX = guiGraphics.guiWidth() / 2F;
-        float centerY = guiGraphics.guiHeight() / 2F;
-        render(guiGraphics, centerX, centerY, radialData);
+        float centerX = graphics.guiWidth() / 2F;
+        float centerY = graphics.guiHeight() / 2F;
+        render(graphics, centerX, centerY, radialData);
     }
 
-    private <MODE extends IRadialMode> void render(GuiGraphicsExtractor guiGraphics, float centerX, float centerY, RadialData<MODE> radialData) {
+    private <MODE extends IRadialMode> void render(GuiGraphicsExtractor graphics, float centerX, float centerY, RadialData<MODE> radialData) {
         // Calculate number of available modes to switch between
         List<MODE> modes = radialData.getModes();
         int activeModes = modes.size();
@@ -91,7 +91,7 @@ public class GuiRadialSelector extends Screen {
         }
         float angleSize = 360F / activeModes;
 
-        Matrix3x2fStack matrix = guiGraphics.pose();
+        Matrix3x2fStack matrix = graphics.pose();
         matrix.pushMatrix();
         matrix.translate(centerX, centerY);
 
@@ -100,7 +100,7 @@ public class GuiRadialSelector extends Screen {
         // other bits may be drawn by hovering or current selection, it is not practical to do so due
         // to floating point precision causing some values to have gaps in the torus, and also the light
         // colors occasionally being harder to see without the added back layer torus
-        drawTorus(guiGraphics, centerX, centerY, 0, 360, 0.3F, 0.3F, 0.3F, 0.5F);
+        drawTorus(graphics, centerX, centerY, 0, 360, 0.3F, 0.3F, 0.3F, 0.5F);
 
         MODE current = getCurrent(radialData);
         if (current == null) {
@@ -116,28 +116,28 @@ public class GuiRadialSelector extends Screen {
             float startAngle = -90F + 360F * (-0.5F + section) / activeModes;
             EnumColor color = current.color();
             if (color == null) {
-                drawTorus(guiGraphics, centerX, centerY, startAngle, angleSize, 0.4F, 0.4F, 0.4F, 0.7F);
+                drawTorus(graphics, centerX, centerY, startAngle, angleSize, 0.4F, 0.4F, 0.4F, 0.7F);
             } else {
-                drawTorus(guiGraphics, centerX, centerY, startAngle, angleSize, color.getColor(0), color.getColor(1), color.getColor(2), 0.3F);
+                drawTorus(graphics, centerX, centerY, startAngle, angleSize, color.getColor(0), color.getColor(1), color.getColor(2), 0.3F);
             }
         }
 
         // Draw current hovered selection and selection highlighter
-        double xDiff = guiGraphics.mouseX() - centerX;
-        double yDiff = guiGraphics.mouseY() - centerY;
+        double xDiff = graphics.mouseX() - centerX;
+        double yDiff = graphics.mouseY() - centerY;
         double distanceFromCenter = Mth.length(xDiff, yDiff);
         if (distanceFromCenter > (parents.isEmpty() ? SELECT_RADIUS : SELECT_RADIUS_WITH_PARENT)) {
             // draw mouse selection highlight
             float angle = (float) (Mth.RAD_TO_DEG * Mth.atan2(yDiff, xDiff));
             float modeSize = 180F / activeModes;
-            drawTorus(guiGraphics, centerX, centerY, angle - modeSize, angleSize, 0.8F, 0.8F, 0.8F, 0.3F);
+            drawTorus(graphics, centerX, centerY, angle - modeSize, angleSize, 0.8F, 0.8F, 0.8F, 0.3F);
 
             float selectionAngle = StatUtils.wrapDegrees(angle + modeSize + 90F);
             int selectionDrawnPos = (int) (selectionAngle * (activeModes / 360F));
             selection = modes.get(selectionDrawnPos);
 
             // draw hovered selection
-            drawTorus(guiGraphics, centerX, centerY, -90F + 360F * (-0.5F + selectionDrawnPos) / activeModes, angleSize, 0.6F, 0.6F, 0.6F, 0.7F);
+            drawTorus(graphics, centerX, centerY, -90F + 360F * (-0.5F + selectionDrawnPos) / activeModes, angleSize, 0.6F, 0.6F, 0.6F, 0.7F);
         } else {
             selection = null;
         }
@@ -148,12 +148,12 @@ public class GuiRadialSelector extends Screen {
         if (!parents.isEmpty()) {
             overBackButton = distanceFromCenter <= SELECT_RADIUS_WITH_PARENT;
             if (overBackButton) {
-                drawTorus(guiGraphics, centerX, centerY, 0, 360, 0, SELECT_RADIUS_WITH_PARENT, 0.8F, 0.8F, 0.8F, 0.3F);
+                drawTorus(graphics, centerX, centerY, 0, 360, 0, SELECT_RADIUS_WITH_PARENT, 0.8F, 0.8F, 0.8F, 0.3F);
             } else {
-                drawTorus(guiGraphics, centerX, centerY, 0, 360, 0, SELECT_RADIUS_WITH_PARENT, 0.3F, 0.3F, 0.3F, 0.5F);
+                drawTorus(graphics, centerX, centerY, 0, 360, 0, SELECT_RADIUS_WITH_PARENT, 0.3F, 0.3F, 0.3F, 0.5F);
             }
             // draw icon
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, BACK_BUTTON, -12, -18, 24, 24);
+            graphics.blitSprite(GuiPipeline.TEXTURED, BACK_BUTTON, -12, -18, 24, 24);
             textToDraw.add(new PositionedText(0, 0, MekanismLang.BACK.translate()));
         } else {
             overBackButton = false;
@@ -167,7 +167,7 @@ public class GuiRadialSelector extends Screen {
             float x = Mth.cos(angle) * MIDDLE_DISTANCE;
             float y = Mth.sin(angle) * MIDDLE_DISTANCE;
             // draw icon
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, mode.icon(), Math.round(x - 12), Math.round(y - 20), 24, 24);
+            graphics.blitSprite(GuiPipeline.TEXTURED, mode.icon(), Math.round(x - 12), Math.round(y - 20), 24, 24);
             // queue label
             textToDraw.add(new PositionedText(x, y, mode.sliceName()));
         }
@@ -185,7 +185,7 @@ public class GuiRadialSelector extends Screen {
                     text = text.copy().withStyle(ChatFormatting.RESET);
                 }
                 float x = -font.width(text) / 2F;
-                guiGraphics.text(font, text, (int) x, font.lineHeight, 0xCCFFFFFF, true);
+                graphics.text(font, text, (int) x, font.lineHeight, 0xCCFFFFFF, true);
                 matrix.popMatrix();
             }
         }
@@ -349,14 +349,14 @@ public class GuiRadialSelector extends Screen {
         return !parents.isEmpty();
     }
 
-    private void drawTorus(GuiGraphicsExtractor guiGraphics, float centerX, float centerY, float startAngle, float sizeAngle, float red, float green, float blue, float alpha) {
-        drawTorus(guiGraphics, centerX, centerY, startAngle, sizeAngle, INNER, OUTER, red, green, blue, alpha);
+    private void drawTorus(GuiGraphicsExtractor graphics, float centerX, float centerY, float startAngle, float sizeAngle, float red, float green, float blue, float alpha) {
+        drawTorus(graphics, centerX, centerY, startAngle, sizeAngle, INNER, OUTER, red, green, blue, alpha);
     }
 
-    private void drawTorus(GuiGraphicsExtractor guiGraphics, float centerX, float centerY, float startAngle, float sizeAngle, float inner, float outer, float red, float green, float blue, float alpha) {
-        ScreenRectangle scissorArea = guiGraphics.peekScissorStack();
+    private void drawTorus(GuiGraphicsExtractor graphics, float centerX, float centerY, float startAngle, float sizeAngle, float inner, float outer, float red, float green, float blue, float alpha) {
+        ScreenRectangle scissorArea = graphics.peekScissorStack();
         ScreenRectangle bounds = new ScreenRectangle((int) (centerX - outer), (int) (centerY - outer), (int) outer * 2, (int) outer * 2);
-        guiGraphics.submitGuiElementRenderState(new TorusRenderState(centerX, centerY, startAngle, sizeAngle, inner, outer, red, green, blue, alpha, scissorArea,
+        graphics.submitGuiElementRenderState(new TorusRenderState(centerX, centerY, startAngle, sizeAngle, inner, outer, red, green, blue, alpha, scissorArea,
               scissorArea == null ? bounds : scissorArea.intersection(bounds)));
     }
 

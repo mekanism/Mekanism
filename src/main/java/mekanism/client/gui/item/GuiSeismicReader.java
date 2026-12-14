@@ -131,7 +131,7 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
+    protected void extractMisc(GuiGraphicsExtractor graphics) {
         //TODO - V11: Eventually instead of just rendering the item stacks, it would be nice to be able to render the actual vertical column of blocks
         //Render the item stacks or fluids
         int currentLayer = getCurrentLayer();
@@ -145,9 +145,9 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
                 int renderX = 95;
                 int renderY = 146 - 16 * i;
                 if (i == 4) {
-                    info.render(guiGraphics, renderX, renderY);
+                    info.render(graphics, renderX, renderY);
                 } else {
-                    Matrix3x2fStack pose = guiGraphics.pose();
+                    Matrix3x2fStack pose = graphics.pose();
                     pose.pushMatrix();
                     pose.translate(renderX, renderY);
                     if (i < 4) {
@@ -156,12 +156,11 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
                         pose.translate(1.5F, 0);
                     }
                     pose.scale(0.8F, 0.8F);
-                    info.render(guiGraphics, 0, 0);
+                    info.render(graphics, 0, 0);
                     pose.popMatrix();
                 }
             }
         }
-        super.drawForegroundText(guiGraphics);
     }
 
     @Override
@@ -171,9 +170,9 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
 
     private record BlockInfo<TYPE>(BlockState state, TYPE type, @Nullable RenderTarget<TYPE> renderTarget) {
 
-        public void render(GuiGraphicsExtractor guiGraphics, int x, int y) {
+        public void render(GuiGraphicsExtractor graphics, int x, int y) {
             if (renderTarget != null) {
-                renderTarget.render(guiGraphics, type, x, y);
+                renderTarget.render(graphics, type, x, y);
             }
         }
     }
@@ -181,6 +180,6 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
     @FunctionalInterface
     private interface RenderTarget<TYPE> {
 
-        void render(GuiGraphicsExtractor guiGraphics, TYPE type, int x, int y);
+        void render(GuiGraphicsExtractor graphics, TYPE type, int x, int y);
     }
 }

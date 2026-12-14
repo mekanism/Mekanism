@@ -15,6 +15,10 @@ public interface GuiFilterHelper<TILE extends TileEntityMekanism & ITileFilterHo
         return true;
     }
 
+    int getX();
+
+    int getY();
+
     int getRelativeX();
 
     int getRelativeY();

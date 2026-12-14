@@ -59,7 +59,7 @@ public class TOPProvider implements IProbeInfoProvider, Function<ITheOneProbe, @
     public void addProbeInfo(ProbeMode mode, IProbeInfo info, Player player, Level world, BlockState blockState, IProbeHitData data) {
         BlockPos pos = data.getPos();
         BlockEntity tile = WorldUtils.getTileEntity(world, pos);
-        LookingAtUtils.addInfoOrRedirect(new TOPLookingAtHelper(info), world, pos, blockState, tile, displayTanks(mode), displayFluidTanks.getAsBoolean());
+        LookingAtUtils.addInfoOrRedirect(new TOPLookingAtHelper(info), player, world, pos, blockState, tile, displayTanks(mode), displayFluidTanks.getAsBoolean());
     }
 
     private boolean displayTanks(ProbeMode mode) {

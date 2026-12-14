@@ -17,7 +17,6 @@ import mekanism.common.content.tank.TankMultiblockData;
 import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.tile.multiblock.TileEntityDynamicTank;
 import mekanism.common.util.text.TextUtils;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.transfer.resource.Resource;
@@ -59,12 +58,5 @@ public class GuiDynamicTank extends GuiMekanismTile<TileEntityDynamicTank, Mekan
     private <RESOURCE extends Resource> void addStored(List<Component> ret, IResourceContainer<RESOURCE> container) {
         ret.add(MekanismLang.GENERIC_PRE_COLON.translate(container.resource()));
         ret.add(MekanismLang.GENERIC_MB.translate(TextUtils.format(container.amountAsLong())));
-    }
-
-    @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
     }
 }

@@ -4,7 +4,6 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.function.ObjIntConsumer;
 import mekanism.api.text.EnumColor;
-import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.client.render.MekanismRenderer;
@@ -16,7 +15,7 @@ import mekanism.common.content.filter.IModIDFilter;
 import mekanism.common.content.filter.ITagFilter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.InputWithModifiers;
 import org.jspecify.annotations.Nullable;
 
 public class MovableFilterButton extends FilterButton {
@@ -29,23 +28,23 @@ public class MovableFilterButton extends FilterButton {
     private final FilterSelectButton upButton;
     private final FilterSelectButton downButton;
 
-    public MovableFilterButton(IGuiWrapper gui, int x, int y, int index, IntSupplier filterIndex, FilterManager<?> filterManager, ObjIntConsumer<MouseButtonEvent> upButtonPress,
-          ObjIntConsumer<MouseButtonEvent> downButtonPress, ObjIntConsumer<@Nullable IFilter<?>> onPress, IntConsumer toggleButtonPress) {
+    public MovableFilterButton(IGuiWrapper gui, int x, int y, int index, IntSupplier filterIndex, FilterManager<?> filterManager, ObjIntConsumer<InputWithModifiers> upButtonPress,
+          ObjIntConsumer<InputWithModifiers> downButtonPress, ObjIntConsumer<@Nullable IFilter<?>> onPress, IntConsumer toggleButtonPress) {
         this(gui, x, y, 156, 29, index, filterIndex, filterManager, upButtonPress, downButtonPress, onPress, toggleButtonPress);
     }
 
     public MovableFilterButton(IGuiWrapper gui, int x, int y, int width, int height, int index, IntSupplier filterIndex, FilterManager<?> filterManager,
-          ObjIntConsumer<MouseButtonEvent> upButtonPress, ObjIntConsumer<MouseButtonEvent> downButtonPress, ObjIntConsumer<@Nullable IFilter<?>> onPress,
+          ObjIntConsumer<InputWithModifiers> upButtonPress, ObjIntConsumer<InputWithModifiers> downButtonPress, ObjIntConsumer<@Nullable IFilter<?>> onPress,
           IntConsumer toggleButtonPress) {
         super(gui, x, y, width, height, index, filterIndex, filterManager, onPress, toggleButtonPress);
-        int arrowX = relativeX + this.width - 14;
+        int arrowX = getRelativeRight() - 14;
         int halfHeight = this.height / 2;
-        upButton = addChild(new FilterSelectButton(gui, arrowX, relativeY + halfHeight - 8, false, (_, event, _) -> {
+        upButton = addChild(new FilterSelectButton(gui, arrowX, getRelativeY() + halfHeight - 8, false, (_, event, _) -> {
             upButtonPress.accept(event, getActualIndex());
             return true;
         }));
         upButton.setTooltip(MOVE_UP);
-        downButton = addChild(new FilterSelectButton(gui, arrowX, relativeY + halfHeight + 1, true, (_, event, _) -> {
+        downButton = addChild(new FilterSelectButton(gui, arrowX, getRelativeY() + halfHeight + 1, true, (_, event, _) -> {
             downButtonPress.accept(event, getActualIndex());
             return true;
         }));
@@ -76,8 +75,8 @@ public class MovableFilterButton extends FilterButton {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
+    public void extractButtonBackground(GuiGraphicsExtractor graphics) {
+        super.extractButtonBackground(graphics);
         IFilter<?> filter = getFilter();
         EnumColor color = switch (filter) {
             case IItemStackFilter<?> _ -> EnumColor.INDIGO;
@@ -86,7 +85,7 @@ public class MovableFilterButton extends FilterButton {
             case null, default -> null;
         };
         if (color != null) {
-            GuiUtils.fill(guiGraphics, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight(), MekanismRenderer.getColorARGB(color, 0.3F));
+            graphics.fill(getX(), getY(), getRight(), getBottom(), MekanismRenderer.getColorARGB(color, 0.3F));
         }
         updateButtonVisibility(filter);
     }

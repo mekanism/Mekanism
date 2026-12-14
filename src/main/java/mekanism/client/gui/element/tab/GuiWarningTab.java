@@ -43,7 +43,7 @@ public class GuiWarningTab extends GuiTexturedElement {
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         //Note: We don't need to check if there are any warnings or not as if there aren't the warning tab goes away
         List<Component> info = new ArrayList<>();
         info.add(MekanismLang.ISSUES.translateColored(EnumColor.YELLOW));

@@ -57,8 +57,8 @@ public interface IFancyFontRenderer {
         return SpecialColors.TEXT_INACTIVE_BUTTON.argb();
     }
 
-    default void drawTitleText(GuiGraphicsExtractor graphics, Component text, int y) {
-        drawScrollingString(graphics, text, 0, y, TextAlignment.CENTER, titleTextColor(), 4, false);
+    default void drawTitleText(GuiGraphicsExtractor graphics, Component text, int x, int y) {
+        drawScrollingString(graphics, text, x, y, TextAlignment.CENTER, titleTextColor(), 4, false);
     }
 
     default void drawTitleTextTextWithOffset(GuiGraphicsExtractor graphics, Component text, int x, int y, int end) {

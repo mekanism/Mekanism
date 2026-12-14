@@ -18,7 +18,6 @@ import mekanism.common.network.PacketUtils;
 import mekanism.common.network.to_server.PacketGuiInteract;
 import mekanism.common.network.to_server.PacketGuiInteract.GuiInteraction;
 import mekanism.common.tile.machine.TileEntityOredictionificator;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
@@ -70,13 +69,6 @@ public class GuiOredictionificator extends GuiConfigurableTile<TileEntityOredict
         if (filter instanceof OredictionificatorItemFilter oredictionificatorFilter) {
             addWindow(GuiOredictionificatorFilter.edit(this, tile, oredictionificatorFilter));
         }
-    }
-
-    @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
     }
 
     @Override

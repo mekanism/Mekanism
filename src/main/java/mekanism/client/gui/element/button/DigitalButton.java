@@ -8,13 +8,13 @@ public class DigitalButton extends TranslationButton {
 
     public DigitalButton(IGuiWrapper gui, int x, int y, int width, int height, ILangEntry translationHelper, IClickable onPress) {
         super(gui, x, y, width, height, translationHelper, onPress, null);
-        setButtonBackground(ButtonBackground.DIGITAL);
+        setButtonBackground(DIGITAL_BUTTON_BACKGROUND);
     }
 
     @Override
-    protected int getButtonTextColor(int mouseX, int mouseY) {
+    protected int getButtonTextColor() {
         if (active) {
-            if (isMouseOverCheckWindows(mouseX, mouseY)) {
+            if (isHighlighted()) {
                 return screenTextColor();
             }
             return Color.argb(screenTextColor()).darken(0.2).argb();

@@ -14,7 +14,6 @@ import mekanism.client.gui.element.button.TranslationButton;
 import mekanism.client.gui.element.custom.GuiEntityPreview;
 import mekanism.client.gui.element.text.BackgroundType;
 import mekanism.client.gui.element.text.GuiTextField;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.SelectedWindowData.WindowType;
@@ -70,34 +69,34 @@ public class GuiColorWindow extends GuiWindow {
         int extraWidth = this.handlesAlpha ? 26 : 0;
         int extraShadeWidth = this.handlesAlpha ? 20 : 0;
         int extraViewWidth = extraWidth - extraShadeWidth;
-        addChild(new GuiElementHolder(gui, relativeX + 6, relativeY + 17, 41 + extraViewWidth, 82));
-        addChild(new GuiColorView(gui, relativeX + 7, relativeY + 18, 39 + extraViewWidth, 80));
+        addChild(new GuiElementHolder(gui, getRelativeX() + 6, getRelativeY() + 17, 41 + extraViewWidth, 82));
+        addChild(new GuiColorView(gui, getRelativeX() + 7, getRelativeY() + 18, 39 + extraViewWidth, 80));
 
-        addChild(new GuiElementHolder(gui, relativeX + 50 + extraViewWidth, relativeY + 17, 102 + extraShadeWidth, 82));
-        addChild(new GuiShadePicker(gui, relativeX + 51 + extraViewWidth, relativeY + 18, 100 + extraShadeWidth, 80));
+        addChild(new GuiElementHolder(gui, getRelativeX() + 50 + extraViewWidth, getRelativeY() + 17, 102 + extraShadeWidth, 82));
+        addChild(new GuiShadePicker(gui, getRelativeX() + 51 + extraViewWidth, getRelativeY() + 18, 100 + extraShadeWidth, 80));
 
-        addChild(new GuiElementHolder(gui, relativeX + 6, relativeY + 103, 146 + extraWidth, 10));
-        addChild(new GuiHuePicker(gui, relativeX + 7, relativeY + 104, 144 + extraWidth, 8));
+        addChild(new GuiElementHolder(gui, getRelativeX() + 6, getRelativeY() + 103, 146 + extraWidth, 10));
+        addChild(new GuiHuePicker(gui, getRelativeX() + 7, getRelativeY() + 104, 144 + extraWidth, 8));
 
         if (this.handlesAlpha) {
-            addChild(new GuiElementHolder(gui, relativeX + 6, relativeY + 115, 146 + extraWidth, 10));
-            addChild(new GuiAlphaPicker(gui, relativeX + 7, relativeY + 116, 144 + extraWidth, 8));
+            addChild(new GuiElementHolder(gui, getRelativeX() + 6, getRelativeY() + 115, 146 + extraWidth, 10));
+            addChild(new GuiAlphaPicker(gui, getRelativeX() + 7, getRelativeY() + 116, 144 + extraWidth, 8));
         }
 
         int textOffset = this.handlesAlpha ? 6 : 0;
-        textField = addChild(new GuiTextField(gui, this, relativeX + 30 + textOffset, relativeY + height - 20, 63 + extraWidth - textOffset, 12));
+        textField = addChild(new GuiTextField(gui, this, getRelativeX() + 30 + textOffset, getRelativeBottom() - 20, 63 + extraWidth - textOffset, 12));
         textField.setInputValidator(InputValidator.DIGIT.or(c -> c == ','))
               //Transform paste to remove any spaces to allow pasting from sources that have a space after the comma
               .setPasteTransformer(text -> text.replace(" ", ""))
               .setBackground(BackgroundType.ELEMENT_HOLDER)
               .setMaxLength(this.handlesAlpha ? 15 : 11);
-        addChild(new TranslationButton(gui, relativeX + 98 + extraWidth, relativeY + height - 21, 54, 14, MekanismLang.BUTTON_CONFIRM, (element, event, isDoubleClick) -> {
+        addChild(new TranslationButton(gui, getRelativeX() + 98 + extraWidth, getRelativeBottom() - 21, 54, 14, MekanismLang.BUTTON_CONFIRM, (element, event, isDoubleClick) -> {
             callback.accept(colorAsInt());
             return close(element, event, isDoubleClick);
         }));
 
         if (armorPreview != null) {
-            addChild(new GuiEntityPreview(gui, relativeX + 155 + extraWidth, relativeY + 17, 80, height - 24, armorPreview));
+            addChild(new GuiEntityPreview(gui, getRelativeX() + 155 + extraWidth, getRelativeY() + 17, 80, height - 24, armorPreview));
         }
 
         setColor(initialColor);
@@ -130,11 +129,11 @@ public class GuiColorWindow extends GuiWindow {
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        drawTitleText(guiGraphics, MekanismLang.COLOR_PICKER.translate(), 6);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        drawTitleText(graphics, MekanismLang.COLOR_PICKER.translate(), getX(), getY() + 6);
         ILangEntry entry = handlesAlpha ? MekanismLang.RGBA : MekanismLang.RGB;
-        drawScrollingString(guiGraphics, entry.translate(), 2, height - 18, TextAlignment.RIGHT, titleTextColor(), textField.getRelativeX() - relativeX - 2, 2, false);
+        drawScrollingString(graphics, entry.translate(), getX() + 2, getBottom() - 18, TextAlignment.RIGHT, titleTextColor(), textField.getX() - getX() - 2, 2, false);
     }
 
     private void updateTextFromColor() {
@@ -185,9 +184,9 @@ public class GuiColorWindow extends GuiWindow {
         return val >= 0 && val <= 0xFF;
     }
 
-    private void drawTransparencyGrid(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
+    private void drawTransparencyGrid(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
         if (handlesAlpha) {
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, TRANSPARENCY_GRID, x, y, width, height);
+            graphics.blitSprite(GuiPipeline.TEXTURED, TRANSPARENCY_GRID, x, y, width, height);
         }
     }
 
@@ -224,7 +223,7 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void updateTooltip(int mouseX, int mouseY) {
+        protected void updateTooltip() {
             Color color = getColor();
             if (!color.equals(lastColor)) {
                 lastColor = color;
@@ -234,16 +233,18 @@ public class GuiColorWindow extends GuiWindow {
                 } else {
                     hex = TextUtils.hex(false, 3, color.rgb());
                 }
-                lastTooltip = TooltipUtils.create(MekanismLang.GENERIC_HEX.translateColored(EnumColor.GRAY, hex));
+                lastTooltip = Tooltip.create(MekanismLang.GENERIC_HEX.translateColored(EnumColor.GRAY, hex));
             }
             setTooltip(lastTooltip);
         }
 
         @Override
-        public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-            super.drawBackground(guiGraphics);
-            drawTransparencyGrid(guiGraphics, relativeX, relativeY, width, height);
-            GuiUtils.fill(guiGraphics, relativeX, relativeY, width, height, getColor().argb());
+        protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+            super.extractElementRenderState(graphics);
+            int x = getX();
+            int y = getY();
+            drawTransparencyGrid(graphics, x, y, width, height);
+            GuiUtils.fill(graphics, x, y, width, height, getColor().argb());
         }
     }
 
@@ -278,14 +279,16 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics) {
-            super.renderBackgroundOverlay(guiGraphics);
-            drawTiledGradient(guiGraphics, relativeX, relativeY, width, height);
-            int posX = relativeX + Math.round(GuiColorWindow.this.saturation * width) - 2;
-            int posY = relativeY + Math.round((1 - GuiColorWindow.this.value) * height) - 2;
-            guiGraphics.outline(posX, posY, 5, 5, CommonColors.WHITE);
+        protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+            super.extractElementRenderState(graphics);
+            int x = getX();
+            int y = getY();
+            drawTiledGradient(graphics, x, y, width, height);
+            int posX = x + Math.round(GuiColorWindow.this.saturation * width) - 2;
+            int posY = y + Math.round((1 - GuiColorWindow.this.value) * height) - 2;
+            graphics.outline(posX, posY, 5, 5, CommonColors.WHITE);
             //Fill the selection in without taking alpha into account
-            GuiUtils.fill(guiGraphics, posX + 1, posY + 1, 3, 3, ARGB.opaque(colorAsInt()));
+            GuiUtils.fill(graphics, posX + 1, posY + 1, 3, 3, ARGB.opaque(colorAsInt()));
         }
 
         @Override
@@ -298,7 +301,7 @@ public class GuiColorWindow extends GuiWindow {
             updateArmorPreview();
         }
 
-        private void drawTiledGradient(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
+        private void drawTiledGradient(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
             int tileWidth = Math.round((float) width / S_TILES);
             int tileHeight = Math.round((float) height / V_TILES);
             for (int i = 0; i < V_TILES; i++) {
@@ -309,8 +312,8 @@ public class GuiColorWindow extends GuiWindow {
                           bl = Color.hsv(hue, minS, minV).argb(), br = Color.hsv(hue, maxS, minV).argb();
                     int startX = x + j * tileWidth;
                     int startY = y + (V_TILES - i - 1) * tileHeight;
-                    guiGraphics.submitGuiElementRenderState(new ColorGradientRenderState(startX, startY, startX + tileWidth, startY + tileHeight, tl, tr, bl, br,
-                          new Matrix3x2f(guiGraphics.pose()), guiGraphics.peekScissorStack()));
+                    graphics.submitGuiElementRenderState(new ColorGradientRenderState(startX, startY, startX + tileWidth, startY + tileHeight, tl, tr, bl, br,
+                          new Matrix3x2f(graphics.pose()), graphics.peekScissorStack()));
                 }
             }
         }
@@ -353,14 +356,16 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics) {
-            super.renderBackgroundOverlay(guiGraphics);
-            drawColorBar(guiGraphics, relativeX, relativeY, width, height);
+        protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+            super.extractElementRenderState(graphics);
+            int x = getX();
+            int y = getY();
+            drawColorBar(graphics, x, y, width, height);
             //Draw selector
             int posX = Math.round((GuiColorWindow.this.hue / 360F) * (width - 3));
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, HUE_PICKER, relativeX - 2 + posX, relativeY - 2, 7, 12);
+            graphics.blitSprite(GuiPipeline.TEXTURED, HUE_PICKER, x - 2 + posX, y - 2, 7, 12);
             //Note: This is needed as we want to draw same color in all three pixels instead of each having their own
-            GuiUtils.fill(guiGraphics, relativeX + posX, relativeY, 3, 8, Color.hsv(GuiColorWindow.this.hue, 1, 1).argb());
+            GuiUtils.fill(graphics, x + posX, y, 3, 8, Color.hsv(GuiColorWindow.this.hue, 1, 1).argb());
         }
 
         @Override
@@ -371,9 +376,9 @@ public class GuiColorWindow extends GuiWindow {
             updateArmorPreview();
         }
 
-        private void drawColorBar(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
+        private void drawColorBar(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
             for (int i = 0; i < width; i++) {
-                GuiUtils.fill(guiGraphics, x + i, y, 1, height, Color.hsv(360 * ((float) i / width), 1, 1).argb());
+                GuiUtils.fill(graphics, x + i, y, 1, height, Color.hsv(360 * ((float) i / width), 1, 1).argb());
             }
         }
     }
@@ -385,24 +390,21 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-            super.drawBackground(guiGraphics);
+        protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+            super.extractElementRenderState(graphics);
+            int x = getX();
+            int y = getY();
             //Draw transparency checkerboard
-            drawTransparencyGrid(guiGraphics, relativeX, relativeY, width, height);
-        }
-
-        @Override
-        public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics) {
-            super.renderBackgroundOverlay(guiGraphics);
+            drawTransparencyGrid(graphics, x, y, width, height);
             //Draw alpha bar
-            drawAlphaBar(guiGraphics, relativeX, relativeY, width, height);
+            drawAlphaBar(graphics, x, y, width, height);
             //Draw selector
             int posX = Math.round(GuiColorWindow.this.alpha * (width - 3));
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, HUE_PICKER, relativeX - 2 + posX, relativeY - 2, 7, 12);
+            graphics.blitSprite(GuiPipeline.TEXTURED, HUE_PICKER, x - 2 + posX, y - 2, 7, 12);
             //Note: This is needed as we want to draw same color in all three pixels instead of each having their own
             //Draw transparency checkerboard on the selector
-            drawTransparencyGrid(guiGraphics, relativeX + posX, relativeY, 3, 8);
-            GuiUtils.fill(guiGraphics, relativeX + posX, relativeY, 3, 8, getColor().argb());
+            drawTransparencyGrid(graphics, x + posX, y, 3, 8);
+            GuiUtils.fill(graphics, x + posX, y, 3, 8, getColor().argb());
         }
 
         @Override
@@ -413,10 +415,10 @@ public class GuiColorWindow extends GuiWindow {
             updateArmorPreview();
         }
 
-        private void drawAlphaBar(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
+        private void drawAlphaBar(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
             int rgb = Color.hsv(hue, saturation, value).rgb();
             for (int i = 0; i < width; i++) {
-                GuiUtils.fill(guiGraphics, x + i, y, 1, height, ARGB.color((float) i / width, rgb));
+                GuiUtils.fill(graphics, x + i, y, 1, height, ARGB.color((float) i / width, rgb));
             }
         }
     }

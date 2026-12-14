@@ -41,9 +41,8 @@ public class GuiNutritionalLiquifier extends GuiConfigurableTile<TileEntityNutri
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics, ENERGY_BAR_X);
-        super.drawForegroundText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleText(graphics);
+        renderInventoryText(graphics, ENERGY_BAR_X);
     }
 }

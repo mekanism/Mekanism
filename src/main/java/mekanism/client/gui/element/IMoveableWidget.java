@@ -11,8 +11,7 @@ public interface IMoveableWidget extends LayoutElement {
     default void transferToNewGui(IGuiWrapper gui) {
         int prevLeft = gui.getLeftPos();
         int prevTop = gui.getTopPos();
-        //Use a separate method to update the guiObj for the element and all children
-        // so that resize only gets called once
+        //Use a separate method to update the gui for the element and all children so that resize only gets called once
         transferToNewGuiInternal(gui);
         resize(prevLeft, prevTop, gui.getLeftPos(), gui.getTopPos());
     }

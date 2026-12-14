@@ -9,7 +9,6 @@ import mekanism.api.upgrade.Upgrade;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiElementHolder;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.tile.component.TileComponentUpgrade;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
@@ -49,8 +48,8 @@ public class GuiUpgradeScrollList extends GuiInstallableScrollList<Holder<Upgrad
     }
 
     @Override
-    protected void drawName(GuiGraphicsExtractor guiGraphics, Holder<Upgrade> upgrade, int y) {
-        drawNameText(guiGraphics, y, upgrade.value().displayName(), titleTextColor(), 1F);
+    protected void drawName(GuiGraphicsExtractor graphics, Holder<Upgrade> upgrade, int y) {
+        drawNameText(graphics, y, upgrade.value().displayName(), titleTextColor(), 1F);
     }
 
     @Override
@@ -64,7 +63,7 @@ public class GuiUpgradeScrollList extends GuiInstallableScrollList<Holder<Upgrad
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip(int mouseX, int mouseY) {
         if (mouseX >= getX() + 1 && mouseX < getX() + barXShift - 1) {
             List<Holder<Upgrade>> currentInstalled = getCurrentInstalled();
             int currentSelection = getCurrentSelection();
@@ -77,7 +76,7 @@ public class GuiUpgradeScrollList extends GuiInstallableScrollList<Holder<Upgrad
                 int multipliedElement = elementHeight * i;
                 if (mouseY >= getY() + 1 + multipliedElement && mouseY < getY() + 1 + multipliedElement + elementHeight) {
                     cachedTooltipRect = new ScreenRectangle(getX() + 1, getY() + 1 + multipliedElement, barXShift - 2, elementHeight);
-                    setTooltip(tooltips.computeIfAbsent(upgrade, u -> TooltipUtils.create(u.value().description())));
+                    setTooltip(tooltips.computeIfAbsent(upgrade, u -> Tooltip.create(u.value().description())));
                     return;
                 }
             }
@@ -87,13 +86,13 @@ public class GuiUpgradeScrollList extends GuiInstallableScrollList<Holder<Upgrad
     }
 
     @Override
-    public void renderElements(GuiGraphicsExtractor guiGraphics) {
+    public void renderElements(GuiGraphicsExtractor graphics) {
         //Draw elements
         Holder<Upgrade> selection = getSelection();
         if (selection != null && component.getUpgrades(selection) == 0) {
             clearSelection();
         }
-        super.renderElements(guiGraphics);
+        super.renderElements(graphics);
     }
 
     @Override

@@ -85,9 +85,9 @@ public class GuiRobitRepair extends GuiRobit<RepairRobitContainer> implements Co
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleTextWithOffset(guiGraphics, ITEM_NAME_X, ITEM_NAME_X + ITEM_NAME_WIDTH + 4, 0, TextAlignment.CENTER);
-        renderInventoryText(guiGraphics);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderTitleTextWithOffset(graphics, ITEM_NAME_X, ITEM_NAME_X + ITEM_NAME_WIDTH + 4, 0, TextAlignment.CENTER);
+        renderInventoryText(graphics);
         int maximumCost = menu.getCost();
         if (maximumCost > 0) {
             if (msDisplayCost == 0) {
@@ -111,13 +111,12 @@ public class GuiRobitRepair extends GuiRobit<RepairRobitContainer> implements Co
             if (component != null) {
                 int min = Math.max(ITEM_NAME_X, imageWidth - font().width(component) - 10);
                 int max = imageWidth - 8;
-                guiGraphics.fill(min, 67, max, 79, 0x4F000000);
-                drawScrollingString(guiGraphics, component, min, 69, TextAlignment.RIGHT, textColor, max - min, 1, true, msDisplayCost);
+                graphics.fill(min, 67, max, 79, 0x4F000000);
+                drawScrollingString(graphics, component, min, 69, TextAlignment.RIGHT, textColor, max - min, 1, true, msDisplayCost);
             }
         } else {
             msDisplayCost = 0;
         }
-        super.drawForegroundText(guiGraphics);
     }
 
     @Override
@@ -126,13 +125,13 @@ public class GuiRobitRepair extends GuiRobit<RepairRobitContainer> implements Co
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        super.extractBackground(guiGraphics);
-        guiGraphics.blit(GuiPipeline.TEXTURED, AnvilScreen.ANVIL_LOCATION, leftPos, topPos, 0, 0, imageWidth, imageHeight, BACKGROUND_TEXTURE_WIDTH, BACKGROUND_TEXTURE_HEIGHT);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, menu.getSlot(AnvilMenu.INPUT_SLOT).hasItem() ? AnvilScreen.TEXT_FIELD_SPRITE : AnvilScreen.TEXT_FIELD_DISABLED_SPRITE,
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, AnvilScreen.ANVIL_LOCATION, leftPos, topPos, 0, 0, imageWidth, imageHeight, BACKGROUND_TEXTURE_WIDTH, BACKGROUND_TEXTURE_HEIGHT);
+        graphics.blitSprite(GuiPipeline.TEXTURED, menu.getSlot(AnvilMenu.INPUT_SLOT).hasItem() ? AnvilScreen.TEXT_FIELD_SPRITE : AnvilScreen.TEXT_FIELD_DISABLED_SPRITE,
               leftPos + 59, topPos + 20, 110, 16);
         if ((menu.getSlot(AnvilMenu.INPUT_SLOT).hasItem() || menu.getSlot(AnvilMenu.ADDITIONAL_SLOT).hasItem()) && !menu.getSlot(AnvilMenu.RESULT_SLOT).hasItem()) {
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, AnvilScreen.ERROR_SPRITE, leftPos + 99, topPos + 45, 28, 21);
+            graphics.blitSprite(GuiPipeline.TEXTURED, AnvilScreen.ERROR_SPRITE, leftPos + 99, topPos + 45, 28, 21);
         }
     }
 

@@ -8,7 +8,11 @@ import mekanism.common.registries.MekanismSounds;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import org.jspecify.annotations.Nullable;
 
 public class GuiDigitalSwitch extends GuiElement {
@@ -29,31 +33,32 @@ public class GuiDigitalSwitch extends GuiElement {
         this.icon = icon;
         this.stateSupplier = stateSupplier;
         this.onToggle = onToggle;
-        this.clickSound = () -> this.stateSupplier.getAsBoolean() ? MekanismSounds.BEEP_OFF : MekanismSounds.BEEP_ON;
-        this.clickVolume = 1.0F;
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        int switchX = getX() + type.switchX;
+        int switchY = getY() + type.switchY;
         boolean state = stateSupplier.getAsBoolean();
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, state ? SELECTED : UNSELECTED, relativeX + type.switchX, relativeY + type.switchY, BUTTON_SIZE_X, BUTTON_SIZE_Y);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, state ? UNSELECTED : SELECTED, relativeX + type.switchX, relativeY + type.switchY + BUTTON_SIZE_Y + 1, BUTTON_SIZE_X, BUTTON_SIZE_Y);
+        graphics.blitSprite(GuiPipeline.TEXTURED, state ? SELECTED : UNSELECTED, switchX, switchY, BUTTON_SIZE_X, BUTTON_SIZE_Y);
+        drawScaledScrollingString(graphics, MekanismLang.ON.translate(), switchX, switchY, TextAlignment.CENTER, 0xFF101010, BUTTON_SIZE_X, 1, false, 0.6F);
+        graphics.blitSprite(GuiPipeline.TEXTURED, state ? UNSELECTED : SELECTED, switchX, switchY + BUTTON_SIZE_Y + 1, BUTTON_SIZE_X, BUTTON_SIZE_Y);
+        drawScaledScrollingString(graphics, MekanismLang.OFF.translate(), switchX, switchY + BUTTON_SIZE_Y + 1, TextAlignment.CENTER, 0xFF101010, BUTTON_SIZE_X, 1, false, 0.6F);
         if (icon != null) {
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, icon, relativeX + type.iconX, relativeY + type.iconY, 5, 5);
+            graphics.blitSprite(GuiPipeline.TEXTURED, icon, getX() + type.iconX, getY() + type.iconY, 5, 5);
         }
-    }
-
-    @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        drawScaledScrollingString(guiGraphics, MekanismLang.ON.translate(), type.switchX, type.switchY, TextAlignment.CENTER, 0xFF101010, BUTTON_SIZE_X, 1, false, 0.6F);
-        drawScaledScrollingString(guiGraphics, MekanismLang.OFF.translate(), type.switchX, type.switchY + BUTTON_SIZE_Y + 1, TextAlignment.CENTER, 0xFF101010, BUTTON_SIZE_X, 1, false, 0.6F);
     }
 
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         onToggle.onClick(this, event, isDoubleClick);
+    }
+
+    @Override
+    public void playDownSound(SoundManager soundHandler) {
+        Holder<SoundEvent> clickSound = this.stateSupplier.getAsBoolean() ? MekanismSounds.BEEP_OFF : MekanismSounds.BEEP_ON;
+        soundHandler.play(SimpleSoundInstance.forUI(clickSound, 1, 1));
     }
 
     public enum SwitchType {

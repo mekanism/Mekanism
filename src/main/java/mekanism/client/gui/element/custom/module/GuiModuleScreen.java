@@ -152,7 +152,7 @@ public class GuiModuleScreen extends GuiScrollableElement {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        return isMouseOver(mouseX, mouseY) && adjustScroll(scrollY) || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return isHovered() && adjustScroll(scrollY) || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
@@ -187,18 +187,19 @@ public class GuiModuleScreen extends GuiScrollableElement {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, GuiInnerScreen.SCREEN, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
-        drawScrollBar(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, GuiInnerScreen.SCREEN, getX(), getY(), getWidth(), getHeight());
+        drawScrollBar(graphics);
+        //TODO - 26.4: Figure out how to convert this to not being relative coordinates
+        Matrix3x2fStack matrix = graphics.pose();
+        matrix.pushMatrix();
+        //Fix render offset to be as we expect things to be for how we implement our render methods (based on relatives)
+        matrix.translate(getGuiLeft(), getGuiTop());
         //Draw contents
-        scissorScreen(guiGraphics, (_, module, _) -> getStartY(module), MiniElement::renderBackground);
-    }
-
-    @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        scissorScreen(guiGraphics, (g, module, shift) -> {
+        //TODO - 26.4: Can we mere these two scissor screen calls?
+        scissorScreen(graphics, (_, module, _) -> getStartY(module), MiniElement::renderBackground);
+        scissorScreen(graphics, (g, module, shift) -> {
             int startY = ELEMENT_SPACER + 1;
             if (module != null) {
                 if (module.getUntypedData().isExclusive(ExclusiveFlag.ANY)) {
@@ -218,22 +219,23 @@ public class GuiModuleScreen extends GuiScrollableElement {
             }
             return startY;
         }, MiniElement::renderForeground);
+        matrix.popMatrix();
     }
 
-    private void scissorScreen(GuiGraphicsExtractor guiGraphics, ScissorRender renderer, ScissorMiniElementRender miniElementRender) {
-        int mouseX = guiGraphics.mouseX();
-        int mouseY = guiGraphics.mouseY();
+    private void scissorScreen(GuiGraphicsExtractor graphics, ScissorRender renderer, ScissorMiniElementRender miniElementRender) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         //Note: Scissor width at edge of monitor to make it, so we effectively only are scissoring height
-        guiGraphics.enableScissor(relativeX, relativeY + 1, guiGraphics.guiWidth() - relativeX, relativeY + height - 1);
-        Matrix3x2fStack matrix = guiGraphics.pose();
-        matrix.pushMatrix();
+        graphics.enableScissor(getRelativeX(), getRelativeY() + 1, graphics.guiWidth() - getRelativeX(), getRelativeBottom() - 1);
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
         int shift = getCurrentSelection();
-        matrix.translate(0, -shift);
+        pose.translate(0, -shift);
         //Shift the mouse y by the proper amount
         mouseY += shift;
 
         //Draw any needed text and calculate where our elements will start rendering
-        int startY = renderer.render(guiGraphics, currentModule, shift);
+        int startY = renderer.render(graphics, currentModule, shift);
         //Draw elements
         for (MiniElement<?> element : miniElements.values()) {
             if (startY >= shift + height) {
@@ -241,24 +243,24 @@ public class GuiModuleScreen extends GuiScrollableElement {
                 break;
             } else if (startY + element.getNeededHeight() > shift) {
                 //Only draw it if it would be in our view
-                miniElementRender.render(element, guiGraphics, mouseX, mouseY);
+                miniElementRender.render(element, graphics, mouseX, mouseY);
             }
             startY += element.getNeededHeight() + ELEMENT_SPACER;
         }
 
-        matrix.popMatrix();
-        guiGraphics.disableScissor();
+        pose.popMatrix();
+        graphics.disableScissor();
     }
 
     @FunctionalInterface
     private interface ScissorRender {
 
-        int render(GuiGraphicsExtractor guiGraphics, @Nullable IModule<?> module, int shift);
+        int render(GuiGraphicsExtractor graphics, @Nullable IModule<?> module, int shift);
     }
 
     @FunctionalInterface
     private interface ScissorMiniElementRender {
 
-        void render(MiniElement<?> element, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY);
+        void render(MiniElement<?> element, GuiGraphicsExtractor graphics, int mouseX, int mouseY);
     }
 }

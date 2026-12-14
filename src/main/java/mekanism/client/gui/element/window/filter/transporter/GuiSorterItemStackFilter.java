@@ -33,7 +33,7 @@ public class GuiSorterItemStackFilter extends GuiItemStackFilter<SorterItemStack
 
     @Override
     protected int getLeftButtonX() {
-        return relativeX + 24;
+        return getRelativeX() + 24;
     }
 
     @Override
@@ -43,7 +43,7 @@ public class GuiSorterItemStackFilter extends GuiItemStackFilter<SorterItemStack
             minField = min;
             maxField = max;
         });
-        addChild(new MekanismImageButton(gui(), relativeX + 148, relativeY + 68, 11, Mekanism.rl("button/fuzzy"), (_, _, _) -> {
+        addChild(new MekanismImageButton(gui(), getRelativeX() + 148, getRelativeY() + 68, 11, Mekanism.rl("button/fuzzy"), (_, _, _) -> {
             filter.fuzzyMode = !filter.fuzzyMode;
             return true;
         })).setTooltip(MekanismLang.FUZZY_MODE);
@@ -60,10 +60,10 @@ public class GuiSorterItemStackFilter extends GuiItemStackFilter<SorterItemStack
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        renderSorterForeground(guiGraphics);
-        drawScrollingString(guiGraphics, OnOff.of(filter.fuzzyMode).getTextComponent(), 159, 71, TextAlignment.LEFT, titleTextColor(), width - 159, 2, false);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        extractSorterRenderState(graphics);
+        drawScrollingString(graphics, OnOff.of(filter.fuzzyMode).getTextComponent(), getX() + 159, getY() + 71, TextAlignment.LEFT, titleTextColor(), width - 159, 2, false);
     }
 
     @Override

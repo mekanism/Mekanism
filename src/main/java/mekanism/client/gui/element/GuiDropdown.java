@@ -13,6 +13,8 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
@@ -42,18 +44,11 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
         this.options = enumClass.getEnumConstants();
         this.typeTooltips = new EnumMap<>(enumClass);
         this.active = true;
-        setClickSound(MekanismSounds.BEEP_ON);
-        this.clickVolume = 1.0F;
     }
 
     @Override
-    public boolean renderForegroundAboveItems() {
-        return isOpen;
-    }
-
-    @Override
-    public boolean renderBackgroundAboveItems() {
-        return isOpen;
+    public boolean hasRenderingAboveItems() {
+        return isOpen || super.hasRenderingAboveItems();
     }
 
     @Override
@@ -76,64 +71,69 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
         }
     }
 
-    @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        drawOptionName(guiGraphics, curType.get(), 2, true);
-        if (isOpen) {
-            for (int i = 0; i < options.length; i++) {
-                drawOptionName(guiGraphics, options[i], ELEMENT_HEIGHT + 1 + 10 * i, false);
-            }
-        }
-    }
-
-    private void drawOptionName(GuiGraphicsExtractor guiGraphics, TYPE option, int y, boolean alwaysDisplayed) {
+    private void drawOptionName(GuiGraphicsExtractor graphics, TYPE option, int y, boolean alwaysDisplayed) {
         //Note: We add one for if we are rendering with an icon so that we allow going closer to the icon
         int maxWidth = option.getIcon() == null ? getWidth() : getWidth() - ICON_OFFSET + 1;
-        drawScaledScrollingString(guiGraphics, option.getShortName(), 0, y, TextAlignment.LEFT, screenTextColor(), maxWidth, 10, 3, false,
+        drawScaledScrollingString(graphics, option.getShortName(), getX(), getY() + y, TextAlignment.LEFT, screenTextColor(), maxWidth, 10, 3, false,
               0.8F, alwaysDisplayed ? getTimeOpened() : msOpened);
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        extractCommon(graphics);
+    }
 
-        int index = getHoveredIndex(guiGraphics.mouseX(), guiGraphics.mouseY());
-        if (index != -1) {
-            guiGraphics.outline(relativeX + 1, relativeY + ELEMENT_HEIGHT + index * 10, width - 2, 10, screenTextColor());
-        }
-
+    private void extractCommon(GuiGraphicsExtractor graphics) {
         TYPE current = curType.get();
+        drawOptionName(graphics, current, 2, true);
         if (current.getIcon() != null) {
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, current.getIcon(), relativeX + width - ICON_OFFSET, relativeY + 3, ICON_SIZE, ICON_SIZE);
+            graphics.blitSprite(GuiPipeline.TEXTURED, current.getIcon(), getRight() - ICON_OFFSET, getY() + 3, ICON_SIZE, ICON_SIZE);
         }
+    }
 
+    @Override
+    protected void extractElementRenderStateAfterItems(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderStateAfterItems(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, getResource(), getX(), getY(), getWidth(), getHeight());
+        extractCommon(graphics);
         if (isOpen) {
+            int index = getHoveredIndex(graphics.mouseX(), graphics.mouseY());
+            if (index != -1) {
+                graphics.outline(getX() + 1, getY() + ELEMENT_HEIGHT + index * 10, width - 2, 10, screenTextColor());
+            }
             for (int i = 0; i < options.length; i++) {
-                Identifier icon = options[i].getIcon();
+                TYPE option = options[i];
+                int elementY = ELEMENT_HEIGHT + 1 + 10 * i;
+                drawOptionName(graphics, option, elementY, false);
+                Identifier icon = option.getIcon();
                 if (icon != null) {
-                    guiGraphics.blitSprite(GuiPipeline.TEXTURED, icon, relativeX + width - ICON_OFFSET, relativeY + ELEMENT_HEIGHT + 2 + 10 * i, ICON_SIZE, ICON_SIZE);
+                    graphics.blitSprite(GuiPipeline.TEXTURED, icon, getX() + width - ICON_OFFSET, getY() + elementY + 1, ICON_SIZE, ICON_SIZE);
                 }
             }
         }
     }
 
     @Override
-    protected ScreenRectangle getTooltipRectangle(int mouseX, int mouseY) {
-        return cachedTooltipRect == null ? super.getTooltipRectangle(mouseX, mouseY) : cachedTooltipRect;
+    protected ScreenRectangle getTooltipRectangle() {
+        return cachedTooltipRect == null ? super.getTooltipRectangle() : cachedTooltipRect;
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip(int mouseX, int mouseY) {
         int index = getHoveredIndex(mouseX, mouseY);
         if (index != -1) {
-            Tooltip text = typeTooltips.computeIfAbsent(options[index], t -> TooltipUtils.create(t.getTooltip()));
             cachedTooltipRect = new ScreenRectangle(getX() + 1, getY() + ELEMENT_HEIGHT + index * 10, width - 2, 10);
-            setTooltip(text);
+            setTooltip(typeTooltips.computeIfAbsent(options[index], t -> TooltipUtils.create(t.getTooltip())));
         } else {
             clearTooltip();
             cachedTooltipRect = null;
         }
+    }
+
+    @Override
+    public void playDownSound(SoundManager soundHandler) {
+        soundHandler.play(SimpleSoundInstance.forUI(MekanismSounds.BEEP_ON, 1, 1));
     }
 
     private int getHoveredIndex(double mouseX, double mouseY) {

@@ -25,9 +25,9 @@ public class MekanismImageButton extends MekanismButton {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, getResource(), getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
+    public void extractButtonBackground(GuiGraphicsExtractor graphics) {
+        super.extractButtonBackground(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, getResource(), getX(), getY(), getWidth(), getHeight());
     }
 
     protected Identifier getResource() {

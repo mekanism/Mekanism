@@ -77,19 +77,18 @@ public class SideDataButton extends BasicColorButton {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
-
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
         if (!otherBlockItem.isEmpty()) {
-            int itemX = getRelativeX() + 3;
-            int itemY = getRelativeY() + 3;
-            guiGraphics.item(otherBlockItem, itemX, itemY);
-            guiGraphics.itemDecorations(font(), otherBlockItem, itemX, itemY);
+            int itemX = getX() + 3;
+            int itemY = getY() + 3;
+            graphics.item(otherBlockItem, itemX, itemY);
+            graphics.itemDecorations(font(), otherBlockItem, itemX, itemY);
         }
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         DataType dataType = getDataType();
         if (dataType != null) {
             List<Component> tooltipLines = new ArrayList<>(3);

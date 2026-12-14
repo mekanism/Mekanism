@@ -9,10 +9,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-//TODO - 26.4: Heavily re-evaluate this class/make sure nothing has gotten broken
 //TODO - 26.4: How does SlotGroup handle when this widget isn't "available"? And also check various vanilla calls to the slot method
 public class VirtualSlotWidget<SLOT extends Slot & IVirtualSlot> extends WindowAwareSlotWidget {
 
@@ -33,7 +33,7 @@ public class VirtualSlotWidget<SLOT extends Slot & IVirtualSlot> extends WindowA
 
     @Override
     public void updateX(int leftPos) {
-        //Unused
+        //Ensure the x position does not get changed
     }
 
     @Override
@@ -42,11 +42,36 @@ public class VirtualSlotWidget<SLOT extends Slot & IVirtualSlot> extends WindowA
         return (SLOT) super.slot();
     }
 
+    private boolean isVirtualSlotAvailable() {
+        return slot().getLinkedWindow() instanceof GuiWindow linkedWindow && gui().hasWindow(linkedWindow);
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        return isVirtualSlotAvailable() && super.mouseScrolled(x, y, scrollX, scrollY);
+    }
+
+    @Override
+    public void clickSlot(ContainerInput containerInput) {
+        //Note: Technically this method can only ever be called if the slot is active (and thus available), but double check it anyway
+        if (isVirtualSlotAvailable()) {
+            super.clickSlot(containerInput);
+        }
+    }
+
+    @Override
+    public void onStopHovering() {
+        //Note: Technically this method can only ever be called if the slot is active (and thus available), but double check it anyway
+        if (isVirtualSlotAvailable()) {
+            super.onStopHovering();
+        }
+    }
+
     @Override
     public boolean isActive() {
         //Virtual slots need special handling to allow for matching them to the window they may be attached to
         // A virtual slot is only considered as available if it is linked to the window, and the window hasn't been closed
-        return super.isActive() && slot().getLinkedWindow() instanceof GuiWindow linkedWindow && gui().hasWindow(linkedWindow);
+        return super.isActive() && isVirtualSlotAvailable();
     }
 
     @Override
@@ -63,7 +88,7 @@ public class VirtualSlotWidget<SLOT extends Slot & IVirtualSlot> extends WindowA
                 //TODO - 26.4: I think it used to be this, but that seems like it would check a bunch of extra things
                 //return gui().overNoButtons(window, mouseX, mouseY);
                 containsSlot = true;
-            } else if (child.isMouseOver(mouseX, mouseY)) {
+            } else if (child.isHovered()) {
                 mouseOverButton = true;
             }
         }

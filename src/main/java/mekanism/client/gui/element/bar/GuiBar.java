@@ -5,7 +5,6 @@ import java.util.function.BooleanSupplier;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiTexturedElement;
 import mekanism.client.gui.element.bar.GuiBar.IBarInfoHandler;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.inventory.warning.ISupportsWarning;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
@@ -55,22 +54,22 @@ public abstract class GuiBar<INFO extends IBarInfoHandler> extends GuiTexturedEl
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         //Render the bar
-        super.drawBackground(guiGraphics);
+        super.extractElementRenderState(graphics);
         boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
         if (warning) {
             //Draw background (we do it regardless of if we are full or not as if the thing being drawn has transparency we may as well show the background)
-            guiGraphics.blitSprite(GuiPipeline.TEXTURED, WARNING_BACKGROUND_TEXTURE, relativeX + 1, relativeY + 1, width - 2, height - 2);
+            graphics.blitSprite(GuiPipeline.TEXTURED, WARNING_BACKGROUND_TEXTURE, getX() + 1, getY() + 1, width - 2, height - 2);
         }
         double handlerLevel = handler.getLevel();
         //If there are any contents render them
         if (handlerLevel > 0 || isRenderingGhost()) {
-            renderBarContents(guiGraphics, handlerLevel);
+            renderBarContents(graphics, handlerLevel);
             if (warning && handlerLevel >= 0.98) {
                 //Greater than 98% filled, render secondary piece anyway just to make it more visible
-                int x0 = relativeX + 1;
-                int y0 = relativeY + 1;
+                int x0 = getX() + 1;
+                int y0 = getY() + 1;
                 int targetWidth = width - 2;
                 int targetHeight = height - 2;
                 //Note: We also scissor the drawing to start after half the dimension so that we are sure it will properly line up with
@@ -82,21 +81,21 @@ public abstract class GuiBar<INFO extends IBarInfoHandler> extends GuiTexturedEl
                     targetWidth /= 2;
                     x0 += targetWidth;
                 }
-                guiGraphics.enableScissor(x0, y0, x0 + targetWidth, y0 + targetHeight);
-                guiGraphics.blitSprite(GuiPipeline.TEXTURED, WARNING_TEXTURE, relativeX + 1, relativeY + 1, width - 2, height - 2);
-                guiGraphics.disableScissor();
+                graphics.enableScissor(x0, y0, x0 + targetWidth, y0 + targetHeight);
+                graphics.blitSprite(GuiPipeline.TEXTURED, WARNING_TEXTURE, getX() + 1, getY() + 1, width - 2, height - 2);
+                graphics.disableScissor();
             }
         }
     }
 
-    protected void renderBarContents(GuiGraphicsExtractor guiGraphics, double handlerLevel) {
+    protected void renderBarContents(GuiGraphicsExtractor graphics, double handlerLevel) {
     }
 
     @Override
-    public void updateTooltip(int mouseX, int mouseY) {
+    protected void updateTooltip() {
         Component tooltip = handler.getTooltip(gui());
         if (!Objects.equals(tooltip, lastInfo)) {
-            lastTooltip = TooltipUtils.create(tooltip);
+            lastTooltip = tooltip == null ? null : Tooltip.create(tooltip);
         }
         lastInfo = tooltip;
         setTooltip(lastTooltip);

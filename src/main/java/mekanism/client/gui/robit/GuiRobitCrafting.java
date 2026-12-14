@@ -4,7 +4,6 @@ import mekanism.client.gui.element.GuiTexturedElement;
 import mekanism.client.gui.recipe_book.VirtualCraftingRecipeBookComponent;
 import mekanism.common.Mekanism;
 import mekanism.common.inventory.container.entity.robit.CraftingRobitContainer;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -23,13 +22,6 @@ public class GuiRobitCrafting extends GuiRobit<CraftingRobitContainer> {
     protected void addGuiElements() {
         super.addGuiElements();
         addRenderableWidget(GuiTexturedElement.rightArrow(this, 90, 35).recipeViewerCrafting());
-    }
-
-    @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
     }
 
     @Override

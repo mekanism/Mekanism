@@ -36,7 +36,7 @@ public class GuiVirtualSlot extends GuiSlot {
 
     public void updateVirtualSlot(@Nullable IGUIWindow window, IVirtualSlot virtualSlot) {
         this.virtualSlot = virtualSlot;
-        this.virtualSlot.updatePosition(window, () -> relativeX + 1, () -> relativeY + 1);
+        this.virtualSlot.updatePosition(window, () -> getRelativeX() + 1, () -> getRelativeY() + 1);
         if (this.virtualSlot.getSlotWidget() instanceof VirtualSlotWidget<?> widget) {
             //Should always be true
             this.virtualSlotWidget = widget;
@@ -48,11 +48,7 @@ public class GuiVirtualSlot extends GuiSlot {
     @Override
     protected void drawContents(GuiGraphicsExtractor graphics) {
         if (!tryDrawGhost(graphics) && virtualSlotWidget != null) {
-            graphics.pose().pushMatrix();
-            //Translate back so that the values line up with where vanilla thinks it is rendering
-            graphics.pose().translate(-gui().getLeftPos(), -gui().getTopPos());
             virtualSlotWidget.extractVirtualWidgetRenderState(graphics);
-            graphics.pose().popMatrix();
         }
     }
 

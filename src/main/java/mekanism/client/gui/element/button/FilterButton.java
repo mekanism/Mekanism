@@ -23,18 +23,16 @@ import mekanism.common.content.qio.filter.QIOItemStackFilter;
 import mekanism.common.content.transporter.SorterFilter;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
 public class FilterButton extends MekanismButton {
 
-    private static final Identifier BASE = Mekanism.rl("list/filter/base");
-    private static final Identifier HOVERED = Mekanism.rl("list/filter/hovered");
+    private static final WidgetSprites SPRITES = new WidgetSprites(Mekanism.rl("list/filter/base"), Mekanism.rl("list/filter/hovered"));
 
     protected final FilterManager<?> filterManager;
     private final GuiSequencedSlotDisplay slotDisplay;
@@ -66,17 +64,17 @@ public class FilterButton extends MekanismButton {
         this.filterIndex = filterIndex;
         this.filterManager = filterManager;
         this.onPress = onPress;
-        slot = addChild(new GuiSlot(SlotType.NORMAL, gui, relativeX + 2, relativeY + 2));
-        slotDisplay = addChild(new GuiSequencedSlotDisplay(gui, relativeX + 3, relativeY + 3, () -> {
+        slot = addChild(new GuiSlot(SlotType.NORMAL, gui, getRelativeX() + 2, getRelativeY() + 2));
+        slotDisplay = addChild(new GuiSequencedSlotDisplay(gui, getRelativeX() + 3, getRelativeY() + 3, () -> {
             IFilter<?> filter = getFilter();
             return filter == null ? SlotDisplay.Empty.INSTANCE : filter.asSlotDisplay(gui.registryAccess());
         }));
-        toggleButton = addChild(new RadioButton(gui, relativeX + this.width - RadioButton.RADIO_SIZE - getToggleXShift(), relativeY + (this.height / 2) - (RadioButton.RADIO_SIZE / 2),
+        toggleButton = addChild(new RadioButton(gui, getRelativeRight() - RadioButton.RADIO_SIZE - getToggleXShift(), getRelativeY() + (this.height / 2) - (RadioButton.RADIO_SIZE / 2),
               this::isEnabled, (_, _, _) -> {
             toggleButtonPress.accept(getActualIndex());
             return true;
         }, MekanismLang.FILTER_STATE.translate(EnumColor.BRIGHT_GREEN, MekanismLang.MODULE_ENABLED_LOWER), MekanismLang.FILTER_STATE.translate(EnumColor.RED, MekanismLang.MODULE_DISABLED_LOWER)));
-        setButtonBackground(ButtonBackground.NONE);
+        setButtonBackground(SPRITES);
     }
 
     private boolean isEnabled() {
@@ -118,15 +116,10 @@ public class FilterButton extends MekanismButton {
     }
 
     @Override
-    public void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        super.drawBackground(guiGraphics);
-        Identifier texture = isMouseOverCheckWindows(guiGraphics.mouseX(), guiGraphics.mouseY()) ? HOVERED : BASE;
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, texture, getButtonX(), getButtonY(), getButtonWidth(), getButtonHeight());
-    }
-
-    @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        int x = getX();
+        int y = getY();
         IFilter<?> filter = getFilter();
         if (filter != prevFilter) {
             slotDisplay.updateStackList();
@@ -139,28 +132,29 @@ public class FilterButton extends MekanismButton {
             case OredictionificatorFilter<?, ?, ?> oredictionificatorFilter -> TextComponentUtil.getString(oredictionificatorFilter.getFilterText());
             case null, default -> null;
         };
-        int textWidth = toggleButton.getRelativeX() - relativeX - 20;
+        //TODO - 26.4: Already updated
+        int textWidth = toggleButton.getX() - x - 20;
         if (filterDescriptor != null) {
-            drawScrollingString(guiGraphics, filterDescriptor, 19, 3, TextAlignment.LEFT, titleTextColor(), textWidth, 3, false);
+            drawScrollingString(graphics, filterDescriptor, x + 19, y + 3, TextAlignment.LEFT, titleTextColor(), textWidth, 3, false);
         }
 
         if (filter instanceof SorterFilter<?> sorterFilter) {
-            int colorX = relativeX + 22;
-            int colorY = relativeY + 13;
-            guiGraphics.outline(colorX, colorY, 6, 6, 0xFF393939);
+            int colorX = x + 22;
+            int colorY = x + 13;
+            graphics.outline(colorX, colorY, 6, 6, 0xFF393939);
             if (sorterFilter.color != null) {
-                guiGraphics.fill(colorX + 1, colorY + 1, colorX + 5, colorY + 5, sorterFilter.color.getPackedColor());
+                graphics.fill(colorX + 1, colorY + 1, colorX + 5, colorY + 5, sorterFilter.color.getPackedColor());
             }
 
             Component color = sorterFilter.color == null ? MekanismLang.NO_COLOR.translate() : sorterFilter.color.getName();
-            drawScaledScrollingString(guiGraphics, color, 27, 12, TextAlignment.LEFT, titleTextColor(), textWidth - 8, 3, false, 0.7F);
+            drawScaledScrollingString(graphics, color, x + 27, y + 12, TextAlignment.LEFT, titleTextColor(), textWidth - 8, 3, false, 0.7F);
         } else if (filter instanceof OredictionificatorItemFilter oreDictFilter) {
             ItemResource result = oreDictFilter.getResult();
             Component text = TextComponentUtil.build(result, " (", result.toStack().getCreatorModId(), ")");
-            drawScaledScrollingString(guiGraphics, text, 19, 12, TextAlignment.LEFT, titleTextColor(), textWidth, 3, false, 0.7F);
+            drawScaledScrollingString(graphics, text, x + 19, y + 12, TextAlignment.LEFT, titleTextColor(), textWidth, 3, false, 0.7F);
         } else if (filter instanceof QIOItemStackFilter itemFilter) {
             if (itemFilter.fuzzyMode) {
-                drawScaledScrollingString(guiGraphics, MekanismLang.FUZZY_MODE.translate(), 19, 12, TextAlignment.LEFT, titleTextColor(), textWidth, 3, false, 0.7F);
+                drawScaledScrollingString(graphics, MekanismLang.FUZZY_MODE.translate(), x + 19, y + 12, TextAlignment.LEFT, titleTextColor(), textWidth, 3, false, 0.7F);
             }
         }
     }

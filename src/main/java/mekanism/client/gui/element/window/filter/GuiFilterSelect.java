@@ -20,8 +20,8 @@ public abstract class GuiFilterSelect<TILE extends TileEntityMekanism & ITileFil
     protected GuiFilterSelect(IGuiWrapper gui, TILE tile, int filterCount) {
         super(gui, (gui.getImageWidth() - 152) / 2, 20, 152, 30 + filterCount * FILTER_HEIGHT, SelectedWindowData.UNSPECIFIED);
         this.tile = tile;
-        addChild(new GuiElementHolder(gui, relativeX + 11, relativeY + 18, 130, 2 + filterCount * FILTER_HEIGHT));
-        int buttonY = relativeY + 19;
+        addChild(new GuiElementHolder(gui, getRelativeX() + 11, getRelativeY() + 18, 130, 2 + filterCount * FILTER_HEIGHT));
+        int buttonY = getRelativeY() + 19;
         buttonY = addFilterButton(buttonY, MekanismLang.BUTTON_ITEMSTACK_FILTER, getItemStackFilterCreator());
         buttonY = addFilterButton(buttonY, MekanismLang.BUTTON_TAG_FILTER, getTagFilterCreator());
         addFilterButton(buttonY, MekanismLang.BUTTON_MODID_FILTER, getModIDFilterCreator());
@@ -31,7 +31,7 @@ public abstract class GuiFilterSelect<TILE extends TileEntityMekanism & ITileFil
         if (filterSupplier == null) {
             return buttonY;
         }
-        addChild(new TranslationButton(gui(), relativeX + 12, buttonY, 128, FILTER_HEIGHT, translationHelper, (element, event, isDoubleClick) -> {
+        addChild(new TranslationButton(gui(), getRelativeX() + 12, buttonY, 128, FILTER_HEIGHT, translationHelper, (element, event, isDoubleClick) -> {
             //Add the window for the filter dialog to the parent gui
             IGuiWrapper gui = element.gui();
             gui.addWindow(filterSupplier.create(gui, tile));
@@ -57,9 +57,9 @@ public abstract class GuiFilterSelect<TILE extends TileEntityMekanism & ITileFil
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        drawTitleText(guiGraphics, MekanismLang.CREATE_FILTER_TITLE.translate(), 6);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        drawTitleText(graphics, MekanismLang.CREATE_FILTER_TITLE.translate(), getX(), getY() + 6);
     }
 
     @FunctionalInterface

@@ -8,7 +8,6 @@ import mekanism.client.gui.recipe_book.MekanismRecipeBookComponent;
 import mekanism.common.Mekanism;
 import mekanism.common.inventory.container.entity.robit.RobitContainer;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -31,13 +30,6 @@ public class GuiRobitSmelting extends GuiRobit<RobitContainer> {
         addRenderableWidget(new GuiXpContainmentTab(this, robit, true, 34));
         //We don't have a spot to display energy errors on this GUI, so we instead just display it on the warning tab
         trackWarning(WarningType.NOT_ENOUGH_ENERGY, robit.getWarningCheck(RecipeError.NOT_ENOUGH_ENERGY));
-    }
-
-    @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
     }
 
     @Override

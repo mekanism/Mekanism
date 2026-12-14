@@ -96,15 +96,13 @@ public class GuiAntiprotonicNucleosynthesizer extends GuiConfigurableTile<TileEn
     }
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor guiGraphics) {
-        renderTitleText(guiGraphics);
-        renderInventoryText(guiGraphics);
-        super.drawForegroundText(guiGraphics);
+    protected void extractMisc(GuiGraphicsExtractor graphics) {
+        super.extractMisc(graphics);
         long gameTime = tile.getGameTime();
-        bolt.update(this, boltSupplier.get(), gameTime, guiGraphics.partialTicks());
-        List<BoltRenderState> boltRenderStates = bolt.collectBoltStates(gameTime, guiGraphics.partialTicks());
+        bolt.update(this, boltSupplier.get(), gameTime, graphics.partialTicks());
+        List<BoltRenderState> boltRenderStates = bolt.collectBoltStates(gameTime, graphics.partialTicks());
         if (!boltRenderStates.isEmpty()) {
-            guiGraphics.submitGuiElementRenderState(new BoltElementRenderState(guiGraphics, boltRenderStates, Mth.floor(FROM.x()), SCREEN_Y, Mth.ceil(TO.x()), SCREEN_Y + SCREEN_HEIGHT - 4));
+            graphics.submitGuiElementRenderState(new BoltElementRenderState(graphics, boltRenderStates, Mth.floor(FROM.x()), SCREEN_Y, Mth.ceil(TO.x()), SCREEN_Y + SCREEN_HEIGHT - 4));
         }
     }
 
@@ -112,9 +110,9 @@ public class GuiAntiprotonicNucleosynthesizer extends GuiConfigurableTile<TileEn
                                    List<BoltRenderState> boltRenderStates
     ) implements GuiElementRenderState {
 
-        public BoltElementRenderState(GuiGraphicsExtractor guiGraphics, List<BoltRenderState> boltRenderStates, int x0, int y0, int x1, int y1) {
-            Matrix3x2fc pose = new Matrix3x2f(guiGraphics.pose());
-            ScreenRectangle scissorArea = guiGraphics.peekScissorStack();
+        public BoltElementRenderState(GuiGraphicsExtractor graphics, List<BoltRenderState> boltRenderStates, int x0, int y0, int x1, int y1) {
+            Matrix3x2fc pose = new Matrix3x2f(graphics.pose());
+            ScreenRectangle scissorArea = graphics.peekScissorStack();
             ScreenRectangle bounds = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformMaxBounds(pose);
             this(x0, y0, x1, y1, pose, scissorArea, scissorArea == null ? bounds : scissorArea.intersection(bounds), boltRenderStates);
         }

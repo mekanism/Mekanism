@@ -2,6 +2,9 @@ package mekanism.client.gui.recipe_book;
 
 import java.util.List;
 import java.util.Optional;
+import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.element.window.GuiRecipeBookWindow;
+import mekanism.client.gui.element.window.GuiWindow;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
 import mekanism.common.inventory.container.slot.InventoryContainerSlot;
 import net.minecraft.client.Minecraft;
@@ -29,11 +32,12 @@ import org.jspecify.annotations.Nullable;
 //TODO - 26.4: Double check nothing changed that might have broken this, the overlay, or the ghost slots
 //TODO - 26.4: Clean up access necessary ATs
 //TODO - 26.4: Fix clicking on slots not clearing ghost recipe
-//TODO - 26.4: Fix tooltips for recipe book showing through other windows
 //TODO - 26.4: Lang keys for mekanism recipe book categories
 public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> extends RecipeBookComponent<MENU> implements IRecipeViewerIngredientHelper {
 
     private boolean initializing;
+    @Nullable
+    private IGuiWrapper gui;
     private int x;
     private int y;
 
@@ -63,7 +67,7 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
 
     @Override
     public void slotClicked(@Nullable SlotWidget slotWidget) {
-        if (slotWidget != null && this.isCraftingSlot(slotWidget.slot())) {
+        if (slotWidget != null && isCraftingSlot(slotWidget.slot())) {
             clearGhostValues();
             super.slotClicked(slotWidget);
         }
@@ -112,8 +116,19 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
         }
     }
 
-    public boolean isMouseOverTab(double mouseX, double mouseY) {
-        return tabBar.isMouseOver(mouseX, mouseY);
+    @Override
+    public final boolean areCoordinatesInRectangle(double x, double y) {
+        return super.areCoordinatesInRectangle(x, y) && hasNoOverlappingWindow(x, y);
+    }
+
+    private boolean hasNoOverlappingWindow(double x, double y) {
+        if (gui == null) {
+            return true;
+        }
+        //If the mouse is over this element, check if there is a window that would intercept the mouse
+        GuiWindow window = gui.getWindowHovering(x, y);
+        //If there is and this element is not part of that window, then mark that our mouse is not over the element
+        return window == null || window instanceof GuiRecipeBookWindow;
     }
 
     @Override
@@ -139,7 +154,12 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
         init(0, 0, minecraft);
     }
 
-    public void adoptPosition(int x, int y) {
+    public void adoptGui(IGuiWrapper gui) {
+        this.gui = gui;
+    }
+
+    public void adoptPosition(IGuiWrapper gui, int x, int y) {
+        adoptGui(gui);
         this.x = x;
         this.y = y;
         setVisible(true);
@@ -178,18 +198,24 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
-        //Copy of super but only renders a smaller part of the background so that it doesn't render the hard outside borders, and so it makes use of the origin methods
         int offset = 7;
         //Modified call to include an offset so that the full texture doesn't get rendered
         graphics.blit(GuiPipeline.TEXTURED, RECIPE_BOOK_LOCATION, getX() + offset, getY() + offset, 1 + offset, 1 + offset,
               IMAGE_WIDTH - 2 * offset, IMAGE_HEIGHT - 2 * offset, 256, 256);
-        if (this.overlay.isVisible()) {
+        //Modify this check to skip tooltips and the like if there is window overlapping this one
+        if (this.overlay.isVisible() || !hasNoOverlappingWindow(graphics.mouseX(), graphics.mouseY())) {
             graphics.extractWithoutMouse(() -> children().forEach(child -> child.extractRenderState(graphics)));
         } else {
             children().forEach(child -> child.extractRenderState(graphics));
         }
-        //TODO - 26.4: Move this next stratum call to the above items pass?
-        graphics.nextStratum();
+        //Move overlay rendering to a call that happens post items for the window
+    }
+
+    public void extractOverlayRenderState(GuiGraphicsExtractor graphics) {
         this.overlay.extractRenderState(graphics);
+    }
+
+    public boolean isOverlayVisible() {
+        return this.overlay.isVisible();
     }
 }

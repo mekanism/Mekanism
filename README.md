@@ -28,6 +28,7 @@ properly/upgrade safely from one version to the next.
 - Rebalanced energy consumption and storage values for gear, and some misc blocks
 - Machines with energy that are broken display that they have more energy stored than their capacity
 - Various feature requests that may require making breaking changes to some parts of the API
+- Fully adapting to vanilla's changes in relation to keyboard navigation
 
 
 # Discord #

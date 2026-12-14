@@ -70,7 +70,7 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
         if (!isFocusOverlay()) {
             if (isNew && hasFilterSelect()) {
                 //If it is a new filter, and we have a filter select screen add a back button instead of a close button
-                addChild(new MekanismImageButton(gui, relativeX + 6, relativeY + 6, 11, Mekanism.rl("button/back"), (element, event, isDoubleClick) -> {
+                addChild(new MekanismImageButton(gui, getRelativeX() + 6, getRelativeY() + 6, 11, Mekanism.rl("button/back"), (element, event, isDoubleClick) -> {
                     //Add the window for the filter select dialog to the parent gui
                     IGuiWrapper wrapper = element.gui();
                     GuiFilterSelect<TILE> filterSelect = Objects.requireNonNull(getFilterSelect(wrapper, this.tile),
@@ -121,13 +121,13 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
     }
 
     protected int getLeftButtonX() {
-        return relativeX + width / 2 - 61;
+        return getRelativeX() + width / 2 - 61;
     }
 
     protected void init() {
-        int screenTop = relativeY + 18;
+        int screenTop = getRelativeY() + 18;
         int screenBottom = screenTop + getScreenHeight();
-        addChild(new GuiInnerScreen(gui(), relativeX + 29, screenTop, getScreenWidth(), getScreenHeight(), this::getScreenText).clearFormat());
+        addChild(new GuiInnerScreen(gui(), getRelativeX() + 29, screenTop, getScreenWidth(), getScreenHeight(), this::getScreenText).clearFormat());
         addChild(new TranslationButton(gui(), getLeftButtonX(), screenBottom + 2, 60, 20,
               isNew ? MekanismLang.BUTTON_CANCEL : MekanismLang.BUTTON_DELETE, (element, event, isDoubleClick) -> {
             if (origFilter != null) {
@@ -139,13 +139,13 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
             validateAndSave();
             return true;
         }));
-        GuiSlot slot = addChild(new GuiSlot(SlotType.NORMAL, gui(), relativeX + 7, relativeY + getSlotOffset()).setRenderHover(true).setGhostHandler(getGhostHandler()));
+        GuiSlot slot = addChild(new GuiSlot(SlotType.NORMAL, gui(), getRelativeX() + 7, getRelativeY() + getSlotOffset()).setRenderHover(true).setGhostHandler(getGhostHandler()));
         IClickable slotClickHandler = getSlotClickHandler();
         if (slotClickHandler != null) {
             //Only set it if it isn't null so that we don't set the sound variable
             slot.click(slotClickHandler);
         }
-        slotDisplay = addChild(new GuiSequencedSlotDisplay(gui(), relativeX + 8, relativeY + getSlotOffset() + 1, () -> filter.asSlotDisplay(gui().registryAccess())));
+        slotDisplay = addChild(new GuiSequencedSlotDisplay(gui(), getRelativeX() + 8, getRelativeY() + getSlotOffset() + 1, () -> filter.asSlotDisplay(gui().registryAccess())));
     }
 
     @Nullable
@@ -219,9 +219,9 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
     protected abstract ILangEntry getNoFilterSaveError();
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor guiGraphics) {
-        super.renderForeground(guiGraphics);
-        drawTitleText(guiGraphics, (isNew ? MekanismLang.FILTER_NEW : MekanismLang.FILTER_EDIT).translate(filterName), 6);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        drawTitleText(graphics, (isNew ? MekanismLang.FILTER_NEW : MekanismLang.FILTER_EDIT).translate(filterName), getX(), getY() + 6);
     }
 
     @Override

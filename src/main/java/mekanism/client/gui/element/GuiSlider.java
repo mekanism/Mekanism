@@ -34,11 +34,11 @@ public class GuiSlider extends GuiElement {
     }
 
     @Override
-    public void renderBackgroundOverlay(GuiGraphicsExtractor guiGraphics) {
-        super.renderBackgroundOverlay(guiGraphics);
-        GuiUtils.fill(guiGraphics, relativeX + 2, relativeY + 3, width - 4, 6, 0xFF555555);
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+        super.extractElementRenderState(graphics);
+        GuiUtils.fill(graphics, getX() + 2, getY() + 3, width - 4, 6, 0xFF555555);
         int posX = (int) (value * (width - 6));
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, SLIDER, relativeX + posX, relativeY, 7, height);
+        graphics.blitSprite(GuiPipeline.TEXTURED, SLIDER, getX() + posX, getY(), 7, height);
     }
 
     @Override
