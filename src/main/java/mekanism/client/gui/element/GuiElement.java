@@ -183,7 +183,8 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     }
 
     protected ScreenRectangle getTooltipRectangle(int mouseX, int mouseY) {
-        return getRectangle();
+        //Use the mouse position so that the tooltip follows the cursor vertically
+        return new ScreenRectangle(mouseX, mouseY, 1, 1);
     }
 
     @Override
