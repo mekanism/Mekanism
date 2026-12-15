@@ -188,18 +188,6 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
-        renderables.forEach(action -> {
-            if (action instanceof GuiElement guiElement) {
-                //TODO - 26.4: Evaluate switching this to the Updatable system mojang now seems to have?
-                guiElement.updateBeforeExtract();
-            }
-        });
-        //TODO - 26.4: Do we need to extra the window's render state? I think yes, as otherwise hovering is technically wrong
-        super.extractRenderState(graphics);
-    }
-
-    @Override
     public void extractContents(GuiGraphicsExtractor graphics) {
         super.extractContents(graphics);
         //Render any base things that should be above items

@@ -417,7 +417,7 @@ public class GuiTextField extends GuiElement {
                 int startIndex = Math.min(getCursorPosition(), this.highlightPos);
                 int highlightEndIndex = Math.max(getCursorPosition(), this.highlightPos);
                 String value = getValue();
-                int spaceLeft = this.maxLength - value.length() - (startIndex - highlightEndIndex);
+                int spaceLeft = getMaxLength() - value.length() - (startIndex - highlightEndIndex);
                 if (spaceLeft > 0) {
                     String filtered = filterText(text);
                     int length = filtered.length();

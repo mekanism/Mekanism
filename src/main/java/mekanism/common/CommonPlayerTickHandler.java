@@ -128,7 +128,7 @@ public class CommonPlayerTickHandler {
                             if (IJetpackItem.handleJetpackMotion(player, mode, jetpackThrust, p -> Mekanism.keyMap.has(p.getUUID(), KeySync.ASCEND))) {
                                 player.resetFallDistance();
                                 if (player instanceof ServerPlayer serverPlayer) {
-                                    serverPlayer.connection.aboveGroundTickCount = 0;
+                                    serverPlayer.connection.resetFlyingTicks();
                                 }
                             }
                             if (player.level().getGameTime() % MekanismUtils.TICKS_PER_HALF_SECOND == 0) {
@@ -291,17 +291,7 @@ public class CommonPlayerTickHandler {
                 float damageRemaining = fallDamage * Math.max(0, 1 - ratioAbsorbed);
                 if (damageRemaining <= Mth.EPSILON) {
                     event.setCanceled(true);
-                    BlockPos posOn = entity.getOnPos();
-                    BlockState stateOn = entity.level().getBlockState(posOn);
-                    if (entity instanceof Player player) {
-                        player.playStepSound(posOn, stateOn);
-                    } else {
-                        //Fallback to default implementation
-                        BlockSoundSet soundtype = stateOn.getSounds(entity.level(), posOn, entity);
-                        if (soundtype.stepSound().isPresent()) {
-                            entity.playSound(soundtype.stepSound().get(), soundtype.volume() * 0.15F, soundtype.pitch());
-                        }
-                    }
+                    entity.playBlockFallSound();
                 } else {
                     float distanceRemaining = (float) (damageRemaining / damageMultiplier);
                     event.setDistance(distanceRemaining + safeFallDistance);

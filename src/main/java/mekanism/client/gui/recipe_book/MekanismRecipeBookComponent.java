@@ -182,7 +182,7 @@ public class MekanismRecipeBookComponent<MENU extends RecipeBookMenu> extends Vi
         } else {
             return;
         }
-        SlotSelectTime slotSelectTime = this.overlay.slotSelectTime;
+        SlotSelectTime slotSelectTime = ghostSlots.slotSelectTime;
         Iterable<SlotDisplay> recipeContext = Iterables.concat(inputIngredients, outputDisplays);
         //TODO: Improve how we handle the cache index so that we can support more than just the first index?
         int cacheIndex = 0;

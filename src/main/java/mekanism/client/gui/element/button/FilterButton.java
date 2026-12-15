@@ -111,8 +111,9 @@ public class FilterButton extends MekanismButton {
     }
 
     @Override
-    public void updateBeforeExtract() {
+    public void tick() {
         setVisible(getFilter() != null);
+        super.tick();
     }
 
     @Override

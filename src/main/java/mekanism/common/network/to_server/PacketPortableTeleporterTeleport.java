@@ -85,7 +85,7 @@ public record PacketPortableTeleporterTeleport(InteractionHand currentHand, Freq
                         }
                         //Commit the energy usage
                         transaction.commit();
-                        player.connection.aboveGroundTickCount = 0;
+                        player.connection.resetFlyingTicks();
                         player.closeContainer();
                         PacketUtils.sendToAllTracking(new PacketPortalFX(player.blockPosition()), player.level(), coords.pos());
                         if (player.isPassenger()) {

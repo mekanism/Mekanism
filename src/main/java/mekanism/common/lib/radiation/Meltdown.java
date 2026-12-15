@@ -21,8 +21,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.profiling.Profiler;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
@@ -30,7 +28,6 @@ import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
@@ -145,9 +142,8 @@ public class Meltdown {
 
         /// Override explode to ensure we always contain one wall block
         @Override
-        public int explode() {
-            level().gameEvent(getDirectSourceEntity(), GameEvent.EXPLODE, center());
-            List<BlockPos> toBlow = calculateExplodedPositions();
+        protected List<BlockPos> calculateExplodedPositions() {
+            List<BlockPos> toBlow = super.calculateExplodedPositions();
             if (!damageCalculator.wallExploded) {
                 //If a wall hasn't been blown up yet, add one to the positions that need to be destroyed
                 BlockPos minPos = damageCalculator.bounds.getMinPos();
@@ -161,19 +157,7 @@ public class Meltdown {
                 toBlow.add(wallPos);
                 damageCalculator.wallExploded = true;
             }
-            hurtEntities(toBlow);
-            if (interactsWithBlocks()) {
-                ProfilerFiller profiler = Profiler.get();
-                profiler.push("explosion_blocks");
-                interactWithBlocks(toBlow);
-                profiler.pop();
-            }
-
-            if (this.fire) {
-                createFire(toBlow);
-            }
-
-            return toBlow.size();
+            return toBlow;
         }
 
         private int getCloserWall(double center, int min, int max) {

@@ -204,7 +204,7 @@ public class ClientTickHandler {
             for (MobEffectInstance effect : minecraft.player.getActiveEffects()) {
                 if (MekanismUtils.shouldSpeedUpEffect(effect)) {
                     for (int i = 0; i < 9; i++) {
-                        MekanismUtils.speedUpEffectSafely(minecraft.player, effect);
+                        effect.tickClient();
                     }
                 }
             }

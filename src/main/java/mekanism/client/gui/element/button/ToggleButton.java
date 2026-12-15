@@ -35,8 +35,8 @@ public class ToggleButton extends MekanismImageButton {
         super(gui, x, y, width, height, toggle, onPress);
         this.toggled = toggled;
         this.flipped = flipped;
-        this.yes = Tooltip.create(yes);
-        this.no = Tooltip.create(no);
+        this.yes = yes == null ? null : Tooltip.create(yes);
+        this.no = no == null ? null : Tooltip.create(no);
     }
 
     @Override

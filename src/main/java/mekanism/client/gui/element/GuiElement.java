@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import mekanism.api.text.ILangEntry;
-import mekanism.client.gui.GuiMekanism;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.window.GuiWindow;
@@ -91,15 +90,6 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
     public GuiElement setTooltip(ILangEntry langEntry) {
         setTooltip(TooltipUtils.create(langEntry));
         return this;
-    }
-
-    /// Perform pre [#extractRenderState] tasks like update visibility.
-    ///
-    /// Only works under [GuiMekanism]
-    ///
-    /// This exists because [AbstractWidget#extractRenderState(GuiGraphicsExtractor)] is final
-    @Deprecated(forRemoval = true)//TODO - 26.4: Get rid of this
-    public void updateBeforeExtract() {
     }
 
     protected void clearTooltip() {

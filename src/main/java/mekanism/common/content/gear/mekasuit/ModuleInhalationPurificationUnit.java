@@ -34,16 +34,16 @@ public record ModuleInhalationPurificationUnit(boolean beneficialEffects, boolea
     public void tickClient(IModule<ModuleInhalationPurificationUnit> module, ItemAccess itemAccess, Player player, TransactionContext transaction) {
         try (Transaction simulation = Transaction.open(transaction)) {
             //Version of tickServer that doesn't commit so that the timer actually properly updates
-            tick(module, itemAccess, player, simulation);
+            tick(module, itemAccess, player, simulation, true);
         }
     }
 
     @Override
     public void tickServer(IModule<ModuleInhalationPurificationUnit> module, ItemAccess itemAccess, Player player, TransactionContext transaction) {
-        tick(module, itemAccess, player, transaction);
+        tick(module, itemAccess, player, transaction, false);
     }
 
-    private void tick(IModule<ModuleInhalationPurificationUnit> module, ItemAccess itemAccess, Player player, TransactionContext transaction) {
+    private void tick(IModule<ModuleInhalationPurificationUnit> module, ItemAccess itemAccess, Player player, TransactionContext transaction, boolean client) {
         int usage = MekanismConfig.gear.mekaSuitEnergyUsagePotionTick.get();
         try (Transaction simulation = Transaction.open(transaction)) {
             if (!module.useAllEnergy(player, itemAccess, usage, simulation)) {
@@ -56,7 +56,7 @@ public record ModuleInhalationPurificationUnit(boolean beneficialEffects, boolea
         List<MobEffectInstance> effects = player.getActiveEffects().stream().filter(this::canHandle).toList();
         for (MobEffectInstance effect : effects) {
             if (module.useAllEnergy(player, itemAccess, usage, transaction)) {
-                speedupEffect(player, effect);
+                speedupEffect(player, effect, client);
             } else {
                 //If we can't able to actually extract energy, exit
                 break;
@@ -69,9 +69,13 @@ public record ModuleInhalationPurificationUnit(boolean beneficialEffects, boolea
         return damageSource.is(MekanismAPITags.DamageTypes.IS_PREVENTABLE_MAGIC) ? INHALATION_ABSORB_INFO : null;
     }
 
-    private void speedupEffect(Player player, MobEffectInstance effect) {
+    private void speedupEffect(Player player, MobEffectInstance effect, boolean client) {
         for (int i = 0; i < 9; i++) {
-            MekanismUtils.speedUpEffectSafely(player, effect);
+            if (client) {
+                effect.tickClient();
+            } else {
+                MekanismUtils.speedUpEffectSafely(player, effect);
+            }
         }
     }
 

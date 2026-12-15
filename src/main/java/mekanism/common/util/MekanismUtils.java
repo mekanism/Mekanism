@@ -356,15 +356,13 @@ public final class MekanismUtils {
         return ret == null ? "<" + uuid + ">" : ret;
     }
 
-    /// Copy of [MobEffectInstance#tick(LivingEntity, Runnable)], but modified to not apply the effect to avoid extra damage and the like.
+    /// Copy of [MobEffectInstance#tickServer(ServerLevel, LivingEntity, Runnable)], but modified to not apply the effect to avoid extra damage and the like.
     public static void speedUpEffectSafely(LivingEntity entity, MobEffectInstance effectInstance) {
+        //Note: Just check duration as if it is an infinite effect there is no sense in bothering to try and speed it up
         if (effectInstance.getDuration() > 0) {
             effectInstance.tickDownDuration();
-            int remainingDuration = effectInstance.getDuration();
-            if (remainingDuration == 0 && effectInstance.hiddenEffect != null) {
-                effectInstance.setDetailsFrom(effectInstance.hiddenEffect);
-                effectInstance.hiddenEffect = effectInstance.hiddenEffect.hiddenEffect;
-                onChangedPotionEffect(entity, effectInstance, true);
+            if (effectInstance.downgradeToHiddenEffect()) {
+                entity.onEffectUpdated(effectInstance, true, null);
             }
         }
     }
@@ -372,25 +370,6 @@ public final class MekanismUtils {
     public static boolean shouldSpeedUpEffect(MobEffectInstance effectInstance) {
         //Validate it isn't blacklisted by the modpack
         return !effectInstance.getEffect().is(MekanismAPITags.MobEffects.SPEED_UP_BLACKLIST);
-    }
-
-    /// Copy of [LivingEntity#onEffectUpdated(MobEffectInstance, boolean, Entity)] due to not being able to AT the method as it is protected.
-    @SuppressWarnings("JavadocReference")
-    private static void onChangedPotionEffect(LivingEntity entity, MobEffectInstance effectInstance, boolean reapply) {
-        entity.effectsDirty = true;
-        if (reapply && !entity.level().isClientSide()) {
-            MobEffect effect = effectInstance.getEffect().value();
-            effect.removeAttributeModifiers(entity.getAttributes());
-            effect.addAttributeModifiers(entity.getAttributes(), effectInstance.getAmplifier());
-            entity.refreshDirtyAttributes();
-        }
-        if (!entity.level().isClientSide()) {
-            entity.sendEffectToPassengers(effectInstance);
-        }
-        if (entity instanceof ServerPlayer player) {
-            player.connection.send(new ClientboundUpdateMobEffectPacket(entity.getId(), effectInstance, false));
-            CriteriaTriggers.EFFECTS_CHANGED.trigger(player, null);
-        }
     }
 
     public static boolean isSameTypeFactory(Holder<Block> block, Block factoryBlockType) {
@@ -473,12 +452,6 @@ public final class MekanismUtils {
             return GameType.SURVIVAL;
         }
         return gameType;
-    }
-
-    public static <TYPE> void appendAllButFirst(List<TYPE> list, List<TYPE> toAdd) {
-        for (int i = 1, size = toAdd.size(); i < size; i++) {
-            list.add(toAdd.get(i));
-        }
     }
 
     /// Helper to read the parameter names from the format saved by our annotation processor param name mapper.
