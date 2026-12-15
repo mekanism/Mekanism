@@ -6,6 +6,33 @@ import mekanism.api.MekanismAPITags;
 import mekanism.api.chemical.ChemicalIds;
 import mekanism.api.chemical.CleanDirtySlurryId;
 import mekanism.api.gear.config.ModuleConfig;
+import mekanism.api.recipes.book.ActivatingBookCategory;
+import mekanism.api.recipes.book.CentrifugingBookCategory;
+import mekanism.api.recipes.book.ChemicalConversionBookCategory;
+import mekanism.api.recipes.book.ChemicalInfusingBookCategory;
+import mekanism.api.recipes.book.CombiningBookCategory;
+import mekanism.api.recipes.book.CompressingBookCategory;
+import mekanism.api.recipes.book.CrushingBookCategory;
+import mekanism.api.recipes.book.CrystallizingBookCategory;
+import mekanism.api.recipes.book.DissolutionBookCategory;
+import mekanism.api.recipes.book.ElectrolysisBookCategory;
+import mekanism.api.recipes.book.EnergyConversionBookCategory;
+import mekanism.api.recipes.book.EnrichingBookCategory;
+import mekanism.api.recipes.book.EvaporatingBookCategory;
+import mekanism.api.recipes.book.InjectingBookCategory;
+import mekanism.api.recipes.book.LiquificationBookCategory;
+import mekanism.api.recipes.book.MetallurgicInfusingBookCategory;
+import mekanism.api.recipes.book.NucleosynthesizingBookCategory;
+import mekanism.api.recipes.book.OxidizingBookCategory;
+import mekanism.api.recipes.book.PaintingBookCategory;
+import mekanism.api.recipes.book.PigmentExtractingBookCategory;
+import mekanism.api.recipes.book.PigmentMixingBookCategory;
+import mekanism.api.recipes.book.PurifyingBookCategory;
+import mekanism.api.recipes.book.ReactingBookCategory;
+import mekanism.api.recipes.book.RotaryBookCategory;
+import mekanism.api.recipes.book.SawingBookCategory;
+import mekanism.api.recipes.book.SmeltingBookCategory;
+import mekanism.api.recipes.book.WashingBookCategory;
 import mekanism.api.robit.RobitSkin;
 import mekanism.api.text.APILang;
 import mekanism.api.text.EnumColor;
@@ -102,6 +129,7 @@ public class MekanismLangProvider extends BaseLanguageProvider {
         addSubtitles();
         addMisc();
         addAdvancements();
+        addRecipeBookCategories();
         addAliases();
     }
 
@@ -1920,5 +1948,53 @@ public class MekanismLangProvider extends BaseLanguageProvider {
     private void addTiered(IHasTranslationKey basic, IHasTranslationKey advanced, IHasTranslationKey elite, IHasTranslationKey ultimate, IHasTranslationKey creative, String name) {
         addTiered(basic, advanced, elite, ultimate, name);
         add(creative, "Creative " + name);
+    }
+
+    private void addRecipeBookCategories() {
+        addMisc(ActivatingBookCategory.MISC);
+        addMisc(CentrifugingBookCategory.MISC);
+        addMisc(ChemicalConversionBookCategory.MISC);
+        addMisc(ChemicalInfusingBookCategory.MISC);
+        add(CombiningBookCategory.BUILDING, "Building Blocks");
+        add(CombiningBookCategory.DECORATIVE, "Decoration");
+        addMisc(CombiningBookCategory.MISC);
+        addMisc(CompressingBookCategory.MISC);
+        add(CrushingBookCategory.BUILDING, "Building Blocks");
+        add(CrushingBookCategory.EFFICIENCY, "Efficiency");
+        addMisc(CrushingBookCategory.MISC);
+        add(CrystallizingBookCategory.EFFICIENCY, "Efficiency");
+        addMisc(CrystallizingBookCategory.MISC);
+        add(DissolutionBookCategory.EFFICIENCY, "Efficiency");
+        addMisc(DissolutionBookCategory.MISC);
+        addMisc(ElectrolysisBookCategory.MISC);
+        addMisc(EnergyConversionBookCategory.MISC);
+        add(EnrichingBookCategory.BUILDING, "Building Blocks");
+        add(EnrichingBookCategory.EFFICIENCY, "Efficiency");
+        add(EnrichingBookCategory.DECORATIVE, "Decoration");
+        addMisc(EnrichingBookCategory.MISC);
+        addMisc(EvaporatingBookCategory.MISC);
+        add(InjectingBookCategory.BUILDING, "Building Blocks");
+        add(InjectingBookCategory.EFFICIENCY, "Efficiency");
+        addMisc(InjectingBookCategory.MISC);
+        addMisc(LiquificationBookCategory.MISC);
+        add(MetallurgicInfusingBookCategory.BUILDING, "Building Blocks");
+        addMisc(MetallurgicInfusingBookCategory.MISC);
+        addMisc(NucleosynthesizingBookCategory.MISC);
+        addMisc(OxidizingBookCategory.MISC);
+        add(PaintingBookCategory.DYE, "Dye");
+        addMisc(PaintingBookCategory.MISC);
+        addMisc(PigmentExtractingBookCategory.MISC);
+        addMisc(PigmentMixingBookCategory.MISC);
+        addMisc(PurifyingBookCategory.MISC);
+        add(ReactingBookCategory.GASIFICATION, "Gasification");
+        addMisc(ReactingBookCategory.MISC);
+        addMisc(RotaryBookCategory.MISC);
+        add(SawingBookCategory.FOOD, "Food");
+        add(SawingBookCategory.WOOD_TYPE, "Wood");
+        addMisc(SawingBookCategory.MISC);
+        add(SmeltingBookCategory.FOOD, "Food");
+        add(SmeltingBookCategory.BLOCKS, "Blocks");
+        addMisc(SmeltingBookCategory.MISC);
+        addMisc(WashingBookCategory.MISC);
     }
 }

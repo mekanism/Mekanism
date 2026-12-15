@@ -30,9 +30,7 @@ import net.neoforged.neoforge.client.recipebook.RecipeOverlayButtonCreator;
 import org.jspecify.annotations.Nullable;
 
 //TODO - 26.4: Double check nothing changed that might have broken this, the overlay, or the ghost slots
-//TODO - 26.4: Clean up access necessary ATs
 //TODO - 26.4: Fix clicking on slots not clearing ghost recipe
-//TODO - 26.4: Lang keys for mekanism recipe book categories
 public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> extends RecipeBookComponent<MENU> implements IRecipeViewerIngredientHelper {
 
     private boolean initializing;

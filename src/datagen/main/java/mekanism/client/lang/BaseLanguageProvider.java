@@ -7,6 +7,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.gear.ModuleData;
+import mekanism.api.recipes.book.MekanismBookCategory;
 import mekanism.api.robit.RobitSkin;
 import mekanism.api.text.EnumColorCollection;
 import mekanism.api.text.IHasTranslationKey;
@@ -24,14 +25,18 @@ import mekanism.common.registration.impl.BlockRegistryObject;
 import mekanism.common.registration.impl.FluidRegistryObject;
 import mekanism.common.registration.impl.MekanismDamageType;
 import mekanism.common.registries.MekanismTrimMaterials;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent.TabInfo;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockItemTagId;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.Tags;
@@ -128,6 +133,15 @@ public abstract class BaseLanguageProvider extends LanguageProvider {
         } else {
             super.addFluid(fluid, name);
         }
+    }
+
+    protected void addMisc(MekanismBookCategory category) {
+        add(category, "Miscellaneous");
+    }
+
+    /// Based on [TabInfo#categoryName(RecipeBookCategory)]
+    protected void add(MekanismBookCategory category, String value) {
+        add(Util.makeDescriptionId("recipe_book_category", BuiltInRegistries.RECIPE_BOOK_CATEGORY.getKey(category.toRecipeBookCategory())), value);
     }
 
     protected void addTrim(ResourceKey<TrimMaterial> id, String value) {
