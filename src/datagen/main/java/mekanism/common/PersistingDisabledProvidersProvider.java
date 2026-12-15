@@ -21,7 +21,7 @@ import mekanism.common.integration.IMekCrTDatagen;
 import mekanism.common.integration.IMekProjectEDatagen;
 import mekanism.common.lib.FieldReflectionHelper;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
+import net.minecraft.data.DataGenerator.PackGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
 import net.minecraft.data.HashCache.ProviderCache;
@@ -97,11 +97,23 @@ public class PersistingDisabledProvidersProvider implements DataProvider {
         subPack.addProvider(output -> new PersistingDisabledProvidersProvider(output.getOutputFolder().getParent(), Collections.emptySet(), Collections.emptyList()));
     }
 
+    @SuppressWarnings("UnstableApiUsage")
+    private static String getProviderPrefix(PackGatherer.WithRegistries subPack) {
+        return ((PackGenerator) DELEGATE_FIELD.getValue((RegistryPackGatherer) subPack)).providerPrefix;
+    }
+
     protected static void skipSubPack(PackGatherer.WithRegistries subPack, Set<String> pathsToSkip, String providerName) {
-        DataGenerator.PackGenerator internalGenerator = (DataGenerator.PackGenerator) DELEGATE_FIELD.getValue(((RegistryPackGatherer) subPack));
         //Go up one level as the cache files for subpacks are not stored
         subPack.addProvider(output -> new PersistingDisabledProvidersProvider(output.getOutputFolder().getParent(), pathsToSkip, Collections.singletonList(
-              internalGenerator.providerPrefix + "/" + providerName
+              getProviderPrefix(subPack) + "/" + providerName
+        )));
+    }
+
+    protected static void skipSubPackRegistries(PackGatherer.WithRegistries subPack, Set<String> pathsToSkip, String type, int index, Set<String> modIds) {
+        String prefix = getProviderPrefix(subPack);
+        //Go up one level as the cache files for subpacks are not stored
+        subPack.addProvider(output -> new PersistingDisabledProvidersProvider(output.getOutputFolder().getParent(), pathsToSkip, Collections.singletonList(
+              prefix + "/Registries for " + type + " (" + prefix + "[" + index + "]): " + modIds
         )));
     }
 
