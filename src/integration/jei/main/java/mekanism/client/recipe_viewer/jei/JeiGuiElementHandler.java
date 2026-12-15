@@ -53,7 +53,7 @@ public class JeiGuiElementHandler implements IGuiContainerHandler<GuiMekanism<?>
         //Make mouseX and mouseY not be relative
         mouseX += gui.getLeftPos();
         mouseY += gui.getTopPos();
-        GuiWindow guiWindow = gui.getWindowHovering(mouseX, mouseY);
+        GuiWindow guiWindow = gui.getWindowHovering();
         if (guiWindow == null) {
             //If no window is being hovered, then check the elements in general
             return getGuiClickableArea(gui.children(), mouseX, mouseY);

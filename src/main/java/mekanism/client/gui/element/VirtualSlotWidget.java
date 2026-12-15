@@ -76,19 +76,21 @@ public class VirtualSlotWidget<SLOT extends Slot & IVirtualSlot> extends WindowA
 
     @Override
     protected boolean noWindowBlocking(double mouseX, double mouseY) {
-        GuiWindow window = gui().getWindowHovering(mouseX, mouseY);
+        GuiWindow window = gui().getWindowHovering();
         if (window == null) {
-            return gui().overNoButtons(null, mouseX, mouseY);
+            return overNoBlockingElements();
         }
         //If we are hovering over a window, check if the virtual slot is a child of the window
         boolean mouseOverButton = false;
         boolean containsSlot = false;
         for (GuiElement child : window.children()) {
-            if (child instanceof GuiVirtualSlot v && v.isElementForSlot(slot())) {
-                //TODO - 26.4: I think it used to be this, but that seems like it would check a bunch of extra things
-                //return gui().overNoButtons(window, mouseX, mouseY);
-                containsSlot = true;
-            } else if (child.isHovered()) {
+            if (child instanceof GuiVirtualSlot v) {
+                if (v.isElementForSlot(slot())) {
+                    containsSlot = true;
+                } else {
+                    mouseOverButton = true;
+                }
+            } else if (isBlockingElement(child)) {
                 mouseOverButton = true;
             }
         }

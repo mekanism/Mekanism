@@ -30,7 +30,6 @@ import net.neoforged.neoforge.client.recipebook.RecipeOverlayButtonCreator;
 import org.jspecify.annotations.Nullable;
 
 //TODO - 26.4: Double check nothing changed that might have broken this, the overlay, or the ghost slots
-//TODO - 26.4: Fix clicking on slots not clearing ghost recipe
 public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> extends RecipeBookComponent<MENU> implements IRecipeViewerIngredientHelper {
 
     private boolean initializing;
@@ -124,7 +123,7 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
             return true;
         }
         //If the mouse is over this element, check if there is a window that would intercept the mouse
-        GuiWindow window = gui.getWindowHovering(x, y);
+        GuiWindow window = gui.getWindowHovering();
         //If there is and this element is not part of that window, then mark that our mouse is not over the element
         return window == null || window instanceof GuiRecipeBookWindow;
     }

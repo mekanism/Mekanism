@@ -37,6 +37,7 @@ import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -374,8 +375,8 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY) {
         if (super.hasClickedOutside(mouseX, mouseY)) {
-            GuiElement window = getWindowHovering(mouseX, mouseY);
-            return window == null && GuiUtils.findChild(children(), mouseX, mouseY, GuiEventListener::isMouseOver) == null;
+            GuiElement window = getWindowHovering();
+            return window == null && GuiUtils.findChild(children(), child -> child instanceof AbstractWidget element && element.isHovered()) == null;
         }
         return false;
     }
@@ -452,7 +453,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
 
     @Override
     public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
-        GuiWindow window = getWindowHovering(mouseX, mouseY);
+        GuiWindow window = getWindowHovering();
         return window == null ? Optional.ofNullable(GuiUtils.findChild(children(), mouseX, mouseY, GuiEventListener::isMouseOver)) : Optional.of(window);
     }
 
@@ -754,11 +755,9 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
 
     @Nullable
     @Override
-    public GuiWindow getWindowHovering(double mouseX, double mouseY, @Nullable GuiWindow fromWindow) {
+    public GuiWindow getWindowHovering(@Nullable GuiWindow fromWindow) {
         for (GuiWindow w : windows) {
-            if (w == fromWindow || w.isMouseOver(mouseX, mouseY)) {
-                //TODO - 26.4: Can the isMouseOver check be converted to an isHovered() check?
-                // It seems like it sometimes bugs out (but maybe that was due to not having the short circuit for fromWindow)
+            if (w == fromWindow || w.isHovered()) {
                 return w;
             }
         }

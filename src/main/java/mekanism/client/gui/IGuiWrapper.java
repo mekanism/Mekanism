@@ -1,8 +1,6 @@
 package mekanism.client.gui;
 
-import java.util.List;
 import java.util.function.BooleanSupplier;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.window.GuiWindow;
 import mekanism.client.render.IFancyFontRenderer;
 import mekanism.common.Mekanism;
@@ -12,7 +10,6 @@ import mekanism.common.util.text.EnergyDisplay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -65,27 +62,17 @@ public interface IGuiWrapper extends ContainerEventHandler, IFancyFontRenderer {
         Mekanism.logger.error("Tried to call 'checkWindowFocus' but unsupported in {}", getClass().getName());
     }
 
-    default boolean overNoButtons(@Nullable GuiWindow window, double mouseX, double mouseY) {
-        List<? extends GuiEventListener> children;
-        if (window == null) {
-            children = children();
-        } else {
-            children = window.children();
-        }
-        return GuiUtils.findChild(children, mouseX, mouseY, (child, x, y) -> child instanceof GuiElement && child.isMouseOver(x, y)) == null;
-    }
-
     default boolean currentlyQuickCrafting() {
         return false;
     }
 
     @Nullable
-    default GuiWindow getWindowHovering(double mouseX, double mouseY) {
-        return getWindowHovering(mouseX, mouseY, null);
+    default GuiWindow getWindowHovering() {
+        return getWindowHovering(null);
     }
 
     @Nullable
-    default GuiWindow getWindowHovering(double mouseX, double mouseY, @Nullable GuiWindow fromWindow) {
+    default GuiWindow getWindowHovering(@Nullable GuiWindow fromWindow) {
         return null;
     }
 

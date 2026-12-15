@@ -429,7 +429,7 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         if (!inRectangle) {
             inRectangle = GuiUtils.checkChildren(children(), x, y, GuiElement::areChildCoordinatesInRectangle);
         }
-        return inRectangle && hasNoOverlappingWindow(x, y);
+        return inRectangle && hasNoOverlappingWindow();
     }
 
     protected boolean areChildCoordinatesInRectangle(double x, double y) {
@@ -443,9 +443,9 @@ public abstract class GuiElement extends AbstractWidget implements IFancyFontRen
         return super.areCoordinatesInRectangle(x, y);
     }
 
-    protected boolean hasNoOverlappingWindow(double x, double y) {
+    protected boolean hasNoOverlappingWindow() {
         //If the mouse is over this element, check if there is a window that would intercept the mouse
-        GuiWindow window = gui.getWindowHovering(x, y);
+        GuiWindow window = gui.getWindowHovering();
         //If there is and this element is not part of that window, then mark that our mouse is not over the element
         return window == null || window.childrenContainsElement(e -> e == this);
     }

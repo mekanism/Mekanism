@@ -69,7 +69,7 @@ public class GuiElementHandler {
             //Don't mark ingredients as clickable if a text box is focused
             return Optional.empty();
         }
-        GuiWindow guiWindow = gui.getWindowHovering(mouseX, mouseY);
+        GuiWindow guiWindow = gui.getWindowHovering();
         //If no window is being hovered, then check the elements in general; otherwise, check the elements of the window
         Optional<INGREDIENT> ingredient = getIngredientUnderMouse(guiWindow == null ? gui.children() : guiWindow.children(), mouseX, mouseY, ingredientWrapper);
         if (ingredient.isEmpty() && guiWindow instanceof IRecipeViewerIngredientHelper helper) {

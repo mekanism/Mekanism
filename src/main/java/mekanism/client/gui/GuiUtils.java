@@ -72,11 +72,6 @@ public class GuiUtils {
     }
 
     // reverse-order iteration over children w/ built-in GuiElement check, runs a basic anyMatch with checker
-    public static <CHILD extends GuiEventListener> boolean checkChildren(List<? extends CHILD> children, Predicate<CHILD> checker) {
-        return findChild(children, checker) != null;
-    }
-
-    // reverse-order iteration over children w/ built-in GuiElement check, runs a basic anyMatch with checker
     @Nullable
     public static <CHILD extends GuiEventListener> CHILD findChild(List<? extends CHILD> children, Predicate<CHILD> checker) {
         for (int i = children.size() - 1; i >= 0; i--) {

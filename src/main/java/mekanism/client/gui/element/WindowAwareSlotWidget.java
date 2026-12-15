@@ -1,6 +1,8 @@
 package mekanism.client.gui.element;
 
+import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.element.slot.GuiSlot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.inventory.Slot;
@@ -26,6 +28,14 @@ public class WindowAwareSlotWidget extends SlotWidget {
     }
 
     protected boolean noWindowBlocking(double mouseX, double mouseY) {
-        return this.gui.getWindowHovering(mouseX, mouseY) == null && this.gui.overNoButtons(null, mouseX, mouseY);
+        return this.gui.getWindowHovering() == null && overNoBlockingElements();
+    }
+
+    protected boolean overNoBlockingElements() {
+        return GuiUtils.findChild(this.gui.children(), child -> child instanceof GuiElement element && isBlockingElement(element)) == null;
+    }
+
+    protected final boolean isBlockingElement(GuiElement element) {
+        return element.isHovered() && !(element instanceof GuiSlot);
     }
 }

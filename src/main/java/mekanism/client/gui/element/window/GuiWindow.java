@@ -155,9 +155,9 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     }
 
     @Override
-    protected boolean hasNoOverlappingWindow(double x, double y) {
+    protected boolean hasNoOverlappingWindow() {
         //If the mouse is over this element, check if there is a window that would intercept the mouse
-        GuiWindow window = gui().getWindowHovering(x, y, this);
+        GuiWindow window = gui().getWindowHovering(this);
         //TODO - 2.64: Can window ever be null here as we only call it if we are hovering?
         return window == null || window == this;
     }
