@@ -16,7 +16,6 @@ import mekanism.common.lib.SupportsXpContainment;
 import mekanism.common.recipe.lookup.IRecipeLookupHandler;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.interfaces.IRedstoneControl.RedstoneControl;
-import mekanism.common.tile.machine.TileEntityPrecisionSawmill;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -75,7 +74,7 @@ public abstract class GuiMekanismTile<TILE extends TileEntityMekanism, CONTAINER
             upgradeWindowTab = addRenderableWidget(new GuiUpgradeWindowTab(this, tile, () -> upgradeWindowTab));
         }
         if (recipeBookComponent != null) {
-            recipeBookWindowTab = addRenderableWidget(new GuiRecipeBookWindowTab(this, recipeBookComponent, tile instanceof TileEntityPrecisionSawmill, () -> recipeBookWindowTab));
+            recipeBookWindowTab = addRenderableWidget(new GuiRecipeBookWindowTab(this, recipeBookComponent, () -> recipeBookWindowTab));
         }
         if (tile.supportsRedstone()) {
             addRenderableWidget(new GuiRedstoneControlTab(this, tile)

@@ -15,14 +15,11 @@ public class GuiRecipeBookWindowTab extends GuiWindowCreatorTab<VirtualRecipeBoo
 
     private static final SelectedWindowData WINDOW_DATA = new SelectedWindowData(WindowType.RECIPE_BOOK);
 
-    private final boolean isPrecisionSawmill;
-
-    public GuiRecipeBookWindowTab(IGuiWrapper gui, VirtualRecipeBookComponent<?> recipeBook, boolean isPrecisionSawmill, Supplier<GuiRecipeBookWindowTab> elementSupplier) {
-        this(gui, recipeBook, false, 62, isPrecisionSawmill, elementSupplier);
+    public GuiRecipeBookWindowTab(IGuiWrapper gui, VirtualRecipeBookComponent<?> recipeBook, Supplier<GuiRecipeBookWindowTab> elementSupplier) {
+        this(gui, recipeBook, false, 62, elementSupplier);
     }
 
-    public GuiRecipeBookWindowTab(IGuiWrapper gui, VirtualRecipeBookComponent<?> recipeBook, boolean left, int y, boolean isPrecisionSawmill, Supplier<GuiRecipeBookWindowTab> elementSupplier) {
-        this.isPrecisionSawmill = isPrecisionSawmill;
+    public GuiRecipeBookWindowTab(IGuiWrapper gui, VirtualRecipeBookComponent<?> recipeBook, boolean left, int y, Supplier<GuiRecipeBookWindowTab> elementSupplier) {
         super(Mekanism.rl("button/recipe_book"), gui, recipeBook, left ? -26 : gui.getImageWidth(), y, 26, 18, left, elementSupplier);
         setTooltip(MekanismLang.RECIPE_BOOK);
     }
@@ -34,7 +31,7 @@ public class GuiRecipeBookWindowTab extends GuiWindowCreatorTab<VirtualRecipeBoo
 
     @Override
     protected GuiWindow createWindow(SelectedWindowData windowData) {
-        return new GuiRecipeBookWindow(gui(), (getGuiWidth() - GuiRecipeBookWindow.WIDTH_WITH_TABS) / 2, GuiRecipeBookWindow.HEIGHT, dataSource, isPrecisionSawmill, windowData);
+        return new GuiRecipeBookWindow(gui(), (getGuiWidth() - GuiRecipeBookWindow.WIDTH_WITH_TABS) / 2, GuiRecipeBookWindow.HEIGHT, dataSource, windowData);
     }
 
     @Override

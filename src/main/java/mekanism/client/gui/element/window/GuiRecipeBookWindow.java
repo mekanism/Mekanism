@@ -30,10 +30,8 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
     public static final int HEIGHT = RecipeBookComponent.IMAGE_HEIGHT + Y_OFFSET;
 
     private final VirtualRecipeBookComponent<?> recipeBook;
-    private final boolean isPrecisionSawmill;
 
-    public GuiRecipeBookWindow(IGuiWrapper gui, int x, int y, VirtualRecipeBookComponent<?> recipeBook, boolean isPrecisionSawmill, SelectedWindowData windowData) {
-        this.isPrecisionSawmill = isPrecisionSawmill;
+    public GuiRecipeBookWindow(IGuiWrapper gui, int x, int y, VirtualRecipeBookComponent<?> recipeBook, SelectedWindowData windowData) {
         super(gui, x, y, RecipeBookComponent.IMAGE_WIDTH, HEIGHT, windowData);
         interactionStrategy = InteractionStrategy.ALL;
         this.recipeBook = recipeBook;
@@ -78,8 +76,7 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
         this.recipeBook.extractRenderState(graphics);
 
         //Note: This normally happens during extractSlots so we don't need to shift it to the top left
-        //TODO - 26.4: Re-evaluate if we need to shift this or not (Technically we might not really need this at all? other than maybe for the robit crafting?)
-        this.recipeBook.extractGhostRecipe(graphics, graphics.mouseX(), graphics.mouseY(), isPrecisionSawmill);
+        this.recipeBook.extractGhostRecipe(graphics, getGuiLeft(), getGuiTop(), false);
     }
 
     @Override

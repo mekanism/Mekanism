@@ -35,7 +35,7 @@ public abstract class GuiRobit<CONTAINER extends AbstractContainerMenu & IEntity
         super.addGuiElements();
         addRenderableWidget(new GuiSecurityTab(this, robit, 120));
         if (recipeBookComponent != null) {
-            recipeBookWindowTab = addRenderableWidget(new GuiRecipeBookWindowTab(this, recipeBookComponent, true, 6, false, () -> recipeBookWindowTab));
+            recipeBookWindowTab = addRenderableWidget(new GuiRecipeBookWindowTab(this, recipeBookComponent, true, 6, () -> recipeBookWindowTab));
         }
         addRenderableWidget(GuiSideHolder.create(this, imageWidth, 6, 106, false, SpecialColors.TAB_ROBIT_MENU));
         addRenderableWidget(new MekanismImageButton(this, imageWidth + 3, 10, 18, Mekanism.rl("button/main"),

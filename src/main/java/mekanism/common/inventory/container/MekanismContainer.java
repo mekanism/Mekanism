@@ -44,6 +44,7 @@ import mekanism.common.network.PacketUtils;
 import mekanism.common.network.to_client.container.PacketUpdateContainer;
 import mekanism.common.network.to_client.container.property.PropertyData;
 import mekanism.common.network.to_server.PacketWindowSelect;
+import mekanism.common.recipe.WrappedSmelterRecipe;
 import mekanism.common.recipe.lookup.IRecipeLookupHandler;
 import mekanism.common.recipe.lookup.IRecipeLookupHandler.RecipeContainers;
 import mekanism.common.registration.impl.ContainerTypeRegistryObject;
@@ -64,6 +65,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.StackedContentsCompatible;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -446,13 +448,20 @@ public abstract class MekanismContainer extends RecipeBookMenu implements ISecur
         return null;
     }
 
-    @SuppressWarnings("unchecked")
-    private <RECIPE extends MekanismRecipe<?, ?, ?>> PostPlaceAction handlePlacement(RecipeContainers recipeContainers, boolean useMaxItems,
-          boolean allowDroppingItemsToClear, RecipeHolder<?> recipe, Inventory inventory) {
+    private PostPlaceAction handlePlacement(RecipeContainers recipeContainers, boolean useMaxItems, boolean allowDroppingItemsToClear, RecipeHolder<?> recipe, Inventory inventory) {
+        MekanismRecipe<?, ?, ?> mekanismRecipe;
+        if (recipe.value() instanceof MekanismRecipe<?, ?, ?> mekRecipe) {
+            mekanismRecipe = mekRecipe;
+        } else if (recipe.value() instanceof SmeltingRecipe smeltingRecipe) {
+            mekanismRecipe = WrappedSmelterRecipe.tryUnwrap(smeltingRecipe);
+        } else {
+            //Something went wrong
+            return PostPlaceAction.NOTHING;
+        }
         try (Transaction transaction = Transaction.openRoot()) {
             PlayerInventoryWrapper playerInventory = PlayerInventoryWrapper.of(inventory);
             //Note: We use the automation type of manual as this was initiated by a player interaction
-            PostPlaceAction action = PlaceMekanismRecipe.placeRecipe(playerInventory, (RECIPE) recipe.value(), useMaxItems, allowDroppingItemsToClear,
+            PostPlaceAction action = PlaceMekanismRecipe.placeRecipe(playerInventory, mekanismRecipe, useMaxItems, allowDroppingItemsToClear,
                   recipeContainers, transaction, AutomationType.MANUAL);
             transaction.commit();
             return action;
