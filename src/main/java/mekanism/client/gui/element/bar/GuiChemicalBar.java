@@ -1,6 +1,7 @@
 package mekanism.client.gui.element.bar;
 
 import com.google.common.primitives.Ints;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import mekanism.api.chemical.ChemicalResource;
@@ -11,15 +12,17 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.common.network.to_server.PacketDropperUse.TankType;
-import mekanism.common.util.MekanismUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.recipebook.SlotSelectTime;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item.TooltipContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import org.jspecify.annotations.Nullable;
 
@@ -38,7 +41,7 @@ public class GuiChemicalBar extends GuiTankBar<ChemicalResource, IChemicalTank> 
     }
 
     @Override
-    protected List<Component> getContentsTooltips(ChemicalResource resource, long amount, TooltipContext context, @Nullable Player player, TooltipFlag tooltipFlag) {
+    protected Tooltip getContentsTooltip(ChemicalResource resource, long amount, TooltipContext context, @Nullable Player player, TooltipFlag tooltipFlag) {
         ChemicalStack stack;
         if (ghostRecipeData != null) {
             stack = ghostRecipeData.getCurrent();
@@ -47,11 +50,15 @@ public class GuiChemicalBar extends GuiTankBar<ChemicalResource, IChemicalTank> 
         } else {
             stack = resource.toStack(Ints.saturatedCast(amount));
         }
-        List<Component> tooltip = super.getContentsTooltips(resource, amount, context, player, tooltipFlag);
-        if (!stack.isEmpty()) {
-            MekanismUtils.appendAllButFirst(tooltip, stack.getTooltipLines(context, player, tooltipFlag));
+        Component primaryLine = getPrimaryTooltipLine(resource, amount);
+        List<Component> tooltip;
+        if (stack.isEmpty()) {
+            tooltip = List.of(primaryLine);
+        } else {
+            tooltip = new ArrayList<>(stack.getTooltipLines(context, player, tooltipFlag));
+            tooltip.set(0, primaryLine);
         }
-        return tooltip;
+        return Tooltip.createForObject(tooltip, primaryLine, ItemStack.EMPTY, Optional.empty(), null, TooltipDisplay.DEFAULT);
     }
 
     @Override

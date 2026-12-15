@@ -1,6 +1,7 @@
 package mekanism.client.gui.element.bar;
 
 import com.google.common.primitives.Ints;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import mekanism.api.fluid.IFluidTank;
@@ -9,8 +10,8 @@ import mekanism.client.gui.element.GuiElement;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.FluidTextureType;
 import mekanism.common.network.to_server.PacketDropperUse.TankType;
-import mekanism.common.util.MekanismUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.recipebook.SlotSelectTime;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -49,7 +50,7 @@ public class GuiFluidBar extends GuiTankBar<FluidResource, IFluidTank> {
     }
 
     @Override
-    protected List<Component> getContentsTooltips(FluidResource resource, long amount, TooltipContext context, @Nullable Player player, TooltipFlag tooltipFlag) {
+    protected Tooltip getContentsTooltip(FluidResource resource, long amount, TooltipContext context, @Nullable Player player, TooltipFlag tooltipFlag) {
         FluidStack stack;
         if (ghostRecipeData != null) {
             stack = ghostRecipeData.getCurrent();
@@ -58,11 +59,15 @@ public class GuiFluidBar extends GuiTankBar<FluidResource, IFluidTank> {
         } else {
             stack = resource.toStack(Ints.saturatedCast(amount));
         }
-        List<Component> tooltip = super.getContentsTooltips(resource, amount, context, player, tooltipFlag);
-        if (!stack.isEmpty()) {
-            MekanismUtils.appendAllButFirst(tooltip, stack.getTooltipLines(context, player, tooltipFlag));
+        Component primaryLine = getPrimaryTooltipLine(resource, amount);
+        List<Component> tooltip;
+        if (stack.isEmpty()) {
+            tooltip = List.of(primaryLine);
+        } else {
+            tooltip = new ArrayList<>(stack.getTooltipLines(context, player, tooltipFlag));
+            tooltip.set(0, primaryLine);
         }
-        return tooltip;
+        return Tooltip.createForFluid(tooltip, primaryLine, stack);
     }
 
     @Override

@@ -1,9 +1,8 @@
 package mekanism.client.gui.element.gauge;
 
-import java.util.Collections;
-import java.util.List;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.lib.transmitter.TransmissionType;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
@@ -33,15 +32,9 @@ public class GuiNumberGauge extends GuiGauge<@Nullable Void> {
         return infoHandler.getIcon();
     }
 
-    @Nullable
     @Override
-    public Component getLabel() {
-        return null;
-    }
-
-    @Override
-    public List<Component> getTooltipText() {
-        return Collections.singletonList(infoHandler.getText());
+    public Tooltip getTooltipText() {
+        return Tooltip.create(infoHandler.getText());
     }
 
     public interface INumberInfoHandler {

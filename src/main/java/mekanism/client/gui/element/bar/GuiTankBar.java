@@ -1,7 +1,5 @@
 package mekanism.client.gui.element.bar;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import mekanism.api.math.MathUtils;
@@ -12,7 +10,6 @@ import mekanism.client.gui.GuiUtils.TilingDirection;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.bar.GuiTankBar.ResourceTankInfoProvider;
 import mekanism.client.gui.recipe_book.IGhostRecipeComponent;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
 import mekanism.common.MekanismLang;
 import mekanism.common.item.ItemGaugeDropper;
@@ -38,10 +35,6 @@ import org.jspecify.annotations.Nullable;
 public abstract class GuiTankBar<RESOURCE extends Resource, CONTAINER extends IResourceContainer<RESOURCE>> extends GuiBar<ResourceTankInfoProvider<RESOURCE, CONTAINER>>
       implements IRecipeViewerIngredientHelper, IGhostRecipeComponent {
 
-    private List<Component> lastInfo = Collections.emptyList();
-    @Nullable
-    private Tooltip lastTooltip;
-
     public GuiTankBar(IGuiWrapper gui, ResourceTankInfoProvider<RESOURCE, CONTAINER> infoProvider, int x, int y, int width, int height, boolean horizontal) {
         super(gui, infoProvider, x, y, width, height, horizontal);
     }
@@ -56,25 +49,18 @@ public abstract class GuiTankBar<RESOURCE extends Resource, CONTAINER extends IR
     protected void updateTooltip() {
         CONTAINER container = getContainer();
         Player player = gui().getPlayer();
-        List<Component> info = getContentsTooltips(container.resource(), container.amountAsLong(), TooltipContext.of(gui().getLevel(), player), player, getTooltipFlag());
-        if (!info.equals(lastInfo)) {
-            lastInfo = info;
-            //TODO - 26.4: Better tooltip creation
-            lastTooltip = TooltipUtils.create(info);
-        }
-        setTooltip(lastTooltip);
+        setTooltip(getContentsTooltip(container.resource(), container.amountAsLong(), TooltipContext.of(gui().getLevel(), player), player, getTooltipFlag()));
     }
 
-    protected List<Component> getContentsTooltips(RESOURCE type, long amount, TooltipContext context, @Nullable Player player, TooltipFlag tooltipFlag) {
-        List<Component> tooltips = new ArrayList<>();
+    protected abstract Tooltip getContentsTooltip(RESOURCE type, long amount, TooltipContext context, @Nullable Player player, TooltipFlag tooltipFlag);
+
+    protected Component getPrimaryTooltipLine(RESOURCE type, long amount) {
         if (type.isEmpty()) {
-            tooltips.add(MekanismLang.EMPTY.translate());
+            return MekanismLang.EMPTY.translate();
         } else if (amount == Long.MAX_VALUE) {
-            tooltips.add(MekanismLang.GENERIC_STORED.translate(type, MekanismLang.INFINITE));
-        } else {
-            tooltips.add(MekanismLang.GENERIC_STORED_MB.translate(type, TextUtils.format(amount)));
+            return MekanismLang.GENERIC_STORED.translate(type, MekanismLang.INFINITE);
         }
-        return tooltips;
+        return MekanismLang.GENERIC_STORED_MB.translate(type, TextUtils.format(amount));
     }
 
     protected abstract int getRenderColor(RESOURCE resource);

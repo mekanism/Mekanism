@@ -1,7 +1,6 @@
 package mekanism.client.gui.element.gauge;
 
 import com.google.common.primitives.Ints;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 import mekanism.api.math.MathUtils;
@@ -20,6 +19,7 @@ import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.component.config.DataType;
 import mekanism.common.tile.interfaces.ISideConfiguration;
 import mekanism.common.util.text.TextUtils;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.Rect2i;
@@ -52,12 +52,6 @@ public abstract class GuiTankGauge<RESOURCE extends Resource, CONTAINER extends 
     public GuiTankGauge<RESOURCE, CONTAINER> setLabel(Component label) {
         this.label = label;
         return this;
-    }
-
-    @Nullable
-    @Override
-    public Component getLabel() {
-        return label;
     }
 
     @Nullable
@@ -146,7 +140,7 @@ public abstract class GuiTankGauge<RESOURCE extends Resource, CONTAINER extends 
     }
 
     @Override
-    public List<Component> getTooltipText() {
+    public Tooltip getTooltipText() {
         RESOURCE type;
         long amount;
         CONTAINER container = getContainer();
@@ -158,20 +152,18 @@ public abstract class GuiTankGauge<RESOURCE extends Resource, CONTAINER extends 
             amount = container.amountAsLong();
         }
         Player player = gui().getPlayer();
-        //TODO - 26.4: Better tooltip creation
-        return getContentsTooltips(type, amount, TooltipContext.of(gui().getLevel(), player), player, getTooltipFlag());
+        return getContentsTooltip(type, amount, TooltipContext.of(gui().getLevel(), player), player, getTooltipFlag(), label);
     }
 
-    protected List<Component> getContentsTooltips(RESOURCE type, long amount, TooltipContext context, @Nullable Player player, TooltipFlag tooltipFlag) {
-        List<Component> tooltips = new ArrayList<>();
+    protected abstract Tooltip getContentsTooltip(RESOURCE type, long amount, TooltipContext context, @Nullable Player player, TooltipFlag tooltipFlag, @Nullable Component label);
+
+    protected Component getPrimaryTooltipLine(RESOURCE type, long amount) {
         if (type.isEmpty()) {
-            tooltips.add(MekanismLang.EMPTY.translate());
+            return MekanismLang.EMPTY.translate();
         } else if (amount == Long.MAX_VALUE) {
-            tooltips.add(MekanismLang.GENERIC_STORED.translate(type, MekanismLang.INFINITE));
-        } else {
-            tooltips.add(MekanismLang.GENERIC_STORED_MB.translate(type, TextUtils.format(amount)));
+            return MekanismLang.GENERIC_STORED.translate(type, MekanismLang.INFINITE);
         }
-        return tooltips;
+        return MekanismLang.GENERIC_STORED_MB.translate(type, TextUtils.format(amount));
     }
 
     public static <CONTAINER extends IResourceContainer<?>> ITankInfoHandler<CONTAINER> getInfoHandler(Supplier<CONTAINER> container,

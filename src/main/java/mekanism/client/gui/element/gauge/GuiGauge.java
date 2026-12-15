@@ -1,8 +1,5 @@
 package mekanism.client.gui.element.gauge;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 import java.util.function.BooleanSupplier;
 import mekanism.api.text.EnumColor;
 import mekanism.client.gui.GuiMekanismTile;
@@ -10,7 +7,6 @@ import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.GuiUtils.TilingDirection;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.warning.ISupportsWarning;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
@@ -36,10 +32,6 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
     @Nullable
     private BooleanSupplier warningSupplier;
 
-    private List<Component> lastInfo = Collections.emptyList();
-    @Nullable
-    private Tooltip lastTooltip;
-
     public GuiGauge(GaugeType gaugeType, IGuiWrapper gui, int x, int y) {
         this(gaugeType, gui, x, y, gaugeType.getGaugeOverlay().getWidth() + 2, gaugeType.getGaugeOverlay().getHeight() + 2);
     }
@@ -61,9 +53,7 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
     public abstract TextureAtlasSprite getIcon();
 
     @Nullable
-    public abstract Component getLabel();
-
-    public abstract List<Component> getTooltipText();
+    public abstract Tooltip getTooltipText();
 
     public GaugeOverlay getGaugeOverlay() {
         return gaugeType.getGaugeOverlay();
@@ -136,7 +126,6 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
         }
         ItemStack stack = gui().getCarriedItem();
         EnumColor color = getGaugeColor().getColor();
-        List<Component> list;
         if (!stack.isEmpty() && stack.getItem() instanceof ItemConfigurator && color != null) {
             if (gui() instanceof GuiMekanismTile<?, ?> gui && gui.getTileEntity() instanceof ISideConfiguration sideConfig && getTransmission() != null) {
                 DataType dataType = null;
@@ -149,26 +138,19 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
                         }
                     }
                 }
+                Component tooltip;
                 if (dataType == null) {
-                    list = List.of(MekanismLang.GENERIC_PARENTHESIS.translateColored(color, color.getName()));
+                    tooltip = MekanismLang.GENERIC_PARENTHESIS.translateColored(color, color.getName());
                 } else {
-                    list = List.of(MekanismLang.GENERIC_WITH_PARENTHESIS.translateColored(color, dataType, color.getName()));
+                    tooltip = MekanismLang.GENERIC_WITH_PARENTHESIS.translateColored(color, dataType, color.getName());
                 }
+                setTooltip(Tooltip.create(tooltip));
             } else {
-                list = Collections.emptyList();
+                setTooltip((Tooltip) null);
             }
         } else {
-            list = new ArrayList<>(getTooltipText());
-            Component label = getLabel();
-            if (label != null) {
-                list.addFirst(label);
-            }
+            setTooltip(getTooltipText());
         }
-        if (!list.equals(lastInfo)) {
-            lastInfo = list;
-            lastTooltip = TooltipUtils.create(list);
-        }
-        setTooltip(lastTooltip);
     }
 
     @Nullable

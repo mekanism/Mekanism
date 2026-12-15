@@ -1,6 +1,5 @@
 package mekanism.client.gui.element.gauge;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import mekanism.client.gui.IGuiWrapper;
@@ -10,6 +9,7 @@ import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
 import mekanism.common.capabilities.merged.MergedTank;
 import mekanism.common.lib.multiblock.IMultiblockContents;
 import mekanism.common.lib.transmitter.TransmissionType;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.recipebook.SlotSelectTime;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
@@ -27,9 +27,6 @@ public class GuiMergedTankGauge extends GuiGauge<@Nullable Void> implements IRec
     private final GuiFluidGauge fluidGauge;
     private final GuiChemicalGauge chemicalGauge;
 
-    @Nullable
-    private Component label;
-
     public GuiMergedTankGauge(Supplier<MergedTank> mergedTankSupplier, Supplier<IMultiblockContents> handlerSupplier, GaugeType type, IGuiWrapper gui, int x, int y) {
         this(mergedTankSupplier, handlerSupplier, type, gui, x, y, type.getGaugeOverlay().getWidth() + 2, type.getGaugeOverlay().getHeight() + 2);
     }
@@ -44,7 +41,8 @@ public class GuiMergedTankGauge extends GuiGauge<@Nullable Void> implements IRec
     }
 
     public GuiMergedTankGauge setLabel(Component label) {
-        this.label = label;
+        fluidGauge.setLabel(label);
+        chemicalGauge.setLabel(label);
         return this;
     }
 
@@ -104,14 +102,8 @@ public class GuiMergedTankGauge extends GuiGauge<@Nullable Void> implements IRec
     }
 
     @Override
-    public List<Component> getTooltipText() {
+    public Tooltip getTooltipText() {
         return getCurrentGauge().getTooltipText();
-    }
-
-    @Nullable
-    @Override
-    public Component getLabel() {
-        return label;
     }
 
     @Nullable

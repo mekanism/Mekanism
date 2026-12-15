@@ -1,18 +1,19 @@
 package mekanism.client.gui.element.gauge;
 
-import java.util.Collections;
-import java.util.List;
 import mekanism.api.energy.IEnergyContainer;
 import mekanism.api.math.MathUtils;
 import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.common.MekanismLang;
 import mekanism.common.lib.transmitter.TransmissionType;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 public class GuiEnergyGauge extends GuiGauge<@Nullable Void> {
+
+    private static final Tooltip EMPTY = TooltipUtils.create(MekanismLang.EMPTY);
 
     @Nullable
     private final IEnergyInfoHandler infoHandler;
@@ -69,21 +70,16 @@ public class GuiEnergyGauge extends GuiGauge<@Nullable Void> {
 
     @Nullable
     @Override
-    public Component getLabel() {
-        return null;
-    }
-
-    @Override
-    public List<Component> getTooltipText() {
+    public Tooltip getTooltipText() {
         if (dummy || infoHandler == null) {
-            return Collections.emptyList();
+            return null;
         }
         long energy = infoHandler.getEnergy();
         if (energy <= 0) {
             //Note: Should never be less than zero unless something went wrong, but handle rendering more gracefully in case it did
-            return Collections.singletonList(MekanismLang.EMPTY.translate());
+            return EMPTY;
         }
-        return Collections.singletonList(gui().energyDisplayOf(energy, infoHandler.getMaxEnergy()).getTextComponent());
+        return Tooltip.create(gui().energyDisplayOf(energy, infoHandler.getMaxEnergy()).getTextComponent());
     }
 
     public static IEnergyInfoHandler getInfoHandler(IEnergyContainer container) {
