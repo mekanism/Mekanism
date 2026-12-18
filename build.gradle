@@ -755,11 +755,11 @@ dependencies {
     //We use https://github.com/jqwik-team/jqwik to allow for implementing property based testing
     testImplementation("net.jqwik:jqwik:${jqwik_version}")
 
-    def jeiApi = "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    def jeiApi = "mezz.jei:jei-${major_minecraft_version}-neoforge-api:${jei_version}"
     apiCompileOnly(jeiApi)
     integrationJeiCompileOnly(jeiApi)
     if (recipe_viewer == 'jei' || recipe_viewer == 'hybrid') {
-        integrationJeiLocalRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
+        integrationJeiLocalRuntime("mezz.jei:jei-${major_minecraft_version}-neoforge:${jei_version}")
     }
 
     def emiApi = "dev.emi:emi-neoforge:${emi_version}:api"

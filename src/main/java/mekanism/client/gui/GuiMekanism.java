@@ -47,7 +47,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.client.input.CharacterEvent;
@@ -288,62 +287,52 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         return getMenu().getCarried();
     }
 
-    /// @implNote We have to AT this method as [Screen] explicitly calls `super.nextFocusPath`, so we can't get away with just overriding
-    /// [#nextFocusPath(FocusNavigationEvent)]
     @Nullable
     @Override
-    public ComponentPath handleTabNavigation(FocusNavigationEvent.TabNavigation navigation) {
-        //TODO - 26.4: Switch this to overriding nextFocusPath once https://github.com/neoforged/NeoForge/pull/3856 is merged rather than ATing these methods
+    public ComponentPath nextFocusPath(FocusNavigationEvent event) {
         if (windows.isEmpty()) {
             //No windows, just let the vanilla implementation handle navigating around the screen
-            return super.handleTabNavigation(navigation);
+            return super.nextFocusPath(event);
         }
-        if (windows.size() > 1 && minecraft.hasControlDown()) {
-            //TODO - 26.4: Test this and add comments (I think it doesn't fully work until we switch what method we are overriding, see above TODO)
-            return ComponentPath.path(this, ComponentPath.leaf(windows.descendingIterator().next()));
-        }
-        //Copy of super, but with adding the focused window as the first element
-        List<GuiEventListener> sortedChildren = new ArrayList<>(children());
-        sortedChildren.sort(Comparator.comparingInt(TabOrderedElement::getTabOrderGroup));
-        //The primary window is always first in the list of children
-        sortedChildren.addFirst(windows.head());
-        boolean forward = navigation.forward();
-        GuiEventListener focus = getFocused();
-        int index = sortedChildren.indexOf(focus);
-        int newIndex;
-        if (focus != null && index >= 0) {
-            newIndex = index + (forward ? 1 : 0);
-        } else if (forward) {
-            newIndex = 0;
-        } else {
-            newIndex = sortedChildren.size();
-        }
+        return switch (event) {
+            case FocusNavigationEvent.TabNavigation navigation -> {
+                if (windows.size() > 1 && minecraft.hasControlDown()) {
+                    //Allow cycling through windows when holding control. Does not support going both directions but that shouldn't be that big a deal
+                    yield ComponentPath.path(this, ComponentPath.leaf(windows.descendingIterator().next()));
+                }
+                //Copy of ContainerEventHandler#handleTabNavigation, but with adding the focused window as the first element
+                List<GuiEventListener> sortedChildren = new ArrayList<>(children());
+                sortedChildren.sort(Comparator.comparingInt(TabOrderedElement::getTabOrderGroup));
+                //The primary window is always first in the list of children
+                sortedChildren.addFirst(windows.head());
+                boolean forward = navigation.forward();
+                GuiEventListener focus = getFocused();
+                int index = sortedChildren.indexOf(focus);
+                int newIndex;
+                if (focus != null && index >= 0) {
+                    newIndex = index + (forward ? 1 : 0);
+                } else if (forward) {
+                    newIndex = 0;
+                } else {
+                    newIndex = sortedChildren.size();
+                }
 
-        ListIterator<? extends GuiEventListener> iterator = sortedChildren.listIterator(newIndex);
-        BooleanSupplier test = forward ? iterator::hasNext : iterator::hasPrevious;
-        Supplier<? extends GuiEventListener> getter = forward ? iterator::next : iterator::previous;
+                ListIterator<? extends GuiEventListener> iterator = sortedChildren.listIterator(newIndex);
+                BooleanSupplier test = forward ? iterator::hasNext : iterator::hasPrevious;
+                Supplier<? extends GuiEventListener> getter = forward ? iterator::next : iterator::previous;
 
-        while (test.getAsBoolean()) {
-            GuiEventListener child = getter.get();
-            ComponentPath focusPath = child.nextFocusPath(navigation);
-            if (focusPath != null) {
-                return ComponentPath.path(this, focusPath);
+                while (test.getAsBoolean()) {
+                    GuiEventListener child = getter.get();
+                    ComponentPath focusPath = child.nextFocusPath(navigation);
+                    if (focusPath != null) {
+                        yield ComponentPath.path(this, focusPath);
+                    }
+                }
+                yield null;
             }
-        }
-        return null;
-    }
-
-    /// @implNote We have to AT this method as [Screen] explicitly calls `super.nextFocusPath`, so we can't get away with just overriding
-    /// [#nextFocusPath(FocusNavigationEvent)]
-    @Nullable
-    @Override
-    public ComponentPath handleArrowNavigation(FocusNavigationEvent.ArrowNavigation navigation) {
-        if (windows.isEmpty()) {
-            //No windows, just let the vanilla implementation handle navigating around the screen
-            return super.handleArrowNavigation(navigation);
-        }
-        //TODO - 26.4: Implement?
-        return super.handleArrowNavigation(navigation);
+            //case FocusNavigationEvent.ArrowNavigation navigation -> {}
+            default -> super.nextFocusPath(event);
+        };
     }
 
     @Override
