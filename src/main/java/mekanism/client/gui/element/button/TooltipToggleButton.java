@@ -15,14 +15,14 @@ public class TooltipToggleButton extends MekanismImageButton {
     @Nullable
     private final Tooltip no;
 
-    public TooltipToggleButton(IGuiWrapper gui, int x, int y, int size, Identifier resource, BooleanSupplier isToggled, IClickable onPress, Component yes, Component no) {
+    public TooltipToggleButton(IGuiWrapper gui, int x, int y, int size, Identifier resource, BooleanSupplier isToggled, IClickable<MekanismButton> onPress, Component yes, Component no) {
         super(gui, x, y, size, resource, onPress);
         this.isToggled = isToggled;
         this.yes = Tooltip.create(yes);
         this.no = Tooltip.create(no);
     }
 
-    public TooltipToggleButton(IGuiWrapper gui, int x, int y, int size, Identifier resource, BooleanSupplier isToggled, IClickable onLeftClick, IClickable onRightClick,
+    public TooltipToggleButton(IGuiWrapper gui, int x, int y, int size, Identifier resource, BooleanSupplier isToggled, IClickable<MekanismButton> onLeftClick, IClickable<MekanismButton> onRightClick,
           @Nullable Tooltip yes, @Nullable Tooltip no) {
         super(gui, x, y, size, size, resource, onLeftClick, onRightClick);
         this.isToggled = isToggled;

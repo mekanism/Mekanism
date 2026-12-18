@@ -1,6 +1,7 @@
 package mekanism.client.gui.element.custom.module;
 
 import mekanism.api.gear.config.ModuleConfig;
+import mekanism.client.render.IFancyFontRenderer.TextAlignment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
@@ -34,14 +35,6 @@ abstract class MiniElement<TYPE> {
 
     protected abstract int getNeededHeight();
 
-    protected int getRelativeX() {
-        return parent.getRelativeX() + xPos;
-    }
-
-    protected int getRelativeY() {
-        return parent.getRelativeY() + yPos;
-    }
-
     protected int getX() {
         return parent.getX() + xPos;
     }
@@ -65,5 +58,14 @@ abstract class MiniElement<TYPE> {
 
     protected RegistryAccess registryAccess() {
         return parent.gui().registryAccess();
+    }
+
+    protected void drawScaledScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int maxLengthPad,
+          boolean shadow, float scale) {
+        parent.drawScaledScrollingString(graphics, text, parent.getX() + x, parent.getY() + y, alignment, color, width, maxLengthPad, shadow, scale);
+    }
+
+    protected void drawScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int maxLengthPad, boolean shadow) {
+        parent.drawScrollingString(graphics, text, parent.getX() + x, parent.getY() + y, alignment, color, width, maxLengthPad, shadow);
     }
 }

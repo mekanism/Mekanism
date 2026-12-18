@@ -61,7 +61,8 @@ public class GuiUpgradeWindow extends GuiWindow {
         removeButton = addChild(new DigitalButton(gui, scrollList.getRelativeRight() + 1, getRelativeY() + 54, 56, 12, MekanismLang.UPGRADE_UNINSTALL, (_, event, _) -> {
             Holder<Upgrade> selectedType = scrollList.getSelection();
             return selectedType != null && PacketUtils.sendToServer(new PacketRemoveUpgrade(this.tile.getBlockPos(), selectedType, event.hasShiftDown()));
-        })).setTooltip(MekanismLang.UPGRADE_UNINSTALL_TOOLTIP);
+        }));
+        removeButton.setTooltip(MekanismLang.UPGRADE_UNINSTALL_TOOLTIP);
         MekanismTileContainer<?> container = (MekanismTileContainer<?>) ((GuiMekanism<?>) gui()).getMenu();
         addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, rightScreen.getRelativeRight() + 2, getRelativeY() + 18, container.getUpgradeSlot()));
         addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, rightScreen.getRelativeRight() + 2, getRelativeY() + 72, container.getUpgradeOutputSlot()));
@@ -96,13 +97,13 @@ public class GuiUpgradeWindow extends GuiWindow {
             int screenWidth = rightScreen.getWidth() - 2;
             int lines = textRenderer.renderWithScale(graphics, rightScreen.getX() + 2, rightScreen.getY() + 2, TextAlignment.LEFT, screenTextColor(),
                   screenWidth - 2, 0.6F);
-            int textY = getY() + 4 + 6 * lines;
-            rightScreen.drawScaledScrollingString(graphics, MekanismLang.UPGRADE_COUNT.translate(amount, selectedType.value().max()), getX(), textY,  TextAlignment.LEFT,
+            int textY = rightScreen.getY() + 4 + 6 * lines;
+            drawScaledScrollingString(graphics, MekanismLang.UPGRADE_COUNT.translate(amount, selectedType.value().max()), rightScreen.getX(), textY,  TextAlignment.LEFT,
                   screenTextColor(), screenWidth, 2, false, 0.6F, msSelected);
             for (Component component : tile.getUpgradeWindowInfo(selectedType)) {
                 //Note: We add the six here instead of after to account for the line above this for loop that draws the upgrade count
                 textY += 6;
-                rightScreen.drawScaledScrollingString(graphics, component, getX(), textY, TextAlignment.LEFT, screenTextColor(), screenWidth, 2,
+                drawScaledScrollingString(graphics, component, rightScreen.getX(), textY, TextAlignment.LEFT, screenTextColor(), screenWidth, 2,
                       false, 0.6F, msSelected);
             }
         } else {

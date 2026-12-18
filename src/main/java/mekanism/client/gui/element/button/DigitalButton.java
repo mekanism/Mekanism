@@ -6,14 +6,14 @@ import mekanism.common.lib.Color;
 
 public class DigitalButton extends TranslationButton {
 
-    public DigitalButton(IGuiWrapper gui, int x, int y, int width, int height, ILangEntry translationHelper, IClickable onPress) {
+    public DigitalButton(IGuiWrapper gui, int x, int y, int width, int height, ILangEntry translationHelper, IClickable<MekanismButton> onPress) {
         super(gui, x, y, width, height, translationHelper, onPress, null);
         setButtonBackground(DIGITAL_BUTTON_BACKGROUND);
     }
 
     @Override
     protected int getButtonTextColor() {
-        if (active) {
+        if (isActive()) {
             if (isHighlighted()) {
                 return screenTextColor();
             }

@@ -10,6 +10,7 @@ import mekanism.common.inventory.container.SelectedWindowData;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.interfaces.ITileFilterHolder;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import org.jspecify.annotations.Nullable;
 
 public abstract class GuiFilterSelect<TILE extends TileEntityMekanism & ITileFilterHolder<?>> extends GuiWindow {
@@ -20,7 +21,6 @@ public abstract class GuiFilterSelect<TILE extends TileEntityMekanism & ITileFil
     protected GuiFilterSelect(IGuiWrapper gui, TILE tile, int filterCount) {
         super(gui, (gui.getImageWidth() - 152) / 2, 20, 152, 30 + filterCount * FILTER_HEIGHT, SelectedWindowData.UNSPECIFIED);
         this.tile = tile;
-        addChild(new GuiElementHolder(gui, getRelativeX() + 11, getRelativeY() + 18, 130, 2 + filterCount * FILTER_HEIGHT));
         int buttonY = getRelativeY() + 19;
         buttonY = addFilterButton(buttonY, MekanismLang.BUTTON_ITEMSTACK_FILTER, getItemStackFilterCreator());
         buttonY = addFilterButton(buttonY, MekanismLang.BUTTON_TAG_FILTER, getTagFilterCreator());
@@ -59,6 +59,7 @@ public abstract class GuiFilterSelect<TILE extends TileEntityMekanism & ITileFil
     @Override
     protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         super.extractElementRenderState(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, GuiElementHolder.HOLDER, getX() + 11, getY() + 18, getWidth() - 22, getHeight() - 28);
         drawTitleText(graphics, MekanismLang.CREATE_FILTER_TITLE.translate(), getX(), getY() + 6);
     }
 

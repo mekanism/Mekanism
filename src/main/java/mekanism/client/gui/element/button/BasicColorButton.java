@@ -10,13 +10,13 @@ import org.jspecify.annotations.Nullable;
 
 public class BasicColorButton extends MekanismButton {
 
-    public static BasicColorButton toggle(IGuiWrapper gui, int x, int y, int size, EnumColor color, BooleanSupplier toggled, IClickable onLeftClick) {
+    public static BasicColorButton toggle(IGuiWrapper gui, int x, int y, int size, EnumColor color, BooleanSupplier toggled, IClickable<MekanismButton> onLeftClick) {
         return new BasicColorButton(gui, x, y, size, () -> toggled.getAsBoolean() ? color : null, onLeftClick, onLeftClick);
     }
 
     private final Supplier<@Nullable EnumColor> colorSupplier;
 
-    public BasicColorButton(IGuiWrapper gui, int x, int y, int size, Supplier<@Nullable EnumColor> color, IClickable onLeftClick, @Nullable IClickable onRightClick) {
+    public BasicColorButton(IGuiWrapper gui, int x, int y, int size, Supplier<@Nullable EnumColor> color, IClickable<MekanismButton> onLeftClick, @Nullable IClickable<MekanismButton> onRightClick) {
         super(gui, x, y, size, size, CommonComponents.EMPTY, onLeftClick, onRightClick);
         this.colorSupplier = color;
     }

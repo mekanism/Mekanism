@@ -4,6 +4,7 @@ import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.slot.GuiSlot;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.inventory.Slot;
 
@@ -35,7 +36,7 @@ public class WindowAwareSlotWidget extends SlotWidget {
         return GuiUtils.findChild(this.gui.children(), child -> child instanceof GuiElement element && isBlockingElement(element)) == null;
     }
 
-    protected final boolean isBlockingElement(GuiElement element) {
+    protected final boolean isBlockingElement(AbstractWidget element) {
         return element.isHovered() && !(element instanceof GuiSlot);
     }
 }

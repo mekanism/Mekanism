@@ -71,6 +71,9 @@ public interface IGuiWrapper extends ContainerEventHandler, IFancyFontRenderer {
         return getWindowHovering(null);
     }
 
+    default void changeFocusedWindow(GuiWindow window) {
+    }
+
     @Nullable
     default GuiWindow getWindowHovering(@Nullable GuiWindow fromWindow) {
         return null;

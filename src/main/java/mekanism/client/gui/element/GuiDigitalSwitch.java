@@ -25,9 +25,9 @@ public class GuiDigitalSwitch extends GuiElement {
     @Nullable
     private final Identifier icon;
     private final BooleanSupplier stateSupplier;
-    private final IClickable onToggle;
+    private final IClickable<GuiDigitalSwitch> onToggle;
 
-    public GuiDigitalSwitch(IGuiWrapper gui, int x, int y, @Nullable Identifier icon, BooleanSupplier stateSupplier, IClickable onToggle, SwitchType type) {
+    public GuiDigitalSwitch(IGuiWrapper gui, int x, int y, @Nullable Identifier icon, BooleanSupplier stateSupplier, IClickable<GuiDigitalSwitch> onToggle, SwitchType type) {
         super(gui, x, y, type.width, type.height);
         this.type = type;
         this.icon = icon;
@@ -59,6 +59,11 @@ public class GuiDigitalSwitch extends GuiElement {
     public void playDownSound(SoundManager soundHandler) {
         Holder<SoundEvent> clickSound = this.stateSupplier.getAsBoolean() ? MekanismSounds.BEEP_OFF : MekanismSounds.BEEP_ON;
         soundHandler.play(SimpleSoundInstance.forUI(clickSound, 1, 1));
+    }
+
+    @Override
+    protected boolean isValidLeaf() {
+        return true;
     }
 
     public enum SwitchType {

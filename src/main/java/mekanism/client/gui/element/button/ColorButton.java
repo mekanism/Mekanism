@@ -19,7 +19,7 @@ public class ColorButton extends MekanismButton {
     private final Map<EnumColor, Tooltip> tooltips = new EnumMap<>(EnumColor.class);
     private final Supplier<@Nullable EnumColor> colorSupplier;
 
-    public ColorButton(IGuiWrapper gui, int x, int y, int width, int height, Supplier<@Nullable EnumColor> colorSupplier, IClickable onPress, IClickable onRightClick) {
+    public ColorButton(IGuiWrapper gui, int x, int y, int width, int height, Supplier<@Nullable EnumColor> colorSupplier, IClickable<MekanismButton> onPress, IClickable<MekanismButton> onRightClick) {
         super(gui, x, y, width, height, CommonComponents.EMPTY, onPress, onRightClick);
         this.colorSupplier = colorSupplier;
         setButtonBackground(null);

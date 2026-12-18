@@ -87,7 +87,7 @@ public abstract class GuiInsetElement<DATA_SOURCE extends @Nullable Object> exte
         //Draw the button background
         if (buttonBackground != null) {
             //Validate the background didn't get set to none by a child
-            graphics.blitSprite(GuiPipeline.TEXTURED, buttonBackground.get(this.active, isHighlighted()), buttonX, buttonY, innerWidth, innerHeight);
+            graphics.blitSprite(GuiPipeline.TEXTURED, buttonBackground.get(isActive(), isHighlighted()), buttonX, buttonY, innerWidth, innerHeight);
         }
         graphics.blitSprite(GuiPipeline.TEXTURED, getOverlay(), buttonX, buttonY, innerWidth, innerHeight);
     }
@@ -100,5 +100,10 @@ public abstract class GuiInsetElement<DATA_SOURCE extends @Nullable Object> exte
     @Override
     public void playDownSound(SoundManager soundHandler) {
         playButtonClickSound(soundHandler);
+    }
+
+    @Override
+    protected boolean isValidLeaf() {
+        return true;
     }
 }

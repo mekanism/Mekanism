@@ -10,16 +10,16 @@ public class MekanismImageButton extends MekanismButton {
 
     private final Identifier resourceLocation;
 
-    public MekanismImageButton(IGuiWrapper gui, int x, int y, int size, Identifier resource, IClickable onPress) {
+    public MekanismImageButton(IGuiWrapper gui, int x, int y, int size, Identifier resource, IClickable<MekanismButton> onPress) {
         this(gui, x, y, size, size, resource, onPress);
     }
 
-    public MekanismImageButton(IGuiWrapper gui, int x, int y, int width, int height, Identifier resource, IClickable onPress) {
+    public MekanismImageButton(IGuiWrapper gui, int x, int y, int width, int height, Identifier resource, IClickable<MekanismButton> onPress) {
         this(gui, x, y, width, height, resource, onPress, onPress);
         //TODO: Decide if default implementation for right clicking should be do nothing, or act as left click
     }
 
-    public MekanismImageButton(IGuiWrapper gui, int x, int y, int width, int height, Identifier resource, IClickable onLeftClick, IClickable onRightClick) {
+    public MekanismImageButton(IGuiWrapper gui, int x, int y, int width, int height, Identifier resource, IClickable<MekanismButton> onLeftClick, IClickable<MekanismButton> onRightClick) {
         super(gui, x, y, width, height, CommonComponents.EMPTY, onLeftClick, onRightClick);
         this.resourceLocation = resource;
     }

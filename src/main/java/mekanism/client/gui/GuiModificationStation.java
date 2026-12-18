@@ -48,7 +48,8 @@ public class GuiModificationStation extends GuiMekanismTile<TileEntityModificati
                 return false;
             }
             return PacketUtils.sendToServer(new PacketRemoveModule(gui.tile.getBlockPos(), gui.selectedModule.getDataHolder(), event.hasShiftDown()));
-        })).setTooltip(MekanismLang.REMOVE_ALL_MODULES_TOOLTIP);
+        }));
+        removeButton.setTooltip(MekanismLang.REMOVE_ALL_MODULES_TOOLTIP);
         removeButton.active = selectedModule != null;
 
         addRenderableWidget(new GuiModuleScrollList(this, 28, 20, 74, () -> tile.containerSlot.resource(), (@Nullable Module<?> module) -> {

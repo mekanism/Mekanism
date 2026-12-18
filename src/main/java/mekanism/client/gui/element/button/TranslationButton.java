@@ -12,11 +12,11 @@ public class TranslationButton extends MekanismButton {
     @Nullable
     private final Supplier<@Nullable EnumColor> colorSupplier;
 
-    public TranslationButton(IGuiWrapper gui, int x, int y, int width, int height, ILangEntry translationHelper, IClickable onPress) {
+    public TranslationButton(IGuiWrapper gui, int x, int y, int width, int height, ILangEntry translationHelper, IClickable<MekanismButton> onPress) {
         this(gui, x, y, width, height, translationHelper, onPress, null);
     }
 
-    public TranslationButton(IGuiWrapper gui, int x, int y, int width, int height, ILangEntry translationHelper, IClickable onPress,
+    public TranslationButton(IGuiWrapper gui, int x, int y, int width, int height, ILangEntry translationHelper, IClickable<MekanismButton> onPress,
           @Nullable Supplier<@Nullable EnumColor> colorSupplier) {
         super(gui, x, y, width, height, translationHelper.translate(), onPress);
         this.colorSupplier = colorSupplier;

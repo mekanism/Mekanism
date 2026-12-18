@@ -69,21 +69,24 @@ public class GuiFrequencySelector<FREQ extends Frequency> extends GuiElement {
                   this.scrollList.clearSelection();
                   updateButtons();
                   return true;
-              })).setTooltip(MekanismLang.PUBLIC_MODE);
+              }));
         trustedButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX() + 42, getRelativeY(), 38, 20, Mekanism.rl("security/button_trusted"),
               (_, _, _) -> {
                   this.securityMode = SecurityMode.TRUSTED;
                   this.scrollList.clearSelection();
                   updateButtons();
                   return true;
-              })).setTooltip(MekanismLang.TRUSTED_MODE);
+              }));
         privateButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX() + 84, getRelativeY(), 38, 20, Mekanism.rl("security/button_private"),
               (_, _, _) -> {
                   this.securityMode = SecurityMode.PRIVATE;
                   this.scrollList.clearSelection();
                   updateButtons();
                   return true;
-              })).setTooltip(MekanismLang.PRIVATE_MODE);
+              }));
+        publicButton.setTooltip(MekanismLang.PUBLIC_MODE);
+        trustedButton.setTooltip(MekanismLang.TRUSTED_MODE);
+        privateButton.setTooltip(MekanismLang.PRIVATE_MODE);
         int buttonWidth = hasColor ? 50 : 60;
         setButton = addChild(new TranslationButton(frequencySelector, getRelativeX(), getRelativeY() + 113, buttonWidth, 18, MekanismLang.BUTTON_SET, (_, _, _) -> {
             int selection = this.scrollList.getSelection();

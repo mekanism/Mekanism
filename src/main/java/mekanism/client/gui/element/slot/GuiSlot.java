@@ -11,6 +11,7 @@ import mekanism.api.text.EnumColor;
 import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.recipe_book.IGhostRecipeComponent;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerGhostTarget;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
@@ -73,7 +74,7 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
     @Nullable
     private Function<GuiSlot, Tooltip> onHover;
     @Nullable
-    private IClickable onClick;
+    private IClickable<GuiSlot> onClick;
     @Nullable
     private Supplier<Holder<SoundEvent>> clickSound;
     //Default to the value from SimpleSoundInstance.forUI
@@ -125,16 +126,16 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
         return this;
     }
 
-    public GuiSlot click(IClickable onClick) {
+    public GuiSlot click(IClickable<GuiSlot> onClick) {
         //Use default click sound and default volume from SimpleSoundInstance.forUI
         return click(onClick, 0.25F, () -> SoundEvents.UI_BUTTON_CLICK);
     }
 
-    public GuiSlot click(IClickable onClick, float clickVolume, Holder<SoundEvent> clickSound) {
+    public GuiSlot click(IClickable<GuiSlot> onClick, float clickVolume, Holder<SoundEvent> clickSound) {
         return click(onClick, clickVolume, () -> clickSound);
     }
 
-    public GuiSlot click(IClickable onClick, float clickVolume, @Nullable Supplier<Holder<SoundEvent>> clickSound) {
+    public GuiSlot click(IClickable<GuiSlot> onClick, float clickVolume, @Nullable Supplier<Holder<SoundEvent>> clickSound) {
         this.clickSound = clickSound;
         this.clickVolume = clickVolume;
         this.onClick = onClick;
@@ -163,12 +164,6 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
 
     public GuiSlot setGhostHandler(@Nullable IGhostIngredientConsumer ghostHandler) {
         this.ghostHandler = ghostHandler;
-        return this;
-    }
-
-    @Deprecated(forRemoval = true)//TODO - 26.4: Test these things render properly then remove call to this
-    public GuiSlot setRenderAboveSlots() {
-        //this.renderAboveSlots = true;
         return this;
     }
 
@@ -325,9 +320,9 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        ghostRecipeData = ((GuiSlot) element).ghostRecipeData;
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        ghostRecipeData = ((GuiSlot) oldWidget).ghostRecipeData;
     }
 
     @Override

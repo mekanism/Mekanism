@@ -8,6 +8,7 @@ import java.util.function.UnaryOperator;
 import mekanism.client.SpecialColors;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.element.button.MekanismImageButton;
 import mekanism.common.lib.Color;
 import net.minecraft.client.Minecraft;
@@ -242,7 +243,7 @@ public class GuiTextField extends GuiElement {
     }
 
     @Override
-    protected boolean supportsTabNavigation() {
+    protected boolean isValidLeaf() {
         return true;
     }
 
@@ -252,9 +253,9 @@ public class GuiTextField extends GuiElement {
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        textField.setValue(((GuiTextField) element).getText());
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        textField.setValue(((GuiTextField) oldWidget).getText());
     }
 
     @Override

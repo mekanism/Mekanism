@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import mekanism.api.fluid.IFluidTank;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.FluidTextureType;
 import mekanism.common.network.to_server.PacketDropperUse.TankType;
@@ -95,9 +95,9 @@ public class GuiFluidBar extends GuiTankBar<FluidResource, IFluidTank> {
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        ghostRecipeData = ((GuiFluidBar) element).ghostRecipeData;
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        ghostRecipeData = ((GuiFluidBar) oldWidget).ghostRecipeData;
     }
 
     @Override

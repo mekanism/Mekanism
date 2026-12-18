@@ -40,7 +40,7 @@ public class GuiLogisticalSorter extends GuiFilterHolder<SorterFilter<?>, TileEn
     @Override
     protected void addGuiElements() {
         super.addGuiElements();
-        addRenderableWidget(new GuiSlot(SlotType.NORMAL, this, 12, 136).setRenderAboveSlots());
+        addRenderableWidget(new GuiSlot(SlotType.NORMAL, this, 12, 136));
         addRenderableWidget(new TranslationButton(this, 96, 136, 156, 20, MekanismLang.BUTTON_NEW_FILTER, (element, _, _) -> {
             GuiLogisticalSorter gui = (GuiLogisticalSorter) element.gui();
             gui.addWindow(new GuiSorterFilerSelect(gui, gui.tile));

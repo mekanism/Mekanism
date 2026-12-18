@@ -27,6 +27,7 @@ import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
+//TODO - 26.4: Keyboard navigation?
 public class GuiRobitSkinSelectScroll extends GuiElement {
 
     private static final int ROTATION_INCREMENT = 4;

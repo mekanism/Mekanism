@@ -54,8 +54,8 @@ class ColorSelection extends MiniElement<Integer> {
 
     @Override
     protected void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int xTarget = getRelativeX() + OFFSET_X;
-        int yTarget = getRelativeY() + OFFSET_Y;
+        int xTarget = getX() + OFFSET_X;
+        int yTarget = getY() + OFFSET_Y;
         graphics.outline(xTarget, yTarget, 18, 18, GuiTextField.SCREEN_COLOR.getAsInt());
         //Render the transparency grid inside it
         graphics.blitSprite(GuiPipeline.TEXTURED, GuiColorWindow.TRANSPARENCY_GRID, xTarget + 1, yTarget + 1, 16, 16);
@@ -66,8 +66,7 @@ class ColorSelection extends MiniElement<Integer> {
     @Override
     protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int textColor = parent.screenTextColor();
-        //TODO - 26.4: Not updated
-        parent.drawScaledScrollingString(graphics, description, xPos, yPos, TextAlignment.LEFT, textColor, OFFSET_X, 3, false, 0.8F);
+        drawScaledScrollingString(graphics, description, xPos, yPos, TextAlignment.LEFT, textColor, OFFSET_X, 3, false, 0.8F);
         String hex;
         if (supportsAlpha) {
             hex = TextUtils.hex(false, 4, data.get());
@@ -75,7 +74,7 @@ class ColorSelection extends MiniElement<Integer> {
             hex = TextUtils.hex(false, 3, getColor().rgb());
         }
         //TODO: Do we want to draw the hex in the RGB color it is set to (intentionally ignore alpha)
-        parent.drawScrollingString(graphics, MekanismLang.GENERIC_HEX.translate(hex), xPos, yPos + 11, TextAlignment.LEFT, textColor, OFFSET_X, 3, false);
+        drawScrollingString(graphics, MekanismLang.GENERIC_HEX.translate(hex), xPos, yPos + 11, TextAlignment.LEFT, textColor, OFFSET_X, 3, false);
     }
 
     @Override

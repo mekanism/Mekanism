@@ -7,8 +7,8 @@ import java.util.Map;
 import mekanism.api.upgrade.IUpgradeHelper;
 import mekanism.api.upgrade.Upgrade;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiElementHolder;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.common.tile.component.TileComponentUpgrade;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
@@ -96,9 +96,9 @@ public class GuiUpgradeScrollList extends GuiInstallableScrollList<Holder<Upgrad
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        GuiUpgradeScrollList old = (GuiUpgradeScrollList) element;
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        GuiUpgradeScrollList old = (GuiUpgradeScrollList) oldWidget;
         selectedType = old.selectedType;
         //Ensure that it knows about there being a selection
         onSelectionChange.run();

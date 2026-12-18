@@ -4,23 +4,22 @@ import dev.emi.emi.api.widget.Bounds;
 import dev.emi.emi.api.widget.Widget;
 import java.util.Collections;
 import java.util.List;
-import mekanism.client.gui.element.GuiElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import org.joml.Matrix3x2fStack;
 
 public class MekanismEmiWidget extends Widget {
 
     private final boolean forwardClicks;
-    private final GuiElement element;
+    private final AbstractWidget element;
     private final Bounds bounds;
 
-    public MekanismEmiWidget(GuiElement element, boolean forwardClicks) {
+    public MekanismEmiWidget(AbstractWidget element, boolean forwardClicks) {
         this.element = element;
         this.forwardClicks = forwardClicks;
         this.bounds = new Bounds(element.getX(), element.getY(), element.getWidth(), element.getHeight());

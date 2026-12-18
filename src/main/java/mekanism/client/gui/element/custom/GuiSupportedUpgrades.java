@@ -144,7 +144,8 @@ public class GuiSupportedUpgrades extends GuiElement {
         }
         lastInfo = Collections.emptyList();
         cachedTooltipRect = null;
-        setTooltip(lastTooltip = null);
+        lastTooltip = null;
+        clearTooltip();
     }
 
     private int getRow(int index) {

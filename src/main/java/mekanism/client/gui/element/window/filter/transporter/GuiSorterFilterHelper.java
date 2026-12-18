@@ -12,7 +12,6 @@ import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
 import mekanism.client.gui.element.text.GuiTextField;
 import mekanism.client.gui.element.window.filter.GuiFilterHelper;
-import mekanism.client.render.IFancyFontRenderer;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.content.transporter.SorterFilter;
@@ -22,9 +21,10 @@ import mekanism.common.util.text.BooleanStateDisplay.OnOff;
 import mekanism.common.util.text.InputValidator;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.world.item.Item;
 
-public interface GuiSorterFilterHelper extends GuiFilterHelper<TileEntityLogisticalSorter>, IFancyFontRenderer, ContainerEventHandler {
+public interface GuiSorterFilterHelper extends GuiFilterHelper<TileEntityLogisticalSorter>, ContainerEventHandler {
 
     int SORTER_FILTER_WIDTH = 200;
 
@@ -93,5 +93,10 @@ public interface GuiSorterFilterHelper extends GuiFilterHelper<TileEntityLogisti
         } else {
             drawScrollingString(graphics, OnOff.of(filter.sizeMode).getTextComponent(), x + 159, y + 58, TextAlignment.LEFT, titleTextColor(), getImageWidth() - 161, 2, false);
         }
+    }
+
+    @Override
+    default ScreenRectangle getRectangle() {
+        return GuiFilterHelper.super.getRectangle();
     }
 }

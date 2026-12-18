@@ -3,6 +3,7 @@ package mekanism.client.gui.element.text;
 import java.util.function.BiFunction;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiElement.IClickable;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.button.MekanismImageButton;
 import mekanism.common.Mekanism;
 
@@ -16,13 +17,13 @@ public enum ButtonType {
         return ret;
     });
 
-    private final BiFunction<GuiTextField, IClickable, MekanismImageButton> buttonCreator;
+    private final BiFunction<GuiTextField, IClickable<MekanismButton>, MekanismImageButton> buttonCreator;
 
-    ButtonType(BiFunction<GuiTextField, IClickable, MekanismImageButton> buttonCreator) {
+    ButtonType(BiFunction<GuiTextField, IClickable<MekanismButton>, MekanismImageButton> buttonCreator) {
         this.buttonCreator = buttonCreator;
     }
 
-    public MekanismImageButton getButton(GuiTextField field, IClickable callback) {
+    public MekanismImageButton getButton(GuiTextField field, IClickable<MekanismButton> callback) {
         return buttonCreator.apply(field, callback);
     }
 }

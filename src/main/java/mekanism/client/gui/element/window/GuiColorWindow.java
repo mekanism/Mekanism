@@ -69,17 +69,10 @@ public class GuiColorWindow extends GuiWindow {
         int extraWidth = this.handlesAlpha ? 26 : 0;
         int extraShadeWidth = this.handlesAlpha ? 20 : 0;
         int extraViewWidth = extraWidth - extraShadeWidth;
-        addChild(new GuiElementHolder(gui, getRelativeX() + 6, getRelativeY() + 17, 41 + extraViewWidth, 82));
         addChild(new GuiColorView(gui, getRelativeX() + 7, getRelativeY() + 18, 39 + extraViewWidth, 80));
-
-        addChild(new GuiElementHolder(gui, getRelativeX() + 50 + extraViewWidth, getRelativeY() + 17, 102 + extraShadeWidth, 82));
         addChild(new GuiShadePicker(gui, getRelativeX() + 51 + extraViewWidth, getRelativeY() + 18, 100 + extraShadeWidth, 80));
-
-        addChild(new GuiElementHolder(gui, getRelativeX() + 6, getRelativeY() + 103, 146 + extraWidth, 10));
         addChild(new GuiHuePicker(gui, getRelativeX() + 7, getRelativeY() + 104, 144 + extraWidth, 8));
-
         if (this.handlesAlpha) {
-            addChild(new GuiElementHolder(gui, getRelativeX() + 6, getRelativeY() + 115, 146 + extraWidth, 10));
             addChild(new GuiAlphaPicker(gui, getRelativeX() + 7, getRelativeY() + 116, 144 + extraWidth, 8));
         }
 
@@ -211,6 +204,7 @@ public class GuiColorWindow extends GuiWindow {
         return ret;
     }
 
+    //TODO - 26.4: Evaluate what of these elements can support keyboard navigation
     public class GuiColorView extends GuiElement {
 
         @Nullable
@@ -269,6 +263,12 @@ public class GuiColorWindow extends GuiWindow {
             if (isDragging()) {
                 set(event.x(), event.y());
             }
+        }
+
+        @Override
+        protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+            super.extractElementRenderState(graphics);
+            graphics.blitSprite(GuiPipeline.TEXTURED, GuiElementHolder.HOLDER, getX() - 1, getY() - 1, getWidth() + 2, getHeight() + 2);
         }
     }
 

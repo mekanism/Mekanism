@@ -1,7 +1,7 @@
 package mekanism.client.recipe_viewer.jei;
 
-import mekanism.client.gui.element.GuiElement;
 import mezz.jei.api.gui.inputs.IJeiGuiEventListener;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -10,9 +10,9 @@ import net.minecraft.client.input.MouseButtonInfo;
 public class MekJeiWidget implements IJeiGuiEventListener {
 
     private final ScreenRectangle area;
-    private final GuiElement element;
+    private final AbstractWidget element;
 
-    public MekJeiWidget(GuiElement element) {
+    public MekJeiWidget(AbstractWidget element) {
         this.element = element;
         this.area = element.getRectangle();
     }

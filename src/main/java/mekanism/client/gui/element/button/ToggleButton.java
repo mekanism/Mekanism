@@ -21,17 +21,17 @@ public class ToggleButton extends MekanismImageButton {
     @Nullable
     private final Tooltip no;
 
-    public ToggleButton(IGuiWrapper gui, int x, int y, BooleanSupplier toggled, IClickable onPress, ILangEntry langEntry) {
+    public ToggleButton(IGuiWrapper gui, int x, int y, BooleanSupplier toggled, IClickable<MekanismButton> onPress, ILangEntry langEntry) {
         this(gui, x, y, 18, toggled, onPress, langEntry);
     }
 
-    public ToggleButton(IGuiWrapper gui, int x, int y, int size, BooleanSupplier toggled, IClickable onPress, ILangEntry langEntry) {
+    public ToggleButton(IGuiWrapper gui, int x, int y, int size, BooleanSupplier toggled, IClickable<MekanismButton> onPress, ILangEntry langEntry) {
         Component tooltip = langEntry.translate();
         this(gui, x, y, size, size, TOGGLE, TOGGLE_FLIPPED, toggled, onPress, tooltip, tooltip);
     }
 
     public ToggleButton(IGuiWrapper gui, int x, int y, int width, int height, Identifier toggle, Identifier flipped,
-          BooleanSupplier toggled, IClickable onPress, @Nullable Component yes, @Nullable Component no) {
+          BooleanSupplier toggled, IClickable<MekanismButton> onPress, @Nullable Component yes, @Nullable Component no) {
         super(gui, x, y, width, height, toggle, onPress);
         this.toggled = toggled;
         this.flipped = flipped;

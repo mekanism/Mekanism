@@ -12,7 +12,6 @@ import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.recipes.MekanismRecipe;
 import mekanism.api.recipes.ingredients.chemical.display.ChemicalStackContentsFactory;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.bar.GuiBar.IBarInfoHandler;
 import mekanism.client.gui.element.gauge.GaugeOverlay;
 import mekanism.client.gui.element.gauge.GuiGauge;
@@ -47,7 +46,9 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
+import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.Component;
@@ -76,7 +77,7 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
         return helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, stack);
     }
 
-    private final List<GuiElement> guiElements = new ArrayList<>();
+    private final List<AbstractWidget> guiElements = new ArrayList<>();
     private final Component component;
     private final IGuiHelper guiHelper;
     private final IRecipeType<RECIPE> recipeType;
@@ -105,13 +106,13 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
         this.height = height;
     }
 
-    protected <ELEMENT extends GuiElement> ELEMENT addElement(ELEMENT element) {
+    protected <ELEMENT extends AbstractWidget> ELEMENT addElement(ELEMENT element) {
         guiElements.add(element);
         return element;
     }
 
     @Override
-    public List<GuiElement> children() {
+    public List<AbstractWidget> children() {
         return guiElements;
     }
 
@@ -122,10 +123,10 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, RECIPE recipe, IFocusGroup focuses) {
-        for (GuiElement guiElement : guiElements) {
+        for (AbstractWidget element : guiElements) {
             //TODO: I believe we can use this method and adding via builder.addWidget to reduce some of our draw override hacks
             //TODO: Only add this for ones that we actually have interaction behavior for?
-            builder.addGuiEventListener(new MekJeiWidget(guiElement));
+            builder.addGuiEventListener(new MekJeiWidget(element));
         }
         if (recipe instanceof RecipeHolder<?> holder && holder.value() instanceof MekanismRecipe<?, ?, ?> mekRecipe && mekRecipe.experience() > 0) {
             addExperienceText(builder, mekRecipe.experience());
@@ -199,9 +200,9 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
 
     @Override
     public void draw(RECIPE recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
-        for (GuiElement guiElement : guiElements) {
+        for (AbstractWidget element : guiElements) {
             //TODO - 26.4: Double check if we should be calling this or extractWidgetRenderState?
-            guiElement.extractRenderState(guiGraphics);
+            element.extractRenderState(guiGraphics);
         }
     }
 
@@ -276,18 +277,18 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
         return builder.addSlot(role, x + 1, y + 1).add(VanillaTypes.ITEM_STACK, display);
     }
 
-    protected IRecipeSlotBuilder initFluid(IRecipeLayoutBuilder builder, RecipeIngredientRole role, GuiGauge<?> gauge, SlotDisplay display) {
-        RecipeTankBuilder tankBuilder = init(builder, NeoForgeTypes.FLUID_STACK, role, gauge, display, FluidStackContentsFactory.INSTANCE, FluidStack::amount);
+    protected IRecipeSlotBuilder initFluid(IRecipeLayoutBuilder builder, RecipeIngredientRole role, LayoutElement element, SlotDisplay display) {
+        RecipeTankBuilder tankBuilder = init(builder, NeoForgeTypes.FLUID_STACK, role, element, display, FluidStackContentsFactory.INSTANCE, FluidStack::amount);
         return tankBuilder.slotBuilder().setFluidRenderer(tankBuilder.max(), false, tankBuilder.width(), tankBuilder.height(), TilingDirection.UP_RIGHT);
     }
 
-    protected IRecipeSlotBuilder initChemical(IRecipeLayoutBuilder builder, RecipeIngredientRole role, GuiElement element, SlotDisplay display) {
+    protected IRecipeSlotBuilder initChemical(IRecipeLayoutBuilder builder, RecipeIngredientRole role, LayoutElement element, SlotDisplay display) {
         IIngredientType<ChemicalStack> chemicalType = IMekanismAccess.INSTANCE.jeiHelper().getChemicalIngredientType();
         RecipeTankBuilder tankBuilder = init(builder, chemicalType, role, element, display, ChemicalStackContentsFactory.INSTANCE, ChemicalStack::amount);
         return tankBuilder.slotBuilder().setCustomRenderer(chemicalType, new ChemicalStackRenderer(tankBuilder.max(), tankBuilder.width(), tankBuilder.height()));
     }
 
-    private <STACK> RecipeTankBuilder init(IRecipeLayoutBuilder builder, IIngredientType<STACK> type, RecipeIngredientRole role, GuiElement element,
+    private <STACK> RecipeTankBuilder init(IRecipeLayoutBuilder builder, IIngredientType<STACK> type, RecipeIngredientRole role, LayoutElement element,
           SlotDisplay display, DisplayContentsFactory<STACK> factory, ToIntFunction<STACK> sizeExtractor) {
         int width = element.getWidth() - 2;
         int height = element.getHeight() - 2;

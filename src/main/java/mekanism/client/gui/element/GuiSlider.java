@@ -89,4 +89,9 @@ public class GuiSlider extends GuiElement {
     private boolean isNextButton(InputWithModifiers key) {
         return key.isDown() || key.isRight();
     }
+
+    @Override
+    protected boolean isValidLeaf() {
+        return true;
+    }
 }

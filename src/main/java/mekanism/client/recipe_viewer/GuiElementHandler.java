@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import mekanism.client.gui.GuiMekanism;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.text.GuiTextField;
 import mekanism.client.gui.element.window.GuiWindow;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
@@ -65,7 +64,7 @@ public class GuiElementHandler {
         if (focused instanceof GuiTextField || focused instanceof EditBox) {
             //Don't mark ingredients as clickable if a text box is focused
             return Optional.empty();
-        } else if (focused instanceof GuiElement element && element.getFocused() instanceof GuiTextField) {
+        } else if (focused instanceof ContainerEventHandler element && element.getFocused() instanceof GuiTextField) {
             //Don't mark ingredients as clickable if a text box is focused
             return Optional.empty();
         }

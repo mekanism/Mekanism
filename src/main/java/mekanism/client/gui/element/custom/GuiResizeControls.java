@@ -46,7 +46,7 @@ public class GuiResizeControls extends GuiSideHolder {
 
     @Override
     protected void updateTooltip() {
-        if (tooltipTicks > 0 && !expandButton.active) {
+        if (tooltipTicks > 0 && !expandButton.isActive()) {
             setTooltip(COMPENSATE);
         } else {
             clearTooltip();
@@ -62,7 +62,7 @@ public class GuiResizeControls extends GuiSideHolder {
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         super.onClick(event, isDoubleClick);
-        if (!expandButton.active && event.x() >= expandButton.getX() && event.x() < expandButton.getRight() && event.y() >= expandButton.getY() && event.y() < expandButton.getBottom()) {
+        if (!expandButton.isActive() && event.x() >= expandButton.getX() && event.x() < expandButton.getRight() && event.y() >= expandButton.getY() && event.y() < expandButton.getBottom()) {
             tooltipTicks = 5 * SharedConstants.TICKS_PER_SECOND;
         }
     }

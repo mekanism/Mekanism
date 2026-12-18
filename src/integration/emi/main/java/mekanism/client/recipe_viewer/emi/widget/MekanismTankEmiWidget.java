@@ -10,7 +10,6 @@ import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.math.MathUtils;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.GuiUtils.TilingDirection;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.gauge.GuiGauge;
 import mekanism.client.recipe_viewer.RecipeViewerUtils;
 import mekanism.client.recipe_viewer.emi.ChemicalEmiStack;
@@ -26,18 +25,13 @@ import org.joml.Matrix3x2fStack;
 public class MekanismTankEmiWidget extends SlotWidget {
 
     private final long capacity;
-    @Nullable
     private final GuiGauge<?> gauge;
 
-    public MekanismTankEmiWidget(EmiIngredient stack, GuiElement element, long capacity) {
-        super(stack, element.getX(), element.getY());
-        this.bounds = new Bounds(element.getX(), element.getY(), element.getWidth(), element.getHeight());
+    public MekanismTankEmiWidget(EmiIngredient stack, GuiGauge<?> gauge, long capacity) {
+        super(stack, gauge.getX(), gauge.getY());
+        this.bounds = new Bounds(gauge.getX(), gauge.getY(), gauge.getWidth(), gauge.getHeight());
         this.capacity = capacity;
-        if (element instanceof GuiGauge<?> g) {
-            this.gauge = g;
-        } else {
-            this.gauge = null;
-        }
+        this.gauge = gauge;
     }
 
     @Override
@@ -73,8 +67,6 @@ public class MekanismTankEmiWidget extends SlotWidget {
             //Tile upwards and to the right as the majority of things we render are gauges which look better when tiling upwards
             GuiUtils.drawTiledSprite(graphics, x, y, height, width, desiredHeight, sprite, TilingDirection.UP_RIGHT, color);
         }
-        if (this.gauge != null) {
-            this.gauge.drawBarOverlay(graphics);
-        }
+        this.gauge.drawBarOverlay(graphics);
     }
 }

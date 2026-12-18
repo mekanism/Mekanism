@@ -68,4 +68,10 @@ public class GuiEntityPreview extends GuiElement {
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
+
+    @Override
+    protected boolean isValidLeaf() {
+        //TODO - 26.4: Can we get it so that this is rotatable?
+        return false;
+    }
 }

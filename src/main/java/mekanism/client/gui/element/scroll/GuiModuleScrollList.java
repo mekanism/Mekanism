@@ -12,8 +12,8 @@ import mekanism.api.gear.ModuleData.ExclusiveFlag;
 import mekanism.api.text.EnumColor;
 import mekanism.api.text.TextComponentUtil;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiElementHolder;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.common.MekanismLang;
 import mekanism.common.content.gear.Module;
 import mekanism.common.content.gear.ModuleContainer;
@@ -145,13 +145,14 @@ public class GuiModuleScrollList extends GuiInstallableScrollList<ModuleData<?>>
         }
         cachedTooltipRect = null;
         lastInfo = null;
-        setTooltip(lastTooltip = null);
+        lastTooltip = null;
+        clearTooltip();
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        GuiModuleScrollList old = (GuiModuleScrollList) element;
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        GuiModuleScrollList old = (GuiModuleScrollList) oldWidget;
         if (currentItem.equals(old.currentItem)) {
             //If the item is the same just change what module data we have as our selected
             // and don't notify the callback with a fresh read of the module data as it

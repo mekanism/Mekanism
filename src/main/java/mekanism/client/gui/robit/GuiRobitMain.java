@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.function.Supplier;
 import mekanism.client.SpecialColors;
 import mekanism.client.gui.GuiMekanism;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiInnerScreen;
 import mekanism.client.gui.element.GuiSideHolder;
 import mekanism.client.gui.element.bar.GuiHorizontalPowerBar;
@@ -26,6 +25,7 @@ import mekanism.common.network.to_server.button.PacketEntityButtonPress;
 import mekanism.common.network.to_server.button.PacketEntityButtonPress.ClickedEntityButton;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -53,7 +53,7 @@ public class GuiRobitMain extends GuiMekanism<MainRobitContainer> {
         dynamicSlots = true;
     }
 
-    private void openWindow(GuiWindow window, Supplier<? extends GuiElement> elementSupplier) {
+    private void openWindow(GuiWindow window, Supplier<? extends AbstractWidget> elementSupplier) {
         window.setListenerTab(elementSupplier);
         elementSupplier.get().active = false;
         addWindow(window);
@@ -82,12 +82,14 @@ public class GuiRobitMain extends GuiMekanism<MainRobitContainer> {
             GuiRobitMain gui = (GuiRobitMain) element.gui();
             gui.openWindow(new GuiRobitRename(gui, 27, 16, gui.robit), () -> renameButton);
             return true;
-        })).setTooltip(MekanismLang.ROBIT_RENAME);
+        }));
+        renameButton.setTooltip(MekanismLang.ROBIT_RENAME);
         skinButton = addRenderableWidget(new MekanismImageButton(this, 6, 54, 18, Mekanism.rl("button/skin"), (element, _, _) -> {
             GuiRobitMain gui = (GuiRobitMain) element.gui();
             gui.openWindow(new GuiRobitSkinSelect(gui, 4, -12, gui.robit), () -> skinButton);
             return true;
-        })).setTooltip(MekanismLang.ROBIT_SKIN_SELECT);
+        }));
+        skinButton.setTooltip(MekanismLang.ROBIT_SKIN_SELECT);
         addRenderableWidget(new MekanismImageButton(this, 152, 35, 18, Mekanism.rl("button/drop"),
               (element, _, _) -> PacketUtils.sendToServer(new PacketEntityGuiInteract(GuiInteractionEntity.PICKUP_DROPS, ((GuiRobitMain) element.gui()).robit))))
               .setTooltip(MekanismLang.ROBIT_TOGGLE_PICKUP);

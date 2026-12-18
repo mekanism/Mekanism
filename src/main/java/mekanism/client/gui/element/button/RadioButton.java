@@ -30,7 +30,7 @@ public class RadioButton extends MekanismButton {
     private final Tooltip altComponent;
     private final BooleanSupplier toggled;
 
-    public RadioButton(IGuiWrapper gui, int x, int y, BooleanSupplier toggled, IClickable onPress, Component toggledComponent, Component altComponent) {
+    public RadioButton(IGuiWrapper gui, int x, int y, BooleanSupplier toggled, IClickable<MekanismButton> onPress, Component toggledComponent, Component altComponent) {
         super(gui, x, y, RADIO_SIZE, RADIO_SIZE, CommonComponents.EMPTY, onPress);
         this.toggled = toggled;
         this.toggledComponent = Tooltip.create(toggledComponent);

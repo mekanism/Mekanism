@@ -100,21 +100,24 @@ public class GuiSecurityDesk extends GuiMekanismTile<TileEntitySecurityDesk, Mek
                   PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, desk.tile, SecurityMode.PUBLIC.ordinal()));
                   desk.updateButtons();
                   return true;
-              })).setTooltip(MekanismLang.PUBLIC_MODE);
+              }));
         privateButton = addRenderableWidget(new MekanismImageButton(this, 54, 113, 40, 16, Mekanism.rl("security/button_private"),
               (element, _, _) -> {
                   GuiSecurityDesk desk = (GuiSecurityDesk) element.gui();
                   PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, desk.tile, SecurityMode.PRIVATE.ordinal()));
                   desk.updateButtons();
                   return true;
-              })).setTooltip(MekanismLang.PRIVATE_MODE);
+              }));
         trustedButton = addRenderableWidget(new MekanismImageButton(this, 95, 113, 40, 16, Mekanism.rl("security/button_trusted"),
               (element, _, _) -> {
                   GuiSecurityDesk desk = (GuiSecurityDesk) element.gui();
                   PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, desk.tile, SecurityMode.TRUSTED.ordinal()));
                   desk.updateButtons();
                   return true;
-              })).setTooltip(MekanismLang.TRUSTED_MODE);
+              }));
+        publicButton.setTooltip(MekanismLang.PUBLIC_MODE);
+        privateButton.setTooltip(MekanismLang.PRIVATE_MODE);
+        trustedButton.setTooltip(MekanismLang.TRUSTED_MODE);
         overrideButton = addRenderableWidget(new TooltipToggleButton(this, 146, 59, 16, Mekanism.rl("button/exclamation"), () -> {
             SecurityFrequency frequency = tile.getFreq();
             return frequency != null && frequency.isOverridden();

@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import mekanism.api.text.TextComponentUtil;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiInnerScreen;
+import mekanism.client.gui.element.PersistentWidget;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import org.jspecify.annotations.Nullable;
@@ -79,10 +79,10 @@ public class GuiTextScrollList extends GuiScrollList {
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        GuiTextScrollList old = (GuiTextScrollList) element;
+    public void syncFrom(PersistentWidget oldWidget) {
+        GuiTextScrollList old = (GuiTextScrollList) oldWidget;
         setText(old.textEntries);
         setSelected(old.getSelection());
-        super.syncFrom(element);
+        super.syncFrom(oldWidget);
     }
 }

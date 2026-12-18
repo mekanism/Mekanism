@@ -157,7 +157,7 @@ public class GuiInnerScreen extends GuiTexturedElement {
     @Override
     public boolean isMouseOverRecipeViewerArea(double mouseX, double mouseY) {
         //Override as active is occasionally false here so isMouseOver would return false
-        return visible && mouseX >= getX() && mouseY >= getY() && mouseX < getRight() && mouseY < getBottom();
+        return isVisible() && mouseX >= getX() && mouseY >= getY() && mouseX < getRight() && mouseY < getBottom();
     }
 
     public enum VerticalPositioning {

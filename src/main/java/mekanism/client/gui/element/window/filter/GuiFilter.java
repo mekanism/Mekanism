@@ -140,7 +140,7 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
             return true;
         }));
         GuiSlot slot = addChild(new GuiSlot(SlotType.NORMAL, gui(), getRelativeX() + 7, getRelativeY() + getSlotOffset()).setRenderHover(true).setGhostHandler(getGhostHandler()));
-        IClickable slotClickHandler = getSlotClickHandler();
+        IClickable<GuiSlot> slotClickHandler = getSlotClickHandler();
         if (slotClickHandler != null) {
             //Only set it if it isn't null so that we don't set the sound variable
             slot.click(slotClickHandler);
@@ -149,7 +149,7 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
     }
 
     @Nullable
-    protected IClickable getSlotClickHandler() {
+    protected IClickable<GuiSlot> getSlotClickHandler() {
         return null;
     }
 
@@ -236,7 +236,7 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
 
     protected abstract FILTER createNewFilter();
 
-    public static IClickable getHandleClickSlot(Predicate<ItemStack> stackValidator, Consumer<ItemResource> itemConsumer) {
+    public static IClickable<GuiSlot> getHandleClickSlot(Predicate<ItemStack> stackValidator, Consumer<ItemResource> itemConsumer) {
         return (element, event, _) -> {
             if (event.hasShiftDown()) {
                 itemConsumer.accept(ItemResource.EMPTY);

@@ -146,7 +146,7 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
                 }
                 setTooltip(Tooltip.create(tooltip));
             } else {
-                setTooltip((Tooltip) null);
+                clearTooltip();
             }
         } else {
             setTooltip(getTooltipText());
@@ -155,4 +155,10 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
 
     @Nullable
     public abstract TransmissionType getTransmission();
+
+    @Override
+    protected boolean isValidLeaf() {
+        //TODO - 26.4: Re-evaluate this
+        return true;
+    }
 }

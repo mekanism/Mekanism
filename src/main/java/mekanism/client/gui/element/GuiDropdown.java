@@ -156,9 +156,9 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        GuiDropdown<?> old = (GuiDropdown<?>) element;
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        GuiDropdown<?> old = (GuiDropdown<?>) oldWidget;
         if (old.isOpen) {
             //Sync the fact it is open, and how long it has been open for
             isOpen = true;

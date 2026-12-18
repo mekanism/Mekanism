@@ -14,8 +14,8 @@ import mekanism.api.gear.config.ModuleEnumConfig;
 import mekanism.api.text.TextComponentUtil;
 import mekanism.client.gui.GuiModuleTweaker.ArmorPreview;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiInnerScreen;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.element.scroll.GuiScrollList;
 import mekanism.client.gui.element.scroll.GuiScrollableElement;
 import mekanism.common.MekanismLang;
@@ -144,10 +144,10 @@ public class GuiModuleScreen extends GuiScrollableElement {
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        GuiModuleScreen old = (GuiModuleScreen) element;
+    public void syncFrom(PersistentWidget oldWidget) {
+        GuiModuleScreen old = (GuiModuleScreen) oldWidget;
         setModule(old.currentModule);
-        super.syncFrom(element);
+        super.syncFrom(oldWidget);
     }
 
     @Override
@@ -191,27 +191,23 @@ public class GuiModuleScreen extends GuiScrollableElement {
         super.extractElementRenderState(graphics);
         graphics.blitSprite(GuiPipeline.TEXTURED, GuiInnerScreen.SCREEN, getX(), getY(), getWidth(), getHeight());
         drawScrollBar(graphics);
-        //TODO - 26.4: Figure out how to convert this to not being relative coordinates
-        Matrix3x2fStack matrix = graphics.pose();
-        matrix.pushMatrix();
-        //Fix render offset to be as we expect things to be for how we implement our render methods (based on relatives)
-        matrix.translate(getGuiLeft(), getGuiTop());
+        //TODO - 26.4: Figure out how to convert this to not being relative coordinates (most of inner rendering logic has been switched to absolute
         //Draw contents
-        //TODO - 26.4: Can we mere these two scissor screen calls?
+        //TODO - 26.4: Can we merge these two scissor screen calls?
         scissorScreen(graphics, (_, module, _) -> getStartY(module), MiniElement::renderBackground);
         scissorScreen(graphics, (g, module, shift) -> {
-            int startY = ELEMENT_SPACER + 1;
+            int startY = getY() + ELEMENT_SPACER + 1;
             if (module != null) {
                 if (module.getUntypedData().isExclusive(ExclusiveFlag.ANY)) {
                     if (startY + 13 > shift) {
-                        drawScaledScrollingString(g, MekanismLang.MODULE_EXCLUSIVE.translate(), 2, startY, TextAlignment.LEFT, 0xFF635BD4,
+                        drawScaledScrollingString(g, MekanismLang.MODULE_EXCLUSIVE.translate(), getX() + 2, startY, TextAlignment.LEFT, 0xFF635BD4,
                               getScreenWidth() - GuiScrollList.TEXTURE_WIDTH, 2, false, 0.8F);
                     }
                     startY += 13;
                 }
                 if (module.getUntypedData().getMaxStackSize() > 1) {
                     if (startY + 13 > shift) {
-                        drawScaledScrollingString(g, MekanismLang.MODULE_INSTALLED.translate(module.getInstalledCount()), 2, startY, TextAlignment.LEFT, screenTextColor(),
+                        drawScaledScrollingString(g, MekanismLang.MODULE_INSTALLED.translate(module.getInstalledCount()), getX() + 2, startY, TextAlignment.LEFT, screenTextColor(),
                               getScreenWidth() - GuiScrollList.TEXTURE_WIDTH, 2, false, 0.8F);
                     }
                     startY += 13;
@@ -219,14 +215,13 @@ public class GuiModuleScreen extends GuiScrollableElement {
             }
             return startY;
         }, MiniElement::renderForeground);
-        matrix.popMatrix();
     }
 
     private void scissorScreen(GuiGraphicsExtractor graphics, ScissorRender renderer, ScissorMiniElementRender miniElementRender) {
         int mouseX = graphics.mouseX();
         int mouseY = graphics.mouseY();
         //Note: Scissor width at edge of monitor to make it, so we effectively only are scissoring height
-        graphics.enableScissor(getRelativeX(), getRelativeY() + 1, graphics.guiWidth() - getRelativeX(), getRelativeBottom() - 1);
+        graphics.enableScissor(getX(), getY() + 1, graphics.guiWidth() - getX(), getBottom() - 1);
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         int shift = getCurrentSelection();

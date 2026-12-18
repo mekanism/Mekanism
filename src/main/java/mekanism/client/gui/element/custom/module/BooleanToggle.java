@@ -39,21 +39,20 @@ class BooleanToggle extends MiniElement<Boolean> {
         } else {
             texture = mouseOver(mouseX, mouseY, relativeX, relativeY, RADIO_SIZE, RADIO_SIZE) ? RadioButton.HOVERED : RadioButton.BASE;
         }
-        graphics.blitSprite(GuiPipeline.TEXTURED, texture, getRelativeX() + relativeX, getRelativeY() + relativeY, RADIO_SIZE, RADIO_SIZE);
+        graphics.blitSprite(GuiPipeline.TEXTURED, texture, getX() + relativeX, getY() + relativeY, RADIO_SIZE, RADIO_SIZE);
     }
 
     @Override
     protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int textColor = parent.screenTextColor();
-        //TODO - 26.4: Not updated
-        parent.drawScaledScrollingString(graphics, description, xPos, yPos, TextAlignment.LEFT, textColor, parent.getScreenWidth() - GuiScrollList.TEXTURE_WIDTH,
+        drawScaledScrollingString(graphics, description,  xPos, yPos, TextAlignment.LEFT, textColor, parent.getScreenWidth() - GuiScrollList.TEXTURE_WIDTH,
               2, false, 0.8F);
 
         int trueShift = 4 + RADIO_SIZE;
         int falseShift = 50 + RADIO_SIZE;
-        parent.drawScaledScrollingString(graphics, MekanismLang.TRUE.translate(), xPos + trueShift, yPos + 11, TextAlignment.LEFT, textColor,
+        drawScaledScrollingString(graphics, MekanismLang.TRUE.translate(), xPos + trueShift, yPos + 11, TextAlignment.LEFT, textColor,
               50 - trueShift, 3, false, 0.8F);
-        parent.drawScaledScrollingString(graphics, MekanismLang.FALSE.translate(), xPos + falseShift, yPos + 11, TextAlignment.LEFT, textColor,
+        drawScaledScrollingString(graphics, MekanismLang.FALSE.translate(), xPos + falseShift, yPos + 11, TextAlignment.LEFT, textColor,
               parent.getScreenWidth() - GuiScrollList.TEXTURE_WIDTH - falseShift, 3, false, 0.8F);
     }
 

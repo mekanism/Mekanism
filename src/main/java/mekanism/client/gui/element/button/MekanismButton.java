@@ -2,7 +2,6 @@ package mekanism.client.gui.element.button;
 
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
-import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import net.minecraft.client.Minecraft;
@@ -21,20 +20,20 @@ import org.jspecify.annotations.Nullable;
 /// Extends our "Widget" class (GuiElement) instead of Button so that we can easier utilize common code
 public class MekanismButton extends GuiElement {
 
-    private final IClickable onLeftClick;
+    private final IClickable<MekanismButton> onLeftClick;
     @Nullable
-    private final IClickable onRightClick;
+    private final IClickable<MekanismButton> onRightClick;
     @Nullable
     private BooleanSupplier checkActive;
     @Nullable
     private WidgetSprites buttonBackground = DEFAULT_BUTTON_BACKGROUND;
 
-    public MekanismButton(IGuiWrapper gui, int x, int y, int width, int height, Component text, IClickable onLeftClick) {
+    public MekanismButton(IGuiWrapper gui, int x, int y, int width, int height, Component text, IClickable<MekanismButton> onLeftClick) {
         this(gui, x, y, width, height, text, onLeftClick, onLeftClick);
         //TODO: Decide if default implementation for right clicking should be do nothing, or act as left click
     }
 
-    public MekanismButton(IGuiWrapper gui, int x, int y, int width, int height, Component text, IClickable onLeftClick, @Nullable IClickable onRightClick) {
+    public MekanismButton(IGuiWrapper gui, int x, int y, int width, int height, Component text, IClickable<MekanismButton> onLeftClick, @Nullable IClickable<MekanismButton> onRightClick) {
         super(gui, x, y, width, height, text);
         this.onLeftClick = Objects.requireNonNull(onLeftClick, "Buttons must have a left click behavior");
         this.onRightClick = onRightClick;
@@ -55,12 +54,6 @@ public class MekanismButton extends GuiElement {
     }
 
     @Override
-    public MekanismButton setTooltip(ILangEntry langEntry) {
-        super.setTooltip(langEntry);
-        return this;
-    }
-
-    @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         if (event.isLeftMouse()) {
             onLeftClick.onClick(this, event, isDoubleClick);
@@ -78,7 +71,7 @@ public class MekanismButton extends GuiElement {
     @Override
     public boolean keyPressed(KeyEvent event) {
         //From AbstractButton with an additional check of validating that it is focused
-        if (this.active && isVisible() && this.isFocused() && event.isSelection()) {
+        if (isActive() && isFocused() && event.isSelection()) {
             playDownSound(Minecraft.getInstance().getSoundManager());
             return onLeftClick.onClick(this, event, false);
         }
@@ -100,7 +93,7 @@ public class MekanismButton extends GuiElement {
 
     protected void extractButtonBackground(GuiGraphicsExtractor graphics) {
         if (buttonBackground != null) {
-            graphics.blitSprite(GuiPipeline.TEXTURED, buttonBackground.get(this.active, isHighlighted()), getX(), getY(), getWidth(), getHeight(), getButtonBlitColor());
+            graphics.blitSprite(GuiPipeline.TEXTURED, buttonBackground.get(isActive(), isHighlighted()), getX(), getY(), getWidth(), getHeight(), getButtonBlitColor());
         }
     }
 
@@ -123,5 +116,10 @@ public class MekanismButton extends GuiElement {
     @Override
     public void playDownSound(SoundManager soundHandler) {
         playButtonClickSound(soundHandler);
+    }
+
+    @Override
+    protected boolean isValidLeaf() {
+        return true;
     }
 }

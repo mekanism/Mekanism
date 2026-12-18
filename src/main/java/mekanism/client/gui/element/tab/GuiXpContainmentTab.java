@@ -49,7 +49,7 @@ public class GuiXpContainmentTab extends GuiInsetElement<SupportsXpContainment> 
 
     @Override
     public void tick() {
-        visible = dataSource.hasXpContainment();
         super.tick();
+        setVisible(dataSource.hasXpContainment());
     }
 }

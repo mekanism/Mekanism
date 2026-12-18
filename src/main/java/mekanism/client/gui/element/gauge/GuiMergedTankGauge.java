@@ -3,7 +3,7 @@ package mekanism.client.gui.element.gauge;
 import java.util.Optional;
 import java.util.function.Supplier;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.recipe_book.IGhostRecipeComponent;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
 import mekanism.common.capabilities.merged.MergedTank;
@@ -36,8 +36,8 @@ public class GuiMergedTankGauge extends GuiGauge<@Nullable Void> implements IRec
         super(type, gui, x, y, width, height);
         this.mergedTankSupplier = mergedTankSupplier;
         this.handlerSupplier = handlerSupplier;
-        fluidGauge = addPositionOnlyChild(new GuiFluidGauge(() -> this.mergedTankSupplier.get().getFluidTank(), () -> this.handlerSupplier.get().getFluidTanks(), type, gui, x, y, width, height));
-        chemicalGauge = addPositionOnlyChild(new GuiChemicalGauge(() -> this.mergedTankSupplier.get().getChemicalTank(), () -> this.handlerSupplier.get().getChemicalTanks(), type, gui, x, y, width, height));
+        fluidGauge = new GuiFluidGauge(() -> this.mergedTankSupplier.get().getFluidTank(), () -> this.handlerSupplier.get().getFluidTanks(), type, gui, x, y, width, height);
+        chemicalGauge = new GuiChemicalGauge(() -> this.mergedTankSupplier.get().getChemicalTank(), () -> this.handlerSupplier.get().getChemicalTanks(), type, gui, x, y, width, height);
     }
 
     public GuiMergedTankGauge setLabel(Component label) {
@@ -144,9 +144,9 @@ public class GuiMergedTankGauge extends GuiGauge<@Nullable Void> implements IRec
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        GuiMergedTankGauge mergedGauge = (GuiMergedTankGauge) element;
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        GuiMergedTankGauge mergedGauge = (GuiMergedTankGauge) oldWidget;
         fluidGauge.syncFrom(mergedGauge.fluidGauge);
         chemicalGauge.syncFrom(mergedGauge.chemicalGauge);
     }
@@ -161,5 +161,26 @@ public class GuiMergedTankGauge extends GuiGauge<@Nullable Void> implements IRec
     public void clearGhostData() {
         fluidGauge.clearGhostData();
         chemicalGauge.clearGhostData();
+    }
+
+    @Override
+    public final void transferToNewGuiInternal(IGuiWrapper gui) {
+        super.transferToNewGuiInternal(gui);
+        fluidGauge.transferToNewGui(gui);
+        chemicalGauge.transferToNewGui(gui);
+    }
+
+    @Override
+    public void resize(int prevLeft, int prevTop, int left, int top) {
+        super.resize(prevLeft, prevTop, left, top);
+        fluidGauge.resize(prevLeft, prevTop, left, top);
+        chemicalGauge.resize(prevLeft, prevTop, left, top);
+    }
+
+    @Override
+    public void move(int changeX, int changeY) {
+        super.move(changeX, changeY);
+        fluidGauge.move(changeX, changeY);
+        chemicalGauge.move(changeX, changeY);
     }
 }

@@ -86,7 +86,7 @@ public class GuiDigitalMiner extends GuiMekanismTile<TileEntityDigitalMiner, Mek
                   return energyContainer.getEnergyPerTick() > energyContainer.getAmountAsLong();
               });
         addRenderableWidget(new GuiVisualsTab(this, tile));
-        addRenderableWidget(new GuiSlot(this, missingStackX, 21).setRenderAboveSlots().validity(() -> tile.missingStack)
+        addRenderableWidget(new GuiSlot(this, missingStackX, 21).validity(() -> tile.missingStack)
               .with(() -> tile.missingStack.isEmpty() ? SlotOverlay.CHECK : null)
               .hover(element -> ((GuiDigitalMiner) element.gui()).tile.missingStack.isEmpty() ? TooltipUtils.create(MekanismLang.MINER_WELL) : TooltipUtils.create(MekanismLang.MINER_MISSING_BLOCK)));
         addRenderableWidget(new GuiEnergyTab(this, gui -> {

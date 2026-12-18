@@ -10,7 +10,7 @@ import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalTank;
 import mekanism.api.recipes.ingredients.chemical.display.ChemicalStackContentsFactory;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.common.lib.transmitter.TransmissionType;
 import mekanism.common.network.to_server.PacketDropperUse.TankType;
@@ -118,9 +118,9 @@ public class GuiChemicalGauge extends GuiTankGauge<ChemicalResource, IChemicalTa
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        ghostRecipeData = ((GuiChemicalGauge) element).ghostRecipeData;
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        ghostRecipeData = ((GuiChemicalGauge) oldWidget).ghostRecipeData;
     }
 
     @Override

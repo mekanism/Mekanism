@@ -52,6 +52,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
+//TODO - 26.4: Mouse interactions don't work in this ui
 public class GuiDigitalMinerConfig extends GuiFilterHolder<MinerFilter<?>, TileEntityDigitalMiner, MekanismTileContainer<TileEntityDigitalMiner>> {
 
     private static final Identifier INVERSE = Mekanism.rl("switch/inverse");
@@ -78,7 +79,7 @@ public class GuiDigitalMinerConfig extends GuiFilterHolder<MinerFilter<?>, TileE
         addRenderableWidget(new GuiDigitalSwitch(this, 10, 115, INVERSE, tile::getInverse, (element, _, _) ->
               PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_BUTTON, ((GuiDigitalMinerConfig) element.gui()).tile)), SwitchType.LEFT_ICON))
               .setTooltip(MekanismLang.MINER_INVERSE);
-        addRenderableWidget(new GuiSlot(SlotType.NORMAL, this, 13, 135)).setRenderAboveSlots().setRenderHover(true)
+        addRenderableWidget(new GuiSlot(SlotType.NORMAL, this, 13, 135)).setRenderHover(true)
               .stored(() -> new ItemStack(tile.getInverseReplaceTarget())).click((element, event, _) -> {
                   GuiDigitalMinerConfig gui = (GuiDigitalMinerConfig) element.gui();
                   if (event.hasShiftDown()) {

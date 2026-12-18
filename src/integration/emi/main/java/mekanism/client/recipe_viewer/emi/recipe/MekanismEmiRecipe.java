@@ -17,7 +17,7 @@ import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
 import mekanism.api.recipes.ingredients.FluidStackIngredient;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.gauge.GuiGauge;
 import mekanism.client.gui.element.progress.GuiProgress;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.slot.GuiSlot;
@@ -27,6 +27,7 @@ import mekanism.client.recipe_viewer.emi.ChemicalEmiStack;
 import mekanism.client.recipe_viewer.emi.MekanismEmiRecipeCategory;
 import mekanism.client.recipe_viewer.emi.widget.MekanismEmiWidget;
 import mekanism.client.recipe_viewer.emi.widget.MekanismTankEmiWidget;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.resources.Identifier;
@@ -224,11 +225,11 @@ public abstract class MekanismEmiRecipe<RECIPE> extends AbstractContainerEventHa
         return addElement(widgetHolder, new GuiProgress(RecipeViewerUtils.progressHandler(processTime), type, this, x, y));
     }
 
-    protected <ELEMENT extends GuiElement> ELEMENT addElement(WidgetHolder widgetHolder, ELEMENT element) {
+    protected <ELEMENT extends AbstractWidget> ELEMENT addElement(WidgetHolder widgetHolder, ELEMENT element) {
         return addElement(widgetHolder, element, false);
     }
 
-    protected <ELEMENT extends GuiElement> ELEMENT addElement(WidgetHolder widgetHolder, ELEMENT element, boolean forwardClicks) {
+    protected <ELEMENT extends AbstractWidget> ELEMENT addElement(WidgetHolder widgetHolder, ELEMENT element, boolean forwardClicks) {
         widgetHolder.add(new MekanismEmiWidget(element, forwardClicks));
         return element;
     }
@@ -271,7 +272,7 @@ public abstract class MekanismEmiRecipe<RECIPE> extends AbstractContainerEventHa
               .drawBack(false);
     }
 
-    protected SlotWidget initTank(WidgetHolder widgetHolder, GuiElement element, EmiIngredient ingredient) {
+    protected SlotWidget initTank(WidgetHolder widgetHolder, GuiGauge<?> element, EmiIngredient ingredient) {
         addElement(widgetHolder, element);
         return widgetHolder.add(new MekanismTankEmiWidget(ingredient, element, ingredient.getAmount()))
               .drawBack(false);

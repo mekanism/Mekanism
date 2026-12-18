@@ -280,7 +280,7 @@ public interface IFancyFontRenderer {
 
         private void calculateLines(Font font, int maxLength) {
             //If something changed since the last time we calculated it
-            if (font != null && (lastFont != font || lastMaxLength != maxLength)) {
+            if (lastFont != font || lastMaxLength != maxLength) {
                 lastFont = font;
                 lastMaxLength = maxLength;
                 linesToDraw = font.split(text, maxLength);

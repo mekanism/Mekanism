@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import mekanism.client.gui.GuiMekanism;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.moveable.IMoveableWidget;
 import mekanism.client.gui.element.window.GuiWindow;
 import mekanism.client.recipe_viewer.GuiElementHandler;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
@@ -17,6 +17,7 @@ import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.runtime.IClickableIngredient;
 import mezz.jei.api.runtime.IIngredientManager;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.renderer.Rect2i;
@@ -72,7 +73,8 @@ public class JeiGuiElementHandler implements IGuiContainerHandler<GuiMekanism<?>
                     return clickableGrandChildAreas;
                 }
                 //If we couldn't find any, then we need to continue on to checking this element itself
-                if (child instanceof IRecipeViewerRecipeArea<?> recipeArea && recipeArea.isRecipeViewerAreaActive() && child instanceof GuiElement element && element.isVisible()) {
+                if (child instanceof IRecipeViewerRecipeArea<?> recipeArea && recipeArea.isRecipeViewerAreaActive() && child instanceof IMoveableWidget element &&
+                    (!(child instanceof AbstractWidget widget) || widget.isVisible())) {
                     IRecipeViewerRecipeType<?>[] categories = recipeArea.getRecipeCategories();
                     //getRecipeCategories is a cheaper call than isMouseOver, so we perform it first
                     //Note: We do not need to check if there is a window over the child as if we are currently hovering any window

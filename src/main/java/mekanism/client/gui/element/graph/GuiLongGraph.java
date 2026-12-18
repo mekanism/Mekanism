@@ -5,7 +5,7 @@ import it.unimi.dsi.fastutil.longs.LongList;
 import java.util.function.LongSupplier;
 import mekanism.api.math.MathUtils;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.element.graph.GuiLongGraph.LongGraphDataHandler;
 import net.minecraft.network.chat.Component;
 
@@ -65,9 +65,9 @@ public class GuiLongGraph extends GuiGraph<LongList, LongGraphDataHandler> {
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        for (long data : ((GuiLongGraph) element).graphData) {
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        for (long data : ((GuiLongGraph) oldWidget).graphData) {
             addData(data);
         }
     }

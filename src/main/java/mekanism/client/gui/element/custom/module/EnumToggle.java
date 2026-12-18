@@ -45,8 +45,8 @@ class EnumToggle<TYPE extends Enum<TYPE> & IHasTextComponent> extends MiniElemen
     @Override
     protected void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int center = optionDistance * data.get().ordinal();
-        graphics.blitSprite(GuiPipeline.TEXTURED, ARROW, getRelativeX() + BAR_START + center - 2, getRelativeY() + 11, 5, 6);
-        graphics.blitSprite(GuiPipeline.TEXTURED, BAR, getRelativeX() + BAR_START, getRelativeY() + 17, barLength, 2);
+        graphics.blitSprite(GuiPipeline.TEXTURED, ARROW, getX() + BAR_START + center - 2, getY() + 11, 5, 6);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BAR, getX() + BAR_START, getY() + 17, barLength, 2);
     }
 
     @Override
@@ -56,8 +56,7 @@ class EnumToggle<TYPE extends Enum<TYPE> & IHasTextComponent> extends MiniElemen
         if (usesIcons) {
             description = MekanismLang.GENERIC_STORED.translate(description, data.get());
         }
-        //TODO - 26.4: Not updated
-        parent.drawScaledScrollingString(graphics, description, xPos, yPos, TextAlignment.LEFT, textColor, parent.getScreenWidth() - GuiScrollList.TEXTURE_WIDTH,
+        drawScaledScrollingString(graphics, description, xPos, yPos, TextAlignment.LEFT, textColor, parent.getScreenWidth() - GuiScrollList.TEXTURE_WIDTH,
               2, false, 0.8F);
         for (TYPE option : enumConstants) {
             Component text = option.getTextComponent();
@@ -66,10 +65,10 @@ class EnumToggle<TYPE extends Enum<TYPE> & IHasTextComponent> extends MiniElemen
             if (text.getStyle().getColor() != null) {
                 color = ARGB.opaque(text.getStyle().getColor().getValue());
             }
-            GuiUtils.fill(graphics, getRelativeX() + optionCenter, getRelativeY() + 17, 1, 3, color);
+            GuiUtils.fill(graphics, getX() + optionCenter, getY() + 17, 1, 3, color);
             if (usesIcons) {
                 IHasModeIcon hasModeIcon = (IHasModeIcon) option;
-                graphics.blitSprite(GuiPipeline.TEXTURED, hasModeIcon.getModeIcon(), getRelativeX() + optionCenter - 8, getRelativeY() + 19, 16, 16);
+                graphics.blitSprite(GuiPipeline.TEXTURED, hasModeIcon.getModeIcon(), getX() + optionCenter - 8, getY() + 19, 16, 16);
             } else {
                 //Similar to logic for drawScaledCenteredText except shifts values slightly if they go past the max length
                 int textWidth = parent.font().width(text);
@@ -77,17 +76,17 @@ class EnumToggle<TYPE extends Enum<TYPE> & IHasTextComponent> extends MiniElemen
                 if (optionCenter < objectWidth / 2) {
                     //Note: We know it will overflow, so it doesn't actually matter if we center it here or not
                     // We can also take some shortcuts calculating the width, as it goes all the way to zero
-                    parent.drawScaledScrollingString(graphics, text, xPos, yPos + 20, TextAlignment.CENTER, textColor, BAR_START + optionDistance / 2,
+                    drawScaledScrollingString(graphics, text, xPos, yPos + 20, TextAlignment.CENTER, textColor, BAR_START + optionDistance / 2,
                           1, false, TEXT_SCALE);
                 } else {
                     int max = parent.getScreenWidth() - 1;
                     int start = xPos + optionCenter - optionDistance / 2;
                     if (start + Mth.ceil(objectWidth) > max) {
                         //Note: We know it will overflow, so it doesn't actually matter if we center it here or not
-                        parent.drawScaledScrollingString(graphics, text, start, yPos + 20, TextAlignment.CENTER, textColor, max - start, 1, false, TEXT_SCALE);
+                        drawScaledScrollingString(graphics, text, start, yPos + 20, TextAlignment.CENTER, textColor, max - start, 1, false, TEXT_SCALE);
                     } else {
                         //TODO: For some things like locomotive boosting unit, this is ever so slightly off-center. Do we care enough to adjust it?
-                        parent.drawScaledScrollingString(graphics, text, start, yPos + 20, TextAlignment.CENTER, textColor, optionDistance, 1, false, TEXT_SCALE);
+                        drawScaledScrollingString(graphics, text, start, yPos + 20, TextAlignment.CENTER, textColor, optionDistance, 1, false, TEXT_SCALE);
                     }
                 }
             }

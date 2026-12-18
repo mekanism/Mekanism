@@ -32,7 +32,7 @@ public class GuiWarningTab extends GuiTexturedElement {
     }
 
     private void updateVisibility() {
-        visible = warningTracker.hasWarning();
+        setVisible(warningTracker.hasWarning());
     }
 
     @Override

@@ -12,7 +12,7 @@ public class FilterSelectButton extends MekanismButton {
 
     private final boolean down;
 
-    public FilterSelectButton(IGuiWrapper gui, int x, int y, boolean down, IClickable onPress) {
+    public FilterSelectButton(IGuiWrapper gui, int x, int y, boolean down, IClickable<MekanismButton> onPress) {
         super(gui, x, y, 11, 7, CommonComponents.EMPTY, onPress);
         this.down = down;
         setButtonBackground(this.down ? DOWN_ARROW : UP_ARROW);

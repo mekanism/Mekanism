@@ -3,6 +3,7 @@ package mekanism.client.gui.element.window.filter;
 import java.util.List;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerGhostTarget.IGhostItemConsumer;
 import mekanism.common.MekanismLang;
 import mekanism.common.content.filter.IItemStackFilter;
@@ -43,7 +44,7 @@ public abstract class GuiItemStackFilter<FILTER extends IItemStackFilter<FILTER>
 
     @Nullable
     @Override
-    protected IClickable getSlotClickHandler() {
+    protected IClickable<GuiSlot> getSlotClickHandler() {
         return getHandleClickSlot(NOT_EMPTY, this::setFilterStack);
     }
 

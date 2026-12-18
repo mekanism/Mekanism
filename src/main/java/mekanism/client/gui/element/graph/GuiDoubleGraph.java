@@ -5,7 +5,7 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.function.DoubleSupplier;
 import mekanism.api.math.MathUtils;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.element.graph.GuiDoubleGraph.DoubleGraphDataHandler;
 import net.minecraft.network.chat.Component;
 
@@ -65,9 +65,9 @@ public class GuiDoubleGraph extends GuiGraph<DoubleList, DoubleGraphDataHandler>
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        for (double data : ((GuiDoubleGraph) element).graphData) {
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        for (double data : ((GuiDoubleGraph) oldWidget).graphData) {
             addData(data);
         }
     }

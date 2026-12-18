@@ -7,15 +7,19 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.button.GuiCloseButton;
 import mekanism.client.gui.element.button.GuiPinButton;
+import mekanism.client.gui.element.button.MekanismButton;
+import mekanism.client.gui.element.moveable.IMoveableWidget;
 import mekanism.common.inventory.container.IEmptyContainer;
 import mekanism.common.inventory.container.IGUIWindow;
 import mekanism.common.inventory.container.SelectedWindowData;
 import mekanism.common.inventory.container.SelectedWindowData.WindowPosition;
 import mekanism.common.inventory.container.SelectedWindowData.WindowType;
 import mekanism.common.lib.Color;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
@@ -76,7 +80,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         this.pinned = lastPosition.pinned();
         this.windowData = windowData;
         super(gui, targetX, targetY, width, height);
-        isOverlay = true;
+        moveableWidgetPositioning().setParentWindow(this);
         active = true;
         msOpened = Util.getMillis();
         if (!isFocusOverlay()) {
@@ -142,6 +146,14 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     }
 
     @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        if (focused) {
+            gui().changeFocusedWindow(this);
+        }
+    }
+
+    @Override
     protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
         if (isDragging()) {
@@ -155,11 +167,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     }
 
     @Override
-    protected boolean hasNoOverlappingWindow() {
-        //If the mouse is over this element, check if there is a window that would intercept the mouse
-        GuiWindow window = gui().getWindowHovering(this);
-        //TODO - 2.64: Can window ever be null here as we only call it if we are hovering?
-        return window == null || window == this;
+    public void update(DeltaTracker deltaTracker) {
     }
 
     @Override
@@ -185,7 +193,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         return false;
     }
 
-    public void setListenerTab(Supplier<? extends GuiElement> elementSupplier) {
+    public void setListenerTab(Supplier<? extends AbstractWidget> elementSupplier) {
         setTabListeners(_ -> elementSupplier.get().active = true, _ -> elementSupplier.get().active = false);
     }
 
@@ -206,7 +214,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         graphics.blitSprite(GuiPipeline.TEXTURED, GuiMekanism.BLUR, getX(), getY(), width, height, ARGB.color(0.3F, CommonColors.WHITE));
     }
 
-    public final boolean togglePinned(GuiElement toggler, InputWithModifiers event, boolean isDoubleClick) {
+    public final boolean togglePinned(MekanismButton toggler, InputWithModifiers event, boolean isDoubleClick) {
         togglePinned();
         return true;
     }
@@ -219,14 +227,16 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         return pinned;
     }
 
-    public final boolean close(GuiElement closer, InputWithModifiers event, boolean isDoubleClick) {
+    public final boolean close(MekanismButton closer, InputWithModifiers event, boolean isDoubleClick) {
         close();
         return true;
     }
 
     public void close() {
         gui().removeWindow(this);
-        children().forEach(GuiElement::onWindowClose);
+        for (IMoveableWidget child : children()) {
+            child.onWindowClose();
+        }
         if (closeListener != null) {
             closeListener.accept(this);
         }

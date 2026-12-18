@@ -5,12 +5,12 @@ import mekanism.api.chemical.ChemicalResource;
 import mekanism.api.recipes.ChemicalCrystallizerRecipe;
 import mekanism.api.recipes.cache.CachedRecipe.OperationTracker.RecipeError;
 import mekanism.client.gui.GuiConfigurableTile;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
 import mekanism.client.gui.element.custom.GuiCrystallizerScreen;
 import mekanism.client.gui.element.custom.GuiCrystallizerScreen.IOreInfo;
 import mekanism.client.gui.element.gauge.GaugeType;
 import mekanism.client.gui.element.gauge.GuiChemicalGauge;
+import mekanism.client.gui.element.gauge.GuiGauge;
 import mekanism.client.gui.element.progress.GuiProgress;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.tab.GuiEnergyTab;
@@ -28,7 +28,7 @@ public class GuiChemicalCrystallizer extends GuiConfigurableTile<TileEntityChemi
 
     private final IOreInfo oreInfo = new OreInfo();
     @Nullable
-    private GuiElement inputGauge;
+    private GuiGauge<ChemicalResource> inputGauge;
 
     public GuiChemicalCrystallizer(MekanismTileContainer<TileEntityChemicalCrystallizer> container, Inventory inv, Component title) {
         super(container, inv, title);

@@ -79,8 +79,8 @@ public class GuiSideConfiguration<TILE extends TileEntityMekanism & ISideConfigu
             configTabs.add(tab);
         }
         ejectButton = addChild(new MekanismImageButton(gui, getRelativeX() + 136, getRelativeY() + 6, 14, Mekanism.rl("button/auto_eject"),
-              (_, _, _) -> PacketUtils.sendToServer(new PacketEjectConfiguration(this.tile.getBlockPos(), currentType))))
-              .setTooltip(MekanismLang.AUTO_EJECT);
+              (_, _, _) -> PacketUtils.sendToServer(new PacketEjectConfiguration(this.tile.getBlockPos(), currentType))));
+        ejectButton.setTooltip(MekanismLang.AUTO_EJECT);
         //TODO - 26.4: Try to get event context here that we can query for if shift is down
         addChild(new TooltipToggleButton(gui, getRelativeX() + 136, getRelativeY() + 95, 14, Mekanism.rl("button/clear_sides"),
               () -> getTargetType(Minecraft.getInstance().hasShiftDown(), DataType::getNext) == DataType.NONE, (_, event, _) -> {

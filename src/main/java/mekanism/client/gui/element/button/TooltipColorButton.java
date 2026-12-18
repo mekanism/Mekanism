@@ -15,7 +15,7 @@ public class TooltipColorButton extends BasicColorButton {
     @Nullable
     private final Tooltip disabled;
 
-    public TooltipColorButton(IGuiWrapper gui, int x, int y, int size, EnumColor color, BooleanSupplier toggled, IClickable onLeftClick,
+    public TooltipColorButton(IGuiWrapper gui, int x, int y, int size, EnumColor color, BooleanSupplier toggled, IClickable<MekanismButton> onLeftClick,
           Component enabled, Component disabled) {
         super(gui, x, y, size, () -> toggled.getAsBoolean() ? color : null, onLeftClick, onLeftClick);
         this.toggled = toggled;

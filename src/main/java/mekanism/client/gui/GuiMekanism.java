@@ -2,11 +2,14 @@ package mekanism.client.gui;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Optional;
-import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.element.VirtualSlotWidget;
 import mekanism.client.gui.element.WindowAwareSlotWidget;
 import mekanism.client.gui.element.slot.GuiSlot;
@@ -39,11 +42,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.TabOrderedElement;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.client.input.CharacterEvent;
@@ -180,26 +184,18 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         }
     }
 
-    /// Like [#addRenderableWidget(GuiEventListener)], except doesn't add the element as narratable.
-    @SuppressWarnings("unchecked")//todo AT the children list or use addWidget
-    protected <T extends GuiElement> T addElement(T element) {
-        renderables.add(element);
-        ((List<GuiEventListener>) children()).add(element);
-        return element;
-    }
-
     @Override
     public void extractContents(GuiGraphicsExtractor graphics) {
         super.extractContents(graphics);
         //Render any base things that should be above items
         boolean pushedStratum = false;
         for (Renderable renderable : this.renderables) {
-            if (renderable instanceof GuiElement element && element.hasRenderingAboveItems()) {
+            if (renderable instanceof MultiLayerRenderable multiLayerRenderable && multiLayerRenderable.hasRenderingAboveItems()) {
                 if (!pushedStratum) {//Only bother pushing the stratum once between all children
                     pushedStratum = true;
                     graphics.nextStratum();
                 }
-                element.extractWidgetRenderStateAfterItems(graphics);
+                multiLayerRenderable.extractWidgetRenderStateAfterItems(graphics);
             }
         }
 
@@ -220,12 +216,11 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         }
     }
 
-    protected <T extends GuiElement> T addRenderableWidget(T element) {
-        //TODO: At some point we want to replace calls of this to directly call addElement, and then add in better support
-        // for the narrator and what is currently focused and implement in some gui elements updateNarration rather than
-        // just have it NO-OP. We currently redirect this to our version that doesn't add it as narratable so that we don't
-        // have hitting tab with the narrator on just list indices
-        return addElement(element);
+    @Override
+    protected <T extends GuiEventListener & NarratableEntry> T addWidget(T widget) {
+        //TODO - 26.4: Override updateNarratedWidget to avoid the case of the narrator just listing indices.
+        // Alternatively add an instance check for some unaratable interface, that then removes it from the narratables list
+        return super.addWidget(widget);
     }
 
     @Override
@@ -293,92 +288,67 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         return getMenu().getCarried();
     }
 
-    @Nullable
-    private <NAVIGATION extends FocusNavigationEvent> ComponentPath handleNavigationWithWindows(NAVIGATION navigation,
-          BiFunction<ContainerEventHandler, NAVIGATION, @Nullable ComponentPath> handleNavigation) {
-        GuiWindow topWindow = windows.head();
-        List<GuiEventListener> combinedChildren;
-        //Note: As allowContainer wise only allows interacting with slots, which we don't have navigation for, we check against allowAll.
-        // If we are allowed to interact with everything, we want to include all the windows and children in the navigation check,
-        // otherwise we only include the top window, as while it should already be focused, maybe it isn't, so we need to make sure
-        // to handle checking navigation on it
-        if (topWindow.getInteractionStrategy().allowAll()) {
-            combinedChildren = new ArrayList<>(windows);
-            combinedChildren.addAll(children());
-        } else {
-            combinedChildren = List.of(topWindow);
-        }
-        //TODO - 26.4: Test and re-evaluate if this can be cleaned up or needs to change in any way to account for newer vanilla changes
-        // Also figure out about calling setTabOrderGroup
-        ContainerEventHandler handlerWithWindows = new ContainerEventHandler() {
-            @Override
-            public List<? extends GuiEventListener> children() {
-                return combinedChildren;
-            }
-
-            @Override
-            public boolean isDragging() {
-                return GuiMekanism.this.isDragging();
-            }
-
-            @Override
-            public void setDragging(boolean dragging) {
-            }
-
-            @Nullable
-            @Override
-            public GuiEventListener getFocused() {
-                return GuiMekanism.this.getFocused();
-            }
-
-            @Override
-            public void setFocused(@Nullable GuiEventListener focused) {
-            }
-
-            @Override
-            public ScreenRectangle getRectangle() {
-                return GuiMekanism.this.getRectangle();
-            }
-        };
-        ComponentPath componentPath = handleNavigation.apply(handlerWithWindows, navigation);
-        if (componentPath == null) {
-            return null;
-        } else if (componentPath instanceof ComponentPath.Path(ContainerEventHandler component, ComponentPath childPath)) {
-            if (component == handlerWithWindows) {
-                //Replace the root of the path with ourselves rather than our fake wrapper
-                return ComponentPath.path(this, childPath);
-            }
-        }
-        return componentPath;
-    }
-
+    /// @implNote We have to AT this method as [Screen] explicitly calls `super.nextFocusPath`, so we can't get away with just overriding
+    /// [#nextFocusPath(FocusNavigationEvent)]
     @Nullable
     @Override
     public ComponentPath handleTabNavigation(FocusNavigationEvent.TabNavigation navigation) {
-        //Note: We have to AT this method and the arrow navigation one, as Screen explicitly calls super.nextFocusPath,
-        // so we can't get away with just overriding getFocusPath
+        //TODO - 26.4: Switch this to overriding nextFocusPath once https://github.com/neoforged/NeoForge/pull/3856 is merged rather than ATing these methods
         if (windows.isEmpty()) {
+            //No windows, just let the vanilla implementation handle navigating around the screen
             return super.handleTabNavigation(navigation);
         }
-        return handleNavigationWithWindows(navigation, ContainerEventHandler::handleTabNavigation);
+        if (windows.size() > 1 && minecraft.hasControlDown()) {
+            //TODO - 26.4: Test this and add comments (I think it doesn't fully work until we switch what method we are overriding, see above TODO)
+            return ComponentPath.path(this, ComponentPath.leaf(windows.descendingIterator().next()));
+        }
+        //Copy of super, but with adding the focused window as the first element
+        List<GuiEventListener> sortedChildren = new ArrayList<>(children());
+        sortedChildren.sort(Comparator.comparingInt(TabOrderedElement::getTabOrderGroup));
+        //The primary window is always first in the list of children
+        sortedChildren.addFirst(windows.head());
+        boolean forward = navigation.forward();
+        GuiEventListener focus = getFocused();
+        int index = sortedChildren.indexOf(focus);
+        int newIndex;
+        if (focus != null && index >= 0) {
+            newIndex = index + (forward ? 1 : 0);
+        } else if (forward) {
+            newIndex = 0;
+        } else {
+            newIndex = sortedChildren.size();
+        }
+
+        ListIterator<? extends GuiEventListener> iterator = sortedChildren.listIterator(newIndex);
+        BooleanSupplier test = forward ? iterator::hasNext : iterator::hasPrevious;
+        Supplier<? extends GuiEventListener> getter = forward ? iterator::next : iterator::previous;
+
+        while (test.getAsBoolean()) {
+            GuiEventListener child = getter.get();
+            ComponentPath focusPath = child.nextFocusPath(navigation);
+            if (focusPath != null) {
+                return ComponentPath.path(this, focusPath);
+            }
+        }
+        return null;
     }
 
+    /// @implNote We have to AT this method as [Screen] explicitly calls `super.nextFocusPath`, so we can't get away with just overriding
+    /// [#nextFocusPath(FocusNavigationEvent)]
     @Nullable
     @Override
     public ComponentPath handleArrowNavigation(FocusNavigationEvent.ArrowNavigation navigation) {
         if (windows.isEmpty()) {
+            //No windows, just let the vanilla implementation handle navigating around the screen
             return super.handleArrowNavigation(navigation);
         }
-        return handleNavigationWithWindows(navigation, ContainerEventHandler::handleArrowNavigation);
+        //TODO - 26.4: Implement?
+        return super.handleArrowNavigation(navigation);
     }
 
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY) {
-        if (super.hasClickedOutside(mouseX, mouseY)) {
-            GuiElement window = getWindowHovering();
-            return window == null && GuiUtils.findChild(children(), child -> child instanceof AbstractWidget element && element.isHovered()) == null;
-        }
-        return false;
+        return super.hasClickedOutside(mouseX, mouseY) && getWindowHovering() == null && GuiUtils.findChild(children(), child -> child instanceof AbstractWidget element && element.isHovered()) == null;
     }
 
     @Override
@@ -399,16 +369,16 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     @Override
     protected void rebuildWidgets() {
         //Gather any persistent data from existing elements
-        record PreviousElement(int index, GuiElement element, boolean wasFocus) {
+        record PreviousElement(int index, PersistentWidget element, boolean wasFocus) {
         }
         List<PreviousElement> prevElements = new ArrayList<>();
         GuiEventListener previousFocused = getFocused();
         for (int i = 0; i < children().size(); i++) {
             GuiEventListener widget = children().get(i);
-            if (widget instanceof GuiElement element) {
-                boolean wasPreviousFocus = element == previousFocused;
-                if (wasPreviousFocus || element.hasPersistentData()) {
-                    prevElements.add(new PreviousElement(i, element, wasPreviousFocus));
+            if (widget instanceof PersistentWidget persistentWidget) {
+                boolean wasPreviousFocus = persistentWidget == previousFocused;
+                if (wasPreviousFocus || persistentWidget.hasPersistentData()) {
+                    prevElements.add(new PreviousElement(i, persistentWidget, wasPreviousFocus));
                 }
             }
         }
@@ -431,7 +401,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
                 // Note: We do not perform an instance check on widget to ensure it is a GuiElement, as that is
                 // ensured by the class comparison, and the restrictions of what can go in prevElements
                 if (widget.getClass() == e.element().getClass()) {
-                    ((GuiElement) widget).syncFrom(e.element());
+                    e.element().getClass().cast(widget).syncFrom(e.element());
                     if (e.wasFocus()) {
                         setFocused(widget);
                     }
@@ -457,7 +427,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         return window == null ? Optional.ofNullable(GuiUtils.findChild(children(), mouseX, mouseY, GuiEventListener::isMouseOver)) : Optional.of(window);
     }
 
-    @Override//TODO - 26.4: Re-evaluate this
+    @Override//TODO - 26.4: Re-evaluate this (especially the trying of children as super already does that to some degree)
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         // first try to send the mouse event to our focused window
         GuiWindow top = windows.peek();
@@ -488,7 +458,6 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     @Override
     public void checkWindowFocus(GuiWindow windowClicked, boolean isLeftMouse) {
         if (windows.contains(windowClicked)) {
-            GuiWindow top = windows.peek();
             //Validate that the focused window is still one of our windows, as if it wasn't focused/on top, and
             // it is being closed, we don't want to update and mark it as focused, as our defocusing code won't
             // run as we ran it when we pressed the button
@@ -496,12 +465,19 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
             if (isLeftMouse) {
                 setDragging(true);
             }
+        }
+    }
+
+    @Override
+    public void changeFocusedWindow(GuiWindow window) {
+        if (windows.contains(window)) {
+            GuiWindow top = windows.peek();
+            assert top != null;
             // this check prevents us from moving the window to the top of the stack if the clicked window opened up an additional window
-            if (top != windowClicked) {
-                //noinspection DataFlowIssue: if null, we won't be in this loop
+            if (top != window) {
                 top.onFocusLost();
-                windows.moveUp(windowClicked);
-                windowClicked.onFocused();
+                windows.moveUp(window);
+                window.onFocused();
             }
         }
     }
@@ -566,7 +542,6 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         if (this.recipeBookComponent == null) {
             tooltipProvider = SlotWidget.defaultTooltip(this.minecraft);
         } else {
-            //TODO - 26.4: Make sure the ghost slot tooltip stuff actually works (crafting robit screen for example)
             tooltipProvider = SlotWidget.defaultTooltipWithCustomEmpty(this.minecraft, this.recipeBookComponent::getGhostSlotTooltip);
         }
         for (Slot slot : this.menu.slots) {
@@ -658,7 +633,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         return component;
     }
 
-    protected <T extends GuiElement & IGhostRecipeComponent> T addRecipeBookComponent(T component, BookComponentType type) {
+    protected <T extends GuiEventListener & Renderable & NarratableEntry & IGhostRecipeComponent> T addRecipeBookComponent(T component, BookComponentType type) {
         if (recipeBookComponent instanceof MekanismRecipeBookComponent<?> recipeBook) {
             recipeBook.addComponent(component, type);
         }

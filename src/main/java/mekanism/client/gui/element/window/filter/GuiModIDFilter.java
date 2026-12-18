@@ -5,6 +5,7 @@ import java.util.function.IntPredicate;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.text.GuiTextField;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerGhostTarget.IGhostIngredientConsumer;
 import mekanism.common.MekanismLang;
@@ -82,7 +83,7 @@ public abstract class GuiModIDFilter<FILTER extends IModIDFilter<FILTER>, TILE e
 
     @Nullable
     @Override
-    protected IClickable getSlotClickHandler() {
+    protected IClickable<GuiSlot> getSlotClickHandler() {
         return (element, event, _) -> {
             if (!event.hasShiftDown()) {
                 ItemStack stack = element.gui().getCarriedItem();

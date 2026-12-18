@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import mekanism.api.fluid.IFluidTank;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.FluidTextureType;
 import mekanism.common.lib.transmitter.TransmissionType;
@@ -114,9 +114,9 @@ public class GuiFluidGauge extends GuiTankGauge<FluidResource, IFluidTank> {
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        ghostRecipeData = ((GuiFluidGauge) element).ghostRecipeData;
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        ghostRecipeData = ((GuiFluidGauge) oldWidget).ghostRecipeData;
     }
 
     @Override

@@ -77,12 +77,12 @@ public class GuiFormulaicAssemblicator extends GuiConfigurableTile<TileEntityFor
               .setCheckActive(() -> !tile.getAutoMode());
         addRenderableWidget(new MekanismImageButton(this, 71, 75, 16, Mekanism.rl("button/craft_single"),
               (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CRAFT_SINGLE, ((GuiFormulaicAssemblicator) element.gui()).tile))))
-              .setTooltip(MekanismLang.CRAFT_SINGLE)
-              .setCheckActive(() -> !tile.getAutoMode() && tile.hasRecipe());
+              .setCheckActive(() -> !tile.getAutoMode() && tile.hasRecipe())
+              .setTooltip(MekanismLang.CRAFT_SINGLE);
         addRenderableWidget(new MekanismImageButton(this, 89, 75, 16, Mekanism.rl("button/craft_available"),
               (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CRAFT_ALL, ((GuiFormulaicAssemblicator) element.gui()).tile))))
-              .setTooltip(MekanismLang.CRAFT_AVAILABLE)
-              .setCheckActive(() -> !tile.getAutoMode() && tile.hasRecipe());
+              .setCheckActive(() -> !tile.getAutoMode() && tile.hasRecipe())
+              .setTooltip(MekanismLang.CRAFT_AVAILABLE);
         addRenderableWidget(new TooltipToggleButton(this, 107, 75, 16, Mekanism.rl("button/auto_toggle"), tile::getAutoMode,
               (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.NEXT_MODE, ((GuiFormulaicAssemblicator) element.gui()).tile)),
               MekanismLang.AUTO_MODE.translate(OnOff.ON), MekanismLang.AUTO_MODE.translate(OnOff.OFF)))

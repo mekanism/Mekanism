@@ -9,7 +9,7 @@ import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalTank;
 import mekanism.api.recipes.ingredients.chemical.display.ChemicalStackContentsFactory;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.common.network.to_server.PacketDropperUse.TankType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -96,9 +96,9 @@ public class GuiChemicalBar extends GuiTankBar<ChemicalResource, IChemicalTank> 
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        ghostRecipeData = ((GuiChemicalBar) element).ghostRecipeData;
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        ghostRecipeData = ((GuiChemicalBar) oldWidget).ghostRecipeData;
     }
 
     @Override

@@ -79,7 +79,7 @@ public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorC
             @Override
             protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
                 super.extractElementRenderState(graphics);
-                if (!active && tile.getMultiblock().isForceDisabled()) {
+                if (!isActive() && tile.getMultiblock().isForceDisabled()) {
                     active = true;
                     //Temporarily set active to true, so we can easily check if the mouse is over the button
                     // Note: We can't just use the delayed tooltip rendering as it doesn't work for inactive buttons

@@ -2,6 +2,7 @@ package mekanism.client.gui.element.scroll;
 
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -130,9 +131,9 @@ public abstract class GuiScrollableElement extends GuiElement {
     }
 
     @Override
-    public void syncFrom(GuiElement element) {
-        super.syncFrom(element);
-        GuiScrollableElement old = (GuiScrollableElement) element;
+    public void syncFrom(PersistentWidget oldWidget) {
+        super.syncFrom(oldWidget);
+        GuiScrollableElement old = (GuiScrollableElement) oldWidget;
         if (needsScrollBars() && old.needsScrollBars()) {
             //Only copy scrolling if we need scroll bars and used to also need scroll bars
             scroll = old.scroll;
@@ -140,5 +141,11 @@ public abstract class GuiScrollableElement extends GuiElement {
         //Note: We don't care about dragging as there is no way for the user while continuing to have MC focussed can change the window size
         // switching into full screen makes MC lose focus briefly anyway so dragging events don't continue to fire so that is not a case
         // that we need to worry about
+    }
+
+    //TODO - 26.4: valid leaf? Or more accurately allow it to target subparts?
+    @Override
+    protected boolean isValidLeaf() {
+        return false;
     }
 }

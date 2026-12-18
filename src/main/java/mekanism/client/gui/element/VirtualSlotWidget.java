@@ -8,6 +8,7 @@ import mekanism.common.inventory.container.slot.IVirtualSlot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
@@ -83,7 +84,7 @@ public class VirtualSlotWidget<SLOT extends Slot & IVirtualSlot> extends WindowA
         //If we are hovering over a window, check if the virtual slot is a child of the window
         boolean mouseOverButton = false;
         boolean containsSlot = false;
-        for (GuiElement child : window.children()) {
+        for (AbstractWidget child : window.children()) {
             if (child instanceof GuiVirtualSlot v) {
                 if (v.isElementForSlot(slot())) {
                     containsSlot = true;
