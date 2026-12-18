@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.List;
 import mekanism.api.functions.ConstantPredicates;
 import mekanism.api.resource.IResourceContainer;
+import mekanism.api.resource.ResourceContainerWrapper;
 import mekanism.common.capabilities.MultiTypeCapability;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,6 +43,9 @@ public class BelowContainerCache<RESOURCE extends Resource, CONTAINER extends IR
             ResourceHandler<RESOURCE> belowHandler = capabilityCache.getCapability();
             if (belowHandler != null && belowHandler.size() == 1 && belowHandler instanceof ProxyResourceHandler<RESOURCE, ?> proxyHandler) {
                 IResourceContainer<RESOURCE> container = proxyHandler.getProxiedContainers().getFirst();
+                if (container instanceof ResourceContainerWrapper<RESOURCE, ?> wrapper) {
+                    container = wrapper.getInternal();
+                }
                 if (containerClass.isInstance(container)) {
                     //Note: We don't need to bother with weak references as these are vertical so will always be in the same chunk
                     belowContainer = containerClass.cast(container);
