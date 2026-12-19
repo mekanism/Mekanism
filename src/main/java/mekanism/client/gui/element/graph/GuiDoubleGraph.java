@@ -60,13 +60,7 @@ public class GuiDoubleGraph extends GuiGraph<DoubleList, DoubleGraphDataHandler>
     }
 
     @Override
-    public boolean hasPersistentData() {
-        return true;
-    }
-
-    @Override
     public void syncFrom(PersistentWidget oldWidget) {
-        super.syncFrom(oldWidget);
         for (double data : ((GuiDoubleGraph) oldWidget).graphData) {
             addData(data);
         }

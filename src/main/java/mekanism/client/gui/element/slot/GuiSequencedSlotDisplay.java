@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.MekanismWidget;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.context.ContextMap;
@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 
-public class GuiSequencedSlotDisplay extends GuiElement {
+public class GuiSequencedSlotDisplay extends MekanismWidget {
 
     private List<ItemStack> iterStacks = Collections.emptyList();
     private int stackIndex;
@@ -51,8 +51,7 @@ public class GuiSequencedSlotDisplay extends GuiElement {
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.item(renderStack, getX(), getY());
     }
 

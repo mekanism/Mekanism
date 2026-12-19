@@ -7,6 +7,7 @@ import mekanism.api.math.MathUtils;
 import mekanism.api.resource.IResourceContainer;
 import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.recipe_book.IGhostRecipeComponent;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
 import mekanism.common.MekanismLang;
@@ -32,7 +33,7 @@ import net.neoforged.neoforge.transfer.resource.Resource;
 import org.jspecify.annotations.Nullable;
 
 public abstract class GuiTankGauge<RESOURCE extends Resource, CONTAINER extends IResourceContainer<RESOURCE>> extends GuiGauge<RESOURCE>
-      implements IRecipeViewerIngredientHelper, IGhostRecipeComponent {
+      implements IRecipeViewerIngredientHelper, IGhostRecipeComponent, PersistentWidget {
 
     @Nullable
     private final ITankInfoHandler<CONTAINER> infoHandler;
@@ -108,7 +109,7 @@ public abstract class GuiTankGauge<RESOURCE extends Resource, CONTAINER extends 
 
     @Override
     public boolean hasPersistentData() {
-        return isRenderingGhost() || super.hasPersistentData();
+        return isRenderingGhost();
     }
 
     @Override

@@ -2,6 +2,7 @@ package mekanism.client.gui.element.custom;
 
 import mekanism.client.SpecialColors;
 import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiSideHolder;
 import mekanism.client.gui.element.button.MekanismImageButton;
 import mekanism.client.gui.tooltip.TooltipUtils;
@@ -11,11 +12,12 @@ import mekanism.common.config.MekanismConfig;
 import mekanism.common.inventory.container.QIOItemViewerContainer;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
 
-public class GuiResizeControls extends GuiSideHolder {
+public class GuiResizeControls extends GuiElement {
 
     private static final Tooltip COMPENSATE = TooltipUtils.create(MekanismLang.QIO_COMPENSATE_TOOLTIP);
 
@@ -27,13 +29,12 @@ public class GuiResizeControls extends GuiSideHolder {
     private static final Identifier PLUS = Mekanism.rl("button/plus");
 
     public <GUI extends IGuiWrapper & ResizeController> GuiResizeControls(GUI gui, int y) {
-        super(gui, -26, y, 40, true);
+        super(gui, -26, y, 26, 40);
         expandButton = addChild(new MekanismImageButton(gui, getRelativeX() + 4, getRelativeY() + 5, 19, 9, PLUS,
-              (_, event, _) -> handleResize(ResizeType.EXPAND_Y, event.hasShiftDown())));
+              event -> handleResize(ResizeType.EXPAND_Y, event.hasShiftDown())));
         shrinkButton = addChild(new MekanismImageButton(gui, getRelativeX() + 4, getRelativeY() + 26, 19, 9, MINUS,
-              (_, event, _) -> handleResize(ResizeType.SHRINK_Y, event.hasShiftDown())));
+              event -> handleResize(ResizeType.SHRINK_Y, event.hasShiftDown())));
         updateButtonState();
-        active = true;
     }
 
     @Override
@@ -56,6 +57,7 @@ public class GuiResizeControls extends GuiSideHolder {
     @Override
     protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         super.extractElementRenderState(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, GuiSideHolder.HOLDER_LEFT, getX(), getY(), width, height, SpecialColors.TAB_RESIZE_CONTROLS.argb());
         drawScaledScrollingString(graphics, MekanismLang.HEIGHT.translate(), getX(), getY() + 16, TextAlignment.CENTER, titleTextColor(), 4, false, 0.6F);
     }
 
@@ -65,11 +67,6 @@ public class GuiResizeControls extends GuiSideHolder {
         if (!expandButton.isActive() && event.x() >= expandButton.getX() && event.x() < expandButton.getRight() && event.y() >= expandButton.getY() && event.y() < expandButton.getBottom()) {
             tooltipTicks = 5 * SharedConstants.TICKS_PER_SECOND;
         }
-    }
-
-    @Override
-    protected int getTabColor() {
-        return SpecialColors.TAB_RESIZE_CONTROLS.argb();
     }
 
     private boolean handleResize(ResizeType type, boolean adjustMax) {

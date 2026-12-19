@@ -53,7 +53,7 @@ public class GuiFormulaicAssemblicator extends GuiConfigurableTile<TileEntityFor
         addRenderableWidget(new GuiEnergyTab(this, tile.energyContainer(), tile::usedEnergy));
         addRenderableWidget(new GuiSlot(this, 88, 22).with(() -> tile.hasRecipe() ? SlotOverlay.CHECK : SlotOverlay.X));
         addRenderableWidget(new MekanismImageButton(this, 7, 45, 14, Mekanism.rl("button/encode_formula"),
-              (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.ENCODE_FORMULA, ((GuiFormulaicAssemblicator) element.gui()).tile))))
+              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.ENCODE_FORMULA, tile))))
               .setCheckActive(() -> {
                   if (!tile.getAutoMode() && tile.hasRecipe() && !tile.hasValidFormula()) {
                       //Validate if we can encode it
@@ -65,26 +65,25 @@ public class GuiFormulaicAssemblicator extends GuiConfigurableTile<TileEntityFor
                   return false;
               }).setTooltip(MekanismLang.ENCODE_FORMULA);
         addRenderableWidget(new TooltipToggleButton(this, 26, 75, 16, Mekanism.rl("button/stock_control"), tile::getStockControl,
-              (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.STOCK_CONTROL_BUTTON, ((GuiFormulaicAssemblicator) element.gui()).tile)),
+              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.STOCK_CONTROL_BUTTON, tile)),
               MekanismLang.STOCK_CONTROL.translate(OnOff.ON), MekanismLang.STOCK_CONTROL.translate(OnOff.OFF)))
               .setCheckActive(tile::hasValidFormula);
         addRenderableWidget(new ToggleButton(this, 44, 75, 16, 16, Mekanism.rl("button/empty"), Mekanism.rl("button/fill"),
-              () -> tile.formula.isEmpty(), (element, _, _) -> {
-            TileEntityFormulaicAssemblicator tile = ((GuiFormulaicAssemblicator) element.gui()).tile;
+              () -> tile.formula.isEmpty(), _ -> {
             GuiInteraction interaction = tile.formula.isEmpty() ? GuiInteraction.EMPTY_GRID : GuiInteraction.FILL_GRID;
             return PacketUtils.sendToServer(new PacketGuiInteract(interaction, tile));
         }, MekanismLang.EMPTY_ASSEMBLICATOR.translate(), MekanismLang.FILL_ASSEMBLICATOR.translate()))
               .setCheckActive(() -> !tile.getAutoMode());
         addRenderableWidget(new MekanismImageButton(this, 71, 75, 16, Mekanism.rl("button/craft_single"),
-              (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CRAFT_SINGLE, ((GuiFormulaicAssemblicator) element.gui()).tile))))
+              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CRAFT_SINGLE, tile))))
               .setCheckActive(() -> !tile.getAutoMode() && tile.hasRecipe())
               .setTooltip(MekanismLang.CRAFT_SINGLE);
         addRenderableWidget(new MekanismImageButton(this, 89, 75, 16, Mekanism.rl("button/craft_available"),
-              (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CRAFT_ALL, ((GuiFormulaicAssemblicator) element.gui()).tile))))
+              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CRAFT_ALL, tile))))
               .setCheckActive(() -> !tile.getAutoMode() && tile.hasRecipe())
               .setTooltip(MekanismLang.CRAFT_AVAILABLE);
         addRenderableWidget(new TooltipToggleButton(this, 107, 75, 16, Mekanism.rl("button/auto_toggle"), tile::getAutoMode,
-              (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.NEXT_MODE, ((GuiFormulaicAssemblicator) element.gui()).tile)),
+              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.NEXT_MODE, tile)),
               MekanismLang.AUTO_MODE.translate(OnOff.ON), MekanismLang.AUTO_MODE.translate(OnOff.OFF)))
               .setCheckActive(tile::hasValidFormula);
     }

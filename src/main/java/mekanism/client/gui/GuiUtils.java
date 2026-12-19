@@ -2,21 +2,33 @@ package mekanism.client.gui;
 
 import java.util.List;
 import java.util.function.Predicate;
+import mekanism.common.Mekanism;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 
 public class GuiUtils {
 
     private GuiUtils() {
+    }
+
+    public static final Identifier WARNING_BACKGROUND_TEXTURE = Mekanism.rl("warning_background");
+    public static final Identifier WARNING_TEXTURE = Mekanism.rl("warning");
+    public static final WidgetSprites DEFAULT_BUTTON_BACKGROUND = createButtonBackground(Mekanism.rl("button"));
+    public static final WidgetSprites DIGITAL_BUTTON_BACKGROUND = createButtonBackground(Mekanism.rl("button_digital"));
+
+    private static WidgetSprites createButtonBackground(Identifier base) {
+        return new WidgetSprites(base, base.withSuffix("_inactive"), base.withSuffix("_focus"));
     }
 
     public static void fill(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {

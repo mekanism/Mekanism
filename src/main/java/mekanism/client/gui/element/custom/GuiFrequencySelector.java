@@ -63,32 +63,29 @@ public class GuiFrequencySelector<FREQ extends Frequency> extends GuiElement {
         this.frequencySelector = frequencySelector;
         boolean hasColor = frequencySelector instanceof IGuiColorFrequencySelector;
         scrollList = addChild(new GuiTextScrollList(frequencySelector, getRelativeX(), getRelativeY() + 22, 122, 42));
-        publicButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX(), getRelativeY(), 38, 20, Mekanism.rl("security/button_public"),
-              (_, _, _) -> {
-                  this.securityMode = SecurityMode.PUBLIC;
-                  this.scrollList.clearSelection();
-                  updateButtons();
-                  return true;
-              }));
-        trustedButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX() + 42, getRelativeY(), 38, 20, Mekanism.rl("security/button_trusted"),
-              (_, _, _) -> {
-                  this.securityMode = SecurityMode.TRUSTED;
-                  this.scrollList.clearSelection();
-                  updateButtons();
-                  return true;
-              }));
-        privateButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX() + 84, getRelativeY(), 38, 20, Mekanism.rl("security/button_private"),
-              (_, _, _) -> {
-                  this.securityMode = SecurityMode.PRIVATE;
-                  this.scrollList.clearSelection();
-                  updateButtons();
-                  return true;
-              }));
+        publicButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX(), getRelativeY(), 38, 20, Mekanism.rl("security/button_public"), _ -> {
+            this.securityMode = SecurityMode.PUBLIC;
+            this.scrollList.clearSelection();
+            updateButtons();
+            return true;
+        }));
+        trustedButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX() + 42, getRelativeY(), 38, 20, Mekanism.rl("security/button_trusted"), _ -> {
+            this.securityMode = SecurityMode.TRUSTED;
+            this.scrollList.clearSelection();
+            updateButtons();
+            return true;
+        }));
+        privateButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX() + 84, getRelativeY(), 38, 20, Mekanism.rl("security/button_private"), _ -> {
+            this.securityMode = SecurityMode.PRIVATE;
+            this.scrollList.clearSelection();
+            updateButtons();
+            return true;
+        }));
         publicButton.setTooltip(MekanismLang.PUBLIC_MODE);
         trustedButton.setTooltip(MekanismLang.TRUSTED_MODE);
         privateButton.setTooltip(MekanismLang.PRIVATE_MODE);
         int buttonWidth = hasColor ? 50 : 60;
-        setButton = addChild(new TranslationButton(frequencySelector, getRelativeX(), getRelativeY() + 113, buttonWidth, 18, MekanismLang.BUTTON_SET, (_, _, _) -> {
+        setButton = addChild(new TranslationButton(frequencySelector, getRelativeX(), getRelativeY() + 113, buttonWidth, 18, MekanismLang.BUTTON_SET, _ -> {
             int selection = this.scrollList.getSelection();
             if (selection != -1) {
                 Frequency frequency = getFrequencies().get(selection);
@@ -99,7 +96,7 @@ public class GuiFrequencySelector<FREQ extends Frequency> extends GuiElement {
             updateButtons();
             return true;
         }));
-        deleteButton = addChild(new TranslationButton(frequencySelector, getRelativeX() + 2 + buttonWidth, getRelativeY() + 113, buttonWidth, 18, MekanismLang.BUTTON_DELETE, (_, _, _) -> {
+        deleteButton = addChild(new TranslationButton(frequencySelector, getRelativeX() + 2 + buttonWidth, getRelativeY() + 113, buttonWidth, 18, MekanismLang.BUTTON_DELETE, _ -> {
             GuiConfirmationDialog.show(gui(), MekanismLang.FREQUENCY_DELETE_CONFIRM.translate(), () -> {
                 int selection = this.scrollList.getSelection();
                 if (selection != -1) {
@@ -119,10 +116,10 @@ public class GuiFrequencySelector<FREQ extends Frequency> extends GuiElement {
             addChild(new ColorButton(frequencySelector, getRelativeX() + 105, getRelativeY() + 114, 16, 16, () -> {
                 IColorableFrequency frequency = colorFrequencySelector.getFrequency();
                 return frequency == null ? null : frequency.getColor();
-            }, (_, _, _) -> {
+            }, _ -> {
                 colorFrequencySelector.sendColorUpdate(true);
                 return true;
-            }, (_, _, _) -> {
+            }, _ -> {
                 colorFrequencySelector.sendColorUpdate(false);
                 return true;
             }));

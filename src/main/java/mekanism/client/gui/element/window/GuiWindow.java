@@ -7,7 +7,6 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.button.GuiCloseButton;
 import mekanism.client.gui.element.button.GuiPinButton;
-import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.moveable.IMoveableWidget;
 import mekanism.common.inventory.container.IEmptyContainer;
 import mekanism.common.inventory.container.IGUIWindow;
@@ -154,7 +153,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     }
 
     @Override
-    protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+    public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
         if (isDragging()) {
             int newDX = (int) Math.round(event.x() - dragX), newDY = (int) Math.round(event.y() - dragY);
@@ -214,7 +213,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         graphics.blitSprite(GuiPipeline.TEXTURED, GuiMekanism.BLUR, getX(), getY(), width, height, ARGB.color(0.3F, CommonColors.WHITE));
     }
 
-    public final boolean togglePinned(MekanismButton toggler, InputWithModifiers event, boolean isDoubleClick) {
+    public final boolean togglePinned(InputWithModifiers event) {
         togglePinned();
         return true;
     }
@@ -227,7 +226,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         return pinned;
     }
 
-    public final boolean close(MekanismButton closer, InputWithModifiers event, boolean isDoubleClick) {
+    public final boolean close(InputWithModifiers event) {
         close();
         return true;
     }

@@ -5,21 +5,19 @@ import mekanism.client.gui.GuiConfigurableTile;
 import mekanism.client.gui.element.bar.GuiChemicalBar;
 import mekanism.client.gui.element.bar.GuiTankBar;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
-import mekanism.client.gui.element.button.GuiDumpButton;
+import mekanism.client.gui.element.button.MekanismImageButton;
 import mekanism.client.gui.element.progress.GuiProgress;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.tab.GuiEnergyTab;
 import mekanism.client.gui.element.tab.GuiSortingTab;
 import mekanism.client.gui.recipe_book.BookComponentType;
 import mekanism.client.gui.recipe_book.FactoryRecipeBookComponent;
-import mekanism.client.gui.recipe_book.MekanismRecipeBookComponent;
 import mekanism.common.inventory.container.tile.FactoryContainer;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import mekanism.common.tier.FactoryTier;
 import mekanism.common.tile.factory.TileEntityFactory;
 import mekanism.common.tile.factory.TileEntityItemStackChemicalToItemStackFactory;
 import mekanism.common.tile.factory.TileEntitySawingFactory;
-import mekanism.common.tile.interfaces.IHasDumpButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,7 +26,7 @@ import org.jspecify.annotations.Nullable;
 public class GuiFactory extends GuiConfigurableTile<TileEntityFactory<?>, FactoryContainer> {
 
     @Nullable
-    private GuiDumpButton dumpButton;
+    private MekanismImageButton dumpButton;
 
     public GuiFactory(FactoryContainer container, Inventory inv, Component title) {
         TileEntityFactory<?> tile = container.getTileEntity();
@@ -56,8 +54,8 @@ public class GuiFactory extends GuiConfigurableTile<TileEntityFactory<?>, Factor
     }
 
     @Override
-    protected MekanismRecipeBookComponent<?> createRecipeBookComponent() {
-        return new FactoryRecipeBookComponent<>(menu, tile, registryAccess(), this::font);
+    protected FactoryRecipeBookComponent createRecipeBookComponent() {
+        return new FactoryRecipeBookComponent(this, registryAccess());
     }
 
     @Override
@@ -72,7 +70,7 @@ public class GuiFactory extends GuiConfigurableTile<TileEntityFactory<?>, Factor
                 addRecipeBookComponent(new GuiChemicalBar(this, GuiTankBar.getProvider(factory.getChemicalTank(), tile.getChemicalTanks()), 7, 76,
                       tile.tier == FactoryTier.ULTIMATE ? 172 : 138, 4, true), BookComponentType.EXTRA)
                       .warning(WarningType.NO_MATCHING_RECIPE, tile.getWarningCheck(RecipeError.NOT_ENOUGH_SECONDARY_INPUT, 0));
-                dumpButton = addRenderableWidget(new GuiDumpButton(this, (TileEntityFactory<?> & IHasDumpButton) tile, tile.tier == FactoryTier.ULTIMATE ? 182 : 148, 76));
+                dumpButton = addRenderableWidget(dumpButton(tile.tier == FactoryTier.ULTIMATE ? 182 : 148, 76));
             }
         }
 

@@ -5,16 +5,18 @@ import mekanism.client.SpecialColors;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiInnerScreen;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.MekanismWidget;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.element.graph.GuiGraph.GraphDataHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 
-public abstract class GuiGraph<COLLECTION extends Collection<?>, HANDLER extends GraphDataHandler> extends GuiTexturedElement {
+public abstract class GuiGraph<COLLECTION extends Collection<?>, HANDLER extends GraphDataHandler> extends MekanismWidget implements PersistentWidget {
 
     protected final COLLECTION graphData;
     protected final HANDLER dataHandler;
@@ -29,15 +31,15 @@ public abstract class GuiGraph<COLLECTION extends Collection<?>, HANDLER extends
     protected boolean fixedScale = false;
 
     protected GuiGraph(IGuiWrapper gui, int x, int y, int width, int height, COLLECTION graphData, HANDLER handler) {
-        super(GuiInnerScreen.SCREEN, gui, x, y, width, height);
+        super(gui, x, y, width, height);
         this.graphData = graphData;
         this.dataHandler = handler;
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         //Draw Black and border
-        super.extractElementRenderState(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, GuiInnerScreen.SCREEN, getX(), getY(), getWidth(), getHeight());
         //Draw the graph
         int size = graphData.size();
         int x = getX() + 1;

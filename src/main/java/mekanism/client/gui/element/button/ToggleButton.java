@@ -1,10 +1,12 @@
 package mekanism.client.gui.element.button;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -21,17 +23,17 @@ public class ToggleButton extends MekanismImageButton {
     @Nullable
     private final Tooltip no;
 
-    public ToggleButton(IGuiWrapper gui, int x, int y, BooleanSupplier toggled, IClickable<MekanismButton> onPress, ILangEntry langEntry) {
+    public ToggleButton(IGuiWrapper gui, int x, int y, BooleanSupplier toggled, Predicate<InputWithModifiers> onPress, ILangEntry langEntry) {
         this(gui, x, y, 18, toggled, onPress, langEntry);
     }
 
-    public ToggleButton(IGuiWrapper gui, int x, int y, int size, BooleanSupplier toggled, IClickable<MekanismButton> onPress, ILangEntry langEntry) {
+    public ToggleButton(IGuiWrapper gui, int x, int y, int size, BooleanSupplier toggled, Predicate<InputWithModifiers> onPress, ILangEntry langEntry) {
         Component tooltip = langEntry.translate();
         this(gui, x, y, size, size, TOGGLE, TOGGLE_FLIPPED, toggled, onPress, tooltip, tooltip);
     }
 
     public ToggleButton(IGuiWrapper gui, int x, int y, int width, int height, Identifier toggle, Identifier flipped,
-          BooleanSupplier toggled, IClickable<MekanismButton> onPress, @Nullable Component yes, @Nullable Component no) {
+          BooleanSupplier toggled, Predicate<InputWithModifiers> onPress, @Nullable Component yes, @Nullable Component no) {
         super(gui, x, y, width, height, toggle, onPress);
         this.toggled = toggled;
         this.flipped = flipped;

@@ -19,7 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
-public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends GuiTexturedElement {
+public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends GuiElement {
 
     private static final int ELEMENT_HEIGHT = 12;
     private static final int ICON_SIZE = 6;
@@ -38,7 +38,7 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
     private boolean isOpen;
 
     public GuiDropdown(IGuiWrapper gui, int x, int y, int width, Class<TYPE> enumClass, Supplier<TYPE> curType, Consumer<TYPE> handler) {
-        super(GuiInnerScreen.SCREEN, gui, x, y, width, ELEMENT_HEIGHT);
+        super(gui, x, y, width, ELEMENT_HEIGHT);
         this.curType = curType;
         this.handler = handler;
         this.options = enumClass.getEnumConstants();
@@ -81,10 +81,13 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
     @Override
     protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         super.extractElementRenderState(graphics);
-        extractCommon(graphics);
+        if (!isOpen) {
+            extractCommon(graphics);
+        }
     }
 
     private void extractCommon(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, GuiInnerScreen.SCREEN, getX(), getY(), getWidth(), getHeight());
         TYPE current = curType.get();
         drawOptionName(graphics, current, 2, true);
         if (current.getIcon() != null) {
@@ -95,7 +98,6 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
     @Override
     protected void extractElementRenderStateAfterItems(GuiGraphicsExtractor graphics) {
         super.extractElementRenderStateAfterItems(graphics);
-        graphics.blitSprite(GuiPipeline.TEXTURED, getResource(), getX(), getY(), getWidth(), getHeight());
         extractCommon(graphics);
         if (isOpen) {
             int index = getHoveredIndex(graphics.mouseX(), graphics.mouseY());

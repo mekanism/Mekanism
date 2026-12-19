@@ -1,15 +1,16 @@
 package mekanism.client.gui.element.window.filter;
 
 import java.util.List;
+import java.util.function.Predicate;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerGhostTarget.IGhostItemConsumer;
 import mekanism.common.MekanismLang;
 import mekanism.common.content.filter.IItemStackFilter;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.interfaces.ITileFilterHolder;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -44,8 +45,8 @@ public abstract class GuiItemStackFilter<FILTER extends IItemStackFilter<FILTER>
 
     @Nullable
     @Override
-    protected IClickable<GuiSlot> getSlotClickHandler() {
-        return getHandleClickSlot(NOT_EMPTY, this::setFilterStack);
+    protected Predicate<InputWithModifiers> getSlotClickHandler() {
+        return getHandleClickSlot(gui(), NOT_EMPTY, this::setFilterStack);
     }
 
     private void setFilterStack(ItemResource itemType) {

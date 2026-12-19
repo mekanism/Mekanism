@@ -42,12 +42,11 @@ public class GuiModificationStation extends GuiMekanismTile<TileEntityModificati
               });
         addRenderableWidget(new GuiEnergyTab(this, tile.energyContainer(), tile::usedEnergy));
         addRenderableWidget(new GuiProgress(tile::getScaledProgress, ProgressType.LARGE_RIGHT, this, 65, 123));
-        MekanismButton removeButton = addRenderableWidget(new TranslationButton(this, 28, 96, 120, 17, MekanismLang.BUTTON_REMOVE, (element, event, _) -> {
-            GuiModificationStation gui = (GuiModificationStation) element.gui();
-            if (gui.selectedModule == null) {
+        MekanismButton removeButton = addRenderableWidget(new TranslationButton(this, 28, 96, 120, 17, MekanismLang.BUTTON_REMOVE, event -> {
+            if (selectedModule == null) {
                 return false;
             }
-            return PacketUtils.sendToServer(new PacketRemoveModule(gui.tile.getBlockPos(), gui.selectedModule.getDataHolder(), event.hasShiftDown()));
+            return PacketUtils.sendToServer(new PacketRemoveModule(tile.getBlockPos(), selectedModule.getDataHolder(), event.hasShiftDown()));
         }));
         removeButton.setTooltip(MekanismLang.REMOVE_ALL_MODULES_TOOLTIP);
         removeButton.active = selectedModule != null;

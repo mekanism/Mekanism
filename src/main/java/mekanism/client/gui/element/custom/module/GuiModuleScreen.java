@@ -176,7 +176,7 @@ public class GuiModuleScreen extends GuiScrollableElement {
     }
 
     @Override
-    protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+    public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
         double mouseX = event.x();
         //Shift the mouse y by the proper amount so that we click the correct spots

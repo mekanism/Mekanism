@@ -22,7 +22,7 @@ public class GuiRobitRename extends GuiWindow {
               .setMaxLength(PacketRobitName.MAX_NAME_LENGTH);
         nameChangeField.setCanLoseFocus(false);
         nameChangeField.allowColoredText();
-        addChild(new TranslationButton(gui, getRelativeX() + 56, getRelativeY() + 32, 60, 20, MekanismLang.BUTTON_CONFIRM, (_, _, _) -> changeName(nameChangeField)));
+        addChild(new TranslationButton(gui, getRelativeX() + 56, getRelativeY() + 32, 60, 20, MekanismLang.BUTTON_CONFIRM, _ -> changeName(nameChangeField)));
         setFocused(nameChangeField);
     }
 

@@ -26,12 +26,12 @@ public class GuiRobitSkinSelect extends GuiWindow {
         this.robit = robit;
         selection = addChild(new GuiRobitSkinSelectScroll(gui(), getRelativeX() + 6, getRelativeY() + 18, this.robit, () -> gui.getMenu().getUnlockedSkins()));
         addChild(new TranslationButton(gui, getRelativeX() + width / 2 - 61, getRelativeY() + 165, 60, 20, MekanismLang.BUTTON_CANCEL, this::close));
-        addChild(new TranslationButton(gui, getRelativeX() + width / 2 + 1, getRelativeY() + 165, 60, 20, MekanismLang.BUTTON_CONFIRM, (element, event, isDoubleClick) -> {
+        addChild(new TranslationButton(gui, getRelativeX() + width / 2 + 1, getRelativeY() + 165, 60, 20, MekanismLang.BUTTON_CONFIRM, event -> {
             ResourceKey<RobitSkin> selectedSkin = selection.getSelectedSkin();
             if (selectedSkin != this.robit.getSkinId()) {
                 PacketUtils.sendToServer(new PacketRobitSkin(this.robit, selectedSkin));
             }
-            return close(element, event, isDoubleClick);
+            return close(event);
         }));
         gui.getMenu().startTracking(MekanismContainer.SKIN_SELECT_WINDOW, gui.getMenu());
         PacketUtils.sendToServer(new PacketEntityGuiInteract(GuiInteractionEntity.CONTAINER_TRACK_SKIN_SELECT, this.robit, MekanismContainer.SKIN_SELECT_WINDOW));

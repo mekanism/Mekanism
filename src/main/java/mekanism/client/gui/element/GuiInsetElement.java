@@ -1,6 +1,7 @@
 package mekanism.client.gui.element;
 
 import java.util.function.BooleanSupplier;
+import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.render.MekanismGuiPipelines;
 import mekanism.common.inventory.warning.ISupportsWarning;
@@ -24,7 +25,7 @@ public abstract class GuiInsetElement<DATA_SOURCE extends @Nullable Object> exte
     @Nullable
     protected BooleanSupplier warningSupplier;
     @Nullable
-    private WidgetSprites buttonBackground = DEFAULT_BUTTON_BACKGROUND;
+    private WidgetSprites buttonBackground = GuiUtils.DEFAULT_BUTTON_BACKGROUND;
 
     public GuiInsetElement(Identifier overlay, IGuiWrapper gui, DATA_SOURCE dataSource, int x, int y, int height, int innerSize, boolean left) {
         super(gui, x, y, height, left);
@@ -49,6 +50,7 @@ public abstract class GuiInsetElement<DATA_SOURCE extends @Nullable Object> exte
 
     @Override
     protected boolean areCoordinatesOverElement(double x, double y) {
+        //TODO - 26.4: Re-evaluate if the tab overlay is properly recognized with the changes we did to how it does the basic check
         int buttonX = getX() + getLeftInset();
         int buttonY = getY() + getVerticalInset();
         //Tweak default area check for if the position over the element
@@ -73,15 +75,15 @@ public abstract class GuiInsetElement<DATA_SOURCE extends @Nullable Object> exte
         if (warning) {
             graphics.blitSprite(GuiPipeline.TEXTURED, getResource(), getX(), getY(), width, height);
             //Draw the warning overlay (multiply-blended)
-            graphics.blitSprite(MekanismGuiPipelines.GUI_TEXTURED_DST_COLOR, WARNING_TEXTURE, getX(), getY(), width, height);
+            graphics.blitSprite(MekanismGuiPipelines.GUI_TEXTURED_DST_COLOR, GuiUtils.WARNING_TEXTURE, getX(), getY(), width, height);
         } else {
             super.extractHolderRenderState(graphics);
         }
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
         int buttonX = getX() + getLeftInset();
         int buttonY = getY() + getVerticalInset();
         //Draw the button background

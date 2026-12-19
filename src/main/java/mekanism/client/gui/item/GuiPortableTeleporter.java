@@ -59,20 +59,19 @@ public class GuiPortableTeleporter extends GuiMekanism<PortableTeleporterContain
                   }
               }, 158, 26)
         ).warning(WarningType.NOT_ENOUGH_ENERGY, () -> menu.getStatus() == TeleporterStatus.NOT_ENOUGH_ENERGY);
-        teleportButton = addRenderableWidget(new TranslationButton(this, 42, 147, 92, 20, MekanismLang.BUTTON_TELEPORT, (element, _, _) -> {
-            GuiPortableTeleporter gui = (GuiPortableTeleporter) element.gui();
-            TeleporterFrequency frequency = gui.getFrequency();
-            if (frequency != null && gui.menu.getStatus().isReady()) {
+        teleportButton = addRenderableWidget(new TranslationButton(this, 42, 147, 92, 20, MekanismLang.BUTTON_TELEPORT, _ -> {
+            TeleporterFrequency frequency = getFrequency();
+            if (frequency != null && menu.getStatus().isReady()) {
                 //This should always be true if the teleport button is active, but validate it just in case
                 Player player = Minecraft.getInstance().player;
                 if (player == null) {
                     return false;
                 }
-                ClientTickHandler.portableTeleport(player, gui.menu.getHand(), frequency.getIdentity());
+                ClientTickHandler.portableTeleport(player, menu.getHand(), frequency.getIdentity());
                 player.closeContainer();
-            } else {
+            } else if (teleportButton != null) {
                 //If something did go wrong make the teleport button not able to be pressed
-                element.active = false;
+                teleportButton.active = false;
             }
             return true;
         }));

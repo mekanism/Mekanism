@@ -174,20 +174,15 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
             }
         }
         if (text != null) {
-            renderSlotText(graphics, text, slotX + 1, slotY + 1);
+            float scale = 0.6F;
+            float scaledWidth = font().width(text) * scale;
+            if (scaledWidth >= INNER_SIZE) {
+                //If we need a lower scale slightly due to having a lot of text, calculate it
+                //Note: If it would still overflow, then we just let the scrolling text handle it
+                scale = 0.5F;
+            }
+            drawScaledScrollingString(graphics, text, itemX, itemY + 9, TextAlignment.RIGHT, CommonColors.WHITE, INNER_SIZE, 0, true, scale);
         }
-    }
-
-    private void renderSlotText(GuiGraphicsExtractor graphics, Component text, int x, int y) {
-        float scale = 0.6F;
-        float scaledWidth = font().width(text) * scale;
-        if (scaledWidth >= INNER_SIZE) {
-            //If we need a lower scale slightly due to having a lot of text, calculate it
-            //Note: If it would still overflow, then we just let the scrolling text handle it
-            scale = 0.5F;
-        }
-        //TODO - 26.4: Check if this renders correctly or if it is trying to derelative itself (it probably is)
-        drawScaledScrollingString(graphics, text, x, y + 9, TextAlignment.RIGHT, CommonColors.WHITE, INNER_SIZE, 0, true, scale);
     }
 
     private List<IScrollableSlot> getSlotList() {

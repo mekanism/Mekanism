@@ -14,7 +14,7 @@ import mekanism.api.text.TextComponentUtil;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.GuiUtils.TilingDirection;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.item.GuiDictionary.DictionaryTagType;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerGhostTarget;
@@ -56,7 +56,7 @@ import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.resource.RegisteredResource;
 import org.jspecify.annotations.Nullable;
 
-public class GuiDictionaryTarget extends GuiElement implements IRecipeViewerGhostTarget {
+public class GuiDictionaryTarget extends MekanismWidget implements IRecipeViewerGhostTarget, PersistentWidget {
 
     private final Map<DictionaryTagType, List<String>> tags = new EnumMap<>(DictionaryTagType.class);
     private final BiConsumer<GuiDictionaryTarget, Set<DictionaryTagType>> tagSetter;
@@ -96,8 +96,7 @@ public class GuiDictionaryTarget extends GuiElement implements IRecipeViewerGhos
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if (target instanceof ItemStack stack) {
             graphics.item(stack, getX(), getY());
         } else if (target instanceof FluidStack stack) {
@@ -231,13 +230,7 @@ public class GuiDictionaryTarget extends GuiElement implements IRecipeViewerGhos
     }
 
     @Override
-    public boolean hasPersistentData() {
-        return true;
-    }
-
-    @Override
     public void syncFrom(PersistentWidget oldWidget) {
-        super.syncFrom(oldWidget);
         GuiDictionaryTarget old = (GuiDictionaryTarget) oldWidget;
         setTarget(old.target);
         tags.putAll(old.tags);

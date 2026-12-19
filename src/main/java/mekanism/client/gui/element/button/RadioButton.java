@@ -1,12 +1,14 @@
 package mekanism.client.gui.element.button;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import mekanism.common.registries.MekanismSounds;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.Holder;
@@ -30,7 +32,7 @@ public class RadioButton extends MekanismButton {
     private final Tooltip altComponent;
     private final BooleanSupplier toggled;
 
-    public RadioButton(IGuiWrapper gui, int x, int y, BooleanSupplier toggled, IClickable<MekanismButton> onPress, Component toggledComponent, Component altComponent) {
+    public RadioButton(IGuiWrapper gui, int x, int y, BooleanSupplier toggled, Predicate<InputWithModifiers> onPress, Component toggledComponent, Component altComponent) {
         super(gui, x, y, RADIO_SIZE, RADIO_SIZE, CommonComponents.EMPTY, onPress);
         this.toggled = toggled;
         this.toggledComponent = Tooltip.create(toggledComponent);

@@ -8,8 +8,8 @@ import mekanism.api.text.EnumColor;
 import mekanism.api.upgrade.IUpgradeHelper;
 import mekanism.api.upgrade.Upgrade;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiElementHolder;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.client.render.IFancyFontRenderer;
 import mekanism.common.MekanismLang;
@@ -24,7 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
 import org.jspecify.annotations.Nullable;
 
-public class GuiSupportedUpgrades extends GuiElement {
+public class GuiSupportedUpgrades extends MekanismWidget {
 
     private static final Component SUPPORTED = MekanismLang.UPGRADES_SUPPORTED.translate();
     private static final int ELEMENT_WIDTH = 167;
@@ -73,8 +73,7 @@ public class GuiSupportedUpgrades extends GuiElement {
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         //Draw the background
         graphics.blitSprite(GuiPipeline.TEXTURED, GuiElementHolder.HOLDER, getX(), getY(), getWidth(), getHeight());
         int backgroundColor = Color.argb(GuiElementHolder.getBackgroundColor()).alpha(0.5).argb();

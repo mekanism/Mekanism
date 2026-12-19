@@ -5,12 +5,13 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.IntSupplier;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.text.EnumColor;
 import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.recipe_book.IGhostRecipeComponent;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerGhostTarget;
@@ -33,6 +34,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.recipebook.SlotSelectTime;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -49,7 +51,7 @@ import net.minecraft.world.item.crafting.display.SlotDisplay;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jspecify.annotations.Nullable;
 
-public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGhostRecipeComponent, ISupportsWarning<GuiSlot>, IRecipeViewerIngredientHelper {
+public class GuiSlot extends MekanismWidget implements IRecipeViewerGhostTarget, IGhostRecipeComponent, ISupportsWarning<GuiSlot>, IRecipeViewerIngredientHelper, PersistentWidget {
 
     private static final int INVALID_SLOT_COLOR = MekanismRenderer.getColorARGB(EnumColor.DARK_RED, 0.8F);
     public static final int DEFAULT_HOVER_COLOR = 0x80FFFFFF;
@@ -74,7 +76,7 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
     @Nullable
     private Function<GuiSlot, Tooltip> onHover;
     @Nullable
-    private IClickable<GuiSlot> onClick;
+    private Predicate<InputWithModifiers> onClick;
     @Nullable
     private Supplier<Holder<SoundEvent>> clickSound;
     //Default to the value from SimpleSoundInstance.forUI
@@ -126,16 +128,16 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
         return this;
     }
 
-    public GuiSlot click(IClickable<GuiSlot> onClick) {
+    public GuiSlot click(Predicate<InputWithModifiers> onClick) {
         //Use default click sound and default volume from SimpleSoundInstance.forUI
         return click(onClick, 0.25F, () -> SoundEvents.UI_BUTTON_CLICK);
     }
 
-    public GuiSlot click(IClickable<GuiSlot> onClick, float clickVolume, Holder<SoundEvent> clickSound) {
+    public GuiSlot click(Predicate<InputWithModifiers> onClick, float clickVolume, Holder<SoundEvent> clickSound) {
         return click(onClick, clickVolume, () -> clickSound);
     }
 
-    public GuiSlot click(IClickable<GuiSlot> onClick, float clickVolume, @Nullable Supplier<Holder<SoundEvent>> clickSound) {
+    public GuiSlot click(Predicate<InputWithModifiers> onClick, float clickVolume, @Nullable Supplier<Holder<SoundEvent>> clickSound) {
         this.clickSound = clickSound;
         this.clickVolume = clickVolume;
         this.onClick = onClick;
@@ -175,8 +177,7 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if (slotType != null) {
             Identifier texture;
             if (warningSupplier != null && warningSupplier.getAsBoolean()) {
@@ -293,7 +294,7 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (onClick != null && isValidClickButton(event.buttonInfo())) {
             if (event.x() >= getX() + borderSize() && event.y() >= getY() + borderSize() && event.x() < getRight() - borderSize() && event.y() < getBottom() - borderSize()) {
-                if (onClick.onClick(this, event, isDoubleClick)) {
+                if (onClick.test(event)) {
                     playDownSound(Minecraft.getInstance().getSoundManager());
                     return true;
                 }
@@ -316,12 +317,11 @@ public class GuiSlot extends GuiElement implements IRecipeViewerGhostTarget, IGh
 
     @Override
     public boolean hasPersistentData() {
-        return ghostRecipeData != null || super.hasPersistentData();
+        return ghostRecipeData != null;
     }
 
     @Override
     public void syncFrom(PersistentWidget oldWidget) {
-        super.syncFrom(oldWidget);
         ghostRecipeData = ((GuiSlot) oldWidget).ghostRecipeData;
     }
 

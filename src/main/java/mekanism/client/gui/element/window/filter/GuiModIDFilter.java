@@ -2,10 +2,10 @@ package mekanism.client.gui.element.window.filter;
 
 import java.util.List;
 import java.util.function.IntPredicate;
+import java.util.function.Predicate;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.text.GuiTextField;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerGhostTarget.IGhostIngredientConsumer;
 import mekanism.common.MekanismLang;
@@ -16,6 +16,7 @@ import mekanism.common.tile.interfaces.ITileFilterHolder;
 import mekanism.common.util.RegistryUtils;
 import mekanism.common.util.text.InputValidator;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.core.TypedInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -83,10 +84,10 @@ public abstract class GuiModIDFilter<FILTER extends IModIDFilter<FILTER>, TILE e
 
     @Nullable
     @Override
-    protected IClickable<GuiSlot> getSlotClickHandler() {
-        return (element, event, _) -> {
+    protected Predicate<InputWithModifiers> getSlotClickHandler() {
+        return event -> {
             if (!event.hasShiftDown()) {
-                ItemStack stack = element.gui().getCarriedItem();
+                ItemStack stack = gui().getCarriedItem();
                 if (!stack.isEmpty()) {
                     setFilterName(stack.getCreatorModId(), false);
                     return true;

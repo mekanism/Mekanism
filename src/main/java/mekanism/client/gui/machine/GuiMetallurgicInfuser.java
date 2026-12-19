@@ -5,7 +5,6 @@ import mekanism.client.gui.GuiConfigurableTile;
 import mekanism.client.gui.element.bar.GuiChemicalBar;
 import mekanism.client.gui.element.bar.GuiTankBar;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
-import mekanism.client.gui.element.button.GuiDumpButton;
 import mekanism.client.gui.element.progress.GuiProgress;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.tab.GuiEnergyTab;
@@ -33,6 +32,6 @@ public class GuiMetallurgicInfuser extends GuiConfigurableTile<TileEntityMetallu
               .warning(WarningType.INPUT_DOESNT_PRODUCE_OUTPUT, tile.getWarningCheck(RecipeError.INPUT_DOESNT_PRODUCE_OUTPUT));
         addRecipeBookComponent(new GuiChemicalBar(this, GuiTankBar.getProvider(tile.infusionTank, tile.getChemicalTanks()), 7, 15, 4, 52, false), BookComponentType.EXTRA)
               .warning(WarningType.NO_MATCHING_RECIPE, tile.getWarningCheck(RecipeError.NOT_ENOUGH_SECONDARY_INPUT));
-        addRenderableWidget(new GuiDumpButton(this, tile, 16, 59));
+        addRenderableWidget(dumpButton(16, 59));
     }
 }

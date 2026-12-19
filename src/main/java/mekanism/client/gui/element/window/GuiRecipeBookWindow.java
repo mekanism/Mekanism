@@ -39,7 +39,7 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
             //Ensure we are marked as pinned (this has to happen before we adopt the position as that sets it to being visible)
             togglePinned();
         }
-        this.recipeBook.adoptPosition(gui(), getX(), getY() + Y_OFFSET);
+        this.recipeBook.adoptPosition(getX(), getY() + Y_OFFSET);
     }
 
     @Override
@@ -156,14 +156,8 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
     }
 
     @Override
-    protected boolean areChildCoordinatesInRectangle(double x, double y) {
-        return super.areChildCoordinatesInRectangle(x, y) || this.recipeBook.areCoordinatesInRectangle(x, y);
-    }
-
-    @Override
-    public void transferToNewGui(IGuiWrapper gui) {
-        super.transferToNewGui(gui);
-        this.recipeBook.adoptGui(gui);
+    protected boolean areCoordinatesInRectangleBasic(double x, double y) {
+        return super.areCoordinatesInRectangleBasic(x, y) || this.recipeBook.areCoordinatesInRectangle(x, y);
     }
 
     @Override

@@ -26,7 +26,7 @@ public abstract class GuiWindowCreatorTab<DATA_SOURCE extends @Nullable Object, 
         openWindow(getNextWindowData());
     }
 
-    private void openWindow(SelectedWindowData windowData) {
+    protected void openWindow(SelectedWindowData windowData) {
         GuiWindow window = createWindow(windowData);
         window.setTabListeners(getCloseListener(), getReAttachListener());
         disableTab();
@@ -35,12 +35,6 @@ public abstract class GuiWindowCreatorTab<DATA_SOURCE extends @Nullable Object, 
 
     protected final Supplier<ELEMENT> getElementSupplier() {
         return elementSupplier;
-    }
-
-    public void adoptWindows(GuiWindow... windows) {
-        for (GuiWindow window : windows) {
-            window.setTabListeners(getCloseListener(), getReAttachListener());
-        }
     }
 
     protected void disableTab() {
@@ -63,9 +57,7 @@ public abstract class GuiWindowCreatorTab<DATA_SOURCE extends @Nullable Object, 
         return List.of(getNextWindowData());
     }
 
-    @Override
     public void openPinnedWindows() {
-        super.openPinnedWindows();
         for (SelectedWindowData windowData : getValidWindows()) {
             if (wasPinned(windowData)) {
                 openWindow(windowData);

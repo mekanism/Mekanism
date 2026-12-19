@@ -1,7 +1,5 @@
 package mekanism.client.gui.element.window;
 
-import java.util.ArrayList;
-import java.util.List;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiTexturedElement;
 import mekanism.client.gui.element.button.MekanismImageButton;
@@ -19,9 +17,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class GuiCraftingWindow extends GuiWindow {
 
-    private final List<GuiVirtualSlot> slots;
     private final byte index;
-    private QIOItemViewerContainer container;
 
     public GuiCraftingWindow(IGuiWrapper gui, int x, int y, QIOItemViewerContainer container, SelectedWindowData windowData) {
         super(gui, x, y, 124, 80, windowData);
@@ -31,30 +27,19 @@ public class GuiCraftingWindow extends GuiWindow {
             throw new IllegalArgumentException("Crafting window index is too high");
         }
         this.index = windowData.extraData();
-        this.container = container;
         interactionStrategy = InteractionStrategy.ALL;
-        slots = new ArrayList<>();
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 3; column++) {
-                slots.add(addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, getRelativeX() + 8 + column * 18, getRelativeY() + 18 + row * 18,
-                      this.container.getCraftingWindowSlot(this.index, row * 3 + column))));
+                addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, getRelativeX() + 8 + column * 18, getRelativeY() + 18 + row * 18,
+                      container.getCraftingWindowSlot(this.index, row * 3 + column)));
             }
         }
         addChild(GuiTexturedElement.rightArrow(gui, getRelativeX() + 70, getRelativeY() + 38).recipeViewerCrafting());
-        slots.add(addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, getRelativeX() + 100, getRelativeY() + 36,
-              this.container.getCraftingWindowSlot(this.index, 9))));
+        addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, getRelativeX() + 100, getRelativeY() + 36,
+              container.getCraftingWindowSlot(this.index, 9)));
         addChild(new MekanismImageButton(gui, getRelativeRight() - 20, getRelativeBottom() - 20, 14, Mekanism.rl("button/clear_sides"),
-              (_, event, _) -> PacketUtils.sendToServer(new PacketQIOClearCraftingWindow(index, event.hasShiftDown()))))
+              event -> PacketUtils.sendToServer(new PacketQIOClearCraftingWindow(index, event.hasShiftDown()))))
               .setTooltip(MekanismLang.CRAFTING_WINDOW_CLEAR);
-    }
-
-    public void updateContainer(QIOItemViewerContainer container) {
-        //Update container so that it can properly proxy the call to the container so that it can be synced properly based on tile vs item impl
-        this.container = container;
-        //Lookup the slots again and update the stored lookup method
-        for (int i = 0; i < slots.size(); i++) {
-            slots.get(i).updateVirtualSlot(this, this.container.getCraftingWindowSlot(index, i));
-        }
     }
 
     public byte getIndex() {

@@ -4,18 +4,19 @@ import java.util.function.Supplier;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
-public class GuiArrowSelection extends GuiTexturedElement {
+public class GuiArrowSelection extends MekanismWidget {
 
     private static final Identifier ARROW = Mekanism.rl("arrow_selection");
 
     private final Supplier<@Nullable Component> targetText;
 
     public GuiArrowSelection(IGuiWrapper gui, int x, int y, Supplier<@Nullable Component> targetText) {
-        super(ARROW, gui, x, y, 33, 19);
+        super(gui, x, y, 33, 19);
         this.targetText = targetText;
     }
 
@@ -26,8 +27,8 @@ public class GuiArrowSelection extends GuiTexturedElement {
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, ARROW, getX(), getY(), getWidth(), getHeight());
         Component component = targetText.get();
         if (component != null) {
             drawScrollingString(graphics, component, getRight(), getY() + 6, TextAlignment.LEFT, screenTextColor(), 15, 1, false);

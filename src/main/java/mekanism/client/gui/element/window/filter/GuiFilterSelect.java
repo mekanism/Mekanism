@@ -31,12 +31,11 @@ public abstract class GuiFilterSelect<TILE extends TileEntityMekanism & ITileFil
         if (filterSupplier == null) {
             return buttonY;
         }
-        addChild(new TranslationButton(gui(), getRelativeX() + 12, buttonY, 128, FILTER_HEIGHT, translationHelper, (element, event, isDoubleClick) -> {
+        addChild(new TranslationButton(gui(), getRelativeX() + 12, buttonY, 128, FILTER_HEIGHT, translationHelper, event -> {
             //Add the window for the filter dialog to the parent gui
-            IGuiWrapper gui = element.gui();
-            gui.addWindow(filterSupplier.create(gui, tile));
+            gui().addWindow(filterSupplier.create(gui(), tile));
             //And close the filter select dialog
-            return close(element, event, isDoubleClick);
+            return close(event);
         }));
         return buttonY + FILTER_HEIGHT;
     }

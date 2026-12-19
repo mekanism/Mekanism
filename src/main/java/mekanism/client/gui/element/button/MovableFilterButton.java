@@ -39,12 +39,12 @@ public class MovableFilterButton extends FilterButton {
         super(gui, x, y, width, height, index, filterIndex, filterManager, onPress, toggleButtonPress);
         int arrowX = getRelativeRight() - 14;
         int halfHeight = this.height / 2;
-        upButton = addChild(new FilterSelectButton(gui, arrowX, getRelativeY() + halfHeight - 8, false, (_, event, _) -> {
+        upButton = addChild(new FilterSelectButton(gui, arrowX, getRelativeY() + halfHeight - 8, false, event -> {
             upButtonPress.accept(event, getActualIndex());
             return true;
         }));
         upButton.setTooltip(MOVE_UP);
-        downButton = addChild(new FilterSelectButton(gui, arrowX, getRelativeY() + halfHeight + 1, true, (_, event, _) -> {
+        downButton = addChild(new FilterSelectButton(gui, arrowX, getRelativeY() + halfHeight + 1, true, event -> {
             downButtonPress.accept(event, getActualIndex());
             return true;
         }));
@@ -87,6 +87,7 @@ public class MovableFilterButton extends FilterButton {
         if (color != null) {
             graphics.fill(getX(), getY(), getRight(), getBottom(), MekanismRenderer.getColorARGB(color, 0.3F));
         }
+        //TODO - 26.4: I don't think we are meant to be updating things in extraction anymore
         updateButtonVisibility(filter);
     }
 }

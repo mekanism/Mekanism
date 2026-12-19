@@ -19,7 +19,7 @@ import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import org.jspecify.annotations.Nullable;
 
-public class GuiMergedTankGauge extends GuiGauge<@Nullable Void> implements IRecipeViewerIngredientHelper, IGhostRecipeComponent {
+public class GuiMergedTankGauge extends GuiGauge<@Nullable Void> implements IRecipeViewerIngredientHelper, IGhostRecipeComponent, PersistentWidget {
 
     private final Supplier<MergedTank> mergedTankSupplier;
     private final Supplier<IMultiblockContents> handlerSupplier;
@@ -140,12 +140,11 @@ public class GuiMergedTankGauge extends GuiGauge<@Nullable Void> implements IRec
 
     @Override
     public boolean hasPersistentData() {
-        return isRenderingGhost() || super.hasPersistentData();
+        return isRenderingGhost();
     }
 
     @Override
     public void syncFrom(PersistentWidget oldWidget) {
-        super.syncFrom(oldWidget);
         GuiMergedTankGauge mergedGauge = (GuiMergedTankGauge) oldWidget;
         fluidGauge.syncFrom(mergedGauge.fluidGauge);
         chemicalGauge.syncFrom(mergedGauge.chemicalGauge);
@@ -161,13 +160,6 @@ public class GuiMergedTankGauge extends GuiGauge<@Nullable Void> implements IRec
     public void clearGhostData() {
         fluidGauge.clearGhostData();
         chemicalGauge.clearGhostData();
-    }
-
-    @Override
-    public final void transferToNewGuiInternal(IGuiWrapper gui) {
-        super.transferToNewGuiInternal(gui);
-        fluidGauge.transferToNewGui(gui);
-        chemicalGauge.transferToNewGui(gui);
     }
 
     @Override

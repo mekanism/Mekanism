@@ -2,8 +2,9 @@ package mekanism.client.gui.element.bar;
 
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.bar.GuiBar.IBarInfoHandler;
 import mekanism.common.Mekanism;
 import mekanism.common.inventory.warning.ISupportsWarning;
@@ -16,7 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
-public abstract class GuiBar<INFO extends IBarInfoHandler> extends GuiTexturedElement implements ISupportsWarning<GuiBar<INFO>> {
+public abstract class GuiBar<INFO extends IBarInfoHandler> extends MekanismWidget implements ISupportsWarning<GuiBar<INFO>> {
 
     public static final Identifier BAR = Mekanism.rl("bar/base");
 
@@ -30,11 +31,7 @@ public abstract class GuiBar<INFO extends IBarInfoHandler> extends GuiTexturedEl
     private Tooltip lastTooltip;
 
     public GuiBar(IGuiWrapper gui, INFO handler, int x, int y, int width, int height, boolean horizontal) {
-        this(BAR, gui, handler, x, y, width, height, horizontal);
-    }
-
-    public GuiBar(Identifier resource, IGuiWrapper gui, INFO handler, int x, int y, int width, int height, boolean horizontal) {
-        super(resource, gui, x, y, width + 2, height + 2);
+        super(gui, x, y, width + 2, height + 2);
         this.handler = handler;
         this.horizontal = horizontal;
     }
@@ -53,14 +50,18 @@ public abstract class GuiBar<INFO extends IBarInfoHandler> extends GuiTexturedEl
         return false;
     }
 
+    protected Identifier getBarTexture() {
+        return BAR;
+    }
+
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         //Render the bar
-        super.extractElementRenderState(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, getBarTexture(), getX(), getY(), getWidth(), getHeight());
         boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
         if (warning) {
             //Draw background (we do it regardless of if we are full or not as if the thing being drawn has transparency we may as well show the background)
-            graphics.blitSprite(GuiPipeline.TEXTURED, WARNING_BACKGROUND_TEXTURE, getX() + 1, getY() + 1, width - 2, height - 2);
+            graphics.blitSprite(GuiPipeline.TEXTURED, GuiUtils.WARNING_BACKGROUND_TEXTURE, getX() + 1, getY() + 1, width - 2, height - 2);
         }
         double handlerLevel = handler.getLevel();
         //If there are any contents render them
@@ -82,7 +83,7 @@ public abstract class GuiBar<INFO extends IBarInfoHandler> extends GuiTexturedEl
                     x0 += targetWidth;
                 }
                 graphics.enableScissor(x0, y0, x0 + targetWidth, y0 + targetHeight);
-                graphics.blitSprite(GuiPipeline.TEXTURED, WARNING_TEXTURE, getX() + 1, getY() + 1, width - 2, height - 2);
+                graphics.blitSprite(GuiPipeline.TEXTURED, GuiUtils.WARNING_TEXTURE, getX() + 1, getY() + 1, width - 2, height - 2);
                 graphics.disableScissor();
             }
         }

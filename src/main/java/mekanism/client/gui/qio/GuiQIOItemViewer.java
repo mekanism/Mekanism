@@ -217,16 +217,11 @@ public abstract class GuiQIOItemViewer<CONTAINER extends QIOItemViewerContainer>
 
     protected void transferWindows(LRU<GuiWindow>.LRUIterator iter) {
         while (iter.hasNext()) {
-            GuiWindow window = iter.next();
             //Transition all current popup windows over to the new screen.
-            if (window instanceof GuiCraftingWindow craftingWindow) {
-                //Updating the references for listeners and the like for crafting windows
-                craftingWindowTab.adoptWindows(craftingWindow);
-                //Update the container the virtual slots point to be correct
-                craftingWindow.updateContainer(menu);
+            if (iter.next() instanceof GuiCraftingWindow craftingWindow) {
+                //Open the corresponding crafting window
+                craftingWindowTab.openWindow(craftingWindow.getIndex());
             }
-            addWindow(window);
-            window.transferToNewGui(this);
         }
     }
 

@@ -8,6 +8,7 @@ import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.GuiUtils.TilingDirection;
 import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.element.bar.GuiTankBar.ResourceTankInfoProvider;
 import mekanism.client.gui.recipe_book.IGhostRecipeComponent;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerIngredientHelper;
@@ -33,7 +34,7 @@ import net.neoforged.neoforge.transfer.resource.Resource;
 import org.jspecify.annotations.Nullable;
 
 public abstract class GuiTankBar<RESOURCE extends Resource, CONTAINER extends IResourceContainer<RESOURCE>> extends GuiBar<ResourceTankInfoProvider<RESOURCE, CONTAINER>>
-      implements IRecipeViewerIngredientHelper, IGhostRecipeComponent {
+      implements IRecipeViewerIngredientHelper, IGhostRecipeComponent, PersistentWidget {
 
     public GuiTankBar(IGuiWrapper gui, ResourceTankInfoProvider<RESOURCE, CONTAINER> infoProvider, int x, int y, int width, int height, boolean horizontal) {
         super(gui, infoProvider, x, y, width, height, horizontal);
@@ -117,7 +118,7 @@ public abstract class GuiTankBar<RESOURCE extends Resource, CONTAINER extends IR
 
     @Override
     public boolean hasPersistentData() {
-        return isRenderingGhost() || super.hasPersistentData();
+        return isRenderingGhost();
     }
 
     protected abstract Object toIngredientStack(RESOURCE resource, long amount);

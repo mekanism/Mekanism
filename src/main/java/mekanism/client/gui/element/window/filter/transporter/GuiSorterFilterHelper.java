@@ -4,7 +4,7 @@ import java.util.function.BiConsumer;
 import java.util.function.UnaryOperator;
 import mekanism.api.text.EnumColor;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.button.ColorButton;
 import mekanism.client.gui.element.button.MekanismImageButton;
 import mekanism.client.gui.element.button.TooltipToggleButton;
@@ -33,22 +33,22 @@ public interface GuiSorterFilterHelper extends GuiFilterHelper<TileEntityLogisti
 
     boolean isSingleItem();
 
-    default void addSorterDefaults(IGuiWrapper gui, int slotOffset, UnaryOperator<GuiElement> childAdder, BiConsumer<GuiTextField, GuiTextField> rangeSetter) {
+    default void addSorterDefaults(IGuiWrapper gui, int slotOffset, UnaryOperator<MekanismWidget> childAdder, BiConsumer<GuiTextField, GuiTextField> rangeSetter) {
         int relativeX = getRelativeX();
         int relativeY = getRelativeY();
         int slotX = relativeX + 7;
         int colorSlotY = relativeY + slotOffset + 25;
         childAdder.apply(new GuiSlot(SlotType.NORMAL, gui, slotX, colorSlotY));
-        childAdder.apply(new ColorButton(gui, slotX + 1, colorSlotY + 1, 16, 16, () -> getFilter().color, (_, event, _) -> {
+        childAdder.apply(new ColorButton(gui, slotX + 1, colorSlotY + 1, 16, 16, () -> getFilter().color, event -> {
             SorterFilter<?> filter = getFilter();
             filter.color = event.hasShiftDown() ? null : TransporterUtils.increment(filter.color);
             return true;
-        }, (_, _, _) -> {
+        }, _ -> {
             SorterFilter<?> filter = getFilter();
             filter.color = TransporterUtils.decrement(filter.color);
             return true;
         }));
-        childAdder.apply(new MekanismImageButton(gui, relativeX + 148, relativeY + 18, 11, Mekanism.rl("button/default"), (_, _, _) -> {
+        childAdder.apply(new MekanismImageButton(gui, relativeX + 148, relativeY + 18, 11, Mekanism.rl("button/default"), _ -> {
             SorterFilter<?> filter = getFilter();
             filter.allowDefault = !filter.allowDefault;
             return true;
@@ -66,7 +66,7 @@ public interface GuiSorterFilterHelper extends GuiFilterHelper<TileEntityLogisti
         childAdder.apply(maxField);
         rangeSetter.accept(minField, maxField);
         childAdder.apply(new TooltipToggleButton(gui, relativeX + 148, relativeY + 56, 11, Mekanism.rl("button/silk_touch"),
-              () -> isSingleItem() && getFilter().isEnabled(), (_, _, _) -> {
+              () -> isSingleItem() && getFilter().isEnabled(), _ -> {
                   SorterFilter<?> filter = getFilter();
                   filter.sizeMode = !filter.sizeMode;
                   return true;
@@ -74,8 +74,8 @@ public interface GuiSorterFilterHelper extends GuiFilterHelper<TileEntityLogisti
     }
 
     @Override
-    default GuiSorterFilerSelect getFilterSelect(IGuiWrapper gui, TileEntityLogisticalSorter tile) {
-        return new GuiSorterFilerSelect(gui, tile);
+    default GuiSorterFilerSelect getFilterSelect(TileEntityLogisticalSorter tile) {
+        return new GuiSorterFilerSelect(gui(), tile);
     }
 
     default void extractSorterRenderState(GuiGraphicsExtractor graphics) {

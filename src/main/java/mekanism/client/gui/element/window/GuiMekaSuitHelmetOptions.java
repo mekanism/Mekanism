@@ -46,12 +46,11 @@ public class GuiMekaSuitHelmetOptions extends GuiWindow {
         // and then divide by 99 to get it to [0, 1]
         jitterSlider.setValue((MekanismConfig.client.hudJitter.get() - 1) / 99);
 
-        addChild(new GuiScreenSwitch(gui, getRelativeX() + 7, getRelativeY() + 112, 126, MekanismLang.COMPASS.translate(), MekanismConfig.client.hudCompassEnabled,
-              (_, _, _) -> {
-                  MekanismConfig.client.hudCompassEnabled.set(!MekanismConfig.client.hudCompassEnabled.get());
-                  MekanismConfig.client.save();
-                  return true;
-              }));
+        addChild(new GuiScreenSwitch(gui, getRelativeX() + 7, getRelativeY() + 112, 126, MekanismLang.COMPASS.translate(), MekanismConfig.client.hudCompassEnabled, _ -> {
+            MekanismConfig.client.hudCompassEnabled.set(!MekanismConfig.client.hudCompassEnabled.get());
+            MekanismConfig.client.save();
+            return true;
+        }));
     }
 
     @Override

@@ -15,7 +15,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
 import org.jspecify.annotations.Nullable;
 
-public class GuiColorPickerSlot extends GuiElement {
+public class GuiColorPickerSlot extends MekanismWidget {
 
     private final Supplier<Color> supplier;
     private final IntConsumer consumer;
@@ -45,8 +45,7 @@ public class GuiColorPickerSlot extends GuiElement {
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.blitSprite(GuiPipeline.TEXTURED, GuiElementHolder.HOLDER, getX(), getY(), getWidth(), getHeight());
         GuiUtils.fill(graphics, getX() + 1, getY() + 1, width - 2, height - 2, supplier.get().argb());
     }

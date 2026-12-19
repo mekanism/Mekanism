@@ -43,7 +43,7 @@ public class GuiSorterItemStackFilter extends GuiItemStackFilter<SorterItemStack
             minField = min;
             maxField = max;
         });
-        addChild(new MekanismImageButton(gui(), getRelativeX() + 148, getRelativeY() + 68, 11, Mekanism.rl("button/fuzzy"), (_, _, _) -> {
+        addChild(new MekanismImageButton(gui(), getRelativeX() + 148, getRelativeY() + 68, 11, Mekanism.rl("button/fuzzy"), _ -> {
             filter.fuzzyMode = !filter.fuzzyMode;
             return true;
         })).setTooltip(MekanismLang.FUZZY_MODE);

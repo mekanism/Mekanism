@@ -25,7 +25,6 @@ public class ReactorLogicButton<TYPE extends Enum<TYPE> & IReactorLogicMode<TYPE
     private final IReactorLogic<TYPE> tile;
     private final Supplier<@Nullable TYPE> modeSupplier;
     private final Map<TYPE, Tooltip> typeTooltips;
-    private final Consumer<TYPE> onPress;
 
 
     public ReactorLogicButton(IGuiWrapper gui, int x, int y, int index, IReactorLogic<TYPE> tile, Class<TYPE> clazz, IntSupplier indexSupplier, Supplier<List<TYPE>> modeList,
@@ -38,19 +37,16 @@ public class ReactorLogicButton<TYPE extends Enum<TYPE> & IReactorLogicMode<TYPE
     }
 
     private ReactorLogicButton(IGuiWrapper gui, int x, int y, IReactorLogic<TYPE> tile, Class<TYPE> clazz, Consumer<TYPE> onPress, Supplier<@Nullable TYPE> modeSupplier) {
-        super(gui, x, y, 128, 22, CommonComponents.EMPTY, (element, _, _) -> ((ReactorLogicButton<?>) element).click());
-        this.onPress = onPress;
+        super(gui, x, y, 128, 22, CommonComponents.EMPTY, _ -> {
+            TYPE mode = modeSupplier.get();
+            if (mode != null) {
+                onPress.accept(mode);
+            }
+            return true;
+        });
         this.modeSupplier = modeSupplier;
         this.tile = tile;
         this.typeTooltips = new EnumMap<>(clazz);
-    }
-
-    private boolean click() {
-        TYPE mode = modeSupplier.get();
-        if (mode != null) {
-            onPress.accept(mode);
-        }
-        return true;
     }
 
     @Override

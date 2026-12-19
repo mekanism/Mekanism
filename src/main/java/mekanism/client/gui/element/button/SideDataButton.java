@@ -28,9 +28,7 @@ import org.jspecify.annotations.Nullable;
 
 public class SideDataButton extends BasicColorButton {
 
-    private final SideDataPacketCreator packetCreator;
     private final Supplier<@Nullable DataType> dataTypeSupplier;
-    private final TileEntityMekanism tile;
     private final RelativeSide slotPos;
     private final ItemStack otherBlockItem;
     private final boolean displayDataType;
@@ -44,21 +42,14 @@ public class SideDataButton extends BasicColorButton {
         super(gui, x, y, 22, () -> {
             DataType dataType = dataTypeSupplier.get();
             return dataType == null ? null : colorSupplier.get();
-        }, (element, event, _) -> {
-            SideDataButton button = (SideDataButton) element;
-            return PacketUtils.sendToServer(button.packetCreator.create(button.tile.getBlockPos(), MekClickType.left(event.hasShiftDown()), button.slotPos));
-        }, (element, _, _) -> {
-            SideDataButton button = (SideDataButton) element;
-            return PacketUtils.sendToServer(button.packetCreator.create(button.tile.getBlockPos(), MekClickType.RIGHT, button.slotPos));
-        });
+        }, event -> PacketUtils.sendToServer(packetCreator.create(tile.getBlockPos(), MekClickType.left(event.hasShiftDown()), slotPos)),
+              _ -> PacketUtils.sendToServer(packetCreator.create(tile.getBlockPos(), MekClickType.RIGHT, slotPos)));
         this.dataTypeSupplier = dataTypeSupplier;
         this.displayDataType = displayDataType;
-        this.packetCreator = packetCreator;
-        this.tile = tile;
         this.slotPos = slotPos;
         Level tileWorld = tile.getLevel();
         if (tileWorld != null) {
-            Direction globalSide = slotPos.getDirection(tile.getDirection());
+            Direction globalSide = this.slotPos.getDirection(tile.getDirection());
             BlockPos otherBlockPos = tile.getBlockPos().relative(globalSide);
             BlockState blockOnSide = tileWorld.getBlockState(otherBlockPos);
             if (!blockOnSide.isAir()) {

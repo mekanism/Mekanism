@@ -5,29 +5,11 @@ import mekanism.client.render.IFancyFontRenderer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import org.jetbrains.annotations.ApiStatus.NonExtendable;
-import org.jetbrains.annotations.ApiStatus.OverrideOnly;
 import org.jetbrains.annotations.MustBeInvokedByOverriders;
 
 public interface IMoveableWidget extends LayoutElement, IFancyFontRenderer {
 
     default void onWindowClose() {
-    }
-
-    /// Transfers this [IMoveableWidget] to a new parent [IGuiWrapper], and moves elements as needed.
-    @MustBeInvokedByOverriders
-    default void transferToNewGui(IGuiWrapper gui) {
-        int prevLeft = gui.getLeftPos();
-        int prevTop = gui.getTopPos();
-        //Use a separate method to update the gui for the element and all children so that resize only gets called once
-        transferToNewGuiInternal(gui);
-        resize(prevLeft, prevTop, gui.getLeftPos(), gui.getTopPos());
-    }
-
-    /// @apiNote Do not directly call this from other classes
-    @OverrideOnly
-    @MustBeInvokedByOverriders
-    default void transferToNewGuiInternal(IGuiWrapper gui) {
-        moveableWidgetPositioning().transferToNewGui(gui);
     }
 
     /// @apiNote prevLeft and prevTop may be equal to left and top when things are being reinitialized such as when returning from viewing recipes in JEI.

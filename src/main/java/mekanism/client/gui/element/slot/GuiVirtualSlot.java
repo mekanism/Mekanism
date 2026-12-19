@@ -20,7 +20,14 @@ public class GuiVirtualSlot extends GuiSlot {
     public GuiVirtualSlot(@Nullable IGUIWindow window, SlotType type, IGuiWrapper gui, int x, int y, @Nullable VirtualInventoryContainerSlot containerSlot) {
         this(type, gui, x, y);
         if (containerSlot != null) {
-            updateVirtualSlot(window, containerSlot);
+            this.virtualSlot = containerSlot;
+            this.virtualSlot.updatePosition(window, () -> getRelativeX() + 1, () -> getRelativeY() + 1);
+            if (this.virtualSlot.getSlotWidget() instanceof VirtualSlotWidget<?> widget) {
+                //Should always be true
+                this.virtualSlotWidget = widget;
+            } else {
+                this.virtualSlotWidget = null;
+            }
         }
     }
 
@@ -32,17 +39,6 @@ public class GuiVirtualSlot extends GuiSlot {
 
     public boolean isElementForSlot(IVirtualSlot virtualSlot) {
         return this.virtualSlot == virtualSlot;
-    }
-
-    public void updateVirtualSlot(@Nullable IGUIWindow window, IVirtualSlot virtualSlot) {
-        this.virtualSlot = virtualSlot;
-        this.virtualSlot.updatePosition(window, () -> getRelativeX() + 1, () -> getRelativeY() + 1);
-        if (this.virtualSlot.getSlotWidget() instanceof VirtualSlotWidget<?> widget) {
-            //Should always be true
-            this.virtualSlotWidget = widget;
-        } else {
-            this.virtualSlotWidget = null;
-        }
     }
 
     @Override

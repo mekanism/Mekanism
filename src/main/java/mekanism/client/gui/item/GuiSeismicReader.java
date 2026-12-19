@@ -119,9 +119,9 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
         addRenderableWidget(new GuiInnerScreen(this, 77, 11, 51, 160));
         scrollBar = addRenderableWidget(new GuiScrollBar(this, 129, 25, 132, blockList::size, () -> 1));
         addRenderableWidget(new GuiArrowSelection(this, 79, 81, () -> TextComponentUtil.build(minHeight + getCurrentLayer())));
-        addRenderableWidget(new MekanismImageButton(this, 129, 11, 14, Mekanism.rl("button/up"), (_, _, _) -> scrollBar.adjustScroll(1)))
+        addRenderableWidget(new MekanismImageButton(this, 129, 11, 14, Mekanism.rl("button/up"), _ -> scrollBar.adjustScroll(1)))
               .setCheckActive(() -> scrollBar.getCurrentSelection() > 0);
-        addRenderableWidget(new MekanismImageButton(this, 129, 157, 14, Mekanism.rl("button/down"), (_, _, _) -> scrollBar.adjustScroll(-1)))
+        addRenderableWidget(new MekanismImageButton(this, 129, 157, 14, Mekanism.rl("button/down"), _ -> scrollBar.adjustScroll(-1)))
               .setCheckActive(() -> getCurrentLayer() > 0);
     }
 

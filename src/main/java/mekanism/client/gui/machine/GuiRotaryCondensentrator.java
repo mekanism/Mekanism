@@ -97,9 +97,8 @@ public class GuiRotaryCondensentrator extends GuiConfigurableTile<TileEntityRota
             }
         }, ProgressType.LARGE_LEFT, this, 64, 39).recipeViewerCategories(RecipeViewerRecipeType.DECONDENSENTRATING))
               .warning(WarningType.INPUT_DOESNT_PRODUCE_OUTPUT, tile.getWarningCheck(RecipeError.INPUT_DOESNT_PRODUCE_OUTPUT));
-        addRenderableWidget(new ToggleButton(this, 4, 4, tile::getMode,
-              (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.NEXT_MODE, ((GuiRotaryCondensentrator) element.gui()).tile)),
-              MekanismLang.CONDENSENTRATOR_TOGGLE));
+        addRenderableWidget(new ToggleButton(this, 4, 4, tile::getMode, _ ->
+              PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.NEXT_MODE, tile)), MekanismLang.CONDENSENTRATOR_TOGGLE));
 
         //Add a component to both input and output lists that properly redirects to the corresponding gauge
         DirectionalGhostRecipeComponent recipeComponent = new DirectionalGhostRecipeComponent(tile::getMode, fluidGauge, chemicalGauge);
@@ -128,7 +127,7 @@ public class GuiRotaryCondensentrator extends GuiConfigurableTile<TileEntityRota
 
     @Override
     protected MekanismRecipeBookComponent<?> createRecipeBookComponent() {
-        return new MekanismRecipeBookComponent<>(menu, tile, registryAccess(), this::font) {
+        return new MekanismRecipeBookComponent<>(this, menu, tile, registryAccess()) {
             @Override
             protected void selectMatchingRecipes(RecipeCollection collection, StackedItemContents stackedContents) {
                 //Only match the recipes that match for the given mode

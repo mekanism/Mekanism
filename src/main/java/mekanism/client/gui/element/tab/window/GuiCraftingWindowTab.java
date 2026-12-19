@@ -45,6 +45,10 @@ public class GuiCraftingWindowTab extends GuiWindowCreatorTab<@Nullable Void, Gu
         setTooltip(tooltips.computeIfAbsent(currentWindows, c -> Tooltip.create(MekanismLang.CRAFTING_TAB.translate(c, IQIOCraftingWindowHolder.MAX_CRAFTING_WINDOWS))));
     }
 
+    public void openWindow(byte index) {
+        openWindow(new SelectedWindowData(WindowType.CRAFTING, index));
+    }
+
     @Override
     protected int getTabColor() {
         return SpecialColors.TAB_CRAFTING_WINDOW.argb();

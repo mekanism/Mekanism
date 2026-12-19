@@ -63,7 +63,7 @@ public abstract class GuiScrollableElement extends GuiElement {
     }
 
     @Override
-    protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+    public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
         if (isDragging() && needsScrollBars()) {
             this.scroll = Math.clamp((event.y() - barY - dragOffset) / getMax(), 0, 1);

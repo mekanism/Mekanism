@@ -30,6 +30,7 @@ import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.interfaces.ITileFilterHolder;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -70,14 +71,13 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
         if (!isFocusOverlay()) {
             if (isNew && hasFilterSelect()) {
                 //If it is a new filter, and we have a filter select screen add a back button instead of a close button
-                addChild(new MekanismImageButton(gui, getRelativeX() + 6, getRelativeY() + 6, 11, Mekanism.rl("button/back"), (element, event, isDoubleClick) -> {
+                addChild(new MekanismImageButton(gui, getRelativeX() + 6, getRelativeY() + 6, 11, Mekanism.rl("button/back"), event -> {
                     //Add the window for the filter select dialog to the parent gui
-                    IGuiWrapper wrapper = element.gui();
-                    GuiFilterSelect<TILE> filterSelect = Objects.requireNonNull(getFilterSelect(wrapper, this.tile),
+                    GuiFilterSelect<TILE> filterSelect = Objects.requireNonNull(getFilterSelect(this.tile),
                           "Returned that there was a filter select from hasFilterSelect, but didn't provide a selection window.");
-                    wrapper.addWindow(filterSelect);
+                    gui().addWindow(filterSelect);
                     //And close the filter
-                    return close(element, event, isDoubleClick);
+                    return close(event);
                 })).setTooltip(TooltipUtils.BACK);
             } else {
                 super.addCloseButton();
@@ -129,18 +129,18 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
         int screenBottom = screenTop + getScreenHeight();
         addChild(new GuiInnerScreen(gui(), getRelativeX() + 29, screenTop, getScreenWidth(), getScreenHeight(), this::getScreenText).clearFormat());
         addChild(new TranslationButton(gui(), getLeftButtonX(), screenBottom + 2, 60, 20,
-              isNew ? MekanismLang.BUTTON_CANCEL : MekanismLang.BUTTON_DELETE, (element, event, isDoubleClick) -> {
+              isNew ? MekanismLang.BUTTON_CANCEL : MekanismLang.BUTTON_DELETE, event -> {
             if (origFilter != null) {
                 PacketUtils.sendToServer(PacketEditFilter.delete(this.tile.getBlockPos(), origFilter));
             }
-            return close(element, event, isDoubleClick);
+            return close(event);
         }));
-        addChild(new TranslationButton(gui(), getLeftButtonX() + 62, screenBottom + 2, 60, 20, MekanismLang.BUTTON_SAVE, (_, _, _) -> {
+        addChild(new TranslationButton(gui(), getLeftButtonX() + 62, screenBottom + 2, 60, 20, MekanismLang.BUTTON_SAVE, _ -> {
             validateAndSave();
             return true;
         }));
         GuiSlot slot = addChild(new GuiSlot(SlotType.NORMAL, gui(), getRelativeX() + 7, getRelativeY() + getSlotOffset()).setRenderHover(true).setGhostHandler(getGhostHandler()));
-        IClickable<GuiSlot> slotClickHandler = getSlotClickHandler();
+        Predicate<InputWithModifiers> slotClickHandler = getSlotClickHandler();
         if (slotClickHandler != null) {
             //Only set it if it isn't null so that we don't set the sound variable
             slot.click(slotClickHandler);
@@ -149,7 +149,7 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
     }
 
     @Nullable
-    protected IClickable<GuiSlot> getSlotClickHandler() {
+    protected Predicate<InputWithModifiers> getSlotClickHandler() {
         return null;
     }
 
@@ -236,12 +236,12 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
 
     protected abstract FILTER createNewFilter();
 
-    public static IClickable<GuiSlot> getHandleClickSlot(Predicate<ItemStack> stackValidator, Consumer<ItemResource> itemConsumer) {
-        return (element, event, _) -> {
+    public static Predicate<InputWithModifiers> getHandleClickSlot(IGuiWrapper gui, Predicate<ItemStack> stackValidator, Consumer<ItemResource> itemConsumer) {
+        return event -> {
             if (event.hasShiftDown()) {
                 itemConsumer.accept(ItemResource.EMPTY);
             } else {
-                ItemStack stack = element.gui().getCarriedItem();
+                ItemStack stack = gui.getCarriedItem();
                 if (!stackValidator.test(stack)) {
                     return false;
                 }

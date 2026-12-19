@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
-public abstract class GuiSideHolder extends GuiElement {
+public abstract class GuiSideHolder extends MekanismWidget {
 
     public static GuiSideHolder armorHolder(IGuiWrapper gui) {
         return create(gui, -26, 62, 98, true, SpecialColors.TAB_ARMOR_SLOTS);
@@ -23,8 +23,8 @@ public abstract class GuiSideHolder extends GuiElement {
         };
     }
 
-    private static final Identifier HOLDER_LEFT = Mekanism.rl("holder_left");
-    private static final Identifier HOLDER_RIGHT = Mekanism.rl("holder_right");
+    public static final Identifier HOLDER_LEFT = Mekanism.rl("holder_left");
+    public static final Identifier HOLDER_RIGHT = Mekanism.rl("holder_right");
 
     protected final boolean left;
 
@@ -37,8 +37,7 @@ public abstract class GuiSideHolder extends GuiElement {
     protected abstract int getTabColor();
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         extractHolderRenderState(graphics);
     }
 

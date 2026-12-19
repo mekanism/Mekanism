@@ -42,13 +42,12 @@ public class GuiQIORedstoneAdapter extends GuiMekanismTile<TileEntityQIORedstone
     protected void addGuiElements() {
         super.addGuiElements();
         addRenderableWidget(new GuiQIOFrequencyTileTab(this, tile));
-        addRenderableWidget(new GuiSlot(SlotType.NORMAL, this, 7, 30).setRenderHover(true)).click((element, event, _) -> {
-            GuiQIORedstoneAdapter gui = (GuiQIORedstoneAdapter) element.gui();
-            ItemStack stack = gui.getCarriedItem();
+        addRenderableWidget(new GuiSlot(SlotType.NORMAL, this, 7, 30).setRenderHover(true)).click(event -> {
+            ItemStack stack = getCarriedItem();
             if (stack.isEmpty() == event.hasShiftDown()) {
                 //If the stack is empty and shift is being held, clear it
                 // otherwise if the stack is not empty and shift is not being held set it
-                gui.updateStack(stack);
+                updateStack(stack);
                 return true;
             }
             return false;
@@ -56,11 +55,10 @@ public class GuiQIORedstoneAdapter extends GuiMekanismTile<TileEntityQIORedstone
             updateStack((ItemStack) ingredient);
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(MekanismSounds.BEEP_ON, 1.0F, 1.0F));
         });
-        addRenderableWidget(new ToggleButton(this, 9, 64, 14, tile::isInverted,
-              (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_BUTTON, ((GuiQIORedstoneAdapter) element.gui()).tile)),
-              MekanismLang.REDSTONE_ADAPTER_TOGGLE_SIGNAL));
-        addRenderableWidget(new MekanismImageButton(this, 9, 80, 14, Mekanism.rl("button/fuzzy"),
-              (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.QIO_REDSTONE_ADAPTER_FUZZY, ((GuiQIORedstoneAdapter) element.gui()).tile))))
+        addRenderableWidget(new ToggleButton(this, 9, 64, 14, tile::isInverted, _ ->
+              PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_BUTTON, tile)), MekanismLang.REDSTONE_ADAPTER_TOGGLE_SIGNAL));
+        addRenderableWidget(new MekanismImageButton(this, 9, 80, 14, Mekanism.rl("button/fuzzy"), _ ->
+              PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.QIO_REDSTONE_ADAPTER_FUZZY, tile))))
               .setTooltip(MekanismLang.FUZZY_MODE);
         addRenderableWidget(new GuiInnerScreen(this, 7, 16, imageWidth - 15, 12, GuiQIOFilterHandler.getFrequencyText(tile))
               .tooltip(GuiQIOFilterHandler.getFrequencyTooltip(tile)));

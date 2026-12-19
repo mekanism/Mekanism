@@ -58,7 +58,7 @@ public class GuiUpgradeWindow extends GuiWindow {
         rightScreen = addChild(new GuiInnerScreen(gui, scrollList.getRelativeRight(), getRelativeY() + 18, 59, 50));
         addChild(new GuiProgress(upgradeComponent::getScaledUpgradeProgress, ProgressType.INSTALLING, gui, rightScreen.getRelativeRight() + 3, getRelativeY() + 37));
         addChild(new GuiProgress(() -> 0, ProgressType.UNINSTALLING, gui, rightScreen.getRelativeRight() + 3, getRelativeY() + 58));
-        removeButton = addChild(new DigitalButton(gui, scrollList.getRelativeRight() + 1, getRelativeY() + 54, 56, 12, MekanismLang.UPGRADE_UNINSTALL, (_, event, _) -> {
+        removeButton = addChild(new DigitalButton(gui, scrollList.getRelativeRight() + 1, getRelativeY() + 54, 56, 12, MekanismLang.UPGRADE_UNINSTALL, event -> {
             Holder<Upgrade> selectedType = scrollList.getSelection();
             return selectedType != null && PacketUtils.sendToServer(new PacketRemoveUpgrade(this.tile.getBlockPos(), selectedType, event.hasShiftDown()));
         }));

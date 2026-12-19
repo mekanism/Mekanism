@@ -42,7 +42,7 @@ public class GuiOredictionificatorFilter extends GuiTextFilter<Oredictionificato
     @Override
     protected void init() {
         super.init();
-        addChild(new MekanismImageButton(gui(), getRelativeX() + 3, getRelativeY() + 38, 12, Mekanism.rl("button/left"), (_, _, _) -> {
+        addChild(new MekanismImageButton(gui(), getRelativeX() + 3, getRelativeY() + 38, 12, Mekanism.rl("button/left"), _ -> {
             if (filter.hasFilter()) {
                 filter.previous();
                 slotDisplay.updateStackList();
@@ -50,7 +50,7 @@ public class GuiOredictionificatorFilter extends GuiTextFilter<Oredictionificato
             }
             return false;
         })).setTooltip(MekanismLang.LAST_ITEM);
-        addChild(new MekanismImageButton(gui(), getRelativeX() + 16, getRelativeY() + 38, 12, Mekanism.rl("button/right"), (_, _, _) -> {
+        addChild(new MekanismImageButton(gui(), getRelativeX() + 16, getRelativeY() + 38, 12, Mekanism.rl("button/right"), _ -> {
             if (filter.hasFilter()) {
                 filter.next();
                 slotDisplay.updateStackList();
@@ -126,7 +126,7 @@ public class GuiOredictionificatorFilter extends GuiTextFilter<Oredictionificato
 
     @Nullable
     @Override
-    public GuiFilterSelect<TileEntityOredictionificator> getFilterSelect(IGuiWrapper gui, TileEntityOredictionificator tileEntityOredictionificator) {
+    public GuiFilterSelect<TileEntityOredictionificator> getFilterSelect(TileEntityOredictionificator tileEntityOredictionificator) {
         return null;
     }
 

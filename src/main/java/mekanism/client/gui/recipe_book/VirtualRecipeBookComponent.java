@@ -33,12 +33,12 @@ import org.jspecify.annotations.Nullable;
 public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> extends RecipeBookComponent<MENU> implements IRecipeViewerIngredientHelper {
 
     private boolean initializing;
-    @Nullable
-    private IGuiWrapper gui;
+    private final IGuiWrapper gui;
     private int x;
     private int y;
 
-    public VirtualRecipeBookComponent(MENU menu, List<RecipeBookComponent.TabInfo> tabInfos, @Nullable RecipeOverlayButtonCreator overlayButtonCreator) {
+    public VirtualRecipeBookComponent(IGuiWrapper gui, MENU menu, List<RecipeBookComponent.TabInfo> tabInfos, @Nullable RecipeOverlayButtonCreator overlayButtonCreator) {
+        this.gui = gui;
         super(menu, tabInfos, MekanismRecipeButton::new, overlayButtonCreator);
     }
 
@@ -151,12 +151,7 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
         init(0, 0, minecraft);
     }
 
-    public void adoptGui(IGuiWrapper gui) {
-        this.gui = gui;
-    }
-
-    public void adoptPosition(IGuiWrapper gui, int x, int y) {
-        adoptGui(gui);
+    public void adoptPosition(int x, int y) {
         this.x = x;
         this.y = y;
         setVisible(true);

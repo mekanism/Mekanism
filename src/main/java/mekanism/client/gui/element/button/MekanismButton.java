@@ -2,12 +2,15 @@ package mekanism.client.gui.element.button;
 
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
+import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -20,20 +23,20 @@ import org.jspecify.annotations.Nullable;
 /// Extends our "Widget" class (GuiElement) instead of Button so that we can easier utilize common code
 public class MekanismButton extends GuiElement {
 
-    private final IClickable<MekanismButton> onLeftClick;
+    private final Predicate<InputWithModifiers> onLeftClick;
     @Nullable
-    private final IClickable<MekanismButton> onRightClick;
+    private final Predicate<InputWithModifiers> onRightClick;
     @Nullable
     private BooleanSupplier checkActive;
     @Nullable
-    private WidgetSprites buttonBackground = DEFAULT_BUTTON_BACKGROUND;
+    private WidgetSprites buttonBackground = GuiUtils.DEFAULT_BUTTON_BACKGROUND;
 
-    public MekanismButton(IGuiWrapper gui, int x, int y, int width, int height, Component text, IClickable<MekanismButton> onLeftClick) {
+    public MekanismButton(IGuiWrapper gui, int x, int y, int width, int height, Component text, Predicate<InputWithModifiers> onLeftClick) {
         this(gui, x, y, width, height, text, onLeftClick, onLeftClick);
         //TODO: Decide if default implementation for right clicking should be do nothing, or act as left click
     }
 
-    public MekanismButton(IGuiWrapper gui, int x, int y, int width, int height, Component text, IClickable<MekanismButton> onLeftClick, @Nullable IClickable<MekanismButton> onRightClick) {
+    public MekanismButton(IGuiWrapper gui, int x, int y, int width, int height, Component text, Predicate<InputWithModifiers> onLeftClick, @Nullable Predicate<InputWithModifiers> onRightClick) {
         super(gui, x, y, width, height, text);
         this.onLeftClick = Objects.requireNonNull(onLeftClick, "Buttons must have a left click behavior");
         this.onRightClick = onRightClick;
@@ -56,9 +59,9 @@ public class MekanismButton extends GuiElement {
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         if (event.isLeftMouse()) {
-            onLeftClick.onClick(this, event, isDoubleClick);
+            onLeftClick.test(event);
         } else if (event.isRightMouse() && onRightClick != null) {
-            onRightClick.onClick(this, event, isDoubleClick);
+            onRightClick.test(event);
         }
     }
 
@@ -73,7 +76,7 @@ public class MekanismButton extends GuiElement {
         //From AbstractButton with an additional check of validating that it is focused
         if (isActive() && isFocused() && event.isSelection()) {
             playDownSound(Minecraft.getInstance().getSoundManager());
-            return onLeftClick.onClick(this, event, false);
+            return onLeftClick.test(event);
         }
         return super.keyPressed(event);
     }

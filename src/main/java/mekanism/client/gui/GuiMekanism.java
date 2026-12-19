@@ -8,13 +8,14 @@ import java.util.ListIterator;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.element.VirtualSlotWidget;
 import mekanism.client.gui.element.WindowAwareSlotWidget;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
 import mekanism.client.gui.element.tab.GuiWarningTab;
+import mekanism.client.gui.element.tab.window.GuiWindowCreatorTab;
 import mekanism.client.gui.element.window.GuiWindow;
 import mekanism.client.gui.element.window.GuiWindow.ClickProcessing;
 import mekanism.client.gui.recipe_book.BookComponentType;
@@ -134,8 +135,8 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         if (this.windows.isEmpty()) {
             //TODO: Improve support for this if we have windows that are opened from other windows
             for (GuiEventListener child : children()) {
-                if (child instanceof GuiElement element) {
-                    element.openPinnedWindows();
+                if (child instanceof GuiWindowCreatorTab<?, ?> tab) {
+                    tab.openPinnedWindows();
                 }
             }
         }
@@ -235,7 +236,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         super.containerTick();
         //TODO - 26.4: Look into vanilla's new Updatable interface
         for (GuiEventListener child : children()) {
-            if (child instanceof GuiElement element) {
+            if (child instanceof MekanismWidget element) {
                 element.tick();
             }
         }
@@ -416,7 +417,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         return window == null ? Optional.ofNullable(GuiUtils.findChild(children(), mouseX, mouseY, GuiEventListener::isMouseOver)) : Optional.of(window);
     }
 
-    @Override//TODO - 26.4: Re-evaluate this (especially the trying of children as super already does that to some degree)
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         // first try to send the mouse event to our focused window
         GuiWindow top = windows.peek();
@@ -428,19 +429,20 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
                 return windowScroll;
             }
         }
+        //TODO - 26.4: Re-evaluate this (especially the trying of children as super already does that to some degree)
         //Then try super for items
         if (super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
             return true;
         }
         //And finally try the children
-        List<? extends GuiEventListener> children = children();
+        /*List<? extends GuiEventListener> children = children();
         for (int i = children.size() - 1; i >= 0; i--) {
             if (children.get(i) instanceof GuiElement element) {
                 if (element.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
                     return true;
                 }
             }
-        }
+        }*/
         return false;
     }
 
@@ -503,7 +505,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
                 return true;
             }
         }
-        return GuiUtils.checkChildren(children(), event, (child, e) -> child instanceof GuiElement && child.keyPressed(e)) ||
+        return GuiUtils.checkChildren(children(), event, (child, e) -> child instanceof MekanismWidget && child.keyPressed(e)) ||
                super.keyPressed(event);
     }
 
@@ -514,7 +516,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
                 return true;
             }
         }
-        return GuiUtils.checkChildrenChar(children(), event, (child, e) -> child instanceof GuiElement && child.charTyped(e)) || super.charTyped(event);
+        return GuiUtils.checkChildrenChar(children(), event, (child, e) -> child instanceof MekanismWidget && child.charTyped(e)) || super.charTyped(event);
     }
 
     /// @apiNote mouseXOld and mouseYOld are just guessed mappings I couldn't find any usage from a quick glance.

@@ -36,7 +36,6 @@ public class FilterButton extends MekanismButton {
 
     protected final FilterManager<?> filterManager;
     private final GuiSequencedSlotDisplay slotDisplay;
-    private final ObjIntConsumer<@Nullable IFilter<?>> onPress;
     private final IntSupplier filterIndex;
     private final RadioButton toggleButton;
     private final GuiSlot slot;
@@ -54,23 +53,21 @@ public class FilterButton extends MekanismButton {
 
     public FilterButton(IGuiWrapper gui, int x, int y, int width, int height, int index, IntSupplier filterIndex, FilterManager<?> filterManager,
           ObjIntConsumer<@Nullable IFilter<?>> onPress, IntConsumer toggleButtonPress) {
-        super(gui, x, y, width, height, CommonComponents.EMPTY, (element, _, _) -> {
-            FilterButton button = (FilterButton) element;
-            int actualIndex = button.filterIndex.getAsInt() + button.index;
-            button.onPress.accept(getFilter(button.filterManager, actualIndex), actualIndex);
+        super(gui, x, y, width, height, CommonComponents.EMPTY, _ -> {
+            int actualIndex = filterIndex.getAsInt() + index;
+            onPress.accept(getFilter(filterManager, actualIndex), actualIndex);
             return true;
         });
         this.index = index;
         this.filterIndex = filterIndex;
         this.filterManager = filterManager;
-        this.onPress = onPress;
         slot = addChild(new GuiSlot(SlotType.NORMAL, gui, getRelativeX() + 2, getRelativeY() + 2));
         slotDisplay = addChild(new GuiSequencedSlotDisplay(gui, getRelativeX() + 3, getRelativeY() + 3, () -> {
             IFilter<?> filter = getFilter();
             return filter == null ? SlotDisplay.Empty.INSTANCE : filter.asSlotDisplay(gui.registryAccess());
         }));
         toggleButton = addChild(new RadioButton(gui, getRelativeRight() - RadioButton.RADIO_SIZE - getToggleXShift(), getRelativeY() + (this.height / 2) - (RadioButton.RADIO_SIZE / 2),
-              this::isEnabled, (_, _, _) -> {
+              this::isEnabled, _ -> {
             toggleButtonPress.accept(getActualIndex());
             return true;
         }, MekanismLang.FILTER_STATE.translate(EnumColor.BRIGHT_GREEN, MekanismLang.MODULE_ENABLED_LOWER), MekanismLang.FILTER_STATE.translate(EnumColor.RED, MekanismLang.MODULE_DISABLED_LOWER)));

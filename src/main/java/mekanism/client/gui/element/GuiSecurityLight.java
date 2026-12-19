@@ -7,18 +7,18 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
-public class GuiSecurityLight extends GuiTexturedElement {
+public class GuiSecurityLight extends MekanismWidget {
 
     private final Supplier<SecurityLight> lightSupplier;
 
     public GuiSecurityLight(IGuiWrapper gui, int x, int y, Supplier<SecurityLight> lightSupplier) {
-        super(GuiInnerScreen.SCREEN, gui, x, y, 8, 8);
+        super(gui, x, y, 8, 8);
         this.lightSupplier = lightSupplier;
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, GuiInnerScreen.SCREEN, getX(), getY(), getWidth(), getHeight());
         graphics.blitSprite(GuiPipeline.TEXTURED, lightSupplier.get().texture(), getX() + 1, getY() + 1, width - 2, height - 2);
     }
 

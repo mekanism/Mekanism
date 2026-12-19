@@ -82,9 +82,8 @@ public class GuiQIOFilterHandler<TILE extends TileEntityQIOFilterHandler> extend
         addRenderableWidget(new GuiElementHolder(this, 9, 30, 204, 68));
         //new filter button border
         addRenderableWidget(new GuiElementHolder(this, 9, 98, 204, 22));
-        addRenderableWidget(new TranslationButton(this, 10, 99, 202, 20, MekanismLang.BUTTON_NEW_FILTER, (element, _, _) -> {
-            GuiQIOFilterHandler<?> gui = (GuiQIOFilterHandler<?>) element.gui();
-            gui.addWindow(new GuiQIOFilerSelect(gui, gui.tile));
+        addRenderableWidget(new TranslationButton(this, 10, 99, 202, 20, MekanismLang.BUTTON_NEW_FILTER, _ -> {
+            addWindow(new GuiQIOFilerSelect(this, tile));
             return true;
         }));
         SortableFilterManager<QIOFilter<?>> filterManager = tile.getFilterManager();

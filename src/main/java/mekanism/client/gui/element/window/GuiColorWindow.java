@@ -10,6 +10,7 @@ import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiElementHolder;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.button.TranslationButton;
 import mekanism.client.gui.element.custom.GuiEntityPreview;
 import mekanism.client.gui.element.text.BackgroundType;
@@ -83,9 +84,9 @@ public class GuiColorWindow extends GuiWindow {
               .setPasteTransformer(text -> text.replace(" ", ""))
               .setBackground(BackgroundType.ELEMENT_HOLDER)
               .setMaxLength(this.handlesAlpha ? 15 : 11);
-        addChild(new TranslationButton(gui, getRelativeX() + 98 + extraWidth, getRelativeBottom() - 21, 54, 14, MekanismLang.BUTTON_CONFIRM, (element, event, isDoubleClick) -> {
+        addChild(new TranslationButton(gui, getRelativeX() + 98 + extraWidth, getRelativeBottom() - 21, 54, 14, MekanismLang.BUTTON_CONFIRM, event -> {
             callback.accept(colorAsInt());
-            return close(element, event, isDoubleClick);
+            return close(event);
         }));
 
         if (armorPreview != null) {
@@ -205,7 +206,7 @@ public class GuiColorWindow extends GuiWindow {
     }
 
     //TODO - 26.4: Evaluate what of these elements can support keyboard navigation
-    public class GuiColorView extends GuiElement {
+    public class GuiColorView extends MekanismWidget {
 
         @Nullable
         private Tooltip lastTooltip = null;
@@ -233,8 +234,7 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-            super.extractElementRenderState(graphics);
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             int x = getX();
             int y = getY();
             drawTransparencyGrid(graphics, x, y, width, height);
@@ -258,7 +258,7 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+        public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
             super.onDrag(event, deltaX, deltaY);
             if (isDragging()) {
                 set(event.x(), event.y());

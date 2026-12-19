@@ -2,13 +2,13 @@ package mekanism.client.gui.element.progress;
 
 import java.util.function.BooleanSupplier;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.progress.IProgressInfoHandler.IBooleanProgressInfoHandler;
 import mekanism.client.gui.element.state.ColoredBlitRenderState;
+import mekanism.client.recipe_viewer.interfaces.IRecipeViewerRecipeArea;
 import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mekanism.common.inventory.warning.ISupportsWarning;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
-import mekanism.common.recipe.lookup.IRecipeLookupHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
@@ -17,10 +17,11 @@ import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
-public class GuiProgress extends GuiTexturedElement implements ISupportsWarning<GuiProgress> {
+public class GuiProgress extends MekanismWidget implements ISupportsWarning<GuiProgress>, IRecipeViewerRecipeArea<GuiProgress> {
 
     protected final IProgressInfoHandler handler;
     protected final ProgressType type;
+    private IRecipeViewerRecipeType<?> @Nullable [] recipeCategories;
     @Nullable
     private ColorDetails colorDetails;
     @Nullable
@@ -31,7 +32,7 @@ public class GuiProgress extends GuiTexturedElement implements ISupportsWarning<
     }
 
     public GuiProgress(IProgressInfoHandler handler, ProgressType type, IGuiWrapper gui, int x, int y) {
-        super(type.emptyTexture(), gui, x, y, type.getWidth(), type.getHeight());
+        super(gui, x, y, type.getWidth(), type.getHeight());
         this.type = type;
         this.handler = handler;
     }
@@ -48,10 +49,10 @@ public class GuiProgress extends GuiTexturedElement implements ISupportsWarning<
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         boolean isActive = handler.isActive();
         if (isActive || !handler.skipBackgroundIfInactive()) {
-            super.extractElementRenderState(graphics);
+            graphics.blitSprite(GuiPipeline.TEXTURED, type.emptyTexture(), getX(), getY(), getWidth(), getHeight());
         }
         if (isActive) {
             boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
@@ -100,14 +101,13 @@ public class GuiProgress extends GuiTexturedElement implements ISupportsWarning<
 
     @Override
     public GuiProgress recipeViewerCategories(IRecipeViewerRecipeType<?>... recipeCategories) {
-        super.recipeViewerCategories(recipeCategories);
+        this.recipeCategories = recipeCategories;
         return this;
     }
 
     @Override
-    public GuiProgress recipeViewerCategory(IRecipeLookupHandler<?> recipeLookup) {
-        super.recipeViewerCategory(recipeLookup);
-        return this;
+    public IRecipeViewerRecipeType<?> @Nullable [] getRecipeCategories() {
+        return recipeCategories;
     }
 
     private void blit(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int uOffset, int vOffset, int width, int height, float progress, boolean warning) {

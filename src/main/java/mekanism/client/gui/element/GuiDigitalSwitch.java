@@ -1,12 +1,14 @@
 package mekanism.client.gui.element;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.registries.MekanismSounds;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
@@ -15,7 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import org.jspecify.annotations.Nullable;
 
-public class GuiDigitalSwitch extends GuiElement {
+public class GuiDigitalSwitch extends MekanismWidget {
 
     public static final Identifier SELECTED = Mekanism.rl("switch/selected");
     public static final Identifier UNSELECTED = Mekanism.rl("switch/unselected");
@@ -25,9 +27,9 @@ public class GuiDigitalSwitch extends GuiElement {
     @Nullable
     private final Identifier icon;
     private final BooleanSupplier stateSupplier;
-    private final IClickable<GuiDigitalSwitch> onToggle;
+    private final Predicate<InputWithModifiers> onToggle;
 
-    public GuiDigitalSwitch(IGuiWrapper gui, int x, int y, @Nullable Identifier icon, BooleanSupplier stateSupplier, IClickable<GuiDigitalSwitch> onToggle, SwitchType type) {
+    public GuiDigitalSwitch(IGuiWrapper gui, int x, int y, @Nullable Identifier icon, BooleanSupplier stateSupplier, Predicate<InputWithModifiers> onToggle, SwitchType type) {
         super(gui, x, y, type.width, type.height);
         this.type = type;
         this.icon = icon;
@@ -36,8 +38,7 @@ public class GuiDigitalSwitch extends GuiElement {
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int switchX = getX() + type.switchX;
         int switchY = getY() + type.switchY;
         boolean state = stateSupplier.getAsBoolean();
@@ -52,7 +53,7 @@ public class GuiDigitalSwitch extends GuiElement {
 
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
-        onToggle.onClick(this, event, isDoubleClick);
+        onToggle.test(event);
     }
 
     @Override

@@ -2,7 +2,7 @@ package mekanism.client.gui.element.window.filter.miner;
 
 import java.util.function.UnaryOperator;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.button.TooltipToggleButton;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
@@ -26,15 +26,15 @@ public interface GuiMinerFilterHelper extends GuiFilterHelper<TileEntityDigitalM
     @Override
     MinerFilter<?> getFilter();
 
-    default void addMinerDefaults(IGuiWrapper gui, int slotOffset, UnaryOperator<GuiElement> childAdder) {
+    default void addMinerDefaults(IGuiWrapper gui, int slotOffset, UnaryOperator<MekanismWidget> childAdder) {
         childAdder.apply(new GuiSlot(SlotType.NORMAL, gui, getRelativeX() + 148, getRelativeY() + slotOffset).setRenderHover(true)
-              .stored(() -> new ItemStack(getFilter().replaceTarget)).click(GuiFilter.getHandleClickSlot(GuiFilter.NOT_EMPTY_BLOCK, itemType -> getFilter().replaceTarget = itemType.getItem()))
+              .stored(() -> new ItemStack(getFilter().replaceTarget)).click(GuiFilter.getHandleClickSlot(gui(), GuiFilter.NOT_EMPTY_BLOCK, itemType -> getFilter().replaceTarget = itemType.getItem()))
               .setGhostHandler((IGhostBlockItemConsumer) ingredient -> {
                   getFilter().replaceTarget = ((ItemStack) ingredient).getItem();
                   Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
               }));
         childAdder.apply(new TooltipToggleButton(gui, getRelativeX() + 148, getRelativeY() + 45, 14, Mekanism.rl("button/exclamation"),
-              () -> getFilter().requiresReplacement, (_, _, _) -> {
+              () -> getFilter().requiresReplacement, _ -> {
             MinerFilter<?> filter = getFilter();
             filter.requiresReplacement = !filter.requiresReplacement;
             return true;
@@ -42,7 +42,7 @@ public interface GuiMinerFilterHelper extends GuiFilterHelper<TileEntityDigitalM
     }
 
     @Override
-    default GuiMinerFilerSelect getFilterSelect(IGuiWrapper gui, TileEntityDigitalMiner tile) {
-        return new GuiMinerFilerSelect(gui, tile);
+    default GuiMinerFilerSelect getFilterSelect(TileEntityDigitalMiner tile) {
+        return new GuiMinerFilerSelect(gui(), tile);
     }
 }

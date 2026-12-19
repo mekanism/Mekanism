@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 public final class MoveableWidgetPositioning {
 
-    private IGuiWrapper gui;
+    private final IGuiWrapper gui;
     private int relativeX;
     private int relativeY;
     @Nullable
@@ -21,10 +21,6 @@ public final class MoveableWidgetPositioning {
     public void updateRelativePositions(int relativeX, int relativeY) {
         this.relativeX = relativeX;
         this.relativeY = relativeY;
-    }
-
-    public void transferToNewGui(IGuiWrapper gui) {
-        this.gui = gui;
     }
 
     public IGuiWrapper gui() {

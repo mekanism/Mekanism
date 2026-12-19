@@ -78,7 +78,7 @@ public class GuiSecurityDesk extends GuiMekanismTile<TileEntitySecurityDesk, Mek
         addRenderableWidget(GuiTexturedElement.textureOnly(PUBLIC, this, 145, 32, 18, 18));
         addRenderableWidget(GuiTexturedElement.textureOnly(PRIVATE, this, 145, 111, 18, 18));
         scrollList = addRenderableWidget(new GuiTextScrollList(this, 13, 13, 122, 42));
-        removeButton = addRenderableWidget(new TranslationButton(this, 13, 81, 122, 20, MekanismLang.BUTTON_REMOVE, (_, _, _) -> {
+        removeButton = addRenderableWidget(new TranslationButton(this, 13, 81, 122, 20, MekanismLang.BUTTON_REMOVE, _ -> {
             int selection = scrollList.getSelection();
             if (tile.getFreq() != null && selection != -1) {
                 PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.REMOVE_TRUSTED, tile, selection));
@@ -95,24 +95,21 @@ public class GuiSecurityDesk extends GuiMekanismTile<TileEntitySecurityDesk, Mek
               .setInputValidator(InputValidator.USERNAME)
               .setMaxLength(SharedConstants.MAX_PLAYER_NAME_LENGTH);
         publicButton = addRenderableWidget(new MekanismImageButton(this, 13, 113, 40, 16, Mekanism.rl("security/button_public"),
-              (element, _, _) -> {
-                  GuiSecurityDesk desk = (GuiSecurityDesk) element.gui();
-                  PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, desk.tile, SecurityMode.PUBLIC.ordinal()));
-                  desk.updateButtons();
+              _ -> {
+                  PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, tile, SecurityMode.PUBLIC.ordinal()));
+                  updateButtons();
                   return true;
               }));
         privateButton = addRenderableWidget(new MekanismImageButton(this, 54, 113, 40, 16, Mekanism.rl("security/button_private"),
-              (element, _, _) -> {
-                  GuiSecurityDesk desk = (GuiSecurityDesk) element.gui();
-                  PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, desk.tile, SecurityMode.PRIVATE.ordinal()));
-                  desk.updateButtons();
+              _ -> {
+                  PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, tile, SecurityMode.PRIVATE.ordinal()));
+                  updateButtons();
                   return true;
               }));
         trustedButton = addRenderableWidget(new MekanismImageButton(this, 95, 113, 40, 16, Mekanism.rl("security/button_trusted"),
-              (element, _, _) -> {
-                  GuiSecurityDesk desk = (GuiSecurityDesk) element.gui();
-                  PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, desk.tile, SecurityMode.TRUSTED.ordinal()));
-                  desk.updateButtons();
+              _ -> {
+                  PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, tile, SecurityMode.TRUSTED.ordinal()));
+                  updateButtons();
                   return true;
               }));
         publicButton.setTooltip(MekanismLang.PUBLIC_MODE);
@@ -121,10 +118,9 @@ public class GuiSecurityDesk extends GuiMekanismTile<TileEntitySecurityDesk, Mek
         overrideButton = addRenderableWidget(new TooltipToggleButton(this, 146, 59, 16, Mekanism.rl("button/exclamation"), () -> {
             SecurityFrequency frequency = tile.getFreq();
             return frequency != null && frequency.isOverridden();
-        }, (element, _, _) -> {
-            GuiSecurityDesk desk = (GuiSecurityDesk) element.gui();
-            PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.OVERRIDE_BUTTON, desk.tile));
-            desk.updateButtons();
+        }, _ -> {
+            PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.OVERRIDE_BUTTON, tile));
+            updateButtons();
             return true;
         }, MekanismLang.SECURITY_OVERRIDE.translate(OnOff.ON), MekanismLang.SECURITY_OVERRIDE.translate(OnOff.OFF)));
         updateButtons();

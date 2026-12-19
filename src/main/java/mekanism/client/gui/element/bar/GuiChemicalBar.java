@@ -97,7 +97,6 @@ public class GuiChemicalBar extends GuiTankBar<ChemicalResource, IChemicalTank> 
 
     @Override
     public void syncFrom(PersistentWidget oldWidget) {
-        super.syncFrom(oldWidget);
         ghostRecipeData = ((GuiChemicalBar) oldWidget).ghostRecipeData;
     }
 

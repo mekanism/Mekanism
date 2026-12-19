@@ -6,15 +6,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 import mekanism.api.recipes.display.recipe.MekanismRecipeDisplay;
+import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.lookup.IRecipeLookupHandler;
 import mekanism.common.recipe.lookup.IRecipeLookupHandler.RecipeContainers;
 import mekanism.common.registration.impl.RecipeBookCategoryDeferredRegister.MekanismRecipeBookTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
@@ -48,7 +47,7 @@ public class MekanismRecipeBookComponent<MENU extends RecipeBookMenu> extends Vi
     private final MekanismRecipeBookTypes bookCategories;
     private final WidgetSprites filterButtonTextures;
 
-    public MekanismRecipeBookComponent(MENU menu, IRecipeLookupHandler<?> recipeLookup, HolderGetter.Provider holderLookup, Supplier<Font> fontSupplier) {
+    public MekanismRecipeBookComponent(IGuiWrapper gui, MENU menu, IRecipeLookupHandler<?> recipeLookup, HolderGetter.Provider holderLookup) {
         MekanismRecipeBookTypes bookCategories = recipeLookup.getBookCategories();
         this.bookCategories = bookCategories;
         //TODO - 26.3: Implement
@@ -61,8 +60,8 @@ public class MekanismRecipeBookComponent<MENU extends RecipeBookMenu> extends Vi
         //Note: Cache index doesn't matter here as the point is to just figure out how many inputs there are
         RecipeContainers recipeContainers = recipeLookup.getRecipeContainers(0);
         RecipeOverlayButtonCreator buttonCreator = (parent, x, y, id, recipe, context, isCraftable, selectTime) ->
-              new MekanismOverlayRecipeButton(parent, x, y, id, recipe, context, isCraftable, selectTime, fontSupplier, recipeContainers.inputs());
-        super(menu, Stream.concat(
+              new MekanismOverlayRecipeButton(parent, x, y, id, recipe, context, isCraftable, selectTime, gui::font, recipeContainers.inputs());
+        super(gui, menu, Stream.concat(
               //Append the category as the first tab in the same way TabInfo(SearchRecipeBookCategory category) would construct it
               Stream.of(new RecipeBookComponent.TabInfo(new ItemStack(Items.COMPASS), Optional.empty(), bookCategories, Component.translatable("gui.recipebook.tab.all"))),
               bookCategories.categories().stream().map(category -> {

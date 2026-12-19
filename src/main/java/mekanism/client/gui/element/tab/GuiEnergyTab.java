@@ -7,17 +7,22 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.capabilities.energy.MachineEnergyContainer;
 import mekanism.common.tile.prefab.TileEntityExponentialMachine;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
-public class GuiEnergyTab extends GuiTexturedElement {
+public class GuiEnergyTab extends MekanismWidget {
+
+    private static final Identifier ENERGY_INFO = Mekanism.rl("tab/energy_info");
 
     public static GuiEnergyTab create(IGuiWrapper gui, TileEntityExponentialMachine<?, ?> tile) {
         if (tile.hasVariableEnergyUsage()) {
@@ -33,7 +38,7 @@ public class GuiEnergyTab extends GuiTexturedElement {
     private Tooltip lastTooltip;
 
     public GuiEnergyTab(IGuiWrapper gui, Function<IGuiWrapper, List<Component>> handler) {
-        super(Mekanism.rl("tab/energy_info"), gui, -26, 137, 26, 26);
+        super(gui, -26, 137, 26, 26);
         infoHandler = handler;
     }
 
@@ -52,6 +57,11 @@ public class GuiEnergyTab extends GuiTexturedElement {
             return List.of(MekanismLang.USING.translate(g.energyDisplayOf(using)),
                   MekanismLang.NEEDED.translate(g.energyDisplayOf(energyContainer.getNeededAsLong())));
         });
+    }
+
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, ENERGY_INFO, getX(), getY(), getWidth(), getHeight());
     }
 
     @Override

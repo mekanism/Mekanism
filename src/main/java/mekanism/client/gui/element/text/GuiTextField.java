@@ -38,7 +38,7 @@ public class GuiTextField extends GuiElement {
     public static final IntSupplier DARK_SCREEN_COLOR = () -> Color.argb(SCREEN_COLOR.getAsInt()).darken(0.4).argb();
 
     private final ClearingEditBox textField;
-    private ContainerEventHandler parent;
+    private final ContainerEventHandler parent;
 
     @Nullable
     private Consumer<GuiTextField> enterHandler;
@@ -88,15 +88,6 @@ public class GuiTextField extends GuiElement {
             }
         });
         updateTextField();
-    }
-
-    @Override
-    public void transferToNewGui(IGuiWrapper gui) {
-        boolean guiIsParent = parent == gui();
-        super.transferToNewGui(gui);
-        if (guiIsParent) {
-            parent = gui;
-        }
     }
 
     @Override
@@ -174,7 +165,7 @@ public class GuiTextField extends GuiElement {
     }
 
     public GuiTextField addCheckmarkButton(ButtonType type, Consumer<GuiTextField> callback) {
-        checkmarkButton = addChild(type.getButton(this, (_, _, _) -> {
+        checkmarkButton = addChild(type.getButton(this, _ -> {
             //TODO: Instead of capturing this can we just use the passed element?
             callback.accept(this);
             parent.setFocused(this);

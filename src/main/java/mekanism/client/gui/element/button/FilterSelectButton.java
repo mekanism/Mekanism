@@ -1,8 +1,10 @@
 package mekanism.client.gui.element.button;
 
+import java.util.function.Predicate;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.CommonComponents;
 
 public class FilterSelectButton extends MekanismButton {
@@ -12,7 +14,7 @@ public class FilterSelectButton extends MekanismButton {
 
     private final boolean down;
 
-    public FilterSelectButton(IGuiWrapper gui, int x, int y, boolean down, IClickable<MekanismButton> onPress) {
+    public FilterSelectButton(IGuiWrapper gui, int x, int y, boolean down, Predicate<InputWithModifiers> onPress) {
         super(gui, x, y, 11, 7, CommonComponents.EMPTY, onPress);
         this.down = down;
         setButtonBackground(this.down ? DOWN_ARROW : UP_ARROW);

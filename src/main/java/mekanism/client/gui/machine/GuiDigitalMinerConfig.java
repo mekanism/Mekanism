@@ -68,29 +68,26 @@ public class GuiDigitalMinerConfig extends GuiFilterHolder<MinerFilter<?>, TileE
     @Override
     protected void addGuiElements() {
         super.addGuiElements();
-        addRenderableWidget(new TranslationButton(this, 96, 136, 156, 20, MekanismLang.BUTTON_NEW_FILTER, (element, _, _) -> {
-            GuiDigitalMinerConfig gui = (GuiDigitalMinerConfig) element.gui();
-            gui.addWindow(new GuiMinerFilerSelect(gui, gui.tile));
+        addRenderableWidget(new TranslationButton(this, 96, 136, 156, 20, MekanismLang.BUTTON_NEW_FILTER, _ -> {
+            addWindow(new GuiMinerFilerSelect(this, tile));
             return true;
         }));
         addRenderableWidget(new MekanismImageButton(this, 5, 5, 11, Mekanism.rl("button/back"),
-              (element, _, _) -> PacketUtils.sendToServer(new PacketTileButtonPress(ClickedTileButton.BACK_BUTTON, ((GuiDigitalMinerConfig) element.gui()).tile))))
+              _ -> PacketUtils.sendToServer(new PacketTileButtonPress(ClickedTileButton.BACK_BUTTON, tile))))
               .setTooltip(TooltipUtils.BACK);
-        addRenderableWidget(new GuiDigitalSwitch(this, 10, 115, INVERSE, tile::getInverse, (element, _, _) ->
-              PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_BUTTON, ((GuiDigitalMinerConfig) element.gui()).tile)), SwitchType.LEFT_ICON))
+        addRenderableWidget(new GuiDigitalSwitch(this, 10, 115, INVERSE, tile::getInverse, _ ->
+              PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_BUTTON, tile)), SwitchType.LEFT_ICON))
               .setTooltip(MekanismLang.MINER_INVERSE);
         addRenderableWidget(new GuiSlot(SlotType.NORMAL, this, 13, 135)).setRenderHover(true)
-              .stored(() -> new ItemStack(tile.getInverseReplaceTarget())).click((element, event, _) -> {
-                  GuiDigitalMinerConfig gui = (GuiDigitalMinerConfig) element.gui();
+              .stored(() -> new ItemStack(tile.getInverseReplaceTarget())).click(event -> {
                   if (event.hasShiftDown()) {
-                      gui.updateInverseReplaceTarget(Items.AIR);
+                      updateInverseReplaceTarget(Items.AIR);
                       return true;
-                  } else {
-                      ItemStack stack = gui.getCarriedItem();
-                      if (!stack.isEmpty() && stack.getItem() instanceof BlockItem) {
-                          gui.updateInverseReplaceTarget(stack.getItem());
-                          return true;
-                      }
+                  }
+                  ItemStack stack = getCarriedItem();
+                  if (!stack.isEmpty() && stack.getItem() instanceof BlockItem) {
+                      updateInverseReplaceTarget(stack.getItem());
+                      return true;
                   }
                   return false;
               }).setGhostHandler((IGhostBlockItemConsumer) ingredient -> {
@@ -98,7 +95,7 @@ public class GuiDigitalMinerConfig extends GuiFilterHolder<MinerFilter<?>, TileE
                   minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
               });
         addRenderableWidget(new TooltipToggleButton(this, 35, 137, 14, Mekanism.rl("button/exclamation"), tile::getInverseRequiresReplacement,
-              (element, _, _) -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_REQUIRES_REPLACEMENT_BUTTON, ((GuiDigitalMinerConfig) element.gui()).tile)),
+              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_REQUIRES_REPLACEMENT_BUTTON, tile)),
               MekanismLang.MINER_REQUIRE_REPLACE_INVERSE.translate(YesNo.YES), MekanismLang.MINER_REQUIRE_REPLACE_INVERSE.translate(YesNo.NO)));
         addRenderableWidget(new GuiTextField(this, 13, 45, 38, 11))
               .setMaxLength(Integer.toString(MekanismConfig.general.minerMaxRadius.get()).length())

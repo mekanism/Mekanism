@@ -22,9 +22,9 @@ public class GuiConfirmationDialog extends GuiWindow {
         active = true;
 
         addChild(new TranslationButton(gui, getRelativeX() + width / 2 - 51, getRelativeBottom() - 24, 50, 18, MekanismLang.BUTTON_CANCEL, this::close));
-        addChild(new TranslationButton(gui, getRelativeX() + width / 2 + 1, getRelativeBottom() - 24, 50, 18, MekanismLang.BUTTON_CONFIRM, (element, event, isDoubleClick) -> {
+        addChild(new TranslationButton(gui, getRelativeX() + width / 2 + 1, getRelativeBottom() - 24, 50, 18, MekanismLang.BUTTON_CONFIRM, event -> {
             onConfirm.run();
-            return close(element, event, isDoubleClick);
+            return close(event);
         }, type.getColorSupplier()));
     }
 

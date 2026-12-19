@@ -33,7 +33,7 @@ public class WindowAwareSlotWidget extends SlotWidget {
     }
 
     protected boolean overNoBlockingElements() {
-        return GuiUtils.findChild(this.gui.children(), child -> child instanceof GuiElement element && isBlockingElement(element)) == null;
+        return GuiUtils.findChild(this.gui.children(), child -> child instanceof MekanismWidget element && isBlockingElement(element)) == null;
     }
 
     protected final boolean isBlockingElement(AbstractWidget element) {

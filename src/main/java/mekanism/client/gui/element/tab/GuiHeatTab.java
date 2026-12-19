@@ -9,12 +9,14 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import mekanism.api.IIncrementalEnum;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.util.UnitDisplayUtils.TemperatureUnit;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -22,7 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
-public class GuiHeatTab extends GuiTexturedElement {
+public class GuiHeatTab extends MekanismWidget {
 
     private static final Map<TemperatureUnit, Identifier> ICONS = new EnumMap<>(TemperatureUnit.class);
     private final Supplier<List<Component>> infoHandler;
@@ -32,7 +34,7 @@ public class GuiHeatTab extends GuiTexturedElement {
     private Tooltip lastTooltip;
 
     public GuiHeatTab(IGuiWrapper gui, Supplier<List<Component>> handler) {
-        super(Mekanism.rl("tab/heat_info_k"), gui, -26, 109, 26, 26);
+        super(gui, -26, 109, 26, 26);
         infoHandler = handler;
     }
 
@@ -48,7 +50,11 @@ public class GuiHeatTab extends GuiTexturedElement {
     }
 
     @Override
-    protected Identifier getResource() {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, getResource(), getX(), getY(), getWidth(), getHeight());
+    }
+
+    private Identifier getResource() {
         return ICONS.computeIfAbsent(MekanismConfig.local.tempUnit.get(), type -> Mekanism.rl("tab/heat_info_" + type.getTabName()));
     }
 

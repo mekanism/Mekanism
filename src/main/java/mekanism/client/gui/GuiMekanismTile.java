@@ -2,6 +2,7 @@ package mekanism.client.gui;
 
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.security.IBlockSecurityUtils;
+import mekanism.client.gui.element.button.MekanismImageButton;
 import mekanism.client.gui.element.tab.GuiRedstoneControlTab;
 import mekanism.client.gui.element.tab.GuiSecurityTab;
 import mekanism.client.gui.element.tab.GuiXpContainmentTab;
@@ -13,8 +14,12 @@ import mekanism.common.inventory.container.slot.InventoryContainerSlot;
 import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
 import mekanism.common.lib.SupportsXpContainment;
+import mekanism.common.network.PacketUtils;
+import mekanism.common.network.to_server.PacketGuiInteract;
+import mekanism.common.network.to_server.PacketGuiInteract.GuiInteraction;
 import mekanism.common.recipe.lookup.IRecipeLookupHandler;
 import mekanism.common.tile.base.TileEntityMekanism;
+import mekanism.common.tile.interfaces.IHasDumpButton;
 import mekanism.common.tile.interfaces.IRedstoneControl.RedstoneControl;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.network.chat.Component;
@@ -54,7 +59,7 @@ public abstract class GuiMekanismTile<TILE extends TileEntityMekanism, CONTAINER
     protected MekanismRecipeBookComponent<?> createRecipeBookComponent() {
         IRecipeLookupHandler<?> recipeLookupHandler = getRecipeLookupHandler();
         if (recipeLookupHandler != null) {
-            return new MekanismRecipeBookComponent<>(menu, recipeLookupHandler, registryAccess(), this::font);
+            return new MekanismRecipeBookComponent<>(this, menu, recipeLookupHandler, registryAccess());
         }
         return null;
     }
@@ -111,5 +116,15 @@ public abstract class GuiMekanismTile<TILE extends TileEntityMekanism, CONTAINER
             return slot.getInventorySlot();
         }
         return null;
+    }
+
+    protected MekanismImageButton dumpButton(int x, int y) {
+        if (!(this instanceof IHasDumpButton)) {
+            throw new IllegalStateException("Dump buttons should not be created for GUIs that don't have dump buttons");
+        }
+        MekanismImageButton button = new MekanismImageButton(this, x, y, 21, 10, Mekanism.rl("button/dump"),
+              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.DUMP_BUTTON, tile)));
+        button.setButtonBackground(null);
+        return button;
     }
 }

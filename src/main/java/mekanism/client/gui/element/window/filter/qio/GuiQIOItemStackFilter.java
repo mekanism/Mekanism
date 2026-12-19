@@ -33,7 +33,7 @@ public class GuiQIOItemStackFilter extends GuiItemStackFilter<QIOItemStackFilter
     @Override
     protected void init() {
         super.init();
-        addChild(new MekanismImageButton(gui(), getRelativeX() + 148, getRelativeY() + 18, 11, Mekanism.rl("button/fuzzy"), (_, _, _) -> {
+        addChild(new MekanismImageButton(gui(), getRelativeX() + 148, getRelativeY() + 18, 11, Mekanism.rl("button/fuzzy"), _ -> {
             filter.fuzzyMode = !filter.fuzzyMode;
             return true;
         })).setTooltip(MekanismLang.FUZZY_MODE);

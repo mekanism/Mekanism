@@ -88,7 +88,7 @@ public class VirtualSlotWidget<SLOT extends Slot & IVirtualSlot> extends WindowA
             if (child instanceof GuiVirtualSlot v) {
                 if (v.isElementForSlot(slot())) {
                     containsSlot = true;
-                } else {
+                } else if (v.isHovered()) {
                     mouseOverButton = true;
                 }
             } else if (isBlockingElement(child)) {

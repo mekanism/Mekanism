@@ -115,7 +115,6 @@ public class GuiFluidGauge extends GuiTankGauge<FluidResource, IFluidTank> {
 
     @Override
     public void syncFrom(PersistentWidget oldWidget) {
-        super.syncFrom(oldWidget);
         ghostRecipeData = ((GuiFluidGauge) oldWidget).ghostRecipeData;
     }
 

@@ -18,7 +18,7 @@ public class GuiRobitSmelting extends GuiRobit<RobitContainer> {
         inventoryLabelY += 1;
         dynamicSlots = true;
         if (!Mekanism.hooks.isRecipeBookDisabled()) {
-            this.recipeBookComponent = new MekanismRecipeBookComponent<>(menu, robit, registryAccess(), this::font);
+            this.recipeBookComponent = new MekanismRecipeBookComponent<>(this, menu, robit, registryAccess());
         }
     }
 

@@ -1,7 +1,6 @@
 package mekanism.client.gui.element.moveable;
 
 import java.util.List;
-import mekanism.client.gui.IGuiWrapper;
 import org.jetbrains.annotations.MustBeInvokedByOverriders;
 
 public interface IMoveableContainerWidget extends IMoveableWidget {
@@ -14,14 +13,6 @@ public interface IMoveableContainerWidget extends IMoveableWidget {
         IMoveableWidget.super.onWindowClose();
         for (IMoveableWidget child : children()) {
             child.onWindowClose();
-        }
-    }
-
-    @Override
-    default void transferToNewGuiInternal(IGuiWrapper gui) {
-        IMoveableWidget.super.transferToNewGuiInternal(gui);
-        for (IMoveableWidget child : children()) {
-            child.transferToNewGuiInternal(gui);
         }
     }
 

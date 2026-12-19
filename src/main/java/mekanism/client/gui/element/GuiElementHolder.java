@@ -2,20 +2,27 @@ package mekanism.client.gui.element;
 
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
-public class GuiElementHolder extends GuiTexturedElement {
+public class GuiElementHolder extends MekanismWidget {
 
     public static final Identifier HOLDER = Mekanism.rl("element_holder");
     private static final int HOLDER_BORDER_SIZE = 1;
     private static int BACKGROUND_COLOR = 0xFF787878;
 
     public GuiElementHolder(IGuiWrapper gui, int x, int y, int width, int height) {
-        super(HOLDER, gui, x, y, width, height);
+        super(gui, x, y, width, height);
         active = false;
+    }
+
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, HOLDER, getX(), getY(), getWidth(), getHeight());
     }
 
     public static int getBackgroundColor() {

@@ -21,8 +21,8 @@ public class GuiSortingTab extends GuiInsetElement<TileEntityFactory<?>> {
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
         drawScrollingString(graphics, OnOff.of(dataSource.isSorting()).getTextComponent(), getX(), getY() + 24, TextAlignment.CENTER, titleTextColor(), 3, false);
     }
 

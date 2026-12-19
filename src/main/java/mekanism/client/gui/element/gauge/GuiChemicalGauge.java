@@ -119,7 +119,6 @@ public class GuiChemicalGauge extends GuiTankGauge<ChemicalResource, IChemicalTa
 
     @Override
     public void syncFrom(PersistentWidget oldWidget) {
-        super.syncFrom(oldWidget);
         ghostRecipeData = ((GuiChemicalGauge) oldWidget).ghostRecipeData;
     }
 

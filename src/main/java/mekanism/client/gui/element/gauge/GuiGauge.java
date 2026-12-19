@@ -6,7 +6,7 @@ import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.GuiUtils.TilingDirection;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.warning.ISupportsWarning;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
@@ -24,7 +24,7 @@ import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement implements ISupportsWarning<GuiGauge<T>> {
+public abstract class GuiGauge<T extends @Nullable Object> extends MekanismWidget implements ISupportsWarning<GuiGauge<T>> {
 
     private final GaugeType gaugeType;
     protected boolean dummy;
@@ -68,11 +68,10 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.blitSprite(GuiPipeline.TEXTURED, getGaugeColor().getResourceLocation(), getX(), getY(), getWidth(), getHeight());
         if (!dummy) {
-            renderContents(graphics);
+            extractContents(graphics);
         }
     }
 
@@ -80,13 +79,13 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
         return false;
     }
 
-    public void renderContents(GuiGraphicsExtractor graphics) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         int x = getX();
         int y = getY();
         boolean warning = warningSupplier != null && warningSupplier.getAsBoolean();
         if (warning) {
             //Draw background (we do it regardless of if we are full or not as if the thing being drawn has transparency we may as well show the background)
-            graphics.blitSprite(GuiPipeline.TEXTURED, WARNING_BACKGROUND_TEXTURE, x + 1, y + 1, width - 2, height - 2);
+            graphics.blitSprite(GuiPipeline.TEXTURED, GuiUtils.WARNING_BACKGROUND_TEXTURE, x + 1, y + 1, width - 2, height - 2);
         }
         boolean isRenderingGhost = isRenderingGhost();
         int scale = getScaledLevel();
@@ -107,7 +106,7 @@ public abstract class GuiGauge<T extends @Nullable Object> extends GuiElement im
                 int y0 = y + 1;
                 //Note: We also scissor the drawing to start after half the dimension so that we are sure it will properly line up with the background
                 graphics.enableScissor(x0, y0, x0 + halfWidth, y0 + height - 2);
-                graphics.blitSprite(GuiPipeline.TEXTURED, WARNING_TEXTURE, x + 1, y + 1, width - 2, height - 2);
+                graphics.blitSprite(GuiPipeline.TEXTURED, GuiUtils.WARNING_TEXTURE, x + 1, y + 1, width - 2, height - 2);
                 graphics.disableScissor();
             }
         }

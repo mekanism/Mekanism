@@ -14,7 +14,7 @@ public class GuiRobitCrafting extends GuiRobit<CraftingRobitContainer> {
         inventoryLabelY += 1;
         dynamicSlots = true;
         if (!Mekanism.hooks.isRecipeBookDisabled()) {
-            this.recipeBookComponent = new VirtualCraftingRecipeBookComponent(menu);
+            this.recipeBookComponent = new VirtualCraftingRecipeBookComponent(this, menu);
         }
     }
 

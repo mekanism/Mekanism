@@ -79,14 +79,14 @@ public class GuiSideConfiguration<TILE extends TileEntityMekanism & ISideConfigu
             configTabs.add(tab);
         }
         ejectButton = addChild(new MekanismImageButton(gui, getRelativeX() + 136, getRelativeY() + 6, 14, Mekanism.rl("button/auto_eject"),
-              (_, _, _) -> PacketUtils.sendToServer(new PacketEjectConfiguration(this.tile.getBlockPos(), currentType))));
+              _ -> PacketUtils.sendToServer(new PacketEjectConfiguration(this.tile.getBlockPos(), currentType))));
         ejectButton.setTooltip(MekanismLang.AUTO_EJECT);
         //TODO - 26.4: Try to get event context here that we can query for if shift is down
         addChild(new TooltipToggleButton(gui, getRelativeX() + 136, getRelativeY() + 95, 14, Mekanism.rl("button/clear_sides"),
-              () -> getTargetType(Minecraft.getInstance().hasShiftDown(), DataType::getNext) == DataType.NONE, (_, event, _) -> {
+              () -> getTargetType(Minecraft.getInstance().hasShiftDown(), DataType::getNext) == DataType.NONE, event -> {
             DataType targetType = getTargetType(event, DataType::getNext);
             return PacketUtils.sendToServer(new PacketBatchConfiguration(this.tile.getBlockPos(), event.hasShiftDown() ? null : currentType, targetType));
-        }, (_, event, _) -> {
+        }, event -> {
             DataType targetType = getTargetType(event, DataType::getPrevious);
             return PacketUtils.sendToServer(new PacketBatchConfiguration(this.tile.getBlockPos(), event.hasShiftDown() ? null : currentType, targetType));
         }, TooltipUtils.create(MekanismLang.SIDE_CONFIG_CLEAR, MekanismLang.SIDE_CONFIG_CLEAR_ALL), TooltipUtils.create(MekanismLang.SIDE_CONFIG_INCREMENT)));

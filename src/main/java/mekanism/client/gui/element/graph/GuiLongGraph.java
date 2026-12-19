@@ -60,13 +60,7 @@ public class GuiLongGraph extends GuiGraph<LongList, LongGraphDataHandler> {
     }
 
     @Override
-    public boolean hasPersistentData() {
-        return true;
-    }
-
-    @Override
     public void syncFrom(PersistentWidget oldWidget) {
-        super.syncFrom(oldWidget);
         for (long data : ((GuiLongGraph) oldWidget).graphData) {
             addData(data);
         }
