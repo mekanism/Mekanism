@@ -41,8 +41,7 @@ public class BuildCommand {
 
     public static final ArgumentBuilder<CommandSourceStack, ?> COMMAND =
           Commands.literal("build")
-                //TODO - 26.4: Fix permission check
-                .requires(MekanismPermissions.COMMAND_BUILD)//.and(cs -> cs.getEntity() instanceof ServerPlayer))
+                .requires(MekanismPermissions.COMMAND_BUILD.wrappedAnd(cs -> cs.player() != null))
                 .then(Commands.literal("remove")
                       .requires(MekanismPermissions.COMMAND_BUILD_REMOVE)
                       .executes(ctx -> {

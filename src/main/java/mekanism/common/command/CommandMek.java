@@ -96,8 +96,7 @@ public class CommandMek {
 
         static ArgumentBuilder<CommandSourceStack, ?> register() {
             return Commands.literal("tp")
-                  //TODO - 26.4: Fix permission check
-                  .requires(MekanismPermissions.COMMAND_TP)//.and(cs -> cs.getEntity() instanceof ServerPlayer))
+                  .requires(MekanismPermissions.COMMAND_TP.wrappedAnd(cs -> cs.player() != null))
                   .then(Commands.argument("location", Vec3Argument.vec3())
                         .executes(ctx -> {
                             CommandSourceStack source = ctx.getSource();
@@ -128,8 +127,7 @@ public class CommandMek {
 
         static ArgumentBuilder<CommandSourceStack, ?> register() {
             return Commands.literal("tpop")
-                  //TODO - 26.4: Fix permission check
-                  .requires(MekanismPermissions.COMMAND_TP_POP)//.and(cs -> cs.getEntity() instanceof ServerPlayer))
+                  .requires(MekanismPermissions.COMMAND_TP_POP.wrappedAnd(cs -> cs.player() != null))
                   .executes(ctx -> {
                       CommandSourceStack source = ctx.getSource();
                       ServerPlayer player = source.getPlayerOrException();
@@ -137,7 +135,7 @@ public class CommandMek {
 
                       // Get stack of locations for the user; if there's at least one entry, pop it off
                       // and send the user back there
-                      Deque<BlockPos> playerLocations = tpStack.computeIfAbsent(uuid, u -> new ArrayDeque<>());
+                      Deque<BlockPos> playerLocations = tpStack.computeIfAbsent(uuid, _ -> new ArrayDeque<>());
                       if (playerLocations.isEmpty()) {
                           throw TPOP_EMPTY.create();
                       }

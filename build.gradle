@@ -60,7 +60,7 @@ ext {
     excludeDisabled = true
     //Integrations that we sometimes have to disable compilation of when porting to newer mc versions
     integrations = [
-            'ae2'             : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.DATA_ONLY),
+            'ae2'             : new IntegrationSettings(shouldCompile: true, scope: IntegrationScope.DATA_ONLY),
             'athena'          : new IntegrationSettings(shouldCompile: true, scope: IntegrationScope.ALL, perModule: PerModule.DATA_ONLY),
             'biomes_o_plenty' : new IntegrationSettings(shouldCompile: true, scope: IntegrationScope.DATA_ONLY),
             'biomes_weve_gone': new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.DATA_ONLY),
@@ -71,7 +71,7 @@ ext {
             'farmers_delight' : new IntegrationSettings(shouldCompile: false, scope: IntegrationScope.DATA_ONLY),
             'framedblocks'    : new IntegrationSettings(shouldCompile: false),
             'gender'          : new IntegrationSettings(shouldCompile: true, scope: IntegrationScope.DATA_ONLY, perModule: PerModule.DATA_ONLY),
-            'jade'            : new IntegrationSettings(shouldCompile: false),
+            'jade'            : new IntegrationSettings(shouldCompile: true),
             'jei'             : new IntegrationSettings(shouldCompile: true, perModule: PerModule.MODULE_ONLY),
             'nerb'            : new IntegrationSettings(shouldCompile: true),
             'open_computers'  : new IntegrationSettings(shouldCompile: false),
@@ -712,7 +712,7 @@ repositories { RepositoryHandler handler ->
     exclusiveRepo(handler, 'https://modmaven.dev/', 'mcjty.theoneprobe')
     exclusiveRepo(handler, 'https://maven.michiyo.me/releases/', 'li.cil.oc')
     exclusiveRepo(handler, 'https://maven.minecraftforge.net/releases/', 'com.github.glitchfiend')
-    exclusiveRepo(handler, 'https://maven.thiakil.com', 'com.thiakil', 'moze_intel.projecte', 'snownee.jade')
+    exclusiveRepo(handler, 'https://maven.thiakil.com', 'com.thiakil', 'moze_intel.projecte')
     handler.exclusiveContent {
         forRepositories(handler.mavenCentral())
         filter {
@@ -755,11 +755,11 @@ dependencies {
     //We use https://github.com/jqwik-team/jqwik to allow for implementing property based testing
     testImplementation("net.jqwik:jqwik:${jqwik_version}")
 
-    def jeiApi = "mezz.jei:jei-${major_minecraft_version}-neoforge-api:${jei_version}"
+    def jeiApi = "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     apiCompileOnly(jeiApi)
     integrationJeiCompileOnly(jeiApi)
     if (recipe_viewer == 'jei' || recipe_viewer == 'hybrid') {
-        integrationJeiLocalRuntime("mezz.jei:jei-${major_minecraft_version}-neoforge:${jei_version}")
+        integrationJeiLocalRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
     }
 
     def emiApi = "dev.emi:emi-neoforge:${emi_version}:api"
@@ -786,13 +786,8 @@ dependencies {
     }
 
     //// Jade
-    /// - CF
-    //integrationJadeCompileOnly("curse.maven:jade-api-324717:${jade_api_id}") - no longer on CF as such?
-    //integrationJadeCompileOnly("curse.maven:jade-api-324717:${jade_id}")
+    integrationJadeCompileOnly("curse.maven:jade-324717:${jade_id}")
     integrationJadeLocalRuntime("curse.maven:jade-324717:${jade_id}")
-    /// - Maven (gradle build with added publish block, upload)
-    integrationJadeCompileOnly("snownee.jade:Jade:${jade_version}:api")
-    //integrationJadeLocalRuntime("snownee.jade:Jade:${jade_version}")
 
     integrationWthitCompileOnly("mcp.mobius.waila:wthit-api:neo-${wthit_version}")
     //integrationWthitLocalRuntime("mcp.mobius.waila:wthit:neo-${wthit_version}")
