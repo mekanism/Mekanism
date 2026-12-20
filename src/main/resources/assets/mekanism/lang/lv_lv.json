@@ -719,6 +719,7 @@
   "config.jade.plugin_mekanism.fluid": "Šķidrums",
   "configuration.mekanism.client.hud": "Ekrāna Pārklājuma Iestatījumi",
   "configuration.mekanism.client.hud.avoid_subtitles": "Izvairīties no Subtitru Pārklāšanās",
+  "configuration.mekanism.client.hud.opacity": "Caurspīdīgums",
   "configuration.mekanism.client.particle.tooltip": "Mekanism Daļiņu konfigurācijas iestatījumi",
   "configuration.mekanism.client.qio.tooltip": "Mekanism KPO konfigurācijas iestatījumi",
   "configuration.mekanism.client.sounds.tooltip": "Mekanism Skaņu konfigurācijas iestatījumi",

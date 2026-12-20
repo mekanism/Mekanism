@@ -28,6 +28,7 @@
   "configuration.mekanismtools.server.gear_spawn_chance.lapis_lazuli.chance.enchantment.armor.tooltip": "La probabilidad de que si una criatura aparece con armadura de Lapislázuli, ésta esté encantada. Es multiplicada por el modificador de dificultad del chunk. Requiere que \"canSpawnWeapon\" esté habilitado.",
   "configuration.mekanismtools.server.gear_spawn_chance.lapis_lazuli.chance.enchantment.weapon": "Probabilidad de Encantamiento en el Arma",
   "configuration.mekanismtools.server.gear_spawn_chance.lapis_lazuli.chance.enchantment.weapon.tooltip": "La probabilidad de que si una criatura aparece con armas de Lapislázuli, éstas estén encantadas. Es multiplicada por el modificador de dificultad del chunk. Requiere que \"canSpawnWeapon\" esté habilitado.",
+  "configuration.mekanismtools.server.gear_spawn_chance.lapis_lazuli.chance.helmet.tooltip": "La probabilidad de que los monstruos aparezcan con Cascos de Lapislázuli.",
   "configuration.mekanismtools.server.gear_spawn_chance.lapis_lazuli.spawn_weapon": "Con Arma",
   "configuration.mekanismtools.server.gear_spawn_chance.lapis_lazuli.spawn_weapon.tooltip": "Si está habilitado, los zombies podrán aparecer con armas de Lapislázuli.",
   "configuration.mekanismtools.server.gear_spawn_chance.osmium.chance.enchantment.armor": "Probabilidad de Encantamiento en la Armadura",
