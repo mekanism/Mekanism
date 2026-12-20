@@ -72,7 +72,7 @@ public abstract class BufferedResourceTransmitter<RESOURCE extends Resource, CON
     public void write(ValueOutput output) {
         super.write(output);
         if (hasTransmitterNetwork()) {
-            getTransmitterNetworkNN().validateSaveShares(getTransmitter(), null);
+            getTransmitterNetworkNN().validateSaveShares(getTransmitter(), getLevel(), null);
         }
         stackHelper.storeNonEmpty(output, SerializationConstants.STORED, saveShareJournal.saveShare);
     }

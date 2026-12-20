@@ -9,6 +9,7 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
@@ -189,11 +190,11 @@ public abstract class BufferedTransmitter<ACCEPTOR, NETWORK extends DynamicBuffe
     public abstract BUFFER getShare();
 
     @Override
-    public void validateAndTakeShare(@Nullable TransactionContext transaction) {
+    public void validateAndTakeShare(Level level, @Nullable TransactionContext transaction) {
         if (hasTransmitterNetwork()) {
             //Ensure we save the shares to the tiles so that they can properly take them
-            getTransmitterNetworkNN().validateSaveShares(getTransmitter(), transaction);
+            getTransmitterNetworkNN().validateSaveShares(getTransmitter(), level, transaction);
         }
-        super.validateAndTakeShare(transaction);
+        super.validateAndTakeShare(level, transaction);
     }
 }

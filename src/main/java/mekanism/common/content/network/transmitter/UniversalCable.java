@@ -126,7 +126,7 @@ public class UniversalCable extends BufferedTransmitter<EnergyHandler, EnergyNet
     public void write(ValueOutput output) {
         super.write(output);
         if (hasTransmitterNetwork()) {
-            getTransmitterNetworkNN().validateSaveShares(this, null);
+            getTransmitterNetworkNN().validateSaveShares(this, getLevel(), null);
         }
         output.putLong(SerializationConstants.ENERGY, saveShareJournal.saveShare);
     }

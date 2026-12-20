@@ -85,6 +85,7 @@ public abstract class Transmitter<ACCEPTOR, NETWORK extends DynamicNetwork<ACCEP
     protected boolean redstoneReactive = DEFAULT_REDSTONE_REACTIVE;
     private boolean redstonePowered;
     private boolean redstoneSet;
+    private long lastSaveShareWriteTime;
     @Nullable
     private NETWORK theNetwork = null;
     private boolean orphaned = true;
@@ -699,8 +700,11 @@ public abstract class Transmitter<ACCEPTOR, NETWORK extends DynamicNetwork<ACCEP
 
     public abstract void takeShare(@Nullable TransactionContext transaction);
 
-    public void validateAndTakeShare(@Nullable TransactionContext transaction) {
-        takeShare(transaction);
+    public void validateAndTakeShare(Level level, @Nullable TransactionContext transaction) {
+        if (level.getGameTime() != lastSaveShareWriteTime) {
+            lastSaveShareWriteTime = level.getGameTime();
+            takeShare(transaction);
+        }
     }
 
     public void startUpgrading() {

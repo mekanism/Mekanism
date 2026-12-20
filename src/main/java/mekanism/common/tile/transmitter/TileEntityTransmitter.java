@@ -156,7 +156,7 @@ public abstract class TileEntityTransmitter extends CapabilityTileEntity impleme
     public void onChunkUnloaded() {
         if (level != null && !level.isClientSide()) {
             //Only take the transmitter's share if it was unloaded and not if we are being removed
-            getTransmitter().validateAndTakeShare(null);
+            getTransmitter().validateAndTakeShare(level, null);
         }
         super.onChunkUnloaded();
     }
@@ -215,7 +215,7 @@ public abstract class TileEntityTransmitter extends CapabilityTileEntity impleme
             onWorldJoin(level, true);
         } else {
             //Chunk went from loaded to "unloaded", need to take the share first like normally happens when it unloads
-            getTransmitter().validateAndTakeShare(null);
+            getTransmitter().validateAndTakeShare(level, null);
             onWorldSeparate(level, true);
         }
     }
@@ -346,7 +346,7 @@ public abstract class TileEntityTransmitter extends CapabilityTileEntity impleme
                         if (transmitterNetwork instanceof DynamicBufferedNetwork dynamicNetwork) {
                             //Ensure we save the shares to the tiles so that they can properly take them, and they don't get voided
                             try (Transaction transaction = TransactionHelper.openTransactionSafe()) {
-                                dynamicNetwork.validateSaveShares((BufferedTransmitter<?, ?, ?, ?>) transmitter, transaction);
+                                dynamicNetwork.validateSaveShares((BufferedTransmitter<?, ?, ?, ?>) transmitter, level, transaction);
                                 transaction.commit();
                             }
                         }
