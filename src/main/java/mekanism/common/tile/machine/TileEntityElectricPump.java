@@ -66,6 +66,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueOutput.TypedOutputList;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -321,14 +322,14 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
     }
 
     private FluidStack getOutput(FluidResource sourceFluid, boolean hasFilter) {
-        if (hasFilter && sourceFluid.is(FluidIds.WATER)) {
+        if (hasFilter && sourceFluid.is(Tags.Fluids.WATER)) {
             return MekanismFluids.HEAVY_WATER.asStack(MekanismConfig.general.pumpHeavyWaterAmount.get());
         }
         return sourceFluid.toStack(FluidInstance.BUCKET_VOLUME);
     }
 
     private FluidStack getOutput(FluidStack sourceFluid, boolean hasFilter) {
-        if (hasFilter && sourceFluid.is(FluidIds.WATER)) {
+        if (hasFilter && sourceFluid.is(Tags.Fluids.WATER)) {
             return MekanismFluids.HEAVY_WATER.asStack(MekanismConfig.general.pumpHeavyWaterAmount.get());
         }
         return sourceFluid;

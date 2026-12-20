@@ -16,6 +16,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidIds;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStackTemplate;
 
 class RotaryRecipeProvider extends BaseSubRecipeProvider {
@@ -43,16 +44,7 @@ class RotaryRecipeProvider extends BaseSubRecipeProvider {
         addRotaryCondensentratorRecipe(output, basePath, ChemicalIds.HYDROFLUORIC_ACID, MekanismFluids.HYDROFLUORIC_ACID, MekanismTags.Fluids.HYDROFLUORIC_ACID);
         addRotaryCondensentratorRecipe(output, basePath, ChemicalIds.URANIUM_OXIDE, MekanismFluids.URANIUM_OXIDE, MekanismTags.Fluids.URANIUM_OXIDE);
         addRotaryCondensentratorRecipe(output, basePath, ChemicalIds.URANIUM_HEXAFLUORIDE, MekanismFluids.URANIUM_HEXAFLUORIDE, MekanismTags.Fluids.URANIUM_HEXAFLUORIDE);
-
-        Holder<Chemical> chemicalHolder = chemicals.getOrThrow(ChemicalIds.WATER_VAPOR);
-        RotaryRecipeBuilder.rotary(
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 1),
-                    IngredientCreatorAccess.chemicalStack().fromHolder(chemicalHolder, 1),
-                    new ChemicalStackTemplate(chemicalHolder, 1),
-                    fluidTemplate(FluidIds.WATER, 1)
-              ).unlockedBy("has_condensentrator", has(MekanismBlocks.ROTARY_CONDENSENTRATOR))
-              .minisculeExperience(0.1F)
-              .save(output, basePath + ChemicalIds.WATER_VAPOR.identifier().getPath());
+        addRotaryCondensentratorRecipe(output, basePath, ChemicalIds.WATER_VAPOR, fluids.getOrThrow(FluidIds.WATER), Tags.Fluids.WATER);
     }
 
     private void addRotaryCondensentratorRecipe(RecipeOutput output, String basePath, ResourceKey<Chemical> chemical, Holder<Fluid> fluidOutput, TagKey<Fluid> fluidInput) {

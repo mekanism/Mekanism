@@ -56,7 +56,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.display.SlotDisplay.TagSlotDisplay;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FluidIds;
 import net.neoforged.neoforge.common.Tags;
 import org.jspecify.annotations.Nullable;
 
@@ -337,7 +336,7 @@ class OreProcessingRecipeProvider extends BaseSubRecipeProvider {
               .save(output, basePath + "crystal/from_slurry");
         // Clean Slurry from Dirty Slurry
         FluidChemicalToChemicalRecipeBuilder.washing(
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 5),
+                    IngredientCreatorAccess.fluid().from(this.fluids, Tags.Fluids.WATER, 5),
                     IngredientCreatorAccess.chemicalStack().from(chemicals, slurry.dirty(), 1),
                     chemicalTemplate(slurry.clean(), 1)
               ).unlockedBy("in_water", RecipeProvider.insideOf(Blocks.WATER))

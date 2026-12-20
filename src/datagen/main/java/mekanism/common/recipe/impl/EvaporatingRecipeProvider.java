@@ -11,7 +11,7 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FluidIds;
+import net.neoforged.neoforge.common.Tags;
 
 class EvaporatingRecipeProvider extends BaseSubRecipeProvider {
 
@@ -24,7 +24,7 @@ class EvaporatingRecipeProvider extends BaseSubRecipeProvider {
         String basePath = "evaporating/";
         //Brine
         FluidToFluidRecipeBuilder.evaporating(
-                    IngredientCreatorAccess.fluid().from(fluids, FluidIds.WATER, 10),
+                    IngredientCreatorAccess.fluid().from(fluids, Tags.Fluids.WATER, 10),
                     MekanismFluids.BRINE.asTemplate(1)
               ).unlockedBy("in_water", RecipeProvider.insideOf(Blocks.WATER))
               .minisculeExperience(0.1F)

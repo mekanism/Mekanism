@@ -137,7 +137,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
             }
         }
         //Note: We already blocked out the case of interaction strategy in pre
-        //TODO - 26.4: Do more testing that this behaves properly, should we be setting this regardless
+        //TODO - 26.4: Do more testing that this behaves properly, should we be setting this regardless?
         if (ret) {
             gui().checkWindowFocus(this, event.isLeftMouse());
         }

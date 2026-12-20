@@ -60,11 +60,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueOutput.TypedOutputList;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.resource.Resource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -165,7 +165,7 @@ public class FissionReactorMultiblockData extends MultiblockData implements IVal
         Supplier<@Nullable RegistryAccess> registryAccessSupplier = getRegistryAccess();
         LongSupplier fuelCapacitySupplier = () -> fuelCapacity;
         coolantTank = MergedTank.create(
-              VariableCapacityFluidTank.input(this, () -> cooledCoolantCapacity, fluid -> fluid.is(FluidIds.WATER), this),
+              VariableCapacityFluidTank.input(this, () -> cooledCoolantCapacity, fluid -> fluid.is(Tags.Fluids.WATER), this),
               VariableCapacityChemicalTank.input(this, () -> cooledCoolantCapacity, type -> type.getCooledCoolant(registryAccessSupplier.get()) != null, this)
         );
         fluidTanks.add(coolantTank.getFluidTank());

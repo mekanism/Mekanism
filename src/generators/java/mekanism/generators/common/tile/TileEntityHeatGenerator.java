@@ -49,8 +49,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -100,7 +100,7 @@ public class TileEntityHeatGenerator extends TileEntityGenerator {
     protected IContainerHolder<IFluidTank> getInitialFluidTanks(IContentsListener listener) {
         MekContainerHelper<IFluidTank> builder = MekContainerHelper.forSide(facingSupplier);
         builder.addContainer(lavaTank = VariableCapacityFluidTank.input(MekanismGeneratorsConfig.generators.heatTankCapacity,
-                    fluid -> fluid.is(FluidIds.LAVA), listener), RelativeSide.LEFT, RelativeSide.RIGHT, RelativeSide.BACK,
+                    fluid -> fluid.is(Tags.Fluids.LAVA), listener), RelativeSide.LEFT, RelativeSide.RIGHT, RelativeSide.BACK,
               RelativeSide.TOP, RelativeSide.BOTTOM);
         return builder.build();
     }
@@ -177,11 +177,11 @@ public class TileEntityHeatGenerator extends TileEntityGenerator {
             for (Direction dir : EnumUtils.DIRECTIONS) {
                 //Only check and add loaded neighbors to the which sides have lava on them
                 mutable.setWithOffset(worldPosition, dir);
-                if (WorldUtils.getFluidState(level, mutable).filter(state -> state.is(FluidIds.LAVA)).isPresent()) {
+                if (WorldUtils.getFluidState(level, mutable).filter(state -> state.is(Tags.Fluids.LAVA)).isPresent()) {
                     lavaSides++;
                 }
             }
-            if (getBlockState().getFluidState().is(FluidIds.LAVA)) {
+            if (getBlockState().getFluidState().is(Tags.Fluids.LAVA)) {
                 //If the heat generator is lava-logged then add it as another side that is adjacent to lava for the heat calculations
                 lavaSides++;
             }

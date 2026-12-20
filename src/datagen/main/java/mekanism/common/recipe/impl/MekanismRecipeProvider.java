@@ -48,7 +48,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.material.FluidIds;
 import net.neoforged.neoforge.common.Tags;
 
 public class MekanismRecipeProvider extends BaseRecipeProvider {
@@ -1939,7 +1938,7 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
         //plutonium pellet
         PressurizedReactionRecipeBuilder.reaction(
                     IngredientCreatorAccess.item().from(this.items, MekanismTags.Items.DUSTS_FLUORITE),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 1_000),
+                    IngredientCreatorAccess.fluid().from(this.fluids, Tags.Fluids.WATER, 1_000),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.PLUTONIUM, 1_000),
                     100,
                     MekanismItems.PLUTONIUM_PELLET.asTemplate(),
@@ -1950,7 +1949,7 @@ public class MekanismRecipeProvider extends BaseRecipeProvider {
         //polonium pellet
         PressurizedReactionRecipeBuilder.reaction(
                     IngredientCreatorAccess.item().from(this.items, MekanismTags.Items.DUSTS_FLUORITE),
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 1_000),
+                    IngredientCreatorAccess.fluid().from(this.fluids, Tags.Fluids.WATER, 1_000),
                     IngredientCreatorAccess.chemicalStack().from(this.chemicals, ChemicalIds.POLONIUM, 1_000),
                     100,
                     MekanismItems.POLONIUM_PELLET.asTemplate(),

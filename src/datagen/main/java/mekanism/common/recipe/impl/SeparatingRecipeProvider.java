@@ -12,7 +12,7 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FluidIds;
+import net.neoforged.neoforge.common.Tags;
 
 class SeparatingRecipeProvider extends BaseSubRecipeProvider {
 
@@ -34,7 +34,7 @@ class SeparatingRecipeProvider extends BaseSubRecipeProvider {
               .save(output, basePath + "brine");
         //Water
         ElectrolysisRecipeBuilder.separating(
-                    IngredientCreatorAccess.fluid().from(this.fluids, FluidIds.WATER, 2),
+                    IngredientCreatorAccess.fluid().from(this.fluids, Tags.Fluids.WATER, 2),
                     chemicalTemplate(ChemicalIds.HYDROGEN, 2),
                     chemicalTemplate(ChemicalIds.OXYGEN, 1)
               ).unlockedBy("in_water", RecipeProvider.insideOf(Blocks.WATER))
