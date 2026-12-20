@@ -175,7 +175,7 @@ public class TileEntityFluidTank extends TileEntityMekanism implements IConfigur
                 belowTankCache = new BelowContainerCache<>(Capabilities.FLUID, level, worldPosition);
             }
             int toEmit = tier.getTransferRate();
-            IFluidTank below = belowTankCache.getContainer(FluidTankFluidTank.class);
+            IFluidTank below = belowTankCache.getContainer(ValveFluidTankWrapper.class);
             if (below != null) {
                 //If the block below this tank, is also a tank. Only emit as much as it might be able to accept.
                 // This prevents it then trying to go up the chain back to this tank and any ones above it
