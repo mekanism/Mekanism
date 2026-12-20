@@ -119,7 +119,7 @@ public abstract class GuiMekanismTile<TILE extends TileEntityMekanism, CONTAINER
     }
 
     protected MekanismImageButton dumpButton(int x, int y) {
-        if (!(this instanceof IHasDumpButton)) {
+        if (!(tile instanceof IHasDumpButton)) {
             throw new IllegalStateException("Dump buttons should not be created for GUIs that don't have dump buttons");
         }
         MekanismImageButton button = new MekanismImageButton(this, x, y, 21, 10, Mekanism.rl("button/dump"),
