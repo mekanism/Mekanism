@@ -20,8 +20,6 @@
   "configuration.mekanismtools.server.gear_spawn_chance.bronze.chance.multiple_piece": "Šance několika dílů",
   "configuration.mekanismtools.server.gear_spawn_chance.bronze.chance.multiple_piece.hard": "Šance několika dílů na těžké obtížnosti",
   "configuration.mekanismtools.server.gear_spawn_chance.bronze.spawn_weapon": "Se zbraní",
-  "configuration.mekanismtools.server.gear_spawn_chance.bronze.sword_weight": "Šance na meč",
-  "configuration.mekanismtools.server.gear_spawn_chance.bronze.sword_weight.tooltip": "Pravděpodobnost, že se stvoření objeví s bronzovým mečem, spíš než s bronzovou lopatou. Vyžaduje canSpawnWeapon povoleno.",
   "configuration.mekanismtools.server.gear_spawn_chance.bronze.top_level": "Bronzové vybavení",
   "configuration.mekanismtools.server.gear_spawn_chance.bronze.top_level.button": "Upravit šanci na objevení",
   "configuration.mekanismtools.server.gear_spawn_chance.button": "Upravit šanci na objevení se s vybavením",

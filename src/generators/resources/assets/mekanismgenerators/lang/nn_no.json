@@ -22,7 +22,6 @@
   "description.mekanismgenerators.bio_generator": "Ein generator som produserer energi ved å brenne organisk materiale.",
   "description.mekanismgenerators.fusion_reactor_controller": "Den kontrollerende blokken for hele fusjonsreaktor strukturen.",
   "description.mekanismgenerators.fusion_reactor_frame": "Forsterket utforming som kan brukes i fusjonsreaktor multiblokken.",
-  "description.mekanismgenerators.fusion_reactor_port": "En blokk av armert utforming som er i stand til å styre både gass og energi overføringen av fusjonsreaktoren.",
   "description.mekanismgenerators.heat_generator": "Ein generator som bruker varme frå lava eller andre brennbare ressursar til å produsere energi.",
   "description.mekanismgenerators.laser_focus_matrix": "Eit panel av reaktorglas som er i stand til å absorbere optisk energi, og dermed varme opp fusjonsreaktoren.",
   "description.mekanismgenerators.reactor.logic.capacity": "The reactor's core heat capacity has been met",

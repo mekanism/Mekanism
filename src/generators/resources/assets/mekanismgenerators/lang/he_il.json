@@ -29,8 +29,6 @@
   "description.mekanismgenerators.electromagnetic_coil": "בלוק שהופך אנרגיה קינטית ממכלול סיבוב לאנרגיה ניתנת לשימוש. ניתן לשים בלוק זה בכל סידור מעל מכלול הסיבוב, כל עוד כולם נוגעים אחד בשני ובמכלול עצמו.",
   "description.mekanismgenerators.fusion_reactor_controller": "בלוק הבקרה לכל מבנה כור ההיתוך.",
   "description.mekanismgenerators.fusion_reactor_frame": "מסגרת מחוזקת שניתנת לשימוש במבנה כור ההיתוך.",
-  "description.mekanismgenerators.fusion_reactor_logic_adapter": "בלוק שמאפשר ניטור בסיסי של כור בעזרת רדסטון.",
-  "description.mekanismgenerators.fusion_reactor_port": "בלוק של מסגרת מחוזקת בעל היכולת לנהל את העברת הגז והאנרגיה של כור ההיתוך.",
   "description.mekanismgenerators.gas_burning_generator": "מחולל שרותם את מגוון הגזים המולקולרים על מנת לייצר אנרגיה.",
   "description.mekanismgenerators.heat_generator": "מחולל שמשתמש בחום של לבה או חומר בעירה אחר על מנת לייצר אנרגיה.",
   "description.mekanismgenerators.laser_focus_matrix": "לוח של זכוכית כור בעל יכולת לספוג אנרגיה אופטית, בכך יתחמם כור ההיתוך.",

@@ -55,8 +55,6 @@
   "description.mekanismgenerators.fission_reactor_port": "Un accesso che può essere posizionato su un reattore a fissione per trasferire il refrigerante, il combustibile e le scorie.",
   "description.mekanismgenerators.fusion_reactor_controller": "Il blocco di controllo dell'intera struttura del Reattore a fusione.",
   "description.mekanismgenerators.fusion_reactor_frame": "Telaio rinforzato che può essere usato nella costruzione di un Reattore a fusione.",
-  "description.mekanismgenerators.fusion_reactor_logic_adapter": "Un blocco che può essere usato per monitorare un Reattore usando la pietrarossa.",
-  "description.mekanismgenerators.fusion_reactor_port": "Un blocco con telaio rinforzato capace di controllare il trasporto di sia gas che energia del Reattore a fusione.",
   "description.mekanismgenerators.gas_burning_generator": "Un generatore che sfrutta le molecole variabili dei gas per produrre energia.",
   "description.mekanismgenerators.geothermal_generator_unit": "Sfrutta l'energia geotermica dell'ambiente circostante e migliora la protezione contro i danni da fonti di calore. Installazioni multiple ne aumenteranno la velocità di ricarica e la protezione.",
   "description.mekanismgenerators.heat_generator": "Un generatore che usa il calore della lava o di altre risorse combustibili per produrre energia.",
@@ -170,7 +168,6 @@
   "tooltip.mekanismgenerators.hohlraum.insufficient_fuel": "Carburante insufficiente",
   "tooltip.mekanismgenerators.hohlraum.ready_for_reaction": "Pronto per la reazione!",
   "turbine.mekanismgenerators.capacity": "Capacità: %1$s mB",
-  "turbine.mekanismgenerators.flow_rate": "Flusso: %1$s mB/t",
   "turbine.mekanismgenerators.industrial_turbine": "Turbina Industriale",
   "turbine.mekanismgenerators.invalid_bad_complex": "Costruzione fallita, posizionamento incorretto del Complesso Rotativo in %1$s. Il Complesso deve essere centrato sopra i Rotori della Turbina.",
   "turbine.mekanismgenerators.invalid_bad_rotor": "Costruzione fallita, posizionamento incorretto del Rotore della Turbina in %1$s. Il Rotore deve essere centrato sotto il Complesso Rotativo.",
@@ -200,9 +197,6 @@
   "turbine.mekanismgenerators.stats.tank_volume": "Volume serbatoio: %1$s",
   "turbine.mekanismgenerators.stats.vents": "Ventole: %1$s %2$s",
   "turbine.mekanismgenerators.steam_input": "Vapore in entrata: %1$s mB/t",
-  "turbine.mekanismgenerators.tooltip.steamdump": "Rimozione vapore",
-  "turbine.mekanismgenerators.tooltip.steamdump.warning": "L'acqua NON verrà riciclata",
-  "turbine.mekanismgenerators.tooltip.steamdump_excess": "Rimozione vapore in eccesso",
   "wind_generator.mekanismgenerators.no_wind": "Vento assente",
   "wind_generator.mekanismgenerators.sky_blocked": "Cielo oscurato"
 }

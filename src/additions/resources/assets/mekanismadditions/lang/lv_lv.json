@@ -1,4 +1,6 @@
 {
+  "constants.mekanismadditions.mod_name": "Mekanism: Papildinājumi",
+  "constants.mekanismadditions.pack_description": "Resursi priekš Mekanism: Papildinājumi",
   "entity.mekanismadditions.balloon": "Balons",
   "item.mekanismadditions.black_balloon": "Melns Balons",
   "item.mekanismadditions.blue_balloon": "Zils Balons",
@@ -15,5 +17,8 @@
   "item.mekanismadditions.red_balloon": "Sarkans Balons",
   "item.mekanismadditions.walkie_talkie": "Rācija",
   "item.mekanismadditions.white_balloon": "Balts Balons",
-  "item.mekanismadditions.yellow_balloon": "Dzeltens Balons"
+  "item.mekanismadditions.yellow_balloon": "Dzeltens Balons",
+  "mekanismadditions.configuration.section.mekanism.additions.client.toml.title": "Mekanism: Papildinājumi - Klienta Konfigurācija",
+  "mekanismadditions.configuration.section.mekanism.additions.toml.title": "Mekanism: Papildinājumi - Vispārīga Konfigurācija",
+  "mekanismadditions.configuration.title": "Mekanism: Papildinājumi Konfigurācija"
 }

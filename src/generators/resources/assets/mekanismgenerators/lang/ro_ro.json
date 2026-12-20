@@ -52,8 +52,6 @@
   "description.mekanismgenerators.fission_reactor_port": "Un port care poate fi plasat pe un reactor de fisiune multibloc pentru a transfera răcirea, combustibilul și deșeurile.",
   "description.mekanismgenerators.fusion_reactor_controller": "Blocul de control pentru întreaga structură a Reactorului de Fuziune.",
   "description.mekanismgenerators.fusion_reactor_frame": "Cadru întărit care poate fi folosit în Reactorul de Fuziune multibloc.",
-  "description.mekanismgenerators.fusion_reactor_logic_adapter": "Un bloc care poate fi folosit pentru a permite monitorizarea de bază a unui reactor folosind piatra roşie.",
-  "description.mekanismgenerators.fusion_reactor_port": "Un bloc de cadre consolidate capabile să gestioneze atât transferul de gaz, cât şi pe cel de energie al reactorului de fuziune.",
   "description.mekanismgenerators.gas_burning_generator": "Un generator care exploatează diferitele gaze moleculare pentru a produce energie.",
   "description.mekanismgenerators.geothermal_generator_unit": "Recoltează energia geotermală din mediul înconjurător și îmbunătățeşte protecția împotriva daunelor din surse de căldură. Instalează mai multe pentru încărcare mai rapidă şi protecție crescută.",
   "description.mekanismgenerators.heat_generator": "Un generator care utilizează căldura de lavă sau alte resurse arse pentru a produce energie.",

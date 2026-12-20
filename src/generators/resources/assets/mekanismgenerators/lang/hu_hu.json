@@ -85,7 +85,6 @@
   "tooltip.mekanismgenerators.hohlraum.insufficient_fuel": "Nem elegendő üzemanyag",
   "tooltip.mekanismgenerators.hohlraum.ready_for_reaction": "Készen áll a Reakcióra!",
   "turbine.mekanismgenerators.capacity": "Kapacitás: %1$s mB",
-  "turbine.mekanismgenerators.flow_rate": "Áramlás: %1$s mB/t",
   "turbine.mekanismgenerators.industrial_turbine": "Indusztriális Cső",
   "turbine.mekanismgenerators.production_amount": "Termelés: %1$s",
   "turbine.mekanismgenerators.stats.coils": "Tekercsek: %1$s %2$s",
@@ -97,9 +96,6 @@
   "turbine.mekanismgenerators.stats.steam_flow": "Gőz Áramlás",
   "turbine.mekanismgenerators.stats.vents": "Szellőzők: %1$s %2$s",
   "turbine.mekanismgenerators.steam_input": "Gőz Bemenet: %1$s mB/t",
-  "turbine.mekanismgenerators.tooltip.steamdump": "Gőz Leeresztése",
-  "turbine.mekanismgenerators.tooltip.steamdump.warning": "A víz NEM lesz újrahasznosítva",
-  "turbine.mekanismgenerators.tooltip.steamdump_excess": "A plusz Gőz leeresztése",
   "wind_generator.mekanismgenerators.no_wind": "Nincs szél",
   "wind_generator.mekanismgenerators.sky_blocked": "Az ég el van fedve"
 }

@@ -83,8 +83,6 @@
   "description.mekanismgenerators.fission_reactor_port": "一個可放置在核分裂反應爐上的連接埠，用來輸送冷卻液、燃料和廢料。",
   "description.mekanismgenerators.fusion_reactor_controller": "整個核融合反應爐的控制方塊。",
   "description.mekanismgenerators.fusion_reactor_frame": "能用於核融合反應爐的強化框架。",
-  "description.mekanismgenerators.fusion_reactor_logic_adapter": "一個可以通過紅石訊號來對反應爐進行基本監控的方塊。",
-  "description.mekanismgenerators.fusion_reactor_port": "一個強化的框架方塊，能處理核融合反應爐中氣體和能量的輸送。",
   "description.mekanismgenerators.gas_burning_generator": "一台利用不同氣體產生能量的發電機。",
   "description.mekanismgenerators.geothermal_generator_unit": "利用周圍環境中的地熱能，並提高對熱源傷害的保護。安裝多個以獲得更快的充電和更好的保護。",
   "description.mekanismgenerators.heat_generator": "一台使用岩漿的熱或者其它可燃資源產生能量的發電機。",
@@ -210,7 +208,6 @@
   "tooltip.mekanismgenerators.hohlraum.insufficient_fuel": "燃料不足",
   "tooltip.mekanismgenerators.hohlraum.ready_for_reaction": "已準備核反應！",
   "turbine.mekanismgenerators.capacity": "容量：%1$s mB",
-  "turbine.mekanismgenerators.flow_rate": "流量：%1$s mB/t",
   "turbine.mekanismgenerators.industrial_turbine": "工業渦輪",
   "turbine.mekanismgenerators.invalid_bad_complex": "無法成型，在 %1$s 處放置了錯誤的旋轉裝置。裝置必須在渦輪轉子上方的中央。",
   "turbine.mekanismgenerators.invalid_bad_rotor": "無法成型，在 %1$s 找到無效的渦輪轉子。渦輪轉子必須位於旋轉裝置的下方。",
@@ -242,9 +239,6 @@
   "turbine.mekanismgenerators.stats.tank_volume": "液體槽容量：%1$s",
   "turbine.mekanismgenerators.stats.vents": "渦輪排氣口數量：%1$s%2$s",
   "turbine.mekanismgenerators.steam_input": "蒸汽輸入：%1$s mB/t",
-  "turbine.mekanismgenerators.tooltip.steamdump": "排出蒸汽",
-  "turbine.mekanismgenerators.tooltip.steamdump.warning": "水不可重複利用",
-  "turbine.mekanismgenerators.tooltip.steamdump_excess": "排出過量蒸汽",
   "wind_generator.mekanismgenerators.no_wind": "沒有風",
   "wind_generator.mekanismgenerators.sky_blocked": "上方被遮擋"
 }

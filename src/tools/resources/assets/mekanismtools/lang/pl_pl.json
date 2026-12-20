@@ -34,8 +34,6 @@
   "configuration.mekanismtools.server.gear_spawn_chance.bronze.chance.multiple_piece.tooltip": "Szansa na to, że po każdej części brązowej zbroi, z którą pojawi się stworzenie, nie zostaną dodane kolejne części. Kolejność prób to: buty, nogawice, napierśnik, hełm.",
   "configuration.mekanismtools.server.gear_spawn_chance.bronze.spawn_weapon": "Z Bronią",
   "configuration.mekanismtools.server.gear_spawn_chance.bronze.spawn_weapon.tooltip": "Jeśli włączone, zombie mogą się pojawić z bronią z Brązu.",
-  "configuration.mekanismtools.server.gear_spawn_chance.bronze.sword_weight": "Waga Miecza",
-  "configuration.mekanismtools.server.gear_spawn_chance.bronze.sword_weight.tooltip": "Szansa na to, że stworzenia pojawią się z brązowymi mieczami zamiast z brązowymi łopatami. Wymaga włączonego canSpawnWeapon.",
   "configuration.mekanismtools.server.gear_spawn_chance.bronze.top_level": "Brązowe wyposażenie",
   "configuration.mekanismtools.server.gear_spawn_chance.bronze.top_level.button": "Zmień szansę na pojawienie",
   "configuration.mekanismtools.server.gear_spawn_chance.bronze.top_level.tooltip": "Szanse na pojawienie się elementów brązowego wyposażenia. Uwaga: Te wartości są używane po sprawdzeniu ogólnego mobArmorSpawnRate (lub odpowiedniego współczynnika dla broni) oraz po równym podziale między typy materiałów.",

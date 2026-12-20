@@ -54,8 +54,6 @@
   "description.mekanismgenerators.fission_reactor_port": "Port, který může být položen na multiblok Štěpného Reaktoru pro přenos chladící kapaliny, paliva a odpadu.",
   "description.mekanismgenerators.fusion_reactor_controller": "Kontrolní blok pro celou strukturu Fúzního Reaktoru.",
   "description.mekanismgenerators.fusion_reactor_frame": "Tvrzený rám, který může být využit v multibloku Fúzního Reaktoru.",
-  "description.mekanismgenerators.fusion_reactor_logic_adapter": "Blok, který umožňuje základní sledování stavu reaktoru pomocí ruditu.",
-  "description.mekanismgenerators.fusion_reactor_port": "Blok tvrzeného rámu, který je schopen zpracovávat zároveň plyn i energii z a do Fúzního Reaktoru.",
   "description.mekanismgenerators.gas_burning_generator": "Generátor využívající různé druhy plynů k výrobě energie.",
   "description.mekanismgenerators.geothermal_generator_unit": "Využívá geotermální energii z okolního prostředí a zlepšuje ochranu proti poškození zdroji tepla. Instalujte jich více pro rychlejší nabíjení a lepší ochranu.",
   "description.mekanismgenerators.heat_generator": "Generátor využívající teplo lávy nebo jiného spalovacího zdroje k výrobě energie.",
@@ -160,7 +158,6 @@
   "tooltip.mekanismgenerators.hohlraum.insufficient_fuel": "Nedostatek Paliva",
   "tooltip.mekanismgenerators.hohlraum.ready_for_reaction": "Připraven na Reakci!",
   "turbine.mekanismgenerators.capacity": "Kapacita: %1$s mB",
-  "turbine.mekanismgenerators.flow_rate": "Rychlost průtoku: %1$s mB/t",
   "turbine.mekanismgenerators.industrial_turbine": "Průmyslová Turbína",
   "turbine.mekanismgenerators.invalid_bad_complex": "Nelze vytvořit, nalezen nesprávně umístěný Rotační Komplex na %1$s. Komplex musí být ve středu nad turbínovými rotory.",
   "turbine.mekanismgenerators.invalid_bad_rotor": "Nelze vytvořit, nalazen neplatný Rotor Turbíny na %1$s. Rotory Turbíny musí být umístěny pod Rotačním Komplexem.",
@@ -189,7 +186,6 @@
   "turbine.mekanismgenerators.stats.tank_volume": "Objem nádrže: %1$s",
   "turbine.mekanismgenerators.stats.vents": "Ventily: %1$s %2$s",
   "turbine.mekanismgenerators.steam_input": "Vstup Páry: %1$s mB/t",
-  "turbine.mekanismgenerators.tooltip.steamdump.warning": "Voda nebude recyklována",
   "wind_generator.mekanismgenerators.no_wind": "Žádný přístup k větru",
   "wind_generator.mekanismgenerators.sky_blocked": "Obloha zablokována"
 }

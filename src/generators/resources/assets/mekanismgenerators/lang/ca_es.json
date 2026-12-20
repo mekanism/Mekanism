@@ -61,8 +61,6 @@
   "description.mekanismgenerators.fission_reactor_port": "Un port que es pot col·locar a un Reactor de Fissió multibloc per transferir refrigerant, combustible i residus.",
   "description.mekanismgenerators.fusion_reactor_controller": "El bloc controlador per tota l'estructura del Reactor de Fusió.",
   "description.mekanismgenerators.fusion_reactor_frame": "Marc reforçat que es pot utilitzar el Reactor de Fusió multibloc.",
-  "description.mekanismgenerators.fusion_reactor_logic_adapter": "Un bloc que es pot utilitzar per permetre un monitoratge bàsic del reactor amb redstone.",
-  "description.mekanismgenerators.fusion_reactor_port": "Un bloc de carcassa reforçada capaç de gestionar la transferència tant de gas com d'energia d'un Reactor de Fusió.",
   "description.mekanismgenerators.gas_burning_generator": "Un generador que aprofita els diversos gasos moleculars per produir energia.",
   "description.mekanismgenerators.geothermal_generator_unit": "Aprofita l'energia geotèrmica de l'entorn i millora la protecció contra el dany causat per fonts de calor. Es poden instal·lar múltiples per una càrrega més ràpida i una protecció major.",
   "description.mekanismgenerators.heat_generator": "Un generador que utilitza la calor de la lava o d'altres recursos inflamables per produir energia.",
@@ -178,7 +176,6 @@
   "tooltip.mekanismgenerators.hohlraum.insufficient_fuel": "Combustible Insuficient",
   "tooltip.mekanismgenerators.hohlraum.ready_for_reaction": "Llest per la Reacció!",
   "turbine.mekanismgenerators.capacity": "Capacitat: %1$s mB",
-  "turbine.mekanismgenerators.flow_rate": "Taxa de flux: %1$s mB/t",
   "turbine.mekanismgenerators.industrial_turbine": "Turbina Industrial",
   "turbine.mekanismgenerators.invalid_bad_complex": "No s'ha pogut formar, s'ha trobat un Complex de Rotació col·locat incorrectament a %1$s. El complex ha d'estar centrat a sobre de Rotors de Turbina.",
   "turbine.mekanismgenerators.invalid_bad_rotor": "No s'ha pogut formar, s'ha trobat un Rotor de Turbina invàlid a %1$s. Els Rotors de Turbina han d'estar centrats a sota d'un Complex de Rotació.",
@@ -210,9 +207,6 @@
   "turbine.mekanismgenerators.stats.tank_volume": "Volum del Tanc: %1$s",
   "turbine.mekanismgenerators.stats.vents": "Ventilacions: %1$s %2$s",
   "turbine.mekanismgenerators.steam_input": "Entrada de Vapor: %1$s mB/t",
-  "turbine.mekanismgenerators.tooltip.steamdump": "Buidant Vapor",
-  "turbine.mekanismgenerators.tooltip.steamdump.warning": "L'Aigua NO serà reciclada",
-  "turbine.mekanismgenerators.tooltip.steamdump_excess": "Buidant excés de Vapor",
   "wind_generator.mekanismgenerators.no_wind": "Sense vent",
   "wind_generator.mekanismgenerators.sky_blocked": "Cel obstruït"
 }

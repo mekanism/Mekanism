@@ -41,8 +41,6 @@
   "description.mekanismgenerators.electromagnetic_coil": "Een blok dat kinetische energie van een rotationeel complex converteert naar bruikbare elektriciteit. Deze kunnen in elke regeling boven je Rotationele Complex geplaatst worden zolang ze elkaar en het complex zelf raken.",
   "description.mekanismgenerators.fusion_reactor_controller": "Het controlerende blok voor de hele Fusion Reactor structuur.",
   "description.mekanismgenerators.fusion_reactor_frame": "Versterkt uitlijning die kan worden gebruikt in het Fusion Reactor multiblok.",
-  "description.mekanismgenerators.fusion_reactor_logic_adapter": "Een blok dat gebruikt kan worden om een reactor op basis van redstone te controleren.",
-  "description.mekanismgenerators.fusion_reactor_port": "Een blok versterkte framing dat in staat is om zowel de gas- als energieoverdracht van de Fusion Reactor te beheren.",
   "description.mekanismgenerators.gas_burning_generator": "Een generator die de verschillende moleculaire gassen gebruikt om energie te produceren.",
   "description.mekanismgenerators.heat_generator": "Een generator die de warmte van de lava of andere verbrande bronnen gebruikt om energie te produceren.",
   "description.mekanismgenerators.laser_focus_matrix": "Een paneel van Reactor Glas dat optische energie kan absorberen en zo de Fusion Reactor kan opwarmen.",
@@ -104,7 +102,6 @@
   "tooltip.mekanismgenerators.hohlraum.insufficient_fuel": "Onvoldoende brandstof",
   "tooltip.mekanismgenerators.hohlraum.ready_for_reaction": "Klaar voor reactie!",
   "turbine.mekanismgenerators.capacity": "Capaciteit: %1$s mB",
-  "turbine.mekanismgenerators.flow_rate": "Stroomsnelheid: %1$s mB/t",
   "turbine.mekanismgenerators.industrial_turbine": "Industriële Turbine",
   "turbine.mekanismgenerators.production_amount": "Productie: %1$s",
   "turbine.mekanismgenerators.stats": "Turbine Statistieken",
@@ -114,9 +111,6 @@
   "turbine.mekanismgenerators.stats.production": "Productie",
   "turbine.mekanismgenerators.stats.steam_flow": "Stoom Doorstroom",
   "turbine.mekanismgenerators.steam_input": "Stoom Ingang: %1$s mB/t",
-  "turbine.mekanismgenerators.tooltip.steamdump": "Stoom aan het dumpen",
-  "turbine.mekanismgenerators.tooltip.steamdump.warning": "Water zal NIET worden gerecycled",
-  "turbine.mekanismgenerators.tooltip.steamdump_excess": "Overtollig stroom aan het dumpen",
   "wind_generator.mekanismgenerators.no_wind": "Geen wind",
   "wind_generator.mekanismgenerators.sky_blocked": "Lucht geblokkeerd"
 }

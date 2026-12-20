@@ -178,8 +178,6 @@
   "description.mekanismgenerators.fission_reactor_port": "Một cổng có thể đặt được trên Multiblock Lò Phản ứng Phân hạch để chuyển chất làm mát, nhiên liệu và chất thải.",
   "description.mekanismgenerators.fusion_reactor_controller": "Khối điều khiển cho toàn bộ cấu trúc Lò Phản ứng Hợp hạch.",
   "description.mekanismgenerators.fusion_reactor_frame": "Khung gia cố được sử dụng trong Multiblock Lò Phản ứng Hợp hạch.",
-  "description.mekanismgenerators.fusion_reactor_logic_adapter": "Một khối cho phép giám sát cơ bản một lò phản ứng bằng đá đỏ.",
-  "description.mekanismgenerators.fusion_reactor_port": "Một khung gia cố có khả năng quản lý cả việc truyền khí và năng lượng của Lò Phản ứng Hợp hạch.",
   "description.mekanismgenerators.gas_burning_generator": "Thiết bị tạo ra năng lượng bằng cách sử dụng các loại khí khác nhau.",
   "description.mekanismgenerators.geothermal_generator_unit": "Khai thác năng lượng địa nhiệt từ môi trường và tăng cường khả năng bảo vệ khỏi sát thương nhiệt. Có thể lắp nhiều module để sạc nhanh hơn và bảo vệ tốt hơn.",
   "description.mekanismgenerators.heat_generator": "Thiết bị sử dụng nguồn nhiệt từ dung nham hoặc các vật liệu dễ cháy để tạo năng lượng.",
@@ -305,7 +303,6 @@
   "tooltip.mekanismgenerators.hohlraum.insufficient_fuel": "Không đủ nhiên liệu",
   "tooltip.mekanismgenerators.hohlraum.ready_for_reaction": "Sẵn sàng kích hoạt phản ứng!",
   "turbine.mekanismgenerators.capacity": "Sức chứa: %1$s mB",
-  "turbine.mekanismgenerators.flow_rate": "Lưu lượng: %1$s mB/t",
   "turbine.mekanismgenerators.industrial_turbine": "Tuốc bin công nghiệp",
   "turbine.mekanismgenerators.invalid_bad_complex": "Không thể hình thành, phát hiện Bộ Phức hợp quay đặt sai vị trí tại %1$s. Phải được đặt chính giữa phía trên Trục Tuabin.",
   "turbine.mekanismgenerators.invalid_bad_rotor": "Không thể hình thành, phát hiện Trục Tuabin không hợp lệ tại %1$s. Phải được đặt chính giữa bên dưới Bộ Phức hợp quay.",
@@ -337,9 +334,6 @@
   "turbine.mekanismgenerators.stats.tank_volume": "Thể tích Bể: %1$s",
   "turbine.mekanismgenerators.stats.vents": "Số Lỗ thông hơi: %1$s %2$s",
   "turbine.mekanismgenerators.steam_input": "Lưu lượng Dòng hơi vào: %1$s mB/t",
-  "turbine.mekanismgenerators.tooltip.steamdump": "Thải bỏ Hơi",
-  "turbine.mekanismgenerators.tooltip.steamdump.warning": "Nước sẽ KHÔNG thể tái sử dụng",
-  "turbine.mekanismgenerators.tooltip.steamdump_excess": "Thải bỏ Hơi dư thừa",
   "wind_generator.mekanismgenerators.no_wind": "Không có gió thì quay kiểu quái gì",
   "wind_generator.mekanismgenerators.sky_blocked": "Bị chặn từ trên"
 }
