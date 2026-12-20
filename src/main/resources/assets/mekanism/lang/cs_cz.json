@@ -671,7 +671,6 @@
   "constants.mekanism.alpha_warning": "Varování: Mekanism je v současné době ve fázi alfa a nedoporučuje se pro široké použití v modpacích. Je pravděpodobné, že se v něm vyskytnou chyby rozbíjející hru a různé další problémy, o kterých si můžete přečíst více %1$s.",
   "constants.mekanism.alpha_warning.here": "zde",
   "constants.mekanism.debug_title": "Mekanism Ladění",
-  "constants.mekanism.error": "Chyba",
   "constants.mekanism.forge": "MinecraftForge",
   "constants.mekanism.log_format": "[%1$s] %2$s",
   "constants.mekanism.mod_name": "Mekanism",

@@ -59,8 +59,6 @@
   "description.mekanismgenerators.fission_reactor_port": "Port, który może zostać użyty w multibloku Reaktora rozczepiania atomów, aby transferować chłodziwo, paliwo oraz odpady.",
   "description.mekanismgenerators.fusion_reactor_controller": "Blok kontrolny dla całej struktury reaktora syntezy jądrowej.",
   "description.mekanismgenerators.fusion_reactor_frame": "Wzmocnione ramy, które mogą być użyte w multibloku reaktora syntezy jądrowej.",
-  "description.mekanismgenerators.fusion_reactor_logic_adapter": "Blok, który może być wykorzystany do umożliwienia podstawowego monitorowania reaktora za pomocą czerwonego proszku.",
-  "description.mekanismgenerators.fusion_reactor_port": "Blok wzmocnionego materiału, zdolny do zarządzania zarówno przepływem gazu i energii reaktora syntezy jądrowej.",
   "description.mekanismgenerators.gas_burning_generator": "Generator, który wykorzystuje molekularne gazy przetwarzając je w celu wytworzenia energii.",
   "description.mekanismgenerators.geothermal_generator_unit": "Wykorzystuje geotermalną energię z otoczenia oraz poprawia ochronę przeciw obrażeniom z źródeł ciepła. Zainstaluj kilka, aby uzyskać szybsze ładowanie i lepszą ochronę.",
   "description.mekanismgenerators.heat_generator": "Generator, który wykorzystuje ciepło lawy lub innych palnych zasobów do produkcji energii.",
@@ -165,7 +163,6 @@
   "tooltip.mekanismgenerators.hohlraum.insufficient_fuel": "Niewystarczająca ilość paliwa",
   "tooltip.mekanismgenerators.hohlraum.ready_for_reaction": "Gotowy do reakcji!",
   "turbine.mekanismgenerators.capacity": "Pojemność: %1$s mB",
-  "turbine.mekanismgenerators.flow_rate": "Prędkość przepływu: %1$s mB/t",
   "turbine.mekanismgenerators.industrial_turbine": "Turbina przemysłowa",
   "turbine.mekanismgenerators.invalid_bad_complex": "Nie można utworzyć, wykryto nieprawidłowo umieszczony Kompleks rotacyjny w %1$s. Kompleks musi być umiejscowiony nad Wirnikiem turbiny.",
   "turbine.mekanismgenerators.invalid_bad_rotor": "Nie można utworzyć, wykryto nieprawidłowo umieszczony Wirnik turbiny w %1$s. Wirniki turbiny muszą być umiejscowione poniżej Kompleksu rotacyjnego.",
@@ -194,9 +191,6 @@
   "turbine.mekanismgenerators.stats.tank_volume": "Objętość zbiornika: %1$s",
   "turbine.mekanismgenerators.stats.vents": "Wyciągi: %1$s %2$s",
   "turbine.mekanismgenerators.steam_input": "Wejście pary: %1$s mB/t",
-  "turbine.mekanismgenerators.tooltip.steamdump": "Usuwanie pary",
-  "turbine.mekanismgenerators.tooltip.steamdump.warning": "Woda NIE zostanie odzyskana",
-  "turbine.mekanismgenerators.tooltip.steamdump_excess": "Usuwanie nadmiaru Pary",
   "wind_generator.mekanismgenerators.no_wind": "Brak wiatru",
   "wind_generator.mekanismgenerators.sky_blocked": "Niebo zablokowane"
 }

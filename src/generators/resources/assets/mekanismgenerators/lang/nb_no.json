@@ -27,8 +27,6 @@
   "description.mekanismgenerators.electromagnetic_coil": "En blokk som konverterer kinetisk energi fra et rotasjonskompleks til brukbar elektrisitet. Disse kan plasseres i alle arrangement over rotasjonskomplekset ditt så lenge de alle berører hverandre og selve komplekset.",
   "description.mekanismgenerators.fusion_reactor_controller": "Kontrollblokken for hele Fusion Reaktor strukturen.",
   "description.mekanismgenerators.fusion_reactor_frame": "Forsterket innramming som kan brukes i Fusion Reactor multiblock.",
-  "description.mekanismgenerators.fusion_reactor_logic_adapter": "En blokk som kan brukes for å tillate grunnleggende overvåking av en reaktor ved hjelp av redstein.",
-  "description.mekanismgenerators.fusion_reactor_port": "En blokk med forsterket innramming som kan håndtere både gass og energioverføring fra Fusion Reactoren.",
   "description.mekanismgenerators.heat_generator": "En generator som bruker lava eller andre brennbare ressurser til å produsere energi.",
   "description.mekanismgenerators.laser_focus_matrix": "En reaktør Glass som er i stand til å absorbere optisk energi og dermed varme opp Fusjonsreaktoren.",
   "description.mekanismgenerators.reactor.logic.capacity": "Reaktorens kjernekapasitet har blitt møtt",

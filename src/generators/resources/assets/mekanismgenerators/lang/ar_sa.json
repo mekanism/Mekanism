@@ -31,8 +31,6 @@
   "description.mekanismgenerators.electromagnetic_coil": "كتلة تحول الطاقة الحركية من مجمع دوران إلى كهرباء صالحة للاستعمال. يمكن أن توضع هذه في أي ترتيب فوق مجمع الدوران الخاص بك، طالما أنها تلامس بعضها بعضا والمجمّع نفسه.",
   "description.mekanismgenerators.fusion_reactor_controller": "كتلة التحكم لكامل بنية مفاعل الإنصهار.",
   "description.mekanismgenerators.fusion_reactor_frame": "تعزيز الإطار الذي يمكن استخدامه في الكتلة المتعددة لمفاعل الإنصهار.",
-  "description.mekanismgenerators.fusion_reactor_logic_adapter": "كتلة يمكن استخدامها للسماح بالرصد الأساسي للمفاعل باستخدام الحجر الأحمر.",
-  "description.mekanismgenerators.fusion_reactor_port": "كتلة من الإطارات المعززة قادرة على إدارة كل من الغاز ونقل الطاقة لمفاعل الإنصهار.",
   "description.mekanismgenerators.heat_generator": "مولد يستخدم حرارة الحمم أو غيرها من الموارد القابلة للحرق لإنتاج الطاقة.",
   "description.mekanismgenerators.laser_focus_matrix": "لوحة مفاعلات زجاجية قادرة على امتصاص الطاقة الضوئية ومن ثم تسخين مفاعل الانصهار.",
   "description.mekanismgenerators.reactor.logic.capacity": "تم تلبية القدرة الحرارية الأساسية للمفاعل",
