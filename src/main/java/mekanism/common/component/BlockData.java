@@ -2,7 +2,6 @@ package mekanism.common.component;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -22,6 +21,7 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -65,8 +65,8 @@ public record BlockData(BlockState blockState, @Nullable CompoundTag blockEntity
           BlockState.CODEC.fieldOf(SerializationConstants.STATE).forGetter(BlockData::blockState),
           CompoundTag.CODEC.optionalFieldOf(SerializationConstants.BLOCK_ENTITY_TAG).forGetter(data -> Optional.ofNullable(data.blockEntityTag))
     ).apply(instance, (state, tag) -> new BlockData(state, tag.orElse(null))));
-    public static final StreamCodec<ByteBuf, BlockData> STREAM_CODEC = StreamCodec.composite(
-          ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY::byId, Block.BLOCK_STATE_REGISTRY::getId), BlockData::blockState,
+    public static final StreamCodec<RegistryFriendlyByteBuf, BlockData> STREAM_CODEC = StreamCodec.composite(
+          Block.BLOCK_STATE_REGISTRY_STREAM_CODEC, BlockData::blockState,
           ByteBufCodecs.optional(ByteBufCodecs.TRUSTED_COMPOUND_TAG), data -> Optional.ofNullable(data.blockEntityTag()),
           (state, tag) -> new BlockData(state, tag.orElse(null))
     );

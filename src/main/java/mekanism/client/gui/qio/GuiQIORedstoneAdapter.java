@@ -95,8 +95,9 @@ public class GuiQIORedstoneAdapter extends GuiMekanismTile<TileEntityQIORedstone
     }
 
     @Override
-    protected void extractMisc(GuiGraphicsExtractor graphics) {
-        super.extractMisc(graphics);
-        graphics.item(tile.getItemType().toStack(), 8, 31);
+    protected void extractSlots(GuiGraphicsExtractor graphics) {
+        super.extractSlots(graphics);
+        //Render at the tail of extractContents but before the layer for after items
+        graphics.item(tile.getItemType().toStack(), getLeftPos() + 8,  getTopPos() + 31);
     }
 }

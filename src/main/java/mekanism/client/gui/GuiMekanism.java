@@ -404,11 +404,6 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     protected void extractLabels(GuiGraphicsExtractor graphics) {
         renderTitleText(graphics);
         renderInventoryText(graphics);
-        extractMisc(graphics);
-    }
-
-    //TODO - 26.4: Re-evaluate this method and where we call it from
-    protected void extractMisc(GuiGraphicsExtractor graphics) {
     }
 
     @Override

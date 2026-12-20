@@ -131,7 +131,9 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
     }
 
     @Override
-    protected void extractMisc(GuiGraphicsExtractor graphics) {
+    protected void extractSlots(GuiGraphicsExtractor graphics) {
+        super.extractSlots(graphics);
+        //Render at the tail of extractContents but before the layer for after items
         //TODO - V11: Eventually instead of just rendering the item stacks, it would be nice to be able to render the actual vertical column of blocks
         //Render the item stacks or fluids
         int currentLayer = getCurrentLayer();
@@ -142,8 +144,8 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
                 if (info.renderTarget == null) {
                     continue;
                 }
-                int renderX = 95;
-                int renderY = 146 - 16 * i;
+                int renderX = getLeftPos() + 95;
+                int renderY = getTopPos() + 146 - 16 * i;
                 if (i == 4) {
                     info.render(graphics, renderX, renderY);
                 } else {

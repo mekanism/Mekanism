@@ -1,6 +1,7 @@
 package mekanism.client.gui.machine;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 import mekanism.api.recipes.cache.CachedRecipe.OperationTracker.RecipeError;
@@ -28,6 +29,7 @@ import mekanism.common.lib.effect.BoltEffect.FadeFunction;
 import mekanism.common.lib.effect.BoltEffect.SpawnFunction;
 import mekanism.common.tile.machine.TileEntityAntiprotonicNucleosynthesizer;
 import mekanism.common.util.text.TextUtils;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -60,6 +62,7 @@ public class GuiAntiprotonicNucleosynthesizer extends GuiConfigurableTile<TileEn
           .lifespan(1)
           .spawn(SpawnFunction.CONSECUTIVE)
           .fade(FadeFunction.NONE);
+    private List<BoltRenderState> boltRenderStates = Collections.emptyList();
 
     public GuiAntiprotonicNucleosynthesizer(MekanismTileContainer<TileEntityAntiprotonicNucleosynthesizer> container, Inventory inv, Component title) {
         super(container, inv, title, DEFAULT_IMAGE_WIDTH + 20, DEFAULT_IMAGE_HEIGHT + 27);
@@ -96,14 +99,21 @@ public class GuiAntiprotonicNucleosynthesizer extends GuiConfigurableTile<TileEn
     }
 
     @Override
-    protected void extractMisc(GuiGraphicsExtractor graphics) {
-        super.extractMisc(graphics);
-        long gameTime = tile.getGameTime();
-        bolt.update(this, boltSupplier.get(), gameTime, graphics.partialTicks());
-        List<BoltRenderState> boltRenderStates = bolt.collectBoltStates(gameTime, graphics.partialTicks());
+    protected void extractSlots(GuiGraphicsExtractor graphics) {
+        super.extractSlots(graphics);
+        //Render at the tail of extractContents but before the layer for after items
         if (!boltRenderStates.isEmpty()) {
-            graphics.submitGuiElementRenderState(new BoltElementRenderState(graphics, boltRenderStates, Mth.floor(FROM.x()), SCREEN_Y, Mth.ceil(TO.x()), SCREEN_Y + SCREEN_HEIGHT - 4));
+            graphics.submitGuiElementRenderState(new BoltElementRenderState(graphics, boltRenderStates, leftPos + Mth.floor(FROM.x()), topPos + SCREEN_Y, leftPos + Mth.ceil(TO.x()), topPos + SCREEN_Y + SCREEN_HEIGHT - 4));
         }
+    }
+
+    @Override
+    public void update(DeltaTracker deltaTracker) {
+        super.update(deltaTracker);
+        long gameTime = tile.getGameTime();
+        float partialTicks = deltaTracker.getGameTimeDeltaTicks();
+        bolt.update(this, boltSupplier.get(), gameTime, partialTicks);
+        boltRenderStates = bolt.collectBoltStates(tile.getGameTime(), partialTicks);
     }
 
     private record BoltElementRenderState(int x0, int y0, int x1, int y1, Matrix3x2fc pose, @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds,
