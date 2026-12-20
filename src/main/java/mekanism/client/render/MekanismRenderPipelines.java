@@ -178,7 +178,6 @@ public class MekanismRenderPipelines {
                   Mekanism.rl("sps"),
                   true,
                   parameters.oitStage(),
-                  //TODO - 26.4: Should this use LIGHTNING or TRANSLUCENT? I think it used to use translucent?
                   nonOitBuilder -> nonOitBuilder.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING)),
                   oitBuilder -> oitBuilder.withShaderDefine("OIT_ADDITIVE"),
                   null,
@@ -190,12 +189,10 @@ public class MekanismRenderPipelines {
 
     @SubscribeEvent
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-        event.registerDynamicPipelines((registrar, context) -> {
-            //TODO - 26.4: Figure out the passes
-            registrar.register(GUI_DST_COLOR, RenderPassLayouts.COLOR_DEPTH, RenderPassLayouts.COLOR_ONLY);
-            registrar.register(GUI_TEXTURED_DST_COLOR, RenderPassLayouts.COLOR_DEPTH, RenderPassLayouts.COLOR_ONLY);
-            registrar.register(GUI_TRIANGLE_STRIP, RenderPassLayouts.COLOR_DEPTH, RenderPassLayouts.COLOR_ONLY);
-
+        event.registerStaticPipeline(GUI_DST_COLOR, RenderPassLayouts.COLOR_DEPTH, RenderPassLayouts.COLOR_ONLY);
+        event.registerStaticPipeline(GUI_TEXTURED_DST_COLOR, RenderPassLayouts.COLOR_DEPTH, RenderPassLayouts.COLOR_ONLY);
+        event.registerStaticPipeline(GUI_TRIANGLE_STRIP, RenderPassLayouts.COLOR_DEPTH, RenderPassLayouts.COLOR_ONLY);
+        event.registerDynamicPipelines((registrar, _) -> {
             registrar.registerVariant(EntityRenderPipelineVariant.ARMOR_CUTOUT_NO_CULL, stage -> mekasuit(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.ARMOR_CUTOUT_NO_CULL, stage)));
             registrar.registerVariant(EntityRenderPipelineVariant.ARMOR_CUTOUT_NO_CULL_GLINT, stage -> mekasuit(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.ARMOR_CUTOUT_NO_CULL_GLINT, stage)));
 

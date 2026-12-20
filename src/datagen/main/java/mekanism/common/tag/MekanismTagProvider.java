@@ -282,7 +282,6 @@ public class MekanismTagProvider extends BaseTagProvider {
         getBuilder(EntityTypeTags.IMMUNE_TO_FREEZING).add(MekanismEntityTypes.ROBIT);
         getBuilder(EntityTypeTags.CAN_BREATHE_UNDER_WATER).add(MekanismEntityTypes.ROBIT);
         getBuilder(EntityTypeTags.IMMUNE_TO_POISON).add(MekanismEntityTypes.ROBIT);
-        getBuilder(EntityTypeTags.IMMUNE_TO_REGENERATION).add(MekanismEntityTypes.ROBIT);
         getBuilder(EntityTypeTags.IMMUNE_TO_INFESTED).add(MekanismEntityTypes.ROBIT);
         getBuilder(EntityTypeTags.IMMUNE_TO_OOZING).add(MekanismEntityTypes.ROBIT);
         getBuilder(EntityTypeTags.IMMUNE_TO_WEAKNESS).add(MekanismEntityTypes.ROBIT);
@@ -710,6 +709,7 @@ public class MekanismTagProvider extends BaseTagProvider {
         getBuilder(DamageTypeTags.BYPASSES_RESISTANCE).add(disassembling, radiation, sps);
         getBuilder(DamageTypeTags.BYPASSES_SHIELD).add(radiation, sps);
         getBuilder(DamageTypeTags.BYPASSES_WOLF_ARMOR).add(radiation, sps);
+        getBuilder(DamageTypeTags.CANNOT_HURT_PERCHING_ENDER_DRAGON).add(flamethrower);
         getBuilder(Tags.DamageTypes.IS_ENVIRONMENT).add(radiation);
         getBuilder(Tags.DamageTypes.IS_PHYSICAL).add(disassembling);
         getBuilder(DamageTypeTags.IS_FIRE).add(flamethrower);

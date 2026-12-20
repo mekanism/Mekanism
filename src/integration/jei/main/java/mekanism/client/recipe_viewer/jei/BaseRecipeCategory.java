@@ -201,7 +201,6 @@ public abstract class BaseRecipeCategory<RECIPE> extends AbstractContainerEventH
     @Override
     public void draw(RECIPE recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         for (AbstractWidget element : guiElements) {
-            //TODO - 26.4: Double check if we should be calling this or extractWidgetRenderState?
             element.extractRenderState(guiGraphics);
         }
     }

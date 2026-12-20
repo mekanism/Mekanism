@@ -130,7 +130,6 @@ public class FilterButton extends MekanismButton {
             case OredictionificatorFilter<?, ?, ?> oredictionificatorFilter -> TextComponentUtil.getString(oredictionificatorFilter.getFilterText());
             case null, default -> null;
         };
-        //TODO - 26.4: Already updated
         int textWidth = toggleButton.getX() - x - 20;
         if (filterDescriptor != null) {
             drawScrollingString(graphics, filterDescriptor, x + 19, y + 3, TextAlignment.LEFT, titleTextColor(), textWidth, 3, false);

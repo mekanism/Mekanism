@@ -94,6 +94,7 @@ public class AdditionsTagProvider extends BaseTagProvider {
               AdditionsEntityTypes.BABY_STRAY,
               AdditionsEntityTypes.BABY_WITHER_SKELETON
         );
+        getBuilder(EntityTypeTags.IMMUNE_TO_WITHER).add(AdditionsEntityTypes.BABY_WITHER_SKELETON);
         getBuilder(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE).add(
               AdditionsEntityTypes.BABY_BOGGED,
               AdditionsEntityTypes.BABY_SKELETON,
@@ -109,10 +110,11 @@ public class AdditionsTagProvider extends BaseTagProvider {
         getBuilder(AdditionsTags.Entities.PARCHED)
               .add(EntityTypeIds.PARCHED)
               .add(AdditionsEntityTypes.BABY_PARCHED);
+        getBuilder(EntityTypeTags.IMMUNE_TO_WEAKNESS).add(AdditionsEntityTypes.BABY_PARCHED);
         getBuilder(AdditionsTags.Entities.STRAY)
               .add(EntityTypeIds.STRAY)
               .add(AdditionsEntityTypes.BABY_STRAY);
-        getBuilder(EntityTypeTags.IMMUNE_TO_FREEZING).add(AdditionsEntityTypes.BABY_STRAY);
+        getBuilder(EntityTypeTags.DOES_NOT_BREAK_BRITTLE_ICE).add(AdditionsEntityTypes.BABY_STRAY);
         getBuilder(EntityTypeTags.BURN_IN_DAYLIGHT).add(
               AdditionsEntityTypes.BABY_SKELETON,
               AdditionsEntityTypes.BABY_STRAY,

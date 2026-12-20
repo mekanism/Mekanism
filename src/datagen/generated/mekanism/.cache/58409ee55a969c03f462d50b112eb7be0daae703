@@ -1,4 +1,4 @@
-// 26.4.1	2026-12-20T13:07:52.2564442	mekanism-global/Tags: mekanism
+// 26.4.1	2026-12-20T14:26:21.6999789	mekanism-global/Tags: mekanism
 eb49540974a606ef95d77f140b9b9bdd083e1549 data/create/tags/fluid/no_infinite_draining.json
 b881c0bb158879ac88758c2b0562b422271e6397 data/c/tags/block/barrels.json
 adb3ecfd3180c123cdc984320eab5ce930bdc5be data/c/tags/block/barrels/personal.json
@@ -407,6 +407,7 @@ b43dbbb6d0fcaf41f77b1449ade419e30521402a data/minecraft/tags/damage_type/bypasse
 9e23253743f4c63f40b983f206754d3397d56f72 data/minecraft/tags/damage_type/bypasses_resistance.json
 b43dbbb6d0fcaf41f77b1449ade419e30521402a data/minecraft/tags/damage_type/bypasses_shield.json
 b43dbbb6d0fcaf41f77b1449ade419e30521402a data/minecraft/tags/damage_type/bypasses_wolf_armor.json
+bb5a20680a0dd6f1a391f77b1363f3b4de0bcc66 data/minecraft/tags/damage_type/cannot_hurt_perching_ender_dragon.json
 bb5a20680a0dd6f1a391f77b1363f3b4de0bcc66 data/minecraft/tags/damage_type/is_fire.json
 0527eea5e9b48ff1c39e586c500347aefe501e62 data/minecraft/tags/damage_type/is_lightning.json
 65e4dfd585c4d02daee2fe1b327aaa08164b1e58 data/minecraft/tags/damage_type/is_player_attack.json
@@ -424,7 +425,6 @@ cdd9432141724cd18387fa09ce115dac26127f8d data/minecraft/tags/entity_type/can_bre
 903060898e7790a3059ae8734191a498ce75e0cb data/minecraft/tags/entity_type/immune_to_infested.json
 903060898e7790a3059ae8734191a498ce75e0cb data/minecraft/tags/entity_type/immune_to_oozing.json
 903060898e7790a3059ae8734191a498ce75e0cb data/minecraft/tags/entity_type/immune_to_poison.json
-903060898e7790a3059ae8734191a498ce75e0cb data/minecraft/tags/entity_type/immune_to_regeneration.json
 903060898e7790a3059ae8734191a498ce75e0cb data/minecraft/tags/entity_type/immune_to_weakness.json
 903060898e7790a3059ae8734191a498ce75e0cb data/minecraft/tags/entity_type/immune_to_wither.json
 0fb43bed38ff396827c6a2fbc65bebb2a2ea0b7f data/minecraft/tags/entity_type/impact_projectiles.json

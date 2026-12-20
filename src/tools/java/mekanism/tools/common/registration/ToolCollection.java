@@ -10,6 +10,7 @@ import mekanism.common.registration.impl.ItemRegistryObject;
 import mekanism.tools.common.material.MaterialCreator;
 import mekanism.tools.common.registries.ToolsItems;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -39,6 +40,7 @@ public record ToolCollection(ItemRegistryObject<Item> axe, ItemRegistryObject<It
                     .component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
                     .repairable(material.repairItems())
                     .equippableUnswappable(EquipmentSlot.OFFHAND)
+                    .dispensed(DispenseBehaviorIds.EQUIPMENT)
                     .delayedComponent(DataComponents.BLOCKS_ATTACKS, context -> new BlocksAttacks(
                           material.shieldBlockDelay(),
                           material.shieldDisableCooldownScale(),

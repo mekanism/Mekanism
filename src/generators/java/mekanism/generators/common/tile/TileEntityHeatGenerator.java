@@ -173,7 +173,7 @@ public class TileEntityHeatGenerator extends TileEntityGenerator {
             //Only check and add loaded neighbors to the which sides have lava on them
             MutableBlockPos mutable = new MutableBlockPos();
             int lavaSides = 0;
-            //TODO - 26.4: Make this based off of the fluid temperature?
+            //TODO - 26.3: Make this based off of the fluid temperature?
             for (Direction dir : EnumUtils.DIRECTIONS) {
                 //Only check and add loaded neighbors to the which sides have lava on them
                 mutable.setWithOffset(worldPosition, dir);

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:sequence",
+  "features": [
+    {
+      "feature": "mekanism:ice_cave_ore_base_retrogen",
+      "placement": []
+    },
+    {
+      "feature": "mekanism:ore_fluorite_normal_retrogen",
+      "placement": []
+    }
+  ]
+}

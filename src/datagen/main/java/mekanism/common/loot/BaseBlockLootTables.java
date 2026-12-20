@@ -268,12 +268,6 @@ public abstract class BaseBlockLootTables extends BlockLootSubProvider {
         );
     }
 
-    /// Like vanilla's [BlockLootSubProvider#dropOther(Block, ItemLike)] except with a named pool
-    @Override
-    public void dropOther(Block block, ItemLike drop) {
-        add(block, createSingleItemTable(drop));
-    }
-
     /// Like vanilla's [BlockLootSubProvider#createSingleItemTable(ItemLike)] except with a named pool
     @Override
     public LootTable.Builder createSingleItemTable(ItemLike item) {
@@ -282,12 +276,6 @@ public abstract class BaseBlockLootTables extends BlockLootSubProvider {
               .setRolls(ContextIntProviders.exactly(1))
               .add(LootItem.lootTableItem(item))
         ));
-    }
-
-    /// Like vanilla's [BlockLootSubProvider#createSingleItemTableWithSilkTouch(Block, ItemLike, Holder)] except with a named pool
-    @Override
-    protected LootTable.Builder createSingleItemTableWithSilkTouch(Block block, ItemLike item, Holder<ContextIntProvider> count) {
-        return createSilkTouchDispatchTable(block, applyExplosionDecay(block, LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(count))));
     }
 
     /// Like vanilla's [BlockLootSubProvider#createSilkTouchDispatchTable(Block, LootPoolEntryContainer.Builder)] except with a named pool

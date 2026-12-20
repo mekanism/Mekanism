@@ -8,6 +8,7 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Group;
 
 /// Similar to [net.minecraft.world.level.block.ColorCollection] but with the extra colors we have in [EnumColor].
 ///
@@ -36,7 +37,7 @@ public record EnumColorCollection<TYPE>(
       //Vanilla name for the corresponding enum color is green
       TYPE darkGreen,
       TYPE red, TYPE black, TYPE darkRed, TYPE aqua
-) {
+) implements Group<TYPE> {
 
     public static final EnumColorCollection<EnumColor> VALUES = new EnumColorCollection<>(
           EnumColor.WHITE,
@@ -68,12 +69,14 @@ public record EnumColorCollection<TYPE>(
         return zipMap(NAMES, ids, (color, id) -> color + "_" + id);
     }
 
+    @Override
     public List<TYPE> asList() {
         Builder<TYPE> builder = ImmutableList.builderWithExpectedSize(18);
         forEach(builder::add);
         return builder.build();
     }
 
+    @Override
     public void forEach(Consumer<TYPE> consumer) {
         consumer.accept(this.white);
         consumer.accept(this.orange);
@@ -139,6 +142,7 @@ public record EnumColorCollection<TYPE>(
         };
     }
 
+    @Override
     public <U> EnumColorCollection<U> map(Function<TYPE, U> mapper) {
         return new EnumColorCollection<>(
               mapper.apply(this.white),

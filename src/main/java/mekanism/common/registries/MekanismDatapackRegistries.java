@@ -37,6 +37,7 @@ import mekanism.common.world.ConfigurableUniformInt;
 import mekanism.common.world.DisableableFeaturePlacement;
 import mekanism.common.world.ResizableDiskFeature;
 import mekanism.common.world.ResizableOreFeature;
+import mekanism.common.world.RetrogenOreFeature;
 import mekanism.common.world.height.ConfigurableHeightProvider;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
@@ -47,6 +48,7 @@ import net.minecraft.core.dispenser.DropItemDispenseBehavior;
 import net.minecraft.core.dispenser.EquipDispenseBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.data.worldgen.features.OreFeatures;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -54,7 +56,10 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
+import net.minecraft.world.level.levelgen.feature.BlockReplacement;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.OreFeature;
+import net.minecraft.world.level.levelgen.feature.SequenceFeature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.placement.BiomeFilter;
 import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
@@ -79,13 +84,20 @@ public class MekanismDatapackRegistries {
 
     public static void register(GatherDataRegistryEntriesEvent event) {
         event.add(Registries.FEATURE, context -> {
+                  List<BlockReplacement> iceCavesTargetList = OreFeatures.iceCavesOreTargetList(Blocks.STONE, Blocks.DEEPSLATE);
+                  Identifier iceCaveOreBaseName = Mekanism.rl("ice_cave_ore_base");
+                  Reference<Feature> iceCaveOreBase = context.register(feature(iceCaveOreBaseName), new OreFeature(iceCavesTargetList, 20));
+                  Reference<Feature> iceCaveOreBaseRetrogen = context.register(retrogenFeature(iceCaveOreBaseName), new RetrogenOreFeature(iceCavesTargetList, 20));
                   for (OreType type : OreType.VALUES) {
                       int features = type.getBaseConfigs().size();
                       for (int vein = 0; vein < features; vein++) {
                           OreVeinType oreVeinType = new OreVeinType(type, vein);
                           Identifier name = Mekanism.rl(oreVeinType.name());
-                          context.register(feature(name), configureOreFeature(oreVeinType, false));
-                          context.register(feature(name.withSuffix("_retrogen")), configureOreFeature(oreVeinType, true));
+                          Identifier iceCaveName = name.withPrefix("ice_cave_");
+                          Reference<Feature> featureHolder = context.register(feature(name), configureOreFeature(oreVeinType, false));
+                          context.register(feature(iceCaveName), hostedOre(iceCaveOreBase, featureHolder));
+                          Reference<Feature> retrogenFeatureHolder = context.register(retrogenFeature(name), configureOreFeature(oreVeinType, true));
+                          context.register(retrogenFeature(iceCaveName), hostedOre(iceCaveOreBaseRetrogen, retrogenFeatureHolder));
                       }
                   }
                   context.register(feature(Mekanism.rl("salt")), new ResizableDiskFeature(
@@ -101,7 +113,7 @@ public class MekanismDatapackRegistries {
                           OreVeinType oreVeinType = new OreVeinType(type, vein);
                           OreVeinConfig oreVeinConfig = MekanismConfig.world.getVeinConfig(oreVeinType);
                           Identifier name = Mekanism.rl(oreVeinType.name());
-                          registerPlacedFeature(context, name, name.withSuffix("_retrogen"), retrogen -> List.of(
+                          registerPlacedFeature(context, name, retrogen -> List.of(
                                 new DisableableFeaturePlacement(oreVeinType, oreVeinConfig.shouldGenerate(), retrogen),
                                 CountPlacement.of(new ConfigurableConstantInt(oreVeinType, oreVeinConfig.perChunk())),
                                 InSquarePlacement.spread(),
@@ -110,7 +122,7 @@ public class MekanismDatapackRegistries {
                           ));
                       }
                   }
-                  registerPlacedFeature(context, Mekanism.rl("salt"), retrogen -> List.of(
+                  registerSimplePlacedFeature(context, Mekanism.rl("salt"), retrogen -> List.of(
                         new DisableableFeaturePlacement(null, MekanismConfig.world.salt.shouldGenerate, retrogen),
                         CountPlacement.of(new ConfigurableConstantInt(null, MekanismConfig.world.salt.perChunk)),
                         InSquarePlacement.spread(),
@@ -238,27 +250,46 @@ public class MekanismDatapackRegistries {
         ;
     }
 
-    private static void registerPlacedFeature(BootstrapContext<PlacedFeature> context, Identifier name, Boolean2ObjectFunction<List<PlacementModifier>> placementModifiers) {
-        registerPlacedFeature(context, name, name, placementModifiers);
+    private static void registerSimplePlacedFeature(BootstrapContext<PlacedFeature> context, Identifier name, Boolean2ObjectFunction<List<PlacementModifier>> placementModifiers) {
+        Reference<Feature> configuredFeature = context.lookup(Registries.FEATURE).getOrThrow(feature(name));
+        context.register(placedFeature(name), new PlacedFeature(configuredFeature, placementModifiers.get(false)));
+        context.register(placedFeature(name.withSuffix("_retrogen")), new PlacedFeature(configuredFeature, placementModifiers.get(true)));
     }
 
-    private static void registerPlacedFeature(BootstrapContext<PlacedFeature> context, Identifier name, Identifier retrogenName,
-          Boolean2ObjectFunction<List<PlacementModifier>> placementModifiers) {
+    private static void registerPlacedFeature(BootstrapContext<PlacedFeature> context, Identifier name, Boolean2ObjectFunction<List<PlacementModifier>> placementModifiers) {
+        List<PlacementModifier> normalModifiers = placementModifiers.get(false);
+        List<PlacementModifier> retrogenModifiers = placementModifiers.get(true);
         HolderGetter<Feature> configuredFeatures = context.lookup(Registries.FEATURE);
 
         Reference<Feature> configuredFeature = configuredFeatures.getOrThrow(feature(name));
-        context.register(placedFeature(name), new PlacedFeature(configuredFeature, placementModifiers.get(false)));
+        context.register(placedFeature(name), new PlacedFeature(configuredFeature, normalModifiers));
 
-        Reference<Feature> retrogenConfiguredFeature = configuredFeatures.getOrThrow(feature(retrogenName));
-        context.register(placedFeature(name.withSuffix("_retrogen")), new PlacedFeature(retrogenConfiguredFeature, placementModifiers.get(true)));
+        Identifier iceCaveName = name.withPrefix("ice_cave_");
+        Reference<Feature> configuredIceCaveFeature = configuredFeatures.getOrThrow(feature(iceCaveName));
+        context.register(placedFeature(iceCaveName), new PlacedFeature(configuredIceCaveFeature, normalModifiers));
+
+        Reference<Feature> retrogenConfiguredFeature = configuredFeatures.getOrThrow(retrogenFeature(name));
+        context.register(placedFeature(name.withSuffix("_retrogen")), new PlacedFeature(retrogenConfiguredFeature, retrogenModifiers));
+
+        Reference<Feature> retrogenIceCaveConfiguredFeature = configuredFeatures.getOrThrow(retrogenFeature(iceCaveName));
+        context.register(placedFeature(iceCaveName.withSuffix("_retrogen")), new PlacedFeature(retrogenIceCaveConfiguredFeature, retrogenModifiers));
     }
 
     private static ResourceKey<Feature> feature(Identifier name) {
         return ResourceKey.create(Registries.FEATURE, name);
     }
 
+    private static ResourceKey<Feature> retrogenFeature(Identifier name) {
+        return feature(name.withSuffix("_retrogen"));
+    }
+
     private static ResourceKey<PlacedFeature> placedFeature(Identifier name) {
         return ResourceKey.create(Registries.PLACED_FEATURE, name);
+    }
+
+    /// Based on [OreFeatures#hostedOre(List, OreFeature)] but modified to accept abstract ore features and support retrogen
+    private static SequenceFeature hostedOre(Reference<Feature> basePlacement, Reference<Feature> oreFeature) {
+        return new SequenceFeature(HolderSet.direct(PlacementUtils.inlinePlaced(basePlacement), PlacementUtils.inlinePlaced(oreFeature)));
     }
 
     private static ResizableOreFeature configureOreFeature(OreVeinType oreVeinType, boolean retrogen) {
