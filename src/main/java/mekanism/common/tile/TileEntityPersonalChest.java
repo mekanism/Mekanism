@@ -3,7 +3,9 @@ package mekanism.common.tile;
 import mekanism.common.registries.MekanismBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -24,12 +26,20 @@ public class TileEntityPersonalChest extends TileEntityPersonalStorage implement
 
     @Override
     protected void onOpen(Level level, BlockPos pos, BlockState state) {
-        ChestBlockEntity.playSound(level, pos, state, SoundEvents.CHEST_OPEN);
+        playSound(level, pos, SoundEvents.CHEST_OPEN);
     }
 
     @Override
     protected void onClose(Level level, BlockPos pos, BlockState state) {
-        ChestBlockEntity.playSound(level, pos, state, SoundEvents.CHEST_CLOSE);
+        playSound(level, pos, SoundEvents.CHEST_CLOSE);
+    }
+
+    /// Based on [ChestBlockEntity#playSound] but without checking the state
+    private void playSound(Level level, BlockPos worldPosition, SoundEvent event) {
+        double x = worldPosition.getX() + 0.5;
+        double y = worldPosition.getY() + 0.5;
+        double z = worldPosition.getZ() + 0.5;
+        level.playSound(null, x, y, z, event, SoundSource.BLOCKS, 0.5F, level.getRandom().nextFloat() * 0.1F + 0.9F);
     }
 
     @Override
