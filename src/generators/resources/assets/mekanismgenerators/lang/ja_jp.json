@@ -45,7 +45,7 @@
   "chemical.mekanismgenerators.fusion_fuel": "D-T燃料",
   "chemical.mekanismgenerators.tritium": "三重水素",
   "configuration.mekanismgenerators.gear.meka_suit.charge_rate.geothermal": "地熱充電レート",
-  "configuration.mekanismgenerators.gear.meka_suit.charge_rate.geothermal.tooltip": "MekaSuitパンツが地熱から充電する際のレート(ジュール/tick)です。周囲温度より高い温度差1Kごと、アップグレード1つごとに充電量が増加します。パンツが液体に沈んでいる割合に応じて、この値は減少します。火は周囲温度より約200K高く、溶岩は約1,000K高いとみなされます。",
+  "configuration.mekanismgenerators.gear.meka_suit.charge_rate.geothermal.tooltip": "MekaSuitパンツが地熱から充電する際のレート(ジュール/ティック)です。周囲温度より高い温度差1Kごと、アップグレード1つごとに充電量が増加します。パンツが液体に沈んでいる割合に応じて、この値は減少します。火は周囲温度より約200K高く、溶岩は約1,000K高いとみなされます。",
   "configuration.mekanismgenerators.gear.meka_suit.damage_absorption.heat": "熱ダメージ軽減率",
   "configuration.mekanismgenerators.gear.meka_suit.damage_absorption.heat.tooltip": "地熱発電ユニットを最大数インストールしたMekaSuitパンツによって無効化される熱ダメージの割合です。実際のインストール数に応じて、この値は線形に減少します。",
   "configuration.mekanismgenerators.server.fission": "核分裂炉",
