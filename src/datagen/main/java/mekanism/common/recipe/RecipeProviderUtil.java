@@ -18,6 +18,7 @@ import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.api.text.EnumColor;
 import mekanism.common.Mekanism;
 import mekanism.common.recipe.builder.ExtendedCookingRecipeBuilder;
+import mekanism.common.recipe.impl.CrusherRecipeProvider;
 import mekanism.common.recipe.impl.EnrichingRecipeProvider;
 import mekanism.common.registries.MekanismItems;
 import net.minecraft.advancements.predicates.ItemPredicate;
@@ -28,6 +29,7 @@ import net.minecraft.advancements.triggers.InventoryChangeTrigger;
 import net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.data.BlockFamily;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
@@ -41,6 +43,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStackTemplate;
@@ -86,61 +90,39 @@ public class RecipeProviderUtil {
         )));
     }
 
-    public static void addPrecisionSawmillWoodTypeRecipes(RecipeOutput consumer, HolderGetter<Item> items, String basePath, BlockItemId planks,
-          @Nullable ResourceKey<Item> boat, @Nullable ResourceKey<Item> chestBoat, BlockItemId door, BlockItemId fenceGate, @Nullable TagKey<Item> log,
-          BlockItemId pressurePlate, BlockItemId trapdoor, @Nullable BlockItemId hangingSign, BlockItemId strippedLog, BlockItemId shelf, WoodType woodType) {
-        addPrecisionSawmillWoodTypeRecipes(consumer, items, basePath,
-              items.getOrThrow(planks.item()),
-              boat == null ? null : items.getOrThrow(boat),
-              chestBoat == null ? null : items.getOrThrow(chestBoat),
-              items.getOrThrow(door.item()),
-              items.getOrThrow(fenceGate.item()),
+    public static void addPrecisionSawmillWoodTypeRecipes(RecipeOutput consumer, HolderGetter<Item> items, String basePath, BlockFamily family,
+          @Nullable ResourceKey<Item> boat, @Nullable ResourceKey<Item> chestBoat, @Nullable TagKey<Item> log, BlockItemId shelf, WoodType woodType) {
+        addPrecisionSawmillWoodTypeRecipes(consumer, items, basePath, family,
+              boat == null ? null : items.getOrThrow(boat).value(),
+              chestBoat == null ? null : items.getOrThrow(chestBoat).value(),
               log,
-              items.getOrThrow(pressurePlate.item()),
-              items.getOrThrow(trapdoor.item()),
-              hangingSign == null ? null : items.getOrThrow(hangingSign.item()),
-              items.getOrThrow(strippedLog.item()),
-              items.getOrThrow(shelf.item()),
-              woodType.name());
+              items.getOrThrow(shelf.item()).value(),
+              woodType.name()
+        );
     }
 
-    @SuppressWarnings("deprecation")
-    public static void addPrecisionSawmillWoodTypeRecipes(RecipeOutput consumer, HolderGetter<Item> items, String basePath, Item planks, @Nullable Item boat,
-          @Nullable Item chestBoat, Item door, Item fenceGate, @Nullable TagKey<Item> log, Item pressurePlate, Item trapdoor,
-          @Nullable Item hangingSign, Item strippedLog, Item shelf, String name) {
-        addPrecisionSawmillWoodTypeRecipes(consumer, items, basePath,
-              planks.builtInRegistryHolder(),
-              boat == null ? null : boat.builtInRegistryHolder(),
-              chestBoat == null ? null : chestBoat.builtInRegistryHolder(),
-              door.builtInRegistryHolder(),
-              fenceGate.builtInRegistryHolder(),
-              log,
-              pressurePlate.builtInRegistryHolder(),
-              trapdoor.builtInRegistryHolder(),
-              hangingSign == null ? null : hangingSign.builtInRegistryHolder(),
-              strippedLog.builtInRegistryHolder(),
-              shelf.builtInRegistryHolder(),
-              name);
-    }
-
-    public static void addPrecisionSawmillWoodTypeRecipes(RecipeOutput consumer, HolderGetter<Item> items, String basePath, Holder<Item> planks,
-          @Nullable Holder<Item> boat, @Nullable Holder<Item> chestBoat, Holder<Item> door, Holder<Item> fenceGate, @Nullable TagKey<Item> log,
-          Holder<Item> pressurePlate, Holder<Item> trapdoor, @Nullable Holder<Item> hangingSign, Holder<Item> strippedLog, Holder<Item> shelf,
-          String name) {
+    public static void addPrecisionSawmillWoodTypeRecipes(RecipeOutput consumer, HolderGetter<Item> items, String basePath, BlockFamily family, @Nullable Item boat,
+          @Nullable Item chestBoat, @Nullable TagKey<Item> log, Item shelf, String name) {
+        Item planks = family.getBaseBlock().asItem();
+        Block door = family.get(BlockFamily.Variant.DOOR);
+        Block fenceGate = Objects.requireNonNullElseGet(family.get(BlockFamily.Variant.FENCE_GATE), () -> family.get(BlockFamily.Variant.CUSTOM_FENCE_GATE));
+        Block pressurePlate = family.get(BlockFamily.Variant.PRESSURE_PLATE);
+        Block trapdoor = family.get(BlockFamily.Variant.TRAPDOOR);
+        Block hangingSign = Objects.requireNonNullElseGet(family.get(BlockFamily.Variant.HANGING_SIGN), () -> family.get(BlockFamily.Variant.CUSTOM_HANGING_SIGN));
         if (boat != null) {
             //Boat
             SawmillRecipeBuilder.sawing(
-                        IngredientCreatorAccess.item().from(BaseRecipeProvider.ingredient(boat)),
+                        IngredientCreatorAccess.item().from(Ingredient.of(boat)),
                         new ItemStackTemplate(planks, 5)
                   ).category(SawingBookCategory.WOOD_TYPE)
                   .group(Mekanism.rl("boat"))
                   .unlockedBy(hasCriterion(items, boat))
                   .experience(0.1F)
-              .save(consumer, basePath + "boat/" + name);
+                  .save(consumer, basePath + "boat/" + name);
             if (chestBoat != null) {
                 //Chest Boat
                 SawmillRecipeBuilder.sawing(
-                            IngredientCreatorAccess.item().from(BaseRecipeProvider.ingredient(chestBoat)),
+                            IngredientCreatorAccess.item().from(Ingredient.of(chestBoat)),
                             new ItemStackTemplate(boat),
                             template(items, BlockItemIds.CHEST),
                             1
@@ -148,12 +130,12 @@ public class RecipeProviderUtil {
                       .group(Mekanism.rl("chest_boat"))
                       .unlockedBy(hasCriterion(items, chestBoat))
                       .experience(0.1F)
-              .save(consumer, basePath + "chest_boat/" + name);
+                      .save(consumer, basePath + "chest_boat/" + name);
             }
         }
         //Door
         SawmillRecipeBuilder.sawing(
-                    IngredientCreatorAccess.item().from(BaseRecipeProvider.ingredient(door)),
+                    IngredientCreatorAccess.item().from(Ingredient.of(door)),
                     new ItemStackTemplate(planks, 2)
               ).category(SawingBookCategory.WOOD_TYPE)
               .group(Mekanism.rl("door"))
@@ -162,7 +144,7 @@ public class RecipeProviderUtil {
               .save(consumer, basePath + "door/" + name);
         //Fence Gate
         SawmillRecipeBuilder.sawing(
-                    IngredientCreatorAccess.item().from(BaseRecipeProvider.ingredient(fenceGate)),
+                    IngredientCreatorAccess.item().from(Ingredient.of(fenceGate)),
                     new ItemStackTemplate(planks, 2),
                     template(items, ItemIds.STICK, 4),
                     1
@@ -182,12 +164,12 @@ public class RecipeProviderUtil {
                   .group(Mekanism.rl("log"))
                   .unlockedBy("has_log", has(items, log))
                   .experience(0.1F)
-              .save(consumer, basePath + "log/" + name);
+                  .save(consumer, basePath + "log/" + name);
         }
         if (hangingSign != null) {
             //Hanging sign
             SawmillRecipeBuilder.sawing(
-                        IngredientCreatorAccess.item().from(BaseRecipeProvider.ingredient(hangingSign)),
+                        IngredientCreatorAccess.item().from(Ingredient.of(hangingSign)),
                         new ItemStackTemplate(planks, 2),
                         MekanismItems.SAWDUST.asTemplate(),
                         0.5
@@ -195,11 +177,11 @@ public class RecipeProviderUtil {
                   .group(Mekanism.rl("hanging_sign"))
                   .unlockedBy(hasCriterion(items, hangingSign))
                   .experience(0.1F)
-              .save(consumer, basePath + "hanging_sign/" + name);
+                  .save(consumer, basePath + "hanging_sign/" + name);
         }
         //Pressure plate
         SawmillRecipeBuilder.sawing(
-                    IngredientCreatorAccess.item().from(BaseRecipeProvider.ingredient(pressurePlate)),
+                    IngredientCreatorAccess.item().from(Ingredient.of(pressurePlate)),
                     new ItemStackTemplate(planks),
                     MekanismItems.SAWDUST.asTemplate(2),
                     0.25
@@ -210,7 +192,7 @@ public class RecipeProviderUtil {
               .save(consumer, basePath + "pressure_plate/" + name);
         //Trapdoor
         SawmillRecipeBuilder.sawing(
-                    IngredientCreatorAccess.item().from(BaseRecipeProvider.ingredient(trapdoor)),
+                    IngredientCreatorAccess.item().from(Ingredient.of(trapdoor)),
                     new ItemStackTemplate(planks, 3)
               ).category(SawingBookCategory.WOOD_TYPE)
               .group(Mekanism.rl("trapdoor"))
@@ -219,8 +201,8 @@ public class RecipeProviderUtil {
               .save(consumer, basePath + "trapdoor/" + name);
         //Shelf
         SawmillRecipeBuilder.sawing(
-                    IngredientCreatorAccess.item().from(BaseRecipeProvider.ingredient(shelf)),
-                    new ItemStackTemplate(strippedLog)
+                    IngredientCreatorAccess.item().from(Ingredient.of(shelf)),
+                    new ItemStackTemplate(family.get(BlockFamily.Variant.STRIPPED_LOG).asItem())
               ).category(SawingBookCategory.WOOD_TYPE)
               .group(Mekanism.rl("shelf"))
               .unlockedBy(hasCriterion(items, shelf))
@@ -298,6 +280,68 @@ public class RecipeProviderUtil {
               .save(consumer, basePath + name);
     }
 
+    public static void addCrusherRecipe(RecipeOutput output, String basePath, HolderGetter<Item> items, BlockFamily family, BlockFamily nextFamily, String group, String suffix) {
+        addCrusherRecipe(output, basePath, items, family, nextFamily, null, group, suffix);
+        addCrusherRecipeNoBase(output, basePath, items, family, nextFamily, group, suffix);
+    }
+
+    public static void addCrusherRecipeNoBase(RecipeOutput output, String basePath, HolderGetter<Item> items, BlockFamily family, BlockFamily nextFamily, String group, String suffix) {
+        addCrusherRecipe(output, basePath, items, family, nextFamily, BlockFamily.Variant.SLAB, group, suffix);
+        addCrusherRecipe(output, basePath, items, family, nextFamily, BlockFamily.Variant.STAIRS, group, suffix);
+        addCrusherRecipe(output, basePath, items, family, nextFamily, BlockFamily.Variant.WALL, group, suffix);
+    }
+
+    public static void addCrusherRecipe(RecipeOutput output, String basePath, HolderGetter<Item> items, BlockFamily family, BlockFamily nextFamily, BlockFamily.@Nullable Variant variant, String group, String suffix) {
+        //Note: Uses getVariants().get as BlockFamily#get is not properly annotated as nullable
+        Block baseBlock = variant == null ? family.getBaseBlock() : family.getVariants().get(variant);
+        Block nextBlock = variant == null ? nextFamily.getBaseBlock() : nextFamily.getVariants().get(variant);
+        //Skip variants that are not present for this family
+        if (baseBlock != null && nextBlock != null) {
+            if (variant != null) {
+                basePath += variant.getRecipeGroup() + "_";
+            }
+            ItemStackToItemStackRecipeBuilder.crushing(
+                        IngredientCreatorAccess.item().from(baseBlock),
+                        new ItemStackTemplate(nextBlock.asItem())
+                  ).category(CrushingBookCategory.BUILDING)
+                  .group(Mekanism.rl(group))
+                  .unlockedBy(family.getRecipeUnlockedBy().orElseGet(() -> RecipeProvider.getHasName(baseBlock)), has(items, baseBlock.asItem()))
+                  .experience(CrusherRecipeProvider.DECORATIVE_CONVERSION_EXP)
+                  .save(output, basePath + suffix);
+        }
+    }
+
+    public static void addEnrichingRecipe(RecipeOutput output, String basePath, HolderGetter<Item> items, BlockFamily family, BlockFamily nextFamily, String group, String suffix) {
+        addEnrichingRecipe(output, basePath, items, family, nextFamily, null, group, suffix);
+        addEnrichingRecipeNoBase(output, basePath, items, family, nextFamily, group, suffix);
+    }
+
+    public static void addEnrichingRecipeNoBase(RecipeOutput output, String basePath, HolderGetter<Item> items, BlockFamily family, BlockFamily nextFamily, String group, String suffix) {
+        addEnrichingRecipe(output, basePath, items, family, nextFamily, BlockFamily.Variant.SLAB, group, suffix);
+        addEnrichingRecipe(output, basePath, items, family, nextFamily, BlockFamily.Variant.STAIRS, group, suffix);
+        addEnrichingRecipe(output, basePath, items, family, nextFamily, BlockFamily.Variant.WALL, group, suffix);
+    }
+
+    private static void addEnrichingRecipe(RecipeOutput output, String basePath, HolderGetter<Item> items, BlockFamily family, BlockFamily nextFamily, BlockFamily.@Nullable Variant variant, String group, String suffix) {
+        //Note: Uses getVariants().get as BlockFamily#get is not properly annotated as nullable
+        Block baseBlock = variant == null ? family.getBaseBlock() : family.getVariants().get(variant);
+        Block nextBlock = variant == null ? nextFamily.getBaseBlock() : nextFamily.getVariants().get(variant);
+        //Skip variants that are not present for this family
+        if (baseBlock != null && nextBlock != null) {
+            if (variant != null) {
+                basePath += variant.getRecipeGroup() + "_";
+            }
+            ItemStackToItemStackRecipeBuilder.enriching(
+                        IngredientCreatorAccess.item().from(baseBlock),
+                        new ItemStackTemplate(nextBlock.asItem())
+                  ).category(EnrichingBookCategory.BUILDING)
+                  .group(Mekanism.rl(group))
+                  .unlockedBy(family.getRecipeUnlockedBy().orElseGet(() -> RecipeProvider.getHasName(baseBlock)), has(items, baseBlock.asItem()))
+                  .experience(EnrichingRecipeProvider.DECORATIVE_CONVERSION_EXP)
+                  .save(output, basePath + suffix);
+        }
+    }
+
     public static ItemStackTemplate template(HolderGetter<Item> items, ResourceKey<Item> item) {
         return template(items, item, 1);
     }
@@ -327,11 +371,14 @@ public class RecipeProviderUtil {
         return new RecipeCriterion(RecipeProvider.getHasName(item), has(items, item));
     }
 
+    public static RecipeCriterion hasCriterion(HolderGetter<Item> items, ItemLike item) {
+        return hasCriterion(items, item.asItem().builtInRegistryHolder());
+    }
+
     public static RecipeCriterion hasCriterion(HolderGetter<Item> items, Holder<Item> holder) {
         Item item = holder.value();
         return new RecipeCriterion(RecipeProvider.getHasName(item), has(items, item));
     }
-
 
     public static Criterion<TriggerInstance> has(HolderGetter<Item> items, Holder<Item> item) {
         return has(items, item.value());

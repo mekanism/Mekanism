@@ -8,6 +8,7 @@ import mekanism.common.Mekanism;
 import mekanism.common.recipe.RecipeProviderUtil;
 import mekanism.common.registries.MekanismItems;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.data.BlockFamilies;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.references.BlockItemIds;
 import net.minecraft.references.ItemIds;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.Tags;
 
 public class SawingRecipeProvider extends BaseSubRecipeProvider {
-    
+
     /// Mirrors what vanilla uses for "uncrafting" and smelting into nuggets
     public static final float UNCRAFTING_EXP = 0.1F;
 
@@ -30,47 +31,34 @@ public class SawingRecipeProvider extends BaseSubRecipeProvider {
     @Override
     public void addRecipes(RecipeOutput output) {
         String basePath = "sawing/";
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.ACACIA_PLANKS, ItemIds.ACACIA_BOAT, ItemIds.ACACIA_CHEST_BOAT,
-              BlockItemIds.ACACIA_DOOR, BlockItemIds.ACACIA_FENCE_GATE, ItemTags.ACACIA_LOGS, BlockItemIds.ACACIA_PRESSURE_PLATE, BlockItemIds.ACACIA_TRAPDOOR,
-              BlockItemIds.ACACIA_HANGING_SIGN, BlockItemIds.STRIPPED_ACACIA_LOG, BlockItemIds.ACACIA_SHELF, WoodType.ACACIA);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.ACACIA_PLANKS, ItemIds.ACACIA_BOAT, ItemIds.ACACIA_CHEST_BOAT,
+              ItemTags.ACACIA_LOGS, BlockItemIds.ACACIA_SHELF, WoodType.ACACIA);
         //Note: We intentionally do not treat bamboo mosaic as wood as vanilla doesn't seem to do so anywhere
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.BAMBOO_PLANKS, ItemIds.BAMBOO_RAFT, ItemIds.BAMBOO_CHEST_RAFT,
-              BlockItemIds.BAMBOO_DOOR, BlockItemIds.BAMBOO_FENCE_GATE, null, BlockItemIds.BAMBOO_PRESSURE_PLATE, BlockItemIds.BAMBOO_TRAPDOOR,
-              BlockItemIds.BAMBOO_HANGING_SIGN, BlockItemIds.STRIPPED_BAMBOO_BLOCK, BlockItemIds.BAMBOO_SHELF, WoodType.BAMBOO);
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.BIRCH_PLANKS, ItemIds.BIRCH_BOAT, ItemIds.BIRCH_CHEST_BOAT,
-              BlockItemIds.BIRCH_DOOR, BlockItemIds.BIRCH_FENCE_GATE, ItemTags.BIRCH_LOGS, BlockItemIds.BIRCH_PRESSURE_PLATE, BlockItemIds.BIRCH_TRAPDOOR,
-              BlockItemIds.BIRCH_HANGING_SIGN, BlockItemIds.STRIPPED_BIRCH_LOG, BlockItemIds.BIRCH_SHELF, WoodType.BIRCH);
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.CHERRY_PLANKS, ItemIds.CHERRY_BOAT, ItemIds.CHERRY_CHEST_BOAT,
-              BlockItemIds.CHERRY_DOOR, BlockItemIds.CHERRY_FENCE_GATE, ItemTags.CHERRY_LOGS, BlockItemIds.CHERRY_PRESSURE_PLATE, BlockItemIds.CHERRY_TRAPDOOR,
-              BlockItemIds.CHERRY_HANGING_SIGN, BlockItemIds.STRIPPED_CHERRY_LOG, BlockItemIds.CHERRY_SHELF, WoodType.CHERRY);
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.DARK_OAK_PLANKS, ItemIds.DARK_OAK_BOAT,
-              ItemIds.DARK_OAK_CHEST_BOAT, BlockItemIds.DARK_OAK_DOOR, BlockItemIds.DARK_OAK_FENCE_GATE, ItemTags.DARK_OAK_LOGS, BlockItemIds.DARK_OAK_PRESSURE_PLATE,
-              BlockItemIds.DARK_OAK_TRAPDOOR, BlockItemIds.DARK_OAK_HANGING_SIGN, BlockItemIds.STRIPPED_DARK_OAK_LOG, BlockItemIds.DARK_OAK_SHELF, WoodType.DARK_OAK);
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.JUNGLE_PLANKS, ItemIds.JUNGLE_BOAT, ItemIds.JUNGLE_CHEST_BOAT,
-              BlockItemIds.JUNGLE_DOOR, BlockItemIds.JUNGLE_FENCE_GATE, ItemTags.JUNGLE_LOGS, BlockItemIds.JUNGLE_PRESSURE_PLATE, BlockItemIds.JUNGLE_TRAPDOOR,
-              BlockItemIds.JUNGLE_HANGING_SIGN, BlockItemIds.STRIPPED_JUNGLE_LOG, BlockItemIds.JUNGLE_SHELF, WoodType.JUNGLE);
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.MANGROVE_PLANKS, ItemIds.MANGROVE_BOAT,
-              ItemIds.MANGROVE_CHEST_BOAT, BlockItemIds.MANGROVE_DOOR, BlockItemIds.MANGROVE_FENCE_GATE, ItemTags.MANGROVE_LOGS, BlockItemIds.MANGROVE_PRESSURE_PLATE,
-              BlockItemIds.MANGROVE_TRAPDOOR, BlockItemIds.MANGROVE_HANGING_SIGN, BlockItemIds.STRIPPED_MANGROVE_LOG, BlockItemIds.MANGROVE_SHELF, WoodType.MANGROVE);
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.OAK_PLANKS, ItemIds.OAK_BOAT, ItemIds.OAK_CHEST_BOAT,
-              BlockItemIds.OAK_DOOR, BlockItemIds.OAK_FENCE_GATE, ItemTags.OAK_LOGS, BlockItemIds.OAK_PRESSURE_PLATE, BlockItemIds.OAK_TRAPDOOR,
-              BlockItemIds.OAK_HANGING_SIGN, BlockItemIds.STRIPPED_OAK_LOG, BlockItemIds.OAK_SHELF, WoodType.OAK);
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.PALE_OAK_PLANKS, ItemIds.PALE_OAK_BOAT,
-              ItemIds.PALE_OAK_CHEST_BOAT, BlockItemIds.PALE_OAK_DOOR, BlockItemIds.PALE_OAK_FENCE_GATE, ItemTags.PALE_OAK_LOGS, BlockItemIds.PALE_OAK_PRESSURE_PLATE,
-              BlockItemIds.PALE_OAK_TRAPDOOR, BlockItemIds.PALE_OAK_HANGING_SIGN, BlockItemIds.STRIPPED_PALE_OAK_LOG, BlockItemIds.PALE_OAK_SHELF, WoodType.PALE_OAK);
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.POPLAR_PLANKS, ItemIds.POPLAR_BOAT,
-              ItemIds.POPLAR_CHEST_BOAT, BlockItemIds.POPLAR_DOOR, BlockItemIds.POPLAR_FENCE_GATE, ItemTags.POPLAR_LOGS, BlockItemIds.POPLAR_PRESSURE_PLATE,
-              BlockItemIds.POPLAR_TRAPDOOR, BlockItemIds.POPLAR_HANGING_SIGN, BlockItemIds.STRIPPED_POPLAR_LOG, BlockItemIds.POPLAR_SHELF, WoodType.POPLAR);
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.SPRUCE_PLANKS, ItemIds.SPRUCE_BOAT, ItemIds.SPRUCE_CHEST_BOAT,
-              BlockItemIds.SPRUCE_DOOR, BlockItemIds.SPRUCE_FENCE_GATE, ItemTags.SPRUCE_LOGS, BlockItemIds.SPRUCE_PRESSURE_PLATE, BlockItemIds.SPRUCE_TRAPDOOR,
-              BlockItemIds.SPRUCE_HANGING_SIGN, BlockItemIds.STRIPPED_SPRUCE_LOG, BlockItemIds.SPRUCE_SHELF, WoodType.SPRUCE);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.BAMBOO_PLANKS, ItemIds.BAMBOO_RAFT, ItemIds.BAMBOO_CHEST_RAFT,
+              null, BlockItemIds.BAMBOO_SHELF, WoodType.BAMBOO);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.BIRCH_PLANKS, ItemIds.BIRCH_BOAT, ItemIds.BIRCH_CHEST_BOAT,
+              ItemTags.BIRCH_LOGS, BlockItemIds.BIRCH_SHELF, WoodType.BIRCH);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.CHERRY_PLANKS, ItemIds.CHERRY_BOAT, ItemIds.CHERRY_CHEST_BOAT,
+              ItemTags.CHERRY_LOGS, BlockItemIds.CHERRY_SHELF, WoodType.CHERRY);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.DARK_OAK_PLANKS, ItemIds.DARK_OAK_BOAT,
+              ItemIds.DARK_OAK_CHEST_BOAT, ItemTags.DARK_OAK_LOGS, BlockItemIds.DARK_OAK_SHELF, WoodType.DARK_OAK);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.JUNGLE_PLANKS, ItemIds.JUNGLE_BOAT, ItemIds.JUNGLE_CHEST_BOAT,
+              ItemTags.JUNGLE_LOGS, BlockItemIds.JUNGLE_SHELF, WoodType.JUNGLE);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.MANGROVE_PLANKS, ItemIds.MANGROVE_BOAT,
+              ItemIds.MANGROVE_CHEST_BOAT, ItemTags.MANGROVE_LOGS, BlockItemIds.MANGROVE_SHELF, WoodType.MANGROVE);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.OAK_PLANKS, ItemIds.OAK_BOAT, ItemIds.OAK_CHEST_BOAT,
+              ItemTags.OAK_LOGS, BlockItemIds.OAK_SHELF, WoodType.OAK);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.PALE_OAK_PLANKS, ItemIds.PALE_OAK_BOAT,
+              ItemIds.PALE_OAK_CHEST_BOAT, ItemTags.PALE_OAK_LOGS, BlockItemIds.PALE_OAK_SHELF, WoodType.PALE_OAK);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.POPLAR_PLANKS, ItemIds.POPLAR_BOAT,
+              ItemIds.POPLAR_CHEST_BOAT, ItemTags.POPLAR_LOGS, BlockItemIds.POPLAR_SHELF, WoodType.POPLAR);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.SPRUCE_PLANKS, ItemIds.SPRUCE_BOAT, ItemIds.SPRUCE_CHEST_BOAT,
+              ItemTags.SPRUCE_LOGS, BlockItemIds.SPRUCE_SHELF, WoodType.SPRUCE);
 
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.CRIMSON_PLANKS, null, null,
-              BlockItemIds.CRIMSON_DOOR, BlockItemIds.CRIMSON_FENCE_GATE, ItemTags.CRIMSON_STEMS, BlockItemIds.CRIMSON_PRESSURE_PLATE, BlockItemIds.CRIMSON_TRAPDOOR,
-              BlockItemIds.CRIMSON_HANGING_SIGN, BlockItemIds.STRIPPED_CRIMSON_STEM, BlockItemIds.CRIMSON_SHELF, WoodType.CRIMSON);
-        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockItemIds.WARPED_PLANKS, null, null,
-              BlockItemIds.WARPED_DOOR, BlockItemIds.WARPED_FENCE_GATE, ItemTags.WARPED_STEMS, BlockItemIds.WARPED_PRESSURE_PLATE, BlockItemIds.WARPED_TRAPDOOR,
-              BlockItemIds.WARPED_HANGING_SIGN, BlockItemIds.STRIPPED_WARPED_STEM, BlockItemIds.WARPED_SHELF, WoodType.WARPED);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.CRIMSON_PLANKS, null, null, ItemTags.CRIMSON_STEMS,
+              BlockItemIds.CRIMSON_SHELF, WoodType.CRIMSON);
+        RecipeProviderUtil.addPrecisionSawmillWoodTypeRecipes(output, this.items, basePath, BlockFamilies.WARPED_PLANKS, null, null, ItemTags.WARPED_STEMS,
+              BlockItemIds.WARPED_SHELF, WoodType.WARPED);
 
         addBeds(output, basePath + "bed/");
         //Barrel

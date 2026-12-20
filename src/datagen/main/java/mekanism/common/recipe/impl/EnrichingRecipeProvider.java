@@ -16,6 +16,7 @@ import mekanism.common.tags.MekanismTags;
 import mekanism.common.util.RegistryUtils;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.BlockFamilies;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.references.BlockItemId;
 import net.minecraft.references.BlockItemIds;
@@ -110,6 +111,7 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
         addEnrichingBlackstoneConversionRecipes(output, basePath + "blackstone/");
         addEnrichingDeepslateConversionRecipes(output, basePath + "deepslate/");
         addEnrichingQuartzRecipes(output, basePath + "quartz/");
+        addEnrichingCalciteRecipes(output, basePath + "calcite/");
         addEnrichingGraniteRecipes(output, basePath + "granite/");
         addEnrichingDioriteRecipes(output, basePath + "diorite/");
         addEnrichingAndesiteRecipes(output, basePath + "andesite/");
@@ -231,80 +233,8 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
     }
 
     private void addEnrichingCinnabarConversionRecipes(RecipeOutput output, String basePath) {
-        //Cinnabar -> Polished Cinnabar
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.CINNABAR),
-                    template(BlockItemIds.POLISHED_CINNABAR)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_cinnabar_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.CINNABAR))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "to_polished");
-        //Cinnabar Stairs -> Polished Cinnabar Stairs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.CINNABAR_STAIRS),
-                    template(BlockItemIds.POLISHED_CINNABAR_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_cinnabar_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.CINNABAR_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "stairs_to_polished");
-        //Cinnabar Slabs -> Polished Cinnabar Slabs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.CINNABAR_SLAB),
-                    template(BlockItemIds.POLISHED_CINNABAR_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_cinnabar_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.CINNABAR_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "slabs_to_polished");
-        //Cinnabar Walls -> Polished Cinnabar Walls
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.CINNABAR_WALL),
-                    template(BlockItemIds.POLISHED_CINNABAR_WALL)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_cinnabar_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.CINNABAR_WALL))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "wall_to_polished");
-
-        //Polished Cinnabar -> Cinnabar Bricks
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_CINNABAR),
-                    template(BlockItemIds.CINNABAR_BRICKS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("cinnabar_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_CINNABAR))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_to_brick");
-        //Polished Cinnabar Stairs -> Cinnabar Brick Stairs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_CINNABAR_STAIRS),
-                    template(BlockItemIds.CINNABAR_BRICK_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("cinnabar_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_CINNABAR_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_stairs_to_brick");
-        //Polished Cinnabar Slabs -> Cinnabar Brick Slabs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_CINNABAR_SLAB),
-                    template(BlockItemIds.CINNABAR_BRICK_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("cinnabar_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_CINNABAR_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_slabs_to_brick");
-        //Polished Cinnabar Walls -> Cinnabar Brick Walls
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_CINNABAR_WALL),
-                    template(BlockItemIds.CINNABAR_BRICK_WALL)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("cinnabar_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_CINNABAR_WALL))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_wall_to_brick");
-
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.CINNABAR, BlockFamilies.POLISHED_CINNABAR, "polished_cinnabar_conversion", "to_polished");
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.POLISHED_CINNABAR, BlockFamilies.CINNABAR_BRICKS, "cinnabar_brick_conversion", "polished_to_brick");
         //Cinnabar Bricks -> Chiseled Cinnabar
         ItemStackToItemStackRecipeBuilder.enriching(
                     IngredientCreatorAccess.item().from(this.items, BlockItemIds.CINNABAR_BRICKS),
@@ -332,80 +262,8 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
               .experience(0.45F)
               .save(output, basePath + "spike_to_gunpowder");
 
-        //Sulfur -> Polished Sulfur
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.SULFUR),
-                    template(BlockItemIds.POLISHED_SULFUR)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_sulfur_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.SULFUR))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "to_polished");
-        //Sulfur Stairs -> Polished Sulfur Stairs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.SULFUR_STAIRS),
-                    template(BlockItemIds.POLISHED_SULFUR_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_sulfur_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.SULFUR_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "stairs_to_polished");
-        //Sulfur Slabs -> Polished Sulfur Slabs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.SULFUR_SLAB),
-                    template(BlockItemIds.POLISHED_SULFUR_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_sulfur_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.SULFUR_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "slabs_to_polished");
-        //Sulfur Walls -> Polished Sulfur Walls
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.SULFUR_WALL),
-                    template(BlockItemIds.POLISHED_SULFUR_WALL)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_sulfur_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.SULFUR_WALL))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "wall_to_polished");
-
-        //Polished Sulfur -> Sulfur Bricks
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_SULFUR),
-                    template(BlockItemIds.SULFUR_BRICKS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("sulfur_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_SULFUR))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_to_brick");
-        //Polished Sulfur Stairs -> Sulfur Brick Stairs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_SULFUR_STAIRS),
-                    template(BlockItemIds.SULFUR_BRICK_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("sulfur_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_SULFUR_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_stairs_to_brick");
-        //Polished Sulfur Slabs -> Sulfur Brick Slabs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_SULFUR_SLAB),
-                    template(BlockItemIds.SULFUR_BRICK_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("sulfur_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_SULFUR_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_slabs_to_brick");
-        //Polished Sulfur Walls -> Sulfur Brick Walls
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_SULFUR_WALL),
-                    template(BlockItemIds.SULFUR_BRICK_WALL)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("sulfur_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_SULFUR_WALL))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_wall_to_brick");
-
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.SULFUR, BlockFamilies.POLISHED_SULFUR, "polished_sulfur_conversion", "to_polished");
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.POLISHED_SULFUR, BlockFamilies.SULFUR_BRICKS, "sulfur_brick_conversion", "polished_to_brick");
         //Sulfur Bricks -> Chiseled Sulfur
         ItemStackToItemStackRecipeBuilder.enriching(
                     IngredientCreatorAccess.item().from(this.items, BlockItemIds.SULFUR_BRICKS),
@@ -418,80 +276,8 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
     }
 
     private void addEnrichingTuffConversionRecipes(RecipeOutput output, String basePath) {
-        //Tuff -> Polished Tuff
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.TUFF),
-                    template(BlockItemIds.POLISHED_TUFF)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_tuff_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.TUFF))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "to_polished");
-        //Tuff Stairs -> Polished Tuff Stairs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.TUFF_STAIRS),
-                    template(BlockItemIds.POLISHED_TUFF_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_tuff_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.TUFF_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "stairs_to_polished");
-        //Tuff Slabs -> Polished Tuff Slabs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.TUFF_SLAB),
-                    template(BlockItemIds.POLISHED_TUFF_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_tuff_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.TUFF_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "slabs_to_polished");
-        //Tuff Walls -> Polished Tuff Walls
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.TUFF_WALL),
-                    template(BlockItemIds.POLISHED_TUFF_WALL)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_tuff_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.TUFF_WALL))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "wall_to_polished");
-
-        //Polished Tuff -> Tuff Bricks
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_TUFF),
-                    template(BlockItemIds.TUFF_BRICKS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("tuff_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_TUFF))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_to_brick");
-        //Polished Tuff Stairs -> Tuff Brick Stairs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_TUFF_STAIRS),
-                    template(BlockItemIds.TUFF_BRICK_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("tuff_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_TUFF_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_stairs_to_brick");
-        //Polished Tuff Slabs -> Tuff Brick Slabs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_TUFF_SLAB),
-                    template(BlockItemIds.TUFF_BRICK_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("tuff_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_TUFF_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_slabs_to_brick");
-        //Polished Tuff Walls -> Tuff Brick Walls
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_TUFF_WALL),
-                    template(BlockItemIds.TUFF_BRICK_WALL)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("tuff_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_TUFF_WALL))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_wall_to_brick");
-
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.TUFF, BlockFamilies.POLISHED_TUFF, "polished_tuff_conversion", "to_polished");
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.POLISHED_TUFF, BlockFamilies.TUFF_BRICKS, "tuff_brick_conversion", "polished_to_brick");
         //Tuff Bricks -> Chiseled Tuff
         ItemStackToItemStackRecipeBuilder.enriching(
                     IngredientCreatorAccess.item().from(this.items, BlockItemIds.TUFF_BRICKS),
@@ -504,43 +290,8 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
     }
 
     private void addEnrichingDeepslateConversionRecipes(RecipeOutput output, String basePath) {
-        //Cobbled Deepslate -> Deepslate
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, Tags.BlockItems.COBBLESTONES_DEEPSLATE),
-                    template(BlockItemIds.DEEPSLATE)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("deepslate_conversion"))
-              .unlockedBy("has_deepslate_cobblestone", has(Tags.BlockItems.COBBLESTONES_DEEPSLATE))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "from_cobbled");
-        //Cobbled Deepslate Stairs -> Polished Deepslate Stairs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.COBBLED_DEEPSLATE_STAIRS),
-                    template(BlockItemIds.POLISHED_DEEPSLATE_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_deepslate_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.COBBLED_DEEPSLATE_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "cobbled_stairs_to_polished");
-        //Cobbled Deepslate Slabs -> Polished Deepslate Slabs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.COBBLED_DEEPSLATE_SLAB),
-                    template(BlockItemIds.POLISHED_DEEPSLATE_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_deepslate_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.COBBLED_DEEPSLATE_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "cobbled_slabs_to_polished");
-        //Cobbled Deepslate Wall -> Polished Deepslate Wall
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.COBBLED_DEEPSLATE_WALL),
-                    template(BlockItemIds.POLISHED_DEEPSLATE_WALL)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_deepslate_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.COBBLED_DEEPSLATE_WALL))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "cobbled_wall_to_polished");
-
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.COBBLED_DEEPSLATE, BlockFamilies.DEEPSLATE, "deepslate_conversion", "from_cobbled");
+        RecipeProviderUtil.addEnrichingRecipeNoBase(output, basePath, items, BlockFamilies.COBBLED_DEEPSLATE, BlockFamilies.POLISHED_DEEPSLATE, "polished_deepslate_conversion", "cobbled_to_polished");
         //Deepslate -> Polished Deepslate
         ItemStackToItemStackRecipeBuilder.enriching(
                     IngredientCreatorAccess.item().from(this.items, BlockItemIds.DEEPSLATE),
@@ -589,33 +340,7 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
               .unlockedBy(hasCriterion(BlockItemIds.DEEPSLATE_TILES))
               .experience(DECORATIVE_CONVERSION_EXP)
               .save(output, basePath + "tiles_to_cracked_bricks");
-        //Deepslate Tile Stairs -> Deepslate Brick Stairs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.DEEPSLATE_TILE_STAIRS),
-                    template(BlockItemIds.DEEPSLATE_BRICK_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("deepslate_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.DEEPSLATE_TILE_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "tile_stairs_to_brick");
-        //Deepslate Tile Slabs -> Deepslate Brick Slabs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.DEEPSLATE_TILE_SLAB),
-                    template(BlockItemIds.DEEPSLATE_BRICK_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("deepslate_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.DEEPSLATE_TILE_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "tile_slabs_to_brick");
-        //Deepslate Tile Wall -> Deepslate Brick Wall
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.DEEPSLATE_TILE_WALL),
-                    template(BlockItemIds.DEEPSLATE_BRICK_WALL)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("deepslate_brick_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.DEEPSLATE_TILE_WALL))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "tile_wall_to_brick");
+        RecipeProviderUtil.addEnrichingRecipeNoBase(output, basePath, items, BlockFamilies.DEEPSLATE_TILES, BlockFamilies.DEEPSLATE_BRICKS, "deepslate_brick_conversion", "tile_to_brick");
 
         //Polished Deepslate -> Chiseled Deepslate
         ItemStackToItemStackRecipeBuilder.enriching(
@@ -626,33 +351,7 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
               .unlockedBy(hasCriterion(BlockItemIds.POLISHED_DEEPSLATE))
               .experience(DECORATIVE_CONVERSION_EXP)
               .save(output, basePath + "polished_chiseled");
-        //Polished Deepslate Stairs -> Deepslate Tile Stairs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_DEEPSLATE_STAIRS),
-                    template(BlockItemIds.DEEPSLATE_TILE_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("deepslate_tile_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_DEEPSLATE_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_stairs_to_tile");
-        //Polished Deepslate Slabs -> Deepslate Tile Slabs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_DEEPSLATE_SLAB),
-                    template(BlockItemIds.DEEPSLATE_TILE_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("deepslate_tile_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_DEEPSLATE_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_slabs_to_tile");
-        //Polished Deepslate Wall -> Deepslate Tile Wall
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.POLISHED_DEEPSLATE_WALL),
-                    template(BlockItemIds.DEEPSLATE_TILE_WALL)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("deepslate_tile_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.POLISHED_DEEPSLATE_WALL))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "polished_wall_to_tile");
+        RecipeProviderUtil.addEnrichingRecipeNoBase(output, basePath, items, BlockFamilies.POLISHED_DEEPSLATE, BlockFamilies.DEEPSLATE_TILES, "deepslate_tile_conversion", "polished_to_tile");
     }
 
     private void addEnrichingBlackstoneConversionRecipes(RecipeOutput output, String basePath) {
@@ -686,94 +385,21 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
               .save(output, basePath + "cracked_bricks_to_bricks");
     }
 
+    private void addEnrichingCalciteRecipes(RecipeOutput output, String basePath) {
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.CALCITE, BlockFamilies.POLISHED_CALCITE, "polished_calcite_conversion", "to_polished");
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.POLISHED_CALCITE, BlockFamilies.POLISHED_CALCITE_BRICKS, "brick_calcite_conversion", "polished_to_bricks");
+    }
+
     private void addEnrichingGraniteRecipes(RecipeOutput output, String basePath) {
-        //Granite -> Polished Granite
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.GRANITE),
-                    template(BlockItemIds.POLISHED_GRANITE)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_granite_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.GRANITE))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "to_polished");
-        //Granite Stairs -> Polished Granite Stairs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.GRANITE_STAIRS),
-                    template(BlockItemIds.POLISHED_GRANITE_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_granite_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.GRANITE_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "stairs_to_polished_stairs");
-        //Granite Slab -> Polished Granite Slab
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.GRANITE_SLAB),
-                    template(BlockItemIds.POLISHED_GRANITE_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_granite_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.GRANITE_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "slab_to_polished_slab");
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.GRANITE, BlockFamilies.POLISHED_GRANITE, "polished_granite_conversion", "to_polished");
     }
 
     private void addEnrichingDioriteRecipes(RecipeOutput output, String basePath) {
-        //Diorite -> Polished Diorite
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.DIORITE),
-                    template(BlockItemIds.POLISHED_DIORITE)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_diorite_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.DIORITE))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "to_polished");
-        //Diorite Stairs -> Polished Granite Diorite
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.DIORITE_STAIRS),
-                    template(BlockItemIds.POLISHED_DIORITE_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_diorite_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.DIORITE_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "stairs_to_polished_stairs");
-        //Diorite Slab -> Polished Diorite Slab
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.DIORITE_SLAB),
-                    template(BlockItemIds.POLISHED_DIORITE_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_diorite_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.DIORITE_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "slab_to_polished_slab");
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.DIORITE, BlockFamilies.POLISHED_DIORITE, "polished_diorite_conversion", "to_polished");
     }
 
     private void addEnrichingAndesiteRecipes(RecipeOutput output, String basePath) {
-        //Andesite -> Polished Andesite
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.ANDESITE),
-                    template(BlockItemIds.POLISHED_ANDESITE)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_andesite_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.ANDESITE))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "to_polished");
-        //Polished Andesite Stairs -> Andesite Stairs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.ANDESITE_STAIRS),
-                    template(BlockItemIds.POLISHED_ANDESITE_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_andesite_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.ANDESITE_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "stairs_to_polished_stairs");
-        //Polished Andesite Slab -> Andesite Slab
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.ANDESITE_SLAB),
-                    template(BlockItemIds.POLISHED_ANDESITE_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("polished_andesite_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.ANDESITE_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "slab_to_polished_slab");
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.ANDESITE, BlockFamilies.POLISHED_ANDESITE, "polished_andesite_conversion", "to_polished");
     }
 
     private void addEnrichingQuartzRecipes(RecipeOutput output, String basePath) {
@@ -791,33 +417,7 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
               .experience(UNPACKING_EXP * 2)
               .save(output, basePath + "to_item");
 
-        //Smooth Quartz Block -> Quartz Block
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.SMOOTH_QUARTZ),
-                    template(BlockItemIds.QUARTZ_BLOCK)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("quartz_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.SMOOTH_QUARTZ))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "from_smooth_quartz");
-        //Smooth Quartz Slab -> Quartz Slab
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.SMOOTH_QUARTZ_SLAB),
-                    template(BlockItemIds.QUARTZ_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("quartz_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.SMOOTH_QUARTZ_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "smooth_slab_to_slab");
-        //Smooth Quartz Stairs -> Quartz Stairs
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.SMOOTH_QUARTZ_STAIRS),
-                    template(BlockItemIds.QUARTZ_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("quartz_conversion"))
-              .unlockedBy(hasCriterion(BlockItemIds.SMOOTH_QUARTZ_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "smooth_stairs_to_stairs");
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.SMOOTH_QUARTZ, BlockFamilies.QUARTZ, "quartz_conversion", "from_smooth_quartz");
     }
 
     private void addEnrichingResinRecipes(RecipeOutput output, String basePath) {
@@ -840,72 +440,8 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
     }
 
     private void addEnrichingMossyConversionRecipes(RecipeOutput output, String basePath) {
-        //Mossy Stone Brick -> Stone Brick recipes
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.MOSSY_STONE_BRICKS),
-                    template(BlockItemIds.STONE_BRICKS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("mossy_stone_brick_removal"))
-              .unlockedBy(hasCriterion(BlockItemIds.MOSSY_STONE_BRICKS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "stone_bricks");
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.MOSSY_STONE_BRICK_STAIRS),
-                    template(BlockItemIds.STONE_BRICK_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("mossy_stone_brick_removal"))
-              .unlockedBy(hasCriterion(BlockItemIds.MOSSY_STONE_BRICK_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "stone_brick_stairs");
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.MOSSY_STONE_BRICK_SLAB),
-                    template(BlockItemIds.STONE_BRICK_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("mossy_stone_brick_removal"))
-              .unlockedBy(hasCriterion(BlockItemIds.MOSSY_STONE_BRICK_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "stone_brick_slabs");
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.MOSSY_STONE_BRICK_WALL),
-                    template(BlockItemIds.STONE_BRICK_WALL)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("mossy_stone_brick_removal"))
-              .unlockedBy(hasCriterion(BlockItemIds.MOSSY_STONE_BRICK_WALL))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "stone_brick_walls");
-        //Mossy Cobblestone -> Cobblestone recipes
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, Tags.BlockItems.COBBLESTONES_MOSSY),
-                    template(BlockItemIds.COBBLESTONE)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("mossy_cobble_removal"))
-              .unlockedBy("has_mossy_cobblestone", has(Tags.BlockItems.COBBLESTONES_MOSSY))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "cobblestone");
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.MOSSY_COBBLESTONE_STAIRS),
-                    template(BlockItemIds.COBBLESTONE_STAIRS)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("mossy_cobble_removal"))
-              .unlockedBy(hasCriterion(BlockItemIds.MOSSY_COBBLESTONE_STAIRS))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "cobblestone_stairs");
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.MOSSY_COBBLESTONE_SLAB),
-                    template(BlockItemIds.COBBLESTONE_SLAB)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("mossy_cobble_removal"))
-              .unlockedBy(hasCriterion(BlockItemIds.MOSSY_COBBLESTONE_SLAB))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "cobblestone_slabs");
-        ItemStackToItemStackRecipeBuilder.enriching(
-                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.MOSSY_COBBLESTONE_WALL),
-                    template(BlockItemIds.COBBLESTONE_WALL)
-              ).category(EnrichingBookCategory.BUILDING)
-              .group(Mekanism.rl("mossy_cobble_removal"))
-              .unlockedBy(hasCriterion(BlockItemIds.MOSSY_COBBLESTONE_WALL))
-              .experience(DECORATIVE_CONVERSION_EXP)
-              .save(output, basePath + "cobblestone_walls");
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.MOSSY_STONE_BRICKS, BlockFamilies.STONE_BRICK, "mossy_stone_brick_removal", "stone_bricks");
+        RecipeProviderUtil.addEnrichingRecipe(output, basePath, items, BlockFamilies.MOSSY_COBBLESTONE, BlockFamilies.COBBLESTONE, "mossy_cobble_removal", "cobblestone");
     }
 
     private void addEnrichingDeoxidizingRecipes(RecipeOutput output, String basePath) {

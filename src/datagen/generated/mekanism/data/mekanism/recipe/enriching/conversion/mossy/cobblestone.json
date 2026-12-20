@@ -5,7 +5,7 @@
   "group": "mekanism:mossy_cobble_removal",
   "input": {
     "count": 1,
-    "ingredient": "#c:cobblestones/mossy"
+    "ingredient": "minecraft:mossy_cobblestone"
   },
   "output": {
     "id": "minecraft:cobblestone"

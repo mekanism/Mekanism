@@ -1,0 +1,13 @@
+{
+  "type": "mekanism:crushing",
+  "category": "building",
+  "experience": 0.1,
+  "group": "mekanism:calcite_conversion",
+  "input": {
+    "count": 1,
+    "ingredient": "minecraft:polished_calcite"
+  },
+  "output": {
+    "id": "minecraft:calcite"
+  }
+}
