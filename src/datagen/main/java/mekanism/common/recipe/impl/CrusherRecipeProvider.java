@@ -48,6 +48,7 @@ public class CrusherRecipeProvider extends BaseSubRecipeProvider {
         addCrusherDewaxingRecipes(output, basePath + "dewax/");
         addCrusherStoneRecipes(output, basePath + "stone/");
         addCrusherCinnabarRecipes(output, basePath + "cinnabar/");
+        addCrusherPackedIceRecipes(output, basePath + "packed_ice/");
         addCrusherSulfurRecipes(output, basePath + "sulfur/");
         addCrusherTuffRecipes(output, basePath + "tuff/");
         addCrusherDeepslateRecipes(output, basePath + "deepslate/");
@@ -82,6 +83,15 @@ public class CrusherRecipeProvider extends BaseSubRecipeProvider {
               .unlockedBy(hasCriterion(BlockItemIds.PURPUR_PILLAR))
               .experience(DECORATIVE_CONVERSION_EXP)
               .save(output, basePath + "purpur_block_from_pillar");
+        //Snow Bricks -> Snow Block
+        ItemStackToItemStackRecipeBuilder.crushing(
+                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.SNOW_BRICKS),
+                    template(BlockItemIds.SNOW_BLOCK)
+              ).category(CrushingBookCategory.BUILDING)
+              .group(Mekanism.rl("snow_block_conversion"))
+              .unlockedBy(hasCriterion(BlockItemIds.SNOW_BRICKS))
+              .experience(DECORATIVE_CONVERSION_EXP)
+              .save(output, basePath + "bricks_to_snow_block");
         //Charcoal -> Charcoal Dust
         ItemStackToItemStackRecipeBuilder.crushing(
                     IngredientCreatorAccess.item().from(this.items, ItemIds.CHARCOAL),
@@ -150,6 +160,14 @@ public class CrusherRecipeProvider extends BaseSubRecipeProvider {
               .unlockedBy("has_breeze_rod", has(Tags.Items.RODS_BREEZE))
               .experience(0.6F)
               .save(output, basePath + "breeze_rod");
+        //Blue Ice -> Ice Balls
+        ItemStackToItemStackRecipeBuilder.crushing(
+                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.BLUE_ICE),
+                    template(ItemIds.ICE_BALL, 3)
+              ).category(CrushingBookCategory.EFFICIENCY)
+              .unlockedBy("has_ice", has(Tags.BlockItems.ICE))
+              .experience(0.2F)
+              .save(output, basePath + "ice_ball");
         //Bone -> bone meal
         final int BONEMEAL_FROM_BONE = 6;
         ItemStackToItemStackRecipeBuilder.crushing(
@@ -298,6 +316,34 @@ public class CrusherRecipeProvider extends BaseSubRecipeProvider {
               .unlockedBy(hasCriterion(BlockItemIds.CHISELED_CINNABAR))
               .experience(DECORATIVE_CONVERSION_EXP)
               .save(output, basePath + "chiseled_to_brick");
+    }
+
+    private void addCrusherPackedIceRecipes(RecipeOutput output, String basePath) {
+        //Packed Ice -> Icicles
+        ItemStackToItemStackRecipeBuilder.crushing(
+                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.PACKED_ICE),
+                    template(BlockItemIds.ICICLE, 4)
+              ).unlockedBy(hasCriterion(BlockItemIds.PACKED_ICE))
+              .experience(UNPACKING_EXP)
+              .save(output, basePath + "to_icicle");
+        //Packed Ice Bricks -> Packed Ice
+        ItemStackToItemStackRecipeBuilder.crushing(
+                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.PACKED_ICE_BRICKS),
+                    template(BlockItemIds.PACKED_ICE)
+              ).category(CrushingBookCategory.BUILDING)
+              .group(Mekanism.rl("packed_ice_conversion"))
+              .unlockedBy(hasCriterion(BlockItemIds.PACKED_ICE_BRICKS))
+              .experience(DECORATIVE_CONVERSION_EXP)
+              .save(output, basePath + "from_bricks");
+        //Chiseled Packed Ice -> Packed Ice Bricks
+        ItemStackToItemStackRecipeBuilder.crushing(
+                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.CHISELED_PACKED_ICE),
+                    template(BlockItemIds.PACKED_ICE_BRICKS)
+              ).category(CrushingBookCategory.BUILDING)
+              .group(Mekanism.rl("packed_ice_brick_conversion"))
+              .unlockedBy(hasCriterion(BlockItemIds.CHISELED_PACKED_ICE))
+              .experience(DECORATIVE_CONVERSION_EXP)
+              .save(output, basePath + "chiseled_to_bricks");
     }
 
     private void addCrusherSulfurRecipes(RecipeOutput output, String basePath) {

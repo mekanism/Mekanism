@@ -1,0 +1,13 @@
+{
+  "type": "mekanism:crushing",
+  "category": "building",
+  "experience": 0.1,
+  "group": "mekanism:packed_ice_brick_conversion",
+  "input": {
+    "count": 1,
+    "ingredient": "minecraft:chiseled_packed_ice"
+  },
+  "output": {
+    "id": "minecraft:packed_ice_bricks"
+  }
+}

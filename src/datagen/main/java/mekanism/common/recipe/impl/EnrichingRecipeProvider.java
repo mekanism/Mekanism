@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Map;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.datagen.recipe.builder.ItemStackToItemStackRecipeBuilder;
+import mekanism.api.recipes.book.CrushingBookCategory;
 import mekanism.api.recipes.book.EnrichingBookCategory;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.Mekanism;
@@ -106,6 +107,7 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
         addEnrichingMudConversionRecipes(output, basePath + "mud/");
         addEnrichingStoneConversionRecipes(output, basePath + "stone/");
         addEnrichingCinnabarConversionRecipes(output, basePath + "cinnabar/");
+        addEnrichingPackedIceConversionRecipes(output, basePath + "packed_ice/");
         addEnrichingSulfurConversionRecipes(output, basePath + "sulfur/");
         addEnrichingTuffConversionRecipes(output, basePath + "tuff/");
         addEnrichingBlackstoneConversionRecipes(output, basePath + "blackstone/");
@@ -125,6 +127,15 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
               .unlockedBy(hasCriterion(BlockItemIds.PURPUR_BLOCK))
               .experience(DECORATIVE_CONVERSION_EXP)
               .save(output, basePath + "purpur_pillar_from_block");
+        //Snow Blocks -> Snow Bricks
+        ItemStackToItemStackRecipeBuilder.crushing(
+                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.SNOW_BLOCK),
+                    template(BlockItemIds.SNOW_BRICKS)
+              ).category(CrushingBookCategory.BUILDING)
+              .group(Mekanism.rl("snow_brick_conversion"))
+              .unlockedBy(hasCriterion(BlockItemIds.SNOW_BLOCK))
+              .experience(DECORATIVE_CONVERSION_EXP)
+              .save(output, basePath + "snow_block_to_bricks");
         //Gravel -> flint
         ItemStackToItemStackRecipeBuilder.enriching(
                     IngredientCreatorAccess.item().from(this.items, Tags.BlockItems.GRAVELS),
@@ -244,6 +255,27 @@ public class EnrichingRecipeProvider extends BaseSubRecipeProvider {
               .unlockedBy(hasCriterion(BlockItemIds.CINNABAR_BRICKS))
               .experience(DECORATIVE_CONVERSION_EXP)
               .save(output, basePath + "brick_to_chiseled");
+    }
+
+    private void addEnrichingPackedIceConversionRecipes(RecipeOutput output, String basePath) {
+        //Packed Ice -> Packed Ice Bricks
+        ItemStackToItemStackRecipeBuilder.enriching(
+                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.PACKED_ICE),
+                    template(BlockItemIds.PACKED_ICE_BRICKS)
+              ).category(EnrichingBookCategory.BUILDING)
+              .group(Mekanism.rl("packed_ice_brick_conversion"))
+              .unlockedBy(hasCriterion(BlockItemIds.PACKED_ICE))
+              .experience(DECORATIVE_CONVERSION_EXP)
+              .save(output, basePath + "to_bricks");
+        //Packed Ice Bricks -> Chiseled Packed Ice
+        ItemStackToItemStackRecipeBuilder.enriching(
+                    IngredientCreatorAccess.item().from(this.items, BlockItemIds.PACKED_ICE_BRICKS),
+                    template(BlockItemIds.CHISELED_PACKED_ICE)
+              ).category(EnrichingBookCategory.BUILDING)
+              .group(Mekanism.rl("chiseled_packed_ice_conversion"))
+              .unlockedBy(hasCriterion(BlockItemIds.PACKED_ICE_BRICKS))
+              .experience(DECORATIVE_CONVERSION_EXP)
+              .save(output, basePath + "bricks_to_chiseled");
     }
 
     private void addEnrichingSulfurConversionRecipes(RecipeOutput output, String basePath) {

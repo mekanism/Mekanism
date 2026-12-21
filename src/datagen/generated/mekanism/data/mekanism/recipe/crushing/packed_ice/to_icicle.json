@@ -1,0 +1,12 @@
+{
+  "type": "mekanism:crushing",
+  "experience": 0.1,
+  "input": {
+    "count": 1,
+    "ingredient": "minecraft:packed_ice"
+  },
+  "output": {
+    "count": 4,
+    "id": "minecraft:icicle"
+  }
+}

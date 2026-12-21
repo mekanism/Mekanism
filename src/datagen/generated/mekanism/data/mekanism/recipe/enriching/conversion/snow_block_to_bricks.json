@@ -1,0 +1,13 @@
+{
+  "type": "mekanism:crushing",
+  "category": "building",
+  "experience": 0.1,
+  "group": "mekanism:snow_brick_conversion",
+  "input": {
+    "count": 1,
+    "ingredient": "minecraft:snow_block"
+  },
+  "output": {
+    "id": "minecraft:snow_bricks"
+  }
+}

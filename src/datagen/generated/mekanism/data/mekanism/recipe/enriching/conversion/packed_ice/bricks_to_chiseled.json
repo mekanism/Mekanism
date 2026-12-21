@@ -1,0 +1,13 @@
+{
+  "type": "mekanism:enriching",
+  "category": "building",
+  "experience": 0.1,
+  "group": "mekanism:chiseled_packed_ice_conversion",
+  "input": {
+    "count": 1,
+    "ingredient": "minecraft:packed_ice_bricks"
+  },
+  "output": {
+    "id": "minecraft:chiseled_packed_ice"
+  }
+}

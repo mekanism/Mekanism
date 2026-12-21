@@ -291,7 +291,7 @@ public class RecipeProviderUtil {
         addCrusherRecipe(output, basePath, items, family, nextFamily, BlockFamily.Variant.WALL, group, suffix);
     }
 
-    public static void addCrusherRecipe(RecipeOutput output, String basePath, HolderGetter<Item> items, BlockFamily family, BlockFamily nextFamily, BlockFamily.@Nullable Variant variant, String group, String suffix) {
+    private static void addCrusherRecipe(RecipeOutput output, String basePath, HolderGetter<Item> items, BlockFamily family, BlockFamily nextFamily, BlockFamily.@Nullable Variant variant, String group, String suffix) {
         //Note: Uses getVariants().get as BlockFamily#get is not properly annotated as nullable
         Block baseBlock = variant == null ? family.getBaseBlock() : family.getVariants().get(variant);
         Block nextBlock = variant == null ? nextFamily.getBaseBlock() : nextFamily.getVariants().get(variant);
