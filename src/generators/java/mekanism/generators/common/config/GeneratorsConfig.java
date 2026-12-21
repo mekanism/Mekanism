@@ -236,7 +236,7 @@ public class GeneratorsConfig extends BaseMekanismConfig {
             fusionSteamPerInjection = CachedLongValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_STEAM_INJECTION.applyToBuilder(builder)
                   .defineInRange("steamPerInjection", 100L * baseMaxWater, 1, Long.MAX_VALUE / FusionReactorMultiblockData.MAX_INJECTION));
             fusionJoulesPerEnergy = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_JOULES_PER_ENERGY.applyToBuilder(builder)
-                  .defineInRange("joulesPerEnergy", 20, 1, Integer.MAX_VALUE));
+                  .defineInRange("joulesPerEnergy", 50, 1, Integer.MAX_VALUE));
             fusionMaxPassiveGen = CachedIntValue.wrap(this, GeneratorsConfigTranslations.SERVER_FUSION_MAX_PASSIVE_GEN.applyToBuilder(builder)
                   .defineInRange("maxPassiveGen", 1000, 1, Integer.MAX_VALUE));
         }
