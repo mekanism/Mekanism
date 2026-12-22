@@ -21,6 +21,8 @@ import mekanism.common.network.PacketUtils;
 import mekanism.common.network.to_server.PacketRadialModeChange;
 import mekanism.common.util.StatUtils;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -59,6 +61,8 @@ public class GuiRadialSelector extends Screen {
     private IRadialMode selection = null;
     private boolean overBackButton = false;
     private boolean updateOnClose = true;
+    private double distanceFromCenter = -1;
+    private float selectionAngle = 0;
 
     public GuiRadialSelector(EquipmentSlot slot, RadialData<?> radialData, Supplier<@Nullable Player> playerSupplier) {
         super(MekanismLang.RADIAL_SCREEN.translate());
@@ -67,18 +71,35 @@ public class GuiRadialSelector extends Screen {
         this.playerSupplier = playerSupplier;
     }
 
+    /// Similar to [net.minecraft.client.gui.components.AbstractSelectionList#update(DeltaTracker)]
+    @Override
+    public void update(DeltaTracker deltaTracker) {
+        super.update(deltaTracker);
+        Minecraft minecraft = Minecraft.getInstance();
+        //Safety check to make sure resources aren't being reloaded or some other overlay is being displayed
+        //TODO: This check was copied from AbstractSelectionList, is it necessary?
+        if (minecraft.gui.overlay() == null) {
+            int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+            int mouseY = (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+            double xDiff = mouseX - (minecraft.getWindow().getGuiScaledWidth() / 2.0);
+            double yDiff = mouseY - (minecraft.getWindow().getGuiScaledHeight() / 2.0);
+            this.distanceFromCenter = Mth.length(xDiff, yDiff);
+            this.selectionAngle = (float) (Mth.RAD_TO_DEG * Mth.atan2(yDiff, xDiff));
+        } else {
+            this.distanceFromCenter = -1;
+            this.selectionAngle = 0;
+        }
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
+        extractRadialState(graphics, radialData);
+    }
+
+    private <MODE extends IRadialMode> void extractRadialState(GuiGraphicsExtractor graphics, RadialData<MODE> radialData) {
         // center of screen
         float centerX = graphics.guiWidth() / 2F;
         float centerY = graphics.guiHeight() / 2F;
-        //TODO - 26.4: Move this to Updatable
-        double xDiff = graphics.mouseX() - centerX;
-        double yDiff = graphics.mouseY() - centerY;
-        render(graphics, centerX, centerY, xDiff, yDiff, radialData);
-    }
-
-    private <MODE extends IRadialMode> void render(GuiGraphicsExtractor graphics, float centerX, float centerY, double xDiff, double yDiff, RadialData<MODE> radialData) {
         // Calculate number of available modes to switch between
         List<MODE> modes = radialData.getModes();
         int activeModes = modes.size();
@@ -126,15 +147,13 @@ public class GuiRadialSelector extends Screen {
         }
 
         // Draw current hovered selection and selection highlighter
-        double distanceFromCenter = Mth.length(xDiff, yDiff);
         if (distanceFromCenter > (parents.isEmpty() ? SELECT_RADIUS : SELECT_RADIUS_WITH_PARENT)) {
             // draw mouse selection highlight
-            float angle = (float) (Mth.RAD_TO_DEG * Mth.atan2(yDiff, xDiff));
             float modeSize = 180F / activeModes;
-            drawTorus(graphics, centerX, centerY, angle - modeSize, angleSize, 0.8F, 0.8F, 0.8F, 0.3F);
+            drawTorus(graphics, centerX, centerY, this.selectionAngle - modeSize, angleSize, 0.8F, 0.8F, 0.8F, 0.3F);
 
-            float selectionAngle = StatUtils.wrapDegrees(angle + modeSize + 90F);
-            int selectionDrawnPos = (int) (selectionAngle * (activeModes / 360F));
+            float targetAngle = StatUtils.wrapDegrees(this.selectionAngle + modeSize + 90F);
+            int selectionDrawnPos = (int) (targetAngle * (activeModes / 360F));
             selection = modes.get(selectionDrawnPos);
 
             // draw hovered selection
