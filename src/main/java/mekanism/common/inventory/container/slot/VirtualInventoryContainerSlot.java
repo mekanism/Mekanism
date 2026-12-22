@@ -19,7 +19,6 @@ public class VirtualInventoryContainerSlot extends InventoryContainerSlot implem
     public VirtualInventoryContainerSlot(BasicInventorySlot slot, SelectedWindowData windowData, @Nullable SlotOverlay slotOverlay) {
         super(slot, 0, 0, ContainerSlotType.IGNORED, slotOverlay, null);
         this.windowData = windowData;
-        //TODO - 26.4: Move this up to InventoryContainerSlot?
         if (slotOverlay != null) {
             setBackground(slotOverlay.getTexture());
         }

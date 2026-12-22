@@ -1,7 +1,6 @@
 package mekanism.client.gui.element.button;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 import mekanism.api.RelativeSide;
@@ -15,9 +14,7 @@ import mekanism.common.network.MekClickType;
 import mekanism.common.network.PacketUtils;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.component.config.DataType;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -26,82 +23,60 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
-public class SideDataButton extends BasicColorButton {
+public class SideDataButton extends MekanismButton {
 
-    private final Supplier<@Nullable DataType> dataTypeSupplier;
-    private final RelativeSide slotPos;
     private final ItemStack otherBlockItem;
-    private final boolean displayDataType;
-
-    private List<Component> lastInfo = Collections.emptyList();
-    @Nullable
-    private Tooltip lastTooltip;
 
     public SideDataButton(IGuiWrapper gui, int x, int y, RelativeSide slotPos, Supplier<@Nullable DataType> dataTypeSupplier, Supplier<@Nullable EnumColor> colorSupplier,
           TileEntityMekanism tile, SideDataPacketCreator packetCreator, boolean displayDataType) {
-        super(gui, x, y, 22, () -> {
-            DataType dataType = dataTypeSupplier.get();
-            return dataType == null ? null : colorSupplier.get();
-        }, event -> PacketUtils.sendToServer(packetCreator.create(tile.getBlockPos(), MekClickType.left(event.hasShiftDown()), slotPos)),
-              _ -> PacketUtils.sendToServer(packetCreator.create(tile.getBlockPos(), MekClickType.RIGHT, slotPos)));
-        this.dataTypeSupplier = dataTypeSupplier;
-        this.displayDataType = displayDataType;
-        this.slotPos = slotPos;
         Level tileWorld = tile.getLevel();
+        ItemStack otherBlockItem;
         if (tileWorld != null) {
-            Direction globalSide = this.slotPos.getDirection(tile.getDirection());
+            Direction globalSide = slotPos.getDirection(tile.getDirection());
             BlockPos otherBlockPos = tile.getBlockPos().relative(globalSide);
             BlockState blockOnSide = tileWorld.getBlockState(otherBlockPos);
             if (!blockOnSide.isAir()) {
-                otherBlockItem = blockOnSide.getCloneItemStack(otherBlockPos, tileWorld, false, Minecraft.getInstance().player);
+                otherBlockItem = blockOnSide.getCloneItemStack(otherBlockPos, tileWorld, false, gui.getPlayer());
             } else {
                 otherBlockItem = ItemStack.EMPTY;
             }
         } else {
             otherBlockItem = ItemStack.EMPTY;
         }
-    }
-
-    @Nullable
-    public DataType getDataType() {
-        return this.dataTypeSupplier.get();
+        this.otherBlockItem = otherBlockItem;
+        super(iconBuilder(gui, event -> PacketUtils.sendToServer(packetCreator.create(tile.getBlockPos(), MekClickType.left(event.hasShiftDown()), slotPos)))
+              .onRightClick(_ -> PacketUtils.sendToServer(packetCreator.create(tile.getBlockPos(), MekClickType.RIGHT, slotPos)))
+              .bounds(x, y, 22, 22)
+              .blitBasicColor(() -> dataTypeSupplier.get() == null ? null : colorSupplier.get())
+              .tooltip(() -> {
+                  DataType dataType = dataTypeSupplier.get();
+                  if (dataType == null) {
+                      return null;
+                  }
+                  List<Component> tooltipLines = new ArrayList<>(3);
+                  tooltipLines.add(TextComponentUtil.build(slotPos));
+                  if (displayDataType) {
+                      tooltipLines.add(TextComponentUtil.build(dataType.getColor(), dataType));
+                  } else {
+                      EnumColor color = colorSupplier.get();
+                      tooltipLines.add(color == null ? MekanismLang.NONE.translate() : color.getColoredName());
+                  }
+                  if (!otherBlockItem.isEmpty()) {
+                      tooltipLines.add(otherBlockItem.getHoverName());
+                  }
+                  return TooltipUtils.create(tooltipLines);
+              }));
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
         if (!otherBlockItem.isEmpty()) {
             int itemX = getX() + 3;
             int itemY = getY() + 3;
             graphics.item(otherBlockItem, itemX, itemY);
             graphics.itemDecorations(font(), otherBlockItem, itemX, itemY);
         }
-    }
-
-    @Override
-    protected void updateTooltip() {
-        DataType dataType = getDataType();
-        if (dataType != null) {
-            List<Component> tooltipLines = new ArrayList<>(3);
-            tooltipLines.add(TextComponentUtil.build(slotPos));
-            if (displayDataType) {
-                tooltipLines.add(TextComponentUtil.build(dataType.getColor(), dataType));
-            } else {
-                EnumColor color = getColor();
-                tooltipLines.add(color == null ? MekanismLang.NONE.translate() : color.getColoredName());
-            }
-            if (!otherBlockItem.isEmpty()) {
-                tooltipLines.add(otherBlockItem.getHoverName());
-            }
-            if (!tooltipLines.equals(lastInfo)) {
-                lastInfo = tooltipLines;
-                lastTooltip = TooltipUtils.create(tooltipLines);
-            }
-        } else {
-            lastTooltip = null;
-            lastInfo = Collections.emptyList();
-        }
-        setTooltip(lastTooltip);
     }
 
     @FunctionalInterface

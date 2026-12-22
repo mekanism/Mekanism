@@ -5,8 +5,7 @@ import java.util.List;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.element.GuiInnerScreen;
-import mekanism.client.gui.element.button.MekanismImageButton;
-import mekanism.client.gui.element.button.ToggleButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
 import mekanism.client.gui.element.tab.GuiQIOFrequencyTab.GuiQIOFrequencyTileTab;
@@ -55,11 +54,16 @@ public class GuiQIORedstoneAdapter extends GuiMekanismTile<TileEntityQIORedstone
             updateStack((ItemStack) ingredient);
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(MekanismSounds.BEEP_ON, 1.0F, 1.0F));
         });
-        addRenderableWidget(new ToggleButton(this, 9, 64, 14, tile::isInverted, _ ->
-              PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_BUTTON, tile)), MekanismLang.REDSTONE_ADAPTER_TOGGLE_SIGNAL));
-        addRenderableWidget(new MekanismImageButton(this, 9, 80, 14, Mekanism.rl("button/fuzzy"), _ ->
-              PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.QIO_REDSTONE_ADAPTER_FUZZY, tile))))
-              .setTooltip(MekanismLang.FUZZY_MODE);
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_BUTTON, tile)))
+              .squareBounds(9, 64, 14)
+              .toggleIcon(tile::isInverted)
+              .tooltip(MekanismLang.REDSTONE_ADAPTER_TOGGLE_SIGNAL)
+              .build());
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.QIO_REDSTONE_ADAPTER_FUZZY, tile)))
+              .squareBounds(9, 80, 14)
+              .icon(Mekanism.rl("button/fuzzy"))
+              .tooltip(MekanismLang.FUZZY_MODE)
+              .build());
         addRenderableWidget(new GuiInnerScreen(this, 7, 16, imageWidth - 15, 12, GuiQIOFilterHandler.getFrequencyText(tile))
               .tooltip(GuiQIOFilterHandler.getFrequencyTooltip(tile)));
         addRenderableWidget(new GuiInnerScreen(this, 27, 30, imageWidth - 27 - 8, 64, () -> {
@@ -98,6 +102,6 @@ public class GuiQIORedstoneAdapter extends GuiMekanismTile<TileEntityQIORedstone
     protected void extractSlots(GuiGraphicsExtractor graphics) {
         super.extractSlots(graphics);
         //Render at the tail of extractContents but before the layer for after items
-        graphics.item(tile.getItemType().toStack(), getLeftPos() + 8,  getTopPos() + 31);
+        graphics.item(tile.getItemType().toStack(), getLeftPos() + 8, getTopPos() + 31);
     }
 }

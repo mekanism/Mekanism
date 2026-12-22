@@ -50,7 +50,7 @@ public abstract class GuiTankBar<RESOURCE extends Resource, CONTAINER extends IR
     protected void updateTooltip() {
         CONTAINER container = getContainer();
         Player player = gui().getPlayer();
-        setTooltip(getContentsTooltip(container.resource(), container.amountAsLong(), TooltipContext.of(gui().getLevel(), player), player, getTooltipFlag()));
+        setTooltip(getContentsTooltip(container.resource(), container.amountAsLong(), TooltipContext.of(gui().getLevel(), player), player, GuiUtils.getTooltipFlag()));
     }
 
     protected abstract Tooltip getContentsTooltip(RESOURCE type, long amount, TooltipContext context, @Nullable Player player, TooltipFlag tooltipFlag);

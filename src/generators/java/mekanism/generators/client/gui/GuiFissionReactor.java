@@ -9,7 +9,7 @@ import mekanism.client.gui.element.GuiBigLight;
 import mekanism.client.gui.element.GuiInnerScreen;
 import mekanism.client.gui.element.bar.GuiBar.IBarInfoHandler;
 import mekanism.client.gui.element.bar.GuiDynamicHorizontalRateBar;
-import mekanism.client.gui.element.button.TranslationButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.gauge.GaugeType;
 import mekanism.client.gui.element.gauge.GuiChemicalGauge;
 import mekanism.client.gui.element.gauge.GuiMergedTankGauge;
@@ -27,6 +27,7 @@ import mekanism.common.util.text.BooleanStateDisplay.ActiveDisabled;
 import mekanism.common.util.text.TextUtils;
 import mekanism.generators.client.gui.element.GuiFissionReactorTab;
 import mekanism.generators.client.gui.element.GuiFissionReactorTab.FissionReactorTab;
+import mekanism.generators.client.gui.element.button.FissionActivationButton;
 import mekanism.generators.client.recipe_viewer.GeneratorsRVRecipeType;
 import mekanism.generators.common.GeneratorsLang;
 import mekanism.generators.common.content.fission.FissionReactorMultiblockData;
@@ -36,8 +37,12 @@ import mekanism.generators.common.tile.fission.TileEntityFissionReactorCasing;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import org.jetbrains.annotations.UnknownNullability;
 
 public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorCasing, MekanismTileContainer<TileEntityFissionReactorCasing>> {
+
+    @UnknownNullability
+    private MekanismButton activationButton, scramButton;
 
     public GuiFissionReactor(MekanismTileContainer<TileEntityFissionReactorCasing> container, Inventory inv, Component title) {
         super(container, inv, title, DEFAULT_IMAGE_WIDTH + 19, DEFAULT_IMAGE_HEIGHT + 89);
@@ -73,28 +78,11 @@ public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorC
             Component environment = MekanismUtils.getTemperatureDisplay(tile.getMultiblock().lastEnvironmentLoss, TemperatureUnit.KELVIN, false);
             return Collections.singletonList(MekanismLang.DISSIPATED_RATE.translate(environment));
         }));
-        addRenderableWidget(new TranslationButton(this, 6, 75, 81, 16, GeneratorsLang.FISSION_ACTIVATE, _ ->
-              PacketUtils.sendToServer(new PacketGeneratorsGuiInteract(GeneratorsGuiInteraction.FISSION_ACTIVE, tile, 1)), () -> EnumColor.DARK_GREEN) {
-            @Override
-            protected void updateTooltip() {
-                if (tile.getMultiblock().isForceDisabled()) {
-                    setTooltip(GeneratorsLang.FISSION_FORCE_DISABLED);
-                } else {
-                    clearTooltip();
-                }
-            }
-
-            @Override
-            protected boolean canDisplayTooltip() {
-                return isHighlighted() && (isActive() || tile.getMultiblock().isForceDisabled());
-            }
-        }).setCheckActive(() -> {
-            FissionReactorMultiblockData multiblock = tile.getMultiblock();
-            return !multiblock.isActive() && !multiblock.isForceDisabled();
-        });
-        addRenderableWidget(new TranslationButton(this, 89, 75, 81, 16, GeneratorsLang.FISSION_SCRAM, _ ->
-              PacketUtils.sendToServer(new PacketGeneratorsGuiInteract(GeneratorsGuiInteraction.FISSION_ACTIVE, tile, 0)), () -> EnumColor.DARK_RED))
-              .setCheckActive(() -> tile.getMultiblock().isActive());
+        activationButton = addRenderableWidget(new FissionActivationButton(this, 6, 75, 81, 16, tile));
+        scramButton = addRenderableWidget(MekanismButton.builder(this, GeneratorsLang.FISSION_SCRAM, _ -> PacketUtils.sendToServer(new PacketGeneratorsGuiInteract(GeneratorsGuiInteraction.FISSION_ACTIVE, tile, 0)))
+              .bounds(89, 75, 81, 16)
+              .blitColor(EnumColor.DARK_RED)
+              .build());
         addRenderableWidget(new GuiBigLight(this, 173, 76, tile.getMultiblock()::isActive));
         addRenderableWidget(new GuiDynamicHorizontalRateBar(this, new IBarInfoHandler() {
             @Override
@@ -110,6 +98,21 @@ public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorC
         addRenderableWidget(new GuiDoubleGraph(this, 5, 123, imageWidth - 10, 38, () -> tile.getMultiblock().heatCapacitor.getTemperature(),
               temp -> MekanismUtils.getTemperatureDisplay(temp, TemperatureUnit.KELVIN, true)))
               .setMinScale(1_600);
+        updateButtonStates();
+    }
+
+    @Override
+    public void containerTick() {
+        super.containerTick();
+        updateButtonStates();
+    }
+
+    private void updateButtonStates() {
+        if (activationButton != null && scramButton != null) {
+            FissionReactorMultiblockData multiblock = tile.getMultiblock();
+            activationButton.active = !multiblock.isActive() && !multiblock.isForceDisabled();
+            scramButton.active = multiblock.isActive();
+        }
     }
 
     @Override

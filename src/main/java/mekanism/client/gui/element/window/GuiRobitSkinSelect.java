@@ -2,7 +2,7 @@ package mekanism.client.gui.element.window;
 
 import mekanism.api.robit.RobitSkin;
 import mekanism.client.gui.GuiMekanism;
-import mekanism.client.gui.element.button.TranslationButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.scroll.GuiRobitSkinSelectScroll;
 import mekanism.client.gui.robit.GuiRobitMain;
 import mekanism.common.MekanismLang;
@@ -25,14 +25,18 @@ public class GuiRobitSkinSelect extends GuiWindow {
         super(gui, x, y, 168, 190, WindowType.SKIN_SELECT);
         this.robit = robit;
         selection = addChild(new GuiRobitSkinSelectScroll(gui(), getRelativeX() + 6, getRelativeY() + 18, this.robit, () -> gui.getMenu().getUnlockedSkins()));
-        addChild(new TranslationButton(gui, getRelativeX() + width / 2 - 61, getRelativeY() + 165, 60, 20, MekanismLang.BUTTON_CANCEL, this::close));
-        addChild(new TranslationButton(gui, getRelativeX() + width / 2 + 1, getRelativeY() + 165, 60, 20, MekanismLang.BUTTON_CONFIRM, event -> {
-            ResourceKey<RobitSkin> selectedSkin = selection.getSelectedSkin();
-            if (selectedSkin != this.robit.getSkinId()) {
-                PacketUtils.sendToServer(new PacketRobitSkin(this.robit, selectedSkin));
-            }
-            return close(event);
-        }));
+        addChild(MekanismButton.builder(gui, MekanismLang.BUTTON_CANCEL, this::close)
+              .bounds(getRelativeX() + width / 2 - 61, getRelativeY() + 165, 60, 20)
+              .build());
+        addChild(MekanismButton.builder(gui, MekanismLang.BUTTON_CONFIRM, _ -> {
+                  ResourceKey<RobitSkin> selectedSkin = selection.getSelectedSkin();
+                  if (selectedSkin != this.robit.getSkinId()) {
+                      PacketUtils.sendToServer(new PacketRobitSkin(this.robit, selectedSkin));
+                  }
+                  close();
+              })
+              .bounds(getRelativeX() + width / 2 + 1, getRelativeY() + 165, 60, 20)
+              .build());
         gui.getMenu().startTracking(MekanismContainer.SKIN_SELECT_WINDOW, gui.getMenu());
         PacketUtils.sendToServer(new PacketEntityGuiInteract(GuiInteractionEntity.CONTAINER_TRACK_SKIN_SELECT, this.robit, MekanismContainer.SKIN_SELECT_WINDOW));
     }

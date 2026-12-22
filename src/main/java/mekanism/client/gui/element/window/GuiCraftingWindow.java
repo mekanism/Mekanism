@@ -2,7 +2,7 @@ package mekanism.client.gui.element.window;
 
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiTexturedElement;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.slot.GuiVirtualSlot;
 import mekanism.client.gui.element.slot.SlotType;
 import mekanism.common.Mekanism;
@@ -37,9 +37,11 @@ public class GuiCraftingWindow extends GuiWindow {
         addChild(GuiTexturedElement.rightArrow(gui, getRelativeX() + 70, getRelativeY() + 38).recipeViewerCrafting());
         addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, getRelativeX() + 100, getRelativeY() + 36,
               container.getCraftingWindowSlot(this.index, 9)));
-        addChild(new MekanismImageButton(gui, getRelativeRight() - 20, getRelativeBottom() - 20, 14, Mekanism.rl("button/clear_sides"),
-              event -> PacketUtils.sendToServer(new PacketQIOClearCraftingWindow(index, event.hasShiftDown()))))
-              .setTooltip(MekanismLang.CRAFTING_WINDOW_CLEAR);
+        addChild(MekanismButton.iconBuilder(gui, event -> PacketUtils.sendToServer(new PacketQIOClearCraftingWindow(index, event.hasShiftDown())))
+              .squareBounds(getRelativeRight() - 20, getRelativeBottom() - 20, 14)
+              .icon(Mekanism.rl("button/clear_sides"))
+              .tooltip(MekanismLang.CRAFTING_WINDOW_CLEAR)
+              .build());
     }
 
     public byte getIndex() {

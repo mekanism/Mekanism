@@ -1,7 +1,7 @@
 package mekanism.client.gui.element.window;
 
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.button.TranslationButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.text.GuiTextField;
 import mekanism.common.MekanismLang;
 import mekanism.common.entity.EntityRobit;
@@ -22,7 +22,9 @@ public class GuiRobitRename extends GuiWindow {
               .setMaxLength(PacketRobitName.MAX_NAME_LENGTH);
         nameChangeField.setCanLoseFocus(false);
         nameChangeField.allowColoredText();
-        addChild(new TranslationButton(gui, getRelativeX() + 56, getRelativeY() + 32, 60, 20, MekanismLang.BUTTON_CONFIRM, _ -> changeName(nameChangeField)));
+        addChild(MekanismButton.builder(gui, MekanismLang.BUTTON_CONFIRM, _ -> changeName(nameChangeField))
+              .bounds(getRelativeX() + 56, getRelativeY() + 32, 60, 20)
+              .build());
         setFocused(nameChangeField);
     }
 

@@ -2,12 +2,10 @@ package mekanism.generators.client.gui;
 
 import java.util.List;
 import mekanism.client.gui.GuiMekanismTile;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.tab.GuiEnergyTab;
 import mekanism.client.gui.element.tab.GuiHeatTab;
 import mekanism.client.gui.element.tab.GuiWarningTab;
-import mekanism.client.gui.tooltip.TooltipUtils;
-import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.tile.EmptyTileContainer;
 import mekanism.common.inventory.warning.IWarningTracker;
@@ -33,9 +31,9 @@ public abstract class GuiFusionReactorInfo extends GuiMekanismTile<TileEntityFus
     @Override
     protected void addGuiElements() {
         super.addGuiElements();
-        addRenderableWidget(new MekanismImageButton(this, 6, 6, 14, Mekanism.rl("button/back"),
-              _ -> PacketUtils.sendToServer(new PacketTileButtonPress(ClickedTileButton.BACK_BUTTON, tile))))
-              .setTooltip(TooltipUtils.BACK);
+        addRenderableWidget(MekanismButton.backButtonBuilder(this, _ -> PacketUtils.sendToServer(new PacketTileButtonPress(ClickedTileButton.BACK_BUTTON, tile)))
+              .squareBounds(6, 6, 14)
+              .build());
         addRenderableWidget(new GuiEnergyTab(this, gui -> {
             FusionReactorMultiblockData multiblock = tile.getMultiblock();
             return List.of(MekanismLang.STORING.translate(gui.energyDisplayOf(multiblock.energyContainer())),

@@ -8,9 +8,6 @@ import mekanism.client.gui.element.GuiSecurityLight;
 import mekanism.client.gui.element.GuiSecurityLight.SecurityLight;
 import mekanism.client.gui.element.GuiTexturedElement;
 import mekanism.client.gui.element.button.MekanismButton;
-import mekanism.client.gui.element.button.MekanismImageButton;
-import mekanism.client.gui.element.button.TooltipToggleButton;
-import mekanism.client.gui.element.button.TranslationButton;
 import mekanism.client.gui.element.scroll.GuiTextScrollList;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
@@ -78,51 +75,53 @@ public class GuiSecurityDesk extends GuiMekanismTile<TileEntitySecurityDesk, Mek
         addRenderableWidget(GuiTexturedElement.textureOnly(PUBLIC, this, 145, 32, 18, 18));
         addRenderableWidget(GuiTexturedElement.textureOnly(PRIVATE, this, 145, 111, 18, 18));
         scrollList = addRenderableWidget(new GuiTextScrollList(this, 13, 13, 122, 42));
-        removeButton = addRenderableWidget(new TranslationButton(this, 13, 81, 122, 20, MekanismLang.BUTTON_REMOVE, _ -> {
-            int selection = scrollList.getSelection();
-            if (tile.getFreq() != null && selection != -1) {
-                PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.REMOVE_TRUSTED, tile, selection));
-                scrollList.clearSelection();
-                updateButtons();
-                return true;
-            }
-            return false;
-        }));
+        removeButton = addRenderableWidget(MekanismButton.builder(this, MekanismLang.BUTTON_REMOVE, _ -> {
+                  int selection = scrollList.getSelection();
+                  if (tile.getFreq() != null && selection != -1) {
+                      PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.REMOVE_TRUSTED, tile, selection));
+                      scrollList.clearSelection();
+                      updateButtons();
+                  }
+              })
+              .bounds(13, 81, 122, 20)
+              .build());
         addRenderableWidget(new GuiTextField(this, TRUSTED_X, 68, 99, 11))
               .setBackground(BackgroundType.INNER_SCREEN)
               .setEnterHandler(this::setTrusted)
               .addCheckmarkButton(this::setTrusted)
               .setInputValidator(InputValidator.USERNAME)
               .setMaxLength(SharedConstants.MAX_PLAYER_NAME_LENGTH);
-        publicButton = addRenderableWidget(new MekanismImageButton(this, 13, 113, 40, 16, Mekanism.rl("security/button_public"),
-              _ -> {
+        publicButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> {
                   PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, tile, SecurityMode.PUBLIC.ordinal()));
                   updateButtons();
-                  return true;
-              }));
-        privateButton = addRenderableWidget(new MekanismImageButton(this, 54, 113, 40, 16, Mekanism.rl("security/button_private"),
-              _ -> {
+              }).bounds(13, 113, 40, 16)
+              .icon(Mekanism.rl("security/button_public"))
+              .tooltip(MekanismLang.PUBLIC_MODE)
+              .build());
+        privateButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> {
                   PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, tile, SecurityMode.PRIVATE.ordinal()));
                   updateButtons();
-                  return true;
-              }));
-        trustedButton = addRenderableWidget(new MekanismImageButton(this, 95, 113, 40, 16, Mekanism.rl("security/button_trusted"),
-              _ -> {
+              }).bounds(54, 113, 40, 16)
+              .icon(Mekanism.rl("security/button_private"))
+              .tooltip(MekanismLang.PRIVATE_MODE)
+              .build());
+        trustedButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> {
                   PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, tile, SecurityMode.TRUSTED.ordinal()));
                   updateButtons();
-                  return true;
-              }));
-        publicButton.setTooltip(MekanismLang.PUBLIC_MODE);
-        privateButton.setTooltip(MekanismLang.PRIVATE_MODE);
-        trustedButton.setTooltip(MekanismLang.TRUSTED_MODE);
-        overrideButton = addRenderableWidget(new TooltipToggleButton(this, 146, 59, 16, Mekanism.rl("button/exclamation"), () -> {
-            SecurityFrequency frequency = tile.getFreq();
-            return frequency != null && frequency.isOverridden();
-        }, _ -> {
-            PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.OVERRIDE_BUTTON, tile));
-            updateButtons();
-            return true;
-        }, MekanismLang.SECURITY_OVERRIDE.translate(OnOff.ON), MekanismLang.SECURITY_OVERRIDE.translate(OnOff.OFF)));
+              }).bounds(95, 113, 40, 166)
+              .icon(Mekanism.rl("security/button_trusted"))
+              .tooltip(MekanismLang.TRUSTED_MODE)
+              .build());
+        overrideButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> {
+                  PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.OVERRIDE_BUTTON, tile));
+                  updateButtons();
+              }).squareBounds(146, 59, 16)
+              .icon(Mekanism.rl("button/exclamation"))
+              .toggleTooltip(() -> {
+                  SecurityFrequency frequency = tile.getFreq();
+                  return frequency != null && frequency.isOverridden();
+              }, MekanismLang.SECURITY_OVERRIDE.translate(OnOff.ON), MekanismLang.SECURITY_OVERRIDE.translate(OnOff.OFF))
+              .build());
         updateButtons();
     }
 

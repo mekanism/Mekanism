@@ -11,8 +11,6 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.button.ColorButton;
 import mekanism.client.gui.element.button.MekanismButton;
-import mekanism.client.gui.element.button.MekanismImageButton;
-import mekanism.client.gui.element.button.TranslationButton;
 import mekanism.client.gui.element.scroll.GuiTextScrollList;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
@@ -63,66 +61,67 @@ public class GuiFrequencySelector<FREQ extends Frequency> extends GuiElement {
         this.frequencySelector = frequencySelector;
         boolean hasColor = frequencySelector instanceof IGuiColorFrequencySelector;
         scrollList = addChild(new GuiTextScrollList(frequencySelector, getRelativeX(), getRelativeY() + 22, 122, 42));
-        publicButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX(), getRelativeY(), 38, 20, Mekanism.rl("security/button_public"), _ -> {
-            this.securityMode = SecurityMode.PUBLIC;
-            this.scrollList.clearSelection();
-            updateButtons();
-            return true;
-        }));
-        trustedButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX() + 42, getRelativeY(), 38, 20, Mekanism.rl("security/button_trusted"), _ -> {
-            this.securityMode = SecurityMode.TRUSTED;
-            this.scrollList.clearSelection();
-            updateButtons();
-            return true;
-        }));
-        privateButton = addChild(new MekanismImageButton(frequencySelector, getRelativeX() + 84, getRelativeY(), 38, 20, Mekanism.rl("security/button_private"), _ -> {
-            this.securityMode = SecurityMode.PRIVATE;
-            this.scrollList.clearSelection();
-            updateButtons();
-            return true;
-        }));
-        publicButton.setTooltip(MekanismLang.PUBLIC_MODE);
-        trustedButton.setTooltip(MekanismLang.TRUSTED_MODE);
-        privateButton.setTooltip(MekanismLang.PRIVATE_MODE);
+
+        publicButton = addChild(MekanismButton.iconBuilder(frequencySelector, _ -> {
+                  this.securityMode = SecurityMode.PUBLIC;
+                  this.scrollList.clearSelection();
+                  updateButtons();
+              }).bounds(getRelativeX(), getRelativeY(), 38, 20)
+              .icon(Mekanism.rl("security/button_public"))
+              .tooltip(MekanismLang.PUBLIC_MODE)
+              .build());
+
+        trustedButton = addChild(MekanismButton.iconBuilder(frequencySelector, _ -> {
+                  this.securityMode = SecurityMode.TRUSTED;
+                  this.scrollList.clearSelection();
+                  updateButtons();
+              }).bounds(getRelativeX() + 42, getRelativeY(), 38, 20)
+              .icon(Mekanism.rl("security/button_trusted"))
+              .tooltip(MekanismLang.TRUSTED_MODE)
+              .build());
+        privateButton = addChild(MekanismButton.iconBuilder(frequencySelector, _ -> {
+                  this.securityMode = SecurityMode.PRIVATE;
+                  this.scrollList.clearSelection();
+                  updateButtons();
+              }).bounds(getRelativeX() + 84, getRelativeY(), 38, 20)
+              .icon(Mekanism.rl("security/button_private"))
+              .tooltip(MekanismLang.PRIVATE_MODE)
+              .build());
         int buttonWidth = hasColor ? 50 : 60;
-        setButton = addChild(new TranslationButton(frequencySelector, getRelativeX(), getRelativeY() + 113, buttonWidth, 18, MekanismLang.BUTTON_SET, _ -> {
-            int selection = this.scrollList.getSelection();
-            if (selection != -1) {
-                Frequency frequency = getFrequencies().get(selection);
-                setFrequency(frequency.getName(), frequency.getOwner());
-            }
-            //Note: We update the buttons regardless so that if something went wrong, and we don't have a selection
-            // we will disable the ability to press the set button
-            updateButtons();
-            return true;
-        }));
-        deleteButton = addChild(new TranslationButton(frequencySelector, getRelativeX() + 2 + buttonWidth, getRelativeY() + 113, buttonWidth, 18, MekanismLang.BUTTON_DELETE, _ -> {
-            GuiConfirmationDialog.show(gui(), MekanismLang.FREQUENCY_DELETE_CONFIRM.translate(), () -> {
-                int selection = this.scrollList.getSelection();
-                if (selection != -1) {
-                    Frequency frequency = getFrequencies().get(selection);
-                    this.frequencySelector.sendRemoveFrequency(frequency.getIdentity());
-                    this.scrollList.clearSelection();
-                }
-                //Note: We update the buttons regardless so that if something went wrong, and we don't have a selection
-                // we will disable the ability to press the delete button
-                updateButtons();
-            }, DialogType.DANGER);
-            return true;
-        }));
+        setButton = addChild(MekanismButton.builder(frequencySelector, MekanismLang.BUTTON_SET, _ -> {
+                  int selection = this.scrollList.getSelection();
+                  if (selection != -1) {
+                      Frequency frequency = getFrequencies().get(selection);
+                      setFrequency(frequency.getName(), frequency.getOwner());
+                  }
+                  //Note: We update the buttons regardless so that if something went wrong, and we don't have a selection
+                  // we will disable the ability to press the set button
+                  updateButtons();
+              })
+              .bounds(getRelativeX(), getRelativeY() + 113, buttonWidth, 18)
+              .build());
+        deleteButton = addChild(MekanismButton.builder(frequencySelector, MekanismLang.BUTTON_DELETE, _ -> {
+                  GuiConfirmationDialog.show(gui(), MekanismLang.FREQUENCY_DELETE_CONFIRM.translate(), () -> {
+                      int selection = this.scrollList.getSelection();
+                      if (selection != -1) {
+                          Frequency frequency = getFrequencies().get(selection);
+                          this.frequencySelector.sendRemoveFrequency(frequency.getIdentity());
+                          this.scrollList.clearSelection();
+                      }
+                      //Note: We update the buttons regardless so that if something went wrong, and we don't have a selection
+                      // we will disable the ability to press the delete button
+                      updateButtons();
+                  }, DialogType.DANGER);
+              })
+              .bounds(getRelativeX() + 2 + buttonWidth, getRelativeY() + 113, buttonWidth, 18)
+              .build());
         if (hasColor) {
             addChild(new GuiSlot(SlotType.NORMAL, frequencySelector, getRelativeX() + 104, getRelativeY() + 113));
             IGuiColorFrequencySelector<?> colorFrequencySelector = (IGuiColorFrequencySelector<?>) frequencySelector;
             addChild(new ColorButton(frequencySelector, getRelativeX() + 105, getRelativeY() + 114, 16, 16, () -> {
                 IColorableFrequency frequency = colorFrequencySelector.getFrequency();
                 return frequency == null ? null : frequency.getColor();
-            }, _ -> {
-                colorFrequencySelector.sendColorUpdate(true);
-                return true;
-            }, _ -> {
-                colorFrequencySelector.sendColorUpdate(false);
-                return true;
-            }));
+            }, _ -> colorFrequencySelector.sendColorUpdate(true), _ -> colorFrequencySelector.sendColorUpdate(false)));
         }
         frequencyField = addChild(new GuiTextField(frequencySelector, this, getRelativeX() + 23, getRelativeY() + 99, 98, 11))
               .setBackground(BackgroundType.INNER_SCREEN)

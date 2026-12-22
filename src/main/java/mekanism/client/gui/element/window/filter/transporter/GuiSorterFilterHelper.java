@@ -1,13 +1,10 @@
 package mekanism.client.gui.element.window.filter.transporter;
 
 import java.util.function.BiConsumer;
-import java.util.function.UnaryOperator;
 import mekanism.api.text.EnumColor;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.button.ColorButton;
-import mekanism.client.gui.element.button.MekanismImageButton;
-import mekanism.client.gui.element.button.TooltipToggleButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
 import mekanism.client.gui.element.text.GuiTextField;
@@ -33,44 +30,47 @@ public interface GuiSorterFilterHelper extends GuiFilterHelper<TileEntityLogisti
 
     boolean isSingleItem();
 
-    default void addSorterDefaults(IGuiWrapper gui, int slotOffset, UnaryOperator<MekanismWidget> childAdder, BiConsumer<GuiTextField, GuiTextField> rangeSetter) {
+    default void addSorterDefaults(IGuiWrapper gui, int slotOffset, ChildAdder childAdder, BiConsumer<GuiTextField, GuiTextField> rangeSetter) {
         int relativeX = getRelativeX();
         int relativeY = getRelativeY();
         int slotX = relativeX + 7;
         int colorSlotY = relativeY + slotOffset + 25;
-        childAdder.apply(new GuiSlot(SlotType.NORMAL, gui, slotX, colorSlotY));
-        childAdder.apply(new ColorButton(gui, slotX + 1, colorSlotY + 1, 16, 16, () -> getFilter().color, event -> {
+        childAdder.addChild(new GuiSlot(SlotType.NORMAL, gui, slotX, colorSlotY));
+        childAdder.addChild(new ColorButton(gui, slotX + 1, colorSlotY + 1, 16, 16, () -> getFilter().color, event -> {
             SorterFilter<?> filter = getFilter();
             filter.color = event.hasShiftDown() ? null : TransporterUtils.increment(filter.color);
-            return true;
         }, _ -> {
             SorterFilter<?> filter = getFilter();
             filter.color = TransporterUtils.decrement(filter.color);
-            return true;
         }));
-        childAdder.apply(new MekanismImageButton(gui, relativeX + 148, relativeY + 18, 11, Mekanism.rl("button/default"), _ -> {
-            SorterFilter<?> filter = getFilter();
-            filter.allowDefault = !filter.allowDefault;
-            return true;
-        })).setTooltip(MekanismLang.FILTER_ALLOW_DEFAULT);
+        childAdder.addChild(MekanismButton.iconBuilder(gui, _ -> {
+                  SorterFilter<?> filter = getFilter();
+                  filter.allowDefault = !filter.allowDefault;
+              })
+              .squareBounds(relativeX + 148, relativeY + 18, 11)
+              .icon(Mekanism.rl("button/default"))
+              .tooltip(MekanismLang.FILTER_ALLOW_DEFAULT)
+              .build());
         int maxStackSizeDigits = Integer.toString(Item.ABSOLUTE_MAX_STACK_SIZE).length();
         GuiTextField minField = new GuiTextField(gui, this, relativeX + 174, relativeY + 31, 20, 11);
         minField.setMaxLength(maxStackSizeDigits);
         minField.setInputValidator(InputValidator.DIGIT);
         minField.setText(Integer.toString(getFilter().min));
-        childAdder.apply(minField);
+        childAdder.addChild(minField);
         GuiTextField maxField = new GuiTextField(gui, this, relativeX + 174, relativeY + 43, 20, 11);
         maxField.setMaxLength(maxStackSizeDigits);
         maxField.setInputValidator(InputValidator.DIGIT);
         maxField.setText(Integer.toString(getFilter().max));
-        childAdder.apply(maxField);
+        childAdder.addChild(maxField);
         rangeSetter.accept(minField, maxField);
-        childAdder.apply(new TooltipToggleButton(gui, relativeX + 148, relativeY + 56, 11, Mekanism.rl("button/silk_touch"),
-              () -> isSingleItem() && getFilter().isEnabled(), _ -> {
+
+        childAdder.addChild(MekanismButton.iconBuilder(gui, _ -> {
                   SorterFilter<?> filter = getFilter();
                   filter.sizeMode = !filter.sizeMode;
-                  return true;
-              }, MekanismLang.SORTER_SIZE_MODE_CONFLICT.translate(), MekanismLang.SORTER_SIZE_MODE.translate()));
+              }).squareBounds(relativeX + 148, relativeY + 56, 11)
+              .icon(Mekanism.rl("button/silk_touch"))
+              .toggleTooltip(() -> isSingleItem() && getFilter().isEnabled(), MekanismLang.SORTER_SIZE_MODE_CONFLICT, MekanismLang.SORTER_SIZE_MODE)
+              .build());
     }
 
     @Override

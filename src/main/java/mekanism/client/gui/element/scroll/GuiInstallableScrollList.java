@@ -108,7 +108,7 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList imple
     }
 
     @Override
-    protected ScreenRectangle getTooltipRectangle() {
+    public ScreenRectangle getTooltipRectangle() {
         return cachedTooltipRect == null ? super.getTooltipRectangle() : cachedTooltipRect;
     }
 

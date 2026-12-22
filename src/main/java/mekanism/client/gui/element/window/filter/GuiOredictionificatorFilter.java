@@ -6,7 +6,7 @@ import java.util.function.IntPredicate;
 import mekanism.api.text.ILangEntry;
 import mekanism.api.text.TextComponentUtil;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.text.GuiTextField;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
@@ -42,22 +42,26 @@ public class GuiOredictionificatorFilter extends GuiTextFilter<Oredictionificato
     @Override
     protected void init() {
         super.init();
-        addChild(new MekanismImageButton(gui(), getRelativeX() + 3, getRelativeY() + 38, 12, Mekanism.rl("button/left"), _ -> {
-            if (filter.hasFilter()) {
-                filter.previous();
-                slotDisplay.updateStackList();
-                return true;
-            }
-            return false;
-        })).setTooltip(MekanismLang.LAST_ITEM);
-        addChild(new MekanismImageButton(gui(), getRelativeX() + 16, getRelativeY() + 38, 12, Mekanism.rl("button/right"), _ -> {
-            if (filter.hasFilter()) {
-                filter.next();
-                slotDisplay.updateStackList();
-                return true;
-            }
-            return false;
-        })).setTooltip(MekanismLang.NEXT_ITEM);
+        addChild(MekanismButton.iconBuilder(gui(), _ -> {
+                  if (filter.hasFilter()) {
+                      filter.previous();
+                      slotDisplay.updateStackList();
+                  }
+              })
+              .squareBounds(getRelativeX() + 3, getRelativeY() + 38, 12)
+              .icon(Mekanism.rl("button/left"))
+              .tooltip(MekanismLang.LAST_ITEM)
+              .build());
+        addChild(MekanismButton.iconBuilder(gui(), _ -> {
+                  if (filter.hasFilter()) {
+                      filter.next();
+                      slotDisplay.updateStackList();
+                  }
+              })
+              .squareBounds(getRelativeX() + 16, getRelativeY() + 38, 12)
+              .icon(Mekanism.rl("button/right"))
+              .tooltip(MekanismLang.NEXT_ITEM)
+              .build());
     }
 
     @Override

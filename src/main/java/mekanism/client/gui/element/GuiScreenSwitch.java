@@ -3,7 +3,7 @@ package mekanism.client.gui.element;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
+import java.util.function.Consumer;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiDigitalSwitch.SwitchType;
 import net.minecraft.client.input.InputWithModifiers;
@@ -13,7 +13,7 @@ public class GuiScreenSwitch extends GuiInnerScreen {
 
     private final GuiDigitalSwitch digitalSwitch;
 
-    public GuiScreenSwitch(IGuiWrapper gui, int x, int y, int width, Component buttonName, BooleanSupplier stateSupplier, Predicate<InputWithModifiers> onToggle) {
+    public GuiScreenSwitch(IGuiWrapper gui, int x, int y, int width, Component buttonName, BooleanSupplier stateSupplier, Consumer<InputWithModifiers> onToggle) {
         List<Component> text = Collections.singletonList(buttonName);
         super(gui, x, y, width, GuiDigitalSwitch.BUTTON_SIZE_Y * 2 + 6, () -> text);
         this.active = true;

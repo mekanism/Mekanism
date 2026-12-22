@@ -11,7 +11,7 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiElementHolder;
 import mekanism.client.gui.element.MekanismWidget;
-import mekanism.client.gui.element.button.TranslationButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.custom.GuiEntityPreview;
 import mekanism.client.gui.element.text.BackgroundType;
 import mekanism.client.gui.element.text.GuiTextField;
@@ -84,10 +84,12 @@ public class GuiColorWindow extends GuiWindow {
               .setPasteTransformer(text -> text.replace(" ", ""))
               .setBackground(BackgroundType.ELEMENT_HOLDER)
               .setMaxLength(this.handlesAlpha ? 15 : 11);
-        addChild(new TranslationButton(gui, getRelativeX() + 98 + extraWidth, getRelativeBottom() - 21, 54, 14, MekanismLang.BUTTON_CONFIRM, event -> {
-            callback.accept(colorAsInt());
-            return close(event);
-        }));
+        addChild(MekanismButton.builder(gui, MekanismLang.BUTTON_CONFIRM, _ -> {
+                  callback.accept(colorAsInt());
+                  close();
+              })
+              .bounds(getRelativeX() + 98 + extraWidth, getRelativeBottom() - 21, 54, 14)
+              .build());
 
         if (armorPreview != null) {
             addChild(new GuiEntityPreview(gui, getRelativeX() + 155 + extraWidth, getRelativeY() + 17, 80, height - 24, armorPreview));
@@ -258,7 +260,7 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+        protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
             super.onDrag(event, deltaX, deltaY);
             set(event.x(), event.y());
         }

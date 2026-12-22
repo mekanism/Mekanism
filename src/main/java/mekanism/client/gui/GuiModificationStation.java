@@ -3,7 +3,6 @@ package mekanism.client.gui;
 import mekanism.api.gear.IModule;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
 import mekanism.client.gui.element.button.MekanismButton;
-import mekanism.client.gui.element.button.TranslationButton;
 import mekanism.client.gui.element.progress.GuiProgress;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.scroll.GuiModuleScrollList;
@@ -42,13 +41,14 @@ public class GuiModificationStation extends GuiMekanismTile<TileEntityModificati
               });
         addRenderableWidget(new GuiEnergyTab(this, tile.energyContainer(), tile::usedEnergy));
         addRenderableWidget(new GuiProgress(tile::getScaledProgress, ProgressType.LARGE_RIGHT, this, 65, 123));
-        MekanismButton removeButton = addRenderableWidget(new TranslationButton(this, 28, 96, 120, 17, MekanismLang.BUTTON_REMOVE, event -> {
-            if (selectedModule == null) {
-                return false;
-            }
-            return PacketUtils.sendToServer(new PacketRemoveModule(tile.getBlockPos(), selectedModule.getDataHolder(), event.hasShiftDown()));
-        }));
-        removeButton.setTooltip(MekanismLang.REMOVE_ALL_MODULES_TOOLTIP);
+        MekanismButton removeButton = addRenderableWidget(MekanismButton.builder(this, MekanismLang.BUTTON_REMOVE, event -> {
+                  if (selectedModule != null) {
+                      PacketUtils.sendToServer(new PacketRemoveModule(tile.getBlockPos(), selectedModule.getDataHolder(), event.hasShiftDown()));
+                  }
+              })
+              .bounds(28, 96, 120, 17)
+              .tooltip(MekanismLang.REMOVE_ALL_MODULES_TOOLTIP)
+              .build());
         removeButton.active = selectedModule != null;
 
         addRenderableWidget(new GuiModuleScrollList(this, 28, 20, 74, () -> tile.containerSlot.resource(), (@Nullable Module<?> module) -> {

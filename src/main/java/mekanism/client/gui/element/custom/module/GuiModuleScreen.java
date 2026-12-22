@@ -172,7 +172,7 @@ public class GuiModuleScreen extends GuiScrollableElement implements Updatable {
     }
 
     @Override
-    public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+    protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
         double mouseX = event.x();
         //Shift the mouse y by the proper amount so that we click the correct spots

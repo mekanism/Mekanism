@@ -9,8 +9,7 @@ import mekanism.api.text.EnumColor;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiInnerScreen;
-import mekanism.client.gui.element.button.MekanismImageButton;
-import mekanism.client.gui.element.button.TranslationButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.slot.GuiSequencedSlotDisplay;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
@@ -71,14 +70,18 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
         if (!isFocusOverlay()) {
             if (isNew && hasFilterSelect()) {
                 //If it is a new filter, and we have a filter select screen add a back button instead of a close button
-                addChild(new MekanismImageButton(gui, getRelativeX() + 6, getRelativeY() + 6, 11, Mekanism.rl("button/back"), event -> {
-                    //Add the window for the filter select dialog to the parent gui
-                    GuiFilterSelect<TILE> filterSelect = Objects.requireNonNull(getFilterSelect(this.tile),
-                          "Returned that there was a filter select from hasFilterSelect, but didn't provide a selection window.");
-                    gui().addWindow(filterSelect);
-                    //And close the filter
-                    return close(event);
-                })).setTooltip(TooltipUtils.BACK);
+                addChild(MekanismButton.iconBuilder(gui, _ -> {
+                          //Add the window for the filter select dialog to the parent gui
+                          GuiFilterSelect<TILE> filterSelect = Objects.requireNonNull(getFilterSelect(this.tile),
+                                "Returned that there was a filter select from hasFilterSelect, but didn't provide a selection window.");
+                          gui().addWindow(filterSelect);
+                          //And close the filter
+                          close();
+                      })
+                      .squareBounds(getRelativeX() + 6, getRelativeY() + 6, 11)
+                      .icon(Mekanism.rl("button/back"))
+                      .tooltip(TooltipUtils.BACK)
+                      .build());
             } else {
                 super.addCloseButton();
             }
@@ -128,17 +131,17 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
         int screenTop = getRelativeY() + 18;
         int screenBottom = screenTop + getScreenHeight();
         addChild(new GuiInnerScreen(gui(), getRelativeX() + 29, screenTop, getScreenWidth(), getScreenHeight(), this::getScreenText).clearFormat());
-        addChild(new TranslationButton(gui(), getLeftButtonX(), screenBottom + 2, 60, 20,
-              isNew ? MekanismLang.BUTTON_CANCEL : MekanismLang.BUTTON_DELETE, event -> {
-            if (origFilter != null) {
-                PacketUtils.sendToServer(PacketEditFilter.delete(this.tile.getBlockPos(), origFilter));
-            }
-            return close(event);
-        }));
-        addChild(new TranslationButton(gui(), getLeftButtonX() + 62, screenBottom + 2, 60, 20, MekanismLang.BUTTON_SAVE, _ -> {
-            validateAndSave();
-            return true;
-        }));
+        addChild(MekanismButton.builder(gui(), isNew ? MekanismLang.BUTTON_CANCEL : MekanismLang.BUTTON_DELETE, _ -> {
+                  if (origFilter != null) {
+                      PacketUtils.sendToServer(PacketEditFilter.delete(this.tile.getBlockPos(), origFilter));
+                  }
+                  close();
+              })
+              .bounds(getLeftButtonX(), screenBottom + 2, 60, 20)
+              .build());
+        addChild(MekanismButton.builder(gui(), MekanismLang.BUTTON_SAVE, _ -> validateAndSave())
+              .bounds(getLeftButtonX() + 62, screenBottom + 2, 60, 20)
+              .build());
         GuiSlot slot = addChild(new GuiSlot(SlotType.NORMAL, gui(), getRelativeX() + 7, getRelativeY() + getSlotOffset()).setRenderHover(true).setGhostHandler(getGhostHandler()));
         Predicate<InputWithModifiers> slotClickHandler = getSlotClickHandler();
         if (slotClickHandler != null) {

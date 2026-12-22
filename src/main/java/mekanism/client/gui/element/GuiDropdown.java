@@ -138,7 +138,7 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
     }
 
     @Override
-    protected ScreenRectangle getTooltipRectangle() {
+    public ScreenRectangle getTooltipRectangle() {
         return cachedTooltipRect == null ? super.getTooltipRectangle() : cachedTooltipRect;
     }
 

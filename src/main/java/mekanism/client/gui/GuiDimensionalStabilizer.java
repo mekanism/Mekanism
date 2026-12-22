@@ -1,13 +1,11 @@
 package mekanism.client.gui;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import mekanism.api.text.EnumColor;
 import mekanism.client.gui.element.GuiTexturedElement;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
-import mekanism.client.gui.element.button.BasicColorButton;
-import mekanism.client.gui.element.button.TooltipColorButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.tab.GuiEnergyTab;
 import mekanism.client.gui.element.tab.GuiVisualsTab;
 import mekanism.client.gui.tooltip.TooltipUtils;
@@ -21,12 +19,10 @@ import mekanism.common.network.to_server.PacketGuiInteract.GuiInteraction;
 import mekanism.common.tile.machine.TileEntityDimensionalStabilizer;
 import mekanism.common.util.text.BooleanStateDisplay.OnOff;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import org.jspecify.annotations.Nullable;
 
 public class GuiDimensionalStabilizer extends GuiMekanismTile<TileEntityDimensionalStabilizer, MekanismTileContainer<TileEntityDimensionalStabilizer>> {
 
@@ -58,61 +54,53 @@ public class GuiDimensionalStabilizer extends GuiMekanismTile<TileEntityDimensio
                 int shiftedZ = z + TileEntityDimensionalStabilizer.MAX_LOAD_RADIUS;
                 int chunkZ = tileChunkZ + z;
                 if (x == 0 && z == 0) {
-                    addRenderableWidget(new BasicColorButton(this, 63 + 10 * shiftedX, 19 + 10 * shiftedZ, 10, () -> EnumColor.DARK_BLUE, _ -> {
-                        for (int i = 1; i <= TileEntityDimensionalStabilizer.MAX_LOAD_RADIUS; i++) {
-                            if (hasAtRadius(i, false)) {
-                                return PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.ENABLE_RADIUS_CHUNKLOAD, tile, i));
-                            }
-                        }
-                        return false;
-                    }, _ -> {
-                        for (int i = TileEntityDimensionalStabilizer.MAX_LOAD_RADIUS; i > 0; i--) {
-                            if (hasAtRadius(i, true)) {
-                                return PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.DISABLE_RADIUS_CHUNKLOAD, tile, i));
-                            }
-                        }
-                        return false;
-                    }) {
-                        private List<Component> lastInfo = Collections.emptyList();
-                        @Nullable
-                        private Tooltip lastTooltip;
-
-                        @Override
-                        protected void updateTooltip() {
-                            List<Component> tooltips = new ArrayList<>();
-                            tooltips.add(MekanismLang.STABILIZER_CENTER.translate(EnumColor.INDIGO, chunkX, EnumColor.INDIGO, chunkZ));
-                            //TODO: Can we eventually optimize this further such as if we know that we have 1 enabled as we are enabling either radius 2 or "3" (nothing)
-                            // then even if nothing is enabled at radius 2 currently, we don't have to check radius 1 to know that we should display the text for disabling it
-                            // for now it doesn't really matter as given we only support a radius of two it only checks at most the inner radius (8 extra boolean lookups)
-                            for (int i = 1; i <= TileEntityDimensionalStabilizer.MAX_LOAD_RADIUS; i++) {
-                                if (hasAtRadius(i, false)) {
-                                    tooltips.add(BLANK_LINE);//Add an empty line for readability
-                                    tooltips.add(MekanismLang.STABILIZER_ENABLE_RADIUS.translate(EnumColor.INDIGO, i, EnumColor.INDIGO, chunkX, EnumColor.INDIGO, chunkZ));
-                                    break;
-                                }
-                            }
-                            for (int i = TileEntityDimensionalStabilizer.MAX_LOAD_RADIUS; i > 0; i--) {
-                                if (hasAtRadius(i, true)) {
-                                    tooltips.add(BLANK_LINE);//Add an empty line for readability
-                                    tooltips.add(MekanismLang.STABILIZER_DISABLE_RADIUS.translate(EnumColor.INDIGO, i, EnumColor.INDIGO, chunkX, EnumColor.INDIGO, chunkZ));
-                                    break;
-                                }
-                            }
-                            if (!tooltips.equals(lastInfo)) {
-                                lastInfo = tooltips;
-                                lastTooltip = TooltipUtils.create(tooltips);
-                            }
-                            setTooltip(lastTooltip);
-                        }
-                    });
+                    addRenderableWidget(MekanismButton.iconBuilder(this, _ -> {
+                              for (int i = 1; i <= TileEntityDimensionalStabilizer.MAX_LOAD_RADIUS; i++) {
+                                  if (hasAtRadius(i, false)) {
+                                      PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.ENABLE_RADIUS_CHUNKLOAD, tile, i));
+                                      break;
+                                  }
+                              }
+                          }).onRightClick(_ -> {
+                              for (int i = TileEntityDimensionalStabilizer.MAX_LOAD_RADIUS; i > 0; i--) {
+                                  if (hasAtRadius(i, true)) {
+                                      PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.DISABLE_RADIUS_CHUNKLOAD, tile, i));
+                                      break;
+                                  }
+                              }
+                          }).squareBounds(63 + 10 * shiftedX, 19 + 10 * shiftedZ, 10)
+                          .blitBasicColor(() -> EnumColor.DARK_BLUE)
+                          .tooltip(() -> {
+                              List<Component> tooltips = new ArrayList<>();
+                              tooltips.add(MekanismLang.STABILIZER_CENTER.translate(EnumColor.INDIGO, chunkX, EnumColor.INDIGO, chunkZ));
+                              //TODO: Can we eventually optimize this further such as if we know that we have 1 enabled as we are enabling either radius 2 or "3" (nothing)
+                              // then even if nothing is enabled at radius 2 currently, we don't have to check radius 1 to know that we should display the text for disabling it
+                              // for now it doesn't really matter as given we only support a radius of two it only checks at most the inner radius (8 extra boolean lookups)
+                              for (int i = 1; i <= TileEntityDimensionalStabilizer.MAX_LOAD_RADIUS; i++) {
+                                  if (hasAtRadius(i, false)) {
+                                      tooltips.add(BLANK_LINE);//Add an empty line for readability
+                                      tooltips.add(MekanismLang.STABILIZER_ENABLE_RADIUS.translate(EnumColor.INDIGO, i, EnumColor.INDIGO, chunkX, EnumColor.INDIGO, chunkZ));
+                                      break;
+                                  }
+                              }
+                              for (int i = TileEntityDimensionalStabilizer.MAX_LOAD_RADIUS; i > 0; i--) {
+                                  if (hasAtRadius(i, true)) {
+                                      tooltips.add(BLANK_LINE);//Add an empty line for readability
+                                      tooltips.add(MekanismLang.STABILIZER_DISABLE_RADIUS.translate(EnumColor.INDIGO, i, EnumColor.INDIGO, chunkX, EnumColor.INDIGO, chunkZ));
+                                      break;
+                                  }
+                              }
+                              return TooltipUtils.create(tooltips);
+                          }).build());
                 } else {
                     int packetTarget = shiftedX * TileEntityDimensionalStabilizer.MAX_LOAD_DIAMETER + shiftedZ;
-                    addRenderableWidget(new TooltipColorButton(this, 63 + 10 * shiftedX, 19 + 10 * shiftedZ, 10, EnumColor.DARK_BLUE,
-                          () -> tile.isChunkLoadingAt(shiftedX, shiftedZ),
-                          _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.TOGGLE_CHUNKLOAD, tile, packetTarget)),
-                          MekanismLang.STABILIZER_TOGGLE_LOADING.translate(OnOff.ON_COLORED, EnumColor.INDIGO, chunkX, EnumColor.INDIGO, chunkZ),
-                          MekanismLang.STABILIZER_TOGGLE_LOADING.translate(OnOff.OFF_COLORED, EnumColor.INDIGO, chunkX, EnumColor.INDIGO, chunkZ)
-                    ));
+                    addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.TOGGLE_CHUNKLOAD, tile, packetTarget)))
+                          .squareBounds(63 + 10 * shiftedX, 19 + 10 * shiftedZ, 10)
+                          .blitBasicColor(() -> tile.isChunkLoadingAt(shiftedX, shiftedZ) ? EnumColor.DARK_BLUE : null)
+                          .toggleTooltip(() -> tile.isChunkLoadingAt(shiftedX, shiftedZ),
+                                MekanismLang.STABILIZER_TOGGLE_LOADING.translate(OnOff.ON_COLORED, EnumColor.INDIGO, chunkX, EnumColor.INDIGO, chunkZ),
+                                MekanismLang.STABILIZER_TOGGLE_LOADING.translate(OnOff.OFF_COLORED, EnumColor.INDIGO, chunkX, EnumColor.INDIGO, chunkZ)
+                          ).build());
                 }
             }
         }

@@ -5,10 +5,10 @@ import java.util.function.Supplier;
 import mekanism.client.gui.GuiMekanism;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
-import mekanism.client.gui.element.MekanismWidget;
-import mekanism.client.gui.element.button.GuiCloseButton;
-import mekanism.client.gui.element.button.GuiPinButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.moveable.IMoveableWidget;
+import mekanism.common.Mekanism;
+import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.IEmptyContainer;
 import mekanism.common.inventory.container.IGUIWindow;
 import mekanism.common.inventory.container.SelectedWindowData;
@@ -25,6 +25,7 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.Util;
@@ -34,6 +35,9 @@ import org.jspecify.annotations.Nullable;
 public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
 
     private static final Color OVERLAY_COLOR = Color.rgbai(60, 60, 60, 128);
+    private static final Identifier PINNED = Mekanism.rl("button/pinned");
+    private static final Identifier UNPINNED = Mekanism.rl("button/unpinned");
+    private static final int PIN_WIDTH = 16;
 
     private final SelectedWindowData windowData;
     private double dragX, dragY;
@@ -86,7 +90,11 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         if (!isFocusOverlay()) {
             addCloseButton();
             if (canPin()) {
-                addChild(new GuiPinButton(gui(), getRelativeX() + 16, getRelativeY() + 6, this));
+                addChild(MekanismButton.iconBuilder(gui, _ -> togglePinned())
+                      .bounds(getRelativeX() + 16, getRelativeY() + 6, PIN_WIDTH, 8)
+                      .toggleIcon(this::isPinned, PINNED, UNPINNED)
+                      .toggleTooltip(this::isPinned, MekanismLang.UNPIN, MekanismLang.PIN)
+                      .build());
             }
         }
     }
@@ -104,7 +112,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     }
 
     protected void addCloseButton() {
-        addChild(new GuiCloseButton(gui(), getRelativeX() + 6, getRelativeY() + 6, this));
+        addChild(MekanismButton.closeButton(this));
     }
 
     public final InteractionStrategy getInteractionStrategy() {
@@ -163,7 +171,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     }
 
     @Override
-    public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+    protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
         if (getFocused() == null) {
             int newDX = (int) Math.round(event.x() - dragX), newDY = (int) Math.round(event.y() - dragY);
@@ -177,7 +185,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
 
     @Override
     public void update(DeltaTracker deltaTracker) {
-        for (MekanismWidget child : children()) {
+        for (AbstractWidget child : children()) {
             if (child instanceof Updatable updatable) {
                 updatable.update(deltaTracker);
             }
@@ -228,11 +236,6 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         graphics.blitSprite(GuiPipeline.TEXTURED, GuiMekanism.BLUR, getX(), getY(), width, height, ARGB.color(0.3F, CommonColors.WHITE));
     }
 
-    public final boolean togglePinned(InputWithModifiers event) {
-        togglePinned();
-        return true;
-    }
-
     public void togglePinned() {
         pinned = !pinned;
     }
@@ -241,15 +244,14 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         return pinned;
     }
 
-    public final boolean close(InputWithModifiers event) {
+    public final void close(InputWithModifiers event) {
         close();
-        return true;
     }
 
     public void close() {
         gui().removeWindow(this);
-        for (IMoveableWidget child : children()) {
-            child.onWindowClose();
+        for (AbstractWidget child : children()) {
+            ((IMoveableWidget) child).onWindowClose();
         }
         if (closeListener != null) {
             closeListener.accept(this);
@@ -281,7 +283,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     /// @apiNote Only used if not a [#isFocusOverlay()]
     protected int getTitlePadStart() {
         if (canPin()) {
-            return 14 + GuiPinButton.WIDTH;
+            return 14 + PIN_WIDTH;
         }
         return 12;
     }

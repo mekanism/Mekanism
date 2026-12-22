@@ -41,7 +41,7 @@ public class GuiEntityPreview extends MekanismWidget {
     }
 
     @Override
-    public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+    protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
         rotation = Mth.wrapDegrees(rotation - (float) (deltaX / 10));
     }

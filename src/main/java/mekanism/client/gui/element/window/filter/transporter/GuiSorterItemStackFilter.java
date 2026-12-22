@@ -1,7 +1,7 @@
 package mekanism.client.gui.element.window.filter.transporter;
 
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.text.GuiTextField;
 import mekanism.client.gui.element.window.filter.GuiItemStackFilter;
 import mekanism.common.Mekanism;
@@ -43,10 +43,11 @@ public class GuiSorterItemStackFilter extends GuiItemStackFilter<SorterItemStack
             minField = min;
             maxField = max;
         });
-        addChild(new MekanismImageButton(gui(), getRelativeX() + 148, getRelativeY() + 68, 11, Mekanism.rl("button/fuzzy"), _ -> {
-            filter.fuzzyMode = !filter.fuzzyMode;
-            return true;
-        })).setTooltip(MekanismLang.FUZZY_MODE);
+        addChild(MekanismButton.iconBuilder(gui(), _ -> filter.fuzzyMode = !filter.fuzzyMode)
+              .squareBounds(getRelativeX() + 148, getRelativeY() + 68, 11)
+              .icon(Mekanism.rl("button/fuzzy"))
+              .tooltip(MekanismLang.FUZZY_MODE)
+              .build());
     }
 
     @Override

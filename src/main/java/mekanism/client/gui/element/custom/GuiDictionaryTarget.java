@@ -81,13 +81,13 @@ public class GuiDictionaryTarget extends MekanismWidget implements IRecipeViewer
             case ItemStack stack -> Tooltip.createForItem(Screen.getTooltipFromItem(Minecraft.getInstance(), stack), stack);
             case FluidStack stack -> {
                 Player player = gui().getPlayer();
-                List<Component> lines = stack.getTooltipLines(TooltipContext.of(gui().getLevel(), player), player, getTooltipFlag());
+                List<Component> lines = stack.getTooltipLines(TooltipContext.of(gui().getLevel(), player), player, GuiUtils.getTooltipFlag());
                 Component narration = lines.size() > 1 ? CommonComponents.joinLines(lines.subList(1, lines.size())) : null;
                 yield Tooltip.createForFluid(lines, narration, stack);
             }
             case ChemicalStack stack -> {
                 Player player = gui().getPlayer();
-                List<Component> lines = stack.getTooltipLines(TooltipContext.of(gui().getLevel(), player), player, getTooltipFlag());
+                List<Component> lines = stack.getTooltipLines(TooltipContext.of(gui().getLevel(), player), player, GuiUtils.getTooltipFlag());
                 Component narration = lines.size() > 1 ? CommonComponents.joinLines(lines.subList(1, lines.size())) : null;
                 yield Tooltip.createForObject(lines, narration, ItemStack.EMPTY, Optional.empty(), null, TooltipDisplay.DEFAULT);
             }

@@ -4,6 +4,7 @@ import mekanism.client.gui.element.moveable.IMoveableWidget;
 import mekanism.common.content.filter.IFilter;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.interfaces.ITileFilterHolder;
+import net.minecraft.client.gui.components.AbstractWidget;
 import org.jspecify.annotations.Nullable;
 
 public interface GuiFilterHelper<TILE extends TileEntityMekanism & ITileFilterHolder<?>> extends IMoveableWidget {
@@ -18,4 +19,9 @@ public interface GuiFilterHelper<TILE extends TileEntityMekanism & ITileFilterHo
     IFilter<?> getFilter();
 
     int getScreenWidth();
+
+    interface ChildAdder {
+
+        <ELEMENT extends AbstractWidget & IMoveableWidget> ELEMENT addChild(ELEMENT element);
+    }
 }

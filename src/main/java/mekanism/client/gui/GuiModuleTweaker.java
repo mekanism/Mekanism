@@ -10,7 +10,7 @@ import mekanism.api.MekanismAPITags;
 import mekanism.api.gear.IModule;
 import mekanism.api.gear.config.ModuleConfig;
 import mekanism.client.gui.element.GuiElementHolder;
-import mekanism.client.gui.element.button.TranslationButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.custom.module.GuiModuleScreen;
 import mekanism.client.gui.element.scroll.GuiModuleScrollList;
 import mekanism.client.gui.element.slot.GuiSlot;
@@ -60,7 +60,7 @@ public class GuiModuleTweaker extends GuiMekanism<ModuleTweakerContainer> {
     @Nullable
     private GuiModuleScreen moduleScreen;
     @Nullable
-    private TranslationButton optionsButton;
+    private MekanismButton optionsButton;
 
     private int selected = -1;
 
@@ -85,10 +85,9 @@ public class GuiModuleTweaker extends GuiMekanism<ModuleTweakerContainer> {
         addRenderableWidget(new GuiElementHolder(this, 30, 136, 120, 18));
         moduleScreen = addRenderableWidget(new GuiModuleScreen(this, 150, 20, itemSupplier, saveCallback, armorPreview));
         scrollList = addRenderableWidget(new GuiModuleScrollList(this, 30, 20, 116, itemSupplier, moduleScreen::setModule));
-        optionsButton = addRenderableWidget(new TranslationButton(this, 31, 137, 118, 16, MekanismLang.BUTTON_OPTIONS, _ -> {
-            openOptions();
-            return true;
-        }));
+        optionsButton = addRenderableWidget(MekanismButton.builder(this, MekanismLang.BUTTON_OPTIONS, _ -> openOptions())
+              .bounds(31, 137, 118, 16)
+              .build());
         optionsButton.active = false;
         int size = menu.slots.size();
         for (int i = 0; i < size; i++) {

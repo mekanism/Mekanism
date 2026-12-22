@@ -8,6 +8,7 @@ import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.MultiLayerRenderable;
 import mekanism.client.gui.element.moveable.IMoveableContainerWidget;
+import mekanism.client.gui.element.moveable.IMoveableWidget;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -28,7 +29,7 @@ import org.jspecify.annotations.Nullable;
 // or is it the default implementations for mouse click/release etc that AbstractContainerWidget redirects?
 public abstract class GuiElement extends MekanismWidget implements ContainerEventHandler, IMoveableContainerWidget, MultiLayerRenderable, PersistentWidget {
 
-    private final List<MekanismWidget> children = new ArrayList<>();
+    private final List<AbstractWidget> children = new ArrayList<>();
 
     @Nullable
     private GuiEventListener focused;
@@ -42,14 +43,14 @@ public abstract class GuiElement extends MekanismWidget implements ContainerEven
         super(gui, x, y, width, height, text);
     }
 
-    protected <ELEMENT extends MekanismWidget> ELEMENT addChild(ELEMENT element) {
+    protected <ELEMENT extends AbstractWidget & IMoveableWidget> ELEMENT addChild(ELEMENT element) {
         children.add(element);
         element.moveableWidgetPositioning().inheritParentWindow(moveableWidgetPositioning());
         return element;
     }
 
     @Override
-    public final List<MekanismWidget> children() {
+    public final List<AbstractWidget> children() {
         return children;
     }
 
@@ -73,7 +74,7 @@ public abstract class GuiElement extends MekanismWidget implements ContainerEven
         if (numChildren > 0) {
             for (int i = 0; i < element.children().size(); i++) {
                 if (element.children().get(i) instanceof PersistentWidget prevChild && prevChild.hasPersistentData() && i < numChildren) {
-                    MekanismWidget child = children().get(i);
+                    AbstractWidget child = children().get(i);
                     // we're forced to assume that the children list is the same before and after the resize.
                     // for verification, we run a lightweight class equality check
                     if (child.getClass() == prevChild.getClass()) {
@@ -87,8 +88,8 @@ public abstract class GuiElement extends MekanismWidget implements ContainerEven
     @Override
     public void tick() {
         super.tick();
-        for (MekanismWidget child : children()) {
-            child.tick();
+        for (AbstractWidget child : children()) {
+            ((IMekanismWidget) child).tick();
         }
     }
 
@@ -188,8 +189,8 @@ public abstract class GuiElement extends MekanismWidget implements ContainerEven
     /// Override to ensure we also check that no window is blocking it
     @Override
     @MustBeInvokedByOverriders
-    protected boolean areCoordinatesInRectangleBasic(double x, double y) {
-        return super.areCoordinatesInRectangleBasic(x, y) || GuiUtils.checkChildren(children(), x, y, MekanismWidget::areCoordinatesInRectangleBasic);
+    public boolean areCoordinatesInRectangleBasic(double x, double y) {
+        return super.areCoordinatesInRectangleBasic(x, y) || GuiUtils.checkChildren(children(), x, y, (c, mx,my) -> ((IMekanismWidget) c).areCoordinatesInRectangleBasic(mx, my));
     }
 
     @Override
@@ -220,7 +221,7 @@ public abstract class GuiElement extends MekanismWidget implements ContainerEven
     }
 
     protected void extractChildrenRenderStateAfterItems(GuiGraphicsExtractor graphics) {
-        for (MekanismWidget child : children()) {
+        for (AbstractWidget child : children()) {
             if (child instanceof MultiLayerRenderable renderable) {
                 renderable.extractWidgetRenderStateAfterItems(graphics);
             }

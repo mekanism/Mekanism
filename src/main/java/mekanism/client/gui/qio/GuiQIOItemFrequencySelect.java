@@ -1,7 +1,7 @@
 package mekanism.client.gui.qio;
 
 import mekanism.client.gui.GuiMekanism;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.custom.GuiFrequencySelector;
 import mekanism.client.gui.element.custom.GuiFrequencySelector.IGuiColorFrequencySelector;
 import mekanism.client.gui.element.custom.GuiFrequencySelector.IItemGuiFrequencySelector;
@@ -30,9 +30,11 @@ public class GuiQIOItemFrequencySelect extends GuiMekanism<QIOFrequencySelectIte
     protected void addGuiElements() {
         super.addGuiElements();
         addRenderableWidget(new GuiFrequencySelector<>(this, 17));
-        addRenderableWidget(new MekanismImageButton(this, 6, 6, 14, Mekanism.rl("button/back"),
-              _ -> PacketUtils.sendToServer(new PacketItemButtonPress(ClickedItemButton.BACK_BUTTON, menu.getHand()))))
-              .setTooltip(TooltipUtils.BACK);
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketItemButtonPress(ClickedItemButton.BACK_BUTTON, menu.getHand())))
+              .squareBounds(6, 6, 14)
+              .icon(Mekanism.rl("button/back"))
+              .tooltip(TooltipUtils.BACK)
+              .build());
     }
 
     @Override

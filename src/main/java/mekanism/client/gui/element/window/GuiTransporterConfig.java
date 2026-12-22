@@ -6,7 +6,7 @@ import mekanism.client.gui.GuiMekanism;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiInnerScreen;
 import mekanism.client.gui.element.button.ColorButton;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.button.SideDataButton;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
@@ -41,9 +41,11 @@ public class GuiTransporterConfig<TILE extends TileEntityMekanism & ISideConfigu
         addChild(new GuiInnerScreen(gui, getRelativeX() + 38, getRelativeY() + 15, 80, 12,
               () -> Collections.singletonList(MekanismLang.STRICT_INPUT_ENABLED.translate(OnOff.of(tile.getEjector().hasStrictInput())))));
         addChild(new GuiSlot(SlotType.NORMAL, gui, getRelativeX() + 111, getRelativeY() + 48));
-        addChild(new MekanismImageButton(gui, getRelativeX() + 136, getRelativeY() + 6, 14, Mekanism.rl("button/exclamation"),
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.STRICT_INPUT, this.tile)))
-        ).setTooltip(MekanismLang.STRICT_INPUT);
+        addChild(MekanismButton.iconBuilder(gui, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.STRICT_INPUT, this.tile)))
+              .squareBounds(getRelativeX() + 136, getRelativeY() + 6, 14)
+              .icon(Mekanism.rl("button/exclamation"))
+              .tooltip(MekanismLang.STRICT_INPUT)
+              .build());
         addChild(new ColorButton(gui, getRelativeX() + 112, getRelativeY() + 49, 16, 16, () -> this.tile.getEjector().getOutputColor(),
               event -> PacketUtils.sendToServer(new PacketEjectColor(this.tile.getBlockPos(), MekClickType.left(event.hasShiftDown()))),
               _ -> PacketUtils.sendToServer(new PacketEjectColor(this.tile.getBlockPos(), MekClickType.RIGHT))));

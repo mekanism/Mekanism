@@ -1,7 +1,7 @@
 package mekanism.client.gui.element.window.filter.qio;
 
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.window.filter.GuiItemStackFilter;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
@@ -33,10 +33,11 @@ public class GuiQIOItemStackFilter extends GuiItemStackFilter<QIOItemStackFilter
     @Override
     protected void init() {
         super.init();
-        addChild(new MekanismImageButton(gui(), getRelativeX() + 148, getRelativeY() + 18, 11, Mekanism.rl("button/fuzzy"), _ -> {
-            filter.fuzzyMode = !filter.fuzzyMode;
-            return true;
-        })).setTooltip(MekanismLang.FUZZY_MODE);
+        addChild(MekanismButton.iconBuilder(gui(), _ -> filter.fuzzyMode = !filter.fuzzyMode)
+              .squareBounds(getRelativeX() + 148, getRelativeY() + 18, 11)
+              .icon(Mekanism.rl("button/fuzzy"))
+              .tooltip(MekanismLang.FUZZY_MODE)
+              .build());
     }
 
     @Override

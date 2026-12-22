@@ -5,20 +5,15 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.moveable.IMoveableWidget;
 import mekanism.client.gui.element.moveable.MoveableWidgetPositioning;
 import mekanism.client.gui.tooltip.TooltipUtils;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.neoforge.client.ClientTooltipFlag;
 import org.jspecify.annotations.Nullable;
 
 public abstract class MekanismWidget extends AbstractWidget implements IMoveableWidget {
@@ -52,7 +47,8 @@ public abstract class MekanismWidget extends AbstractWidget implements IMoveable
         return areCoordinatesInRectangleBasic(x, y) && widgetPositioning.hasNoOverlappingWindow();
     }
 
-    protected boolean areCoordinatesInRectangleBasic(double x, double y) {
+    @Override
+    public boolean areCoordinatesInRectangleBasic(double x, double y) {
         return areCoordinatesOverElement(x, y);
     }
 
@@ -60,15 +56,11 @@ public abstract class MekanismWidget extends AbstractWidget implements IMoveable
         return super.areCoordinatesInRectangle(x, y);
     }
 
-    protected ScreenRectangle getTooltipRectangle() {
-        return getRectangle();
-    }
-
     public void setTooltip(ILangEntry langEntry) {
         setTooltip(TooltipUtils.create(langEntry));
     }
 
-    protected void clearTooltip() {
+    public void clearTooltip() {
         setTooltip((Tooltip) null);
     }
 
@@ -88,10 +80,6 @@ public abstract class MekanismWidget extends AbstractWidget implements IMoveable
             //TODO - 26.4: Should this only be super.isFocused()?
             tooltip.refreshTooltipForNextRenderPass(graphics, graphics.mouseX(), graphics.mouseY(), isHovered(), isFocused(), getTooltipRectangle());
         }
-    }
-
-    protected TooltipFlag getTooltipFlag() {
-        return ClientTooltipFlag.of(Minecraft.getInstance().options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
     }
 
     @Override
@@ -125,18 +113,5 @@ public abstract class MekanismWidget extends AbstractWidget implements IMoveable
 
     @Override
     public void playDownSound(SoundManager soundHandler) {
-    }
-
-    public void tick() {
-    }
-
-    @Override
-    public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
-        super.onDrag(event, deltaX, deltaY);
-    }
-
-    //TODO - 26.4: Re-evaluate this and implement as appropriate
-    public boolean noNarrator() {
-        return false;
     }
 }

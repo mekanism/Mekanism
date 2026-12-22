@@ -1,13 +1,15 @@
 package mekanism.client.gui.element.moveable;
 
 import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.element.IMekanismWidget;
 import mekanism.client.render.IFancyFontRenderer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.layouts.LayoutElement;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import org.jetbrains.annotations.ApiStatus.NonExtendable;
 import org.jetbrains.annotations.MustBeInvokedByOverriders;
 
-public interface IMoveableWidget extends LayoutElement, IFancyFontRenderer {
+public interface IMoveableWidget extends LayoutElement, IFancyFontRenderer, IMekanismWidget {
 
     default void onWindowClose() {
     }
@@ -33,6 +35,11 @@ public interface IMoveableWidget extends LayoutElement, IFancyFontRenderer {
     }
 
     MoveableWidgetPositioning moveableWidgetPositioning();
+
+    @Override
+    default ScreenRectangle getTooltipRectangle() {
+        return getRectangle();
+    }
 
     @NonExtendable
     default IGuiWrapper gui() {

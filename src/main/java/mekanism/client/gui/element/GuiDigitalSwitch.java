@@ -1,7 +1,7 @@
 package mekanism.client.gui.element;
 
 import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
+import java.util.function.Consumer;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
@@ -27,9 +27,9 @@ public class GuiDigitalSwitch extends MekanismWidget {
     @Nullable
     private final Identifier icon;
     private final BooleanSupplier stateSupplier;
-    private final Predicate<InputWithModifiers> onToggle;
+    private final Consumer<InputWithModifiers> onToggle;
 
-    public GuiDigitalSwitch(IGuiWrapper gui, int x, int y, @Nullable Identifier icon, BooleanSupplier stateSupplier, Predicate<InputWithModifiers> onToggle, SwitchType type) {
+    public GuiDigitalSwitch(IGuiWrapper gui, int x, int y, @Nullable Identifier icon, BooleanSupplier stateSupplier, Consumer<InputWithModifiers> onToggle, SwitchType type) {
         super(gui, x, y, type.width, type.height);
         this.type = type;
         this.icon = icon;
@@ -53,7 +53,7 @@ public class GuiDigitalSwitch extends MekanismWidget {
 
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
-        onToggle.test(event);
+        onToggle.accept(event);
     }
 
     @Override

@@ -156,7 +156,7 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
     }
 
     @Override
-    protected boolean areCoordinatesInRectangleBasic(double x, double y) {
+    public boolean areCoordinatesInRectangleBasic(double x, double y) {
         return super.areCoordinatesInRectangleBasic(x, y) || this.recipeBook.areCoordinatesInRectangle(x, y);
     }
 

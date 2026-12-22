@@ -130,7 +130,7 @@ public class GuiSupportedUpgrades extends MekanismWidget implements Updatable {
     }
 
     @Override
-    protected ScreenRectangle getTooltipRectangle() {
+    public ScreenRectangle getTooltipRectangle() {
         return cachedTooltipRect == null ? super.getTooltipRectangle() : cachedTooltipRect;
     }
 

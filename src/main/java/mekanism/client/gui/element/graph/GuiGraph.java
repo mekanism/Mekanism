@@ -82,7 +82,7 @@ public abstract class GuiGraph<COLLECTION extends Collection<?>, HANDLER extends
     protected abstract Component getDataDisplay(int hoverIndex);
 
     @Override
-    protected ScreenRectangle getTooltipRectangle() {
+    public ScreenRectangle getTooltipRectangle() {
         return cachedTooltipRect == null ? super.getTooltipRectangle() : cachedTooltipRect;
     }
 

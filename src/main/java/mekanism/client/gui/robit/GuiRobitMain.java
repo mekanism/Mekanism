@@ -8,7 +8,6 @@ import mekanism.client.gui.element.GuiInnerScreen;
 import mekanism.client.gui.element.GuiSideHolder;
 import mekanism.client.gui.element.bar.GuiHorizontalPowerBar;
 import mekanism.client.gui.element.button.MekanismButton;
-import mekanism.client.gui.element.button.MekanismImageButton;
 import mekanism.client.gui.element.tab.GuiSecurityTab;
 import mekanism.client.gui.element.window.GuiRobitRename;
 import mekanism.client.gui.element.window.GuiRobitSkinSelect;
@@ -73,43 +72,58 @@ public class GuiRobitMain extends GuiMekanism<MainRobitContainer> {
               MekanismLang.ROBIT_OWNER.translate(robit.getOwnerName())
         ))).clearFormat().clearSpacing().clearScale().padding(2);
         addRenderableWidget(new GuiHorizontalPowerBar(this, robit.getEnergyContainer(), 27, 74, 120));
-        addRenderableWidget(new MekanismImageButton(this, 6, 16, 18, Mekanism.rl("button/home"), _ -> {
-            PacketUtils.sendToServer(new PacketEntityGuiInteract(GuiInteractionEntity.GO_HOME, robit));
-            Minecraft.getInstance().gui.setScreen(null);
-            return true;
-        })).setTooltip(MekanismLang.ROBIT_TELEPORT);
-        renameButton = addRenderableWidget(new MekanismImageButton(this, 6, 35, 18, Mekanism.rl("button/rename"), _ -> {
-            openWindow(new GuiRobitRename(this, 27, 16, robit), () -> renameButton);
-            return true;
-        }));
-        renameButton.setTooltip(MekanismLang.ROBIT_RENAME);
-        skinButton = addRenderableWidget(new MekanismImageButton(this, 6, 54, 18, Mekanism.rl("button/skin"), _ -> {
-            openWindow(new GuiRobitSkinSelect(this, 4, -12, robit), () -> skinButton);
-            return true;
-        }));
-        skinButton.setTooltip(MekanismLang.ROBIT_SKIN_SELECT);
-        addRenderableWidget(new MekanismImageButton(this, 152, 35, 18, Mekanism.rl("button/drop"),
-              _ -> PacketUtils.sendToServer(new PacketEntityGuiInteract(GuiInteractionEntity.PICKUP_DROPS, robit))))
-              .setTooltip(MekanismLang.ROBIT_TOGGLE_PICKUP);
-        addRenderableWidget(new MekanismImageButton(this, 152, 54, 18, Mekanism.rl("button/follow"), _ ->
-              PacketUtils.sendToServer(new PacketEntityGuiInteract(GuiInteractionEntity.FOLLOW, robit))))
-              .setTooltip(MekanismLang.ROBIT_TOGGLE_FOLLOW);
-        addRenderableWidget(new MekanismImageButton(this, imageWidth + 3, 10, 18, Mekanism.rl("button/main"), _ -> {
-            //Clicking main button doesn't do anything while already on the main GUI
-            return true;
-        })).setTooltip(ROBIT);
-        addRenderableWidget(new MekanismImageButton(this, imageWidth + 3, 30, 18, Mekanism.rl("button/crafting"),
-              _ -> PacketUtils.sendToServer(new PacketEntityButtonPress(ClickedEntityButton.ROBIT_CRAFTING, robit))))
-              .setTooltip(ROBIT_CRAFTING);
-        addRenderableWidget(new MekanismImageButton(this, imageWidth + 3, 50, 18, Mekanism.rl("button/inventory"),
-              _ -> PacketUtils.sendToServer(new PacketEntityButtonPress(ClickedEntityButton.ROBIT_INVENTORY, robit))))
-              .setTooltip(ROBIT_INVENTORY);
-        addRenderableWidget(new MekanismImageButton(this, imageWidth + 3, 70, 18, Mekanism.rl("button/smelting"),
-              _ -> PacketUtils.sendToServer(new PacketEntityButtonPress(ClickedEntityButton.ROBIT_SMELTING, robit))))
-              .setTooltip(ROBIT_SMELTING);
-        addRenderableWidget(new MekanismImageButton(this, imageWidth + 3, 90, 18, Mekanism.rl("button/repair"),
-              _ -> PacketUtils.sendToServer(new PacketEntityButtonPress(ClickedEntityButton.ROBIT_REPAIR, robit))))
-              .setTooltip(ROBIT_REPAIR);
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> {
+                  PacketUtils.sendToServer(new PacketEntityGuiInteract(GuiInteractionEntity.GO_HOME, robit));
+                  Minecraft.getInstance().gui.setScreen(null);
+              }).squareBounds(6, 16, 18)
+              .icon(Mekanism.rl("button/home"))
+              .tooltip(MekanismLang.ROBIT_TELEPORT)
+              .build());
+        renameButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> openWindow(new GuiRobitRename(this, 27, 16, robit), () -> renameButton))
+              .squareBounds(6, 35, 18)
+              .icon(Mekanism.rl("button/rename"))
+              .tooltip(MekanismLang.ROBIT_RENAME)
+              .build());
+        skinButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> openWindow(new GuiRobitSkinSelect(this, 4, -12, robit), () -> skinButton))
+              .squareBounds(6, 54, 18)
+              .icon(Mekanism.rl("button/skin"))
+              .tooltip(MekanismLang.ROBIT_SKIN_SELECT)
+              .build());
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketEntityGuiInteract(GuiInteractionEntity.PICKUP_DROPS, robit)))
+              .squareBounds(152, 35, 18)
+              .icon(Mekanism.rl("button/drop"))
+              .tooltip(MekanismLang.ROBIT_TOGGLE_PICKUP)
+              .build());
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketEntityGuiInteract(GuiInteractionEntity.FOLLOW, robit)))
+              .squareBounds(152, 54, 18)
+              .icon(Mekanism.rl("button/follow"))
+              .tooltip(MekanismLang.ROBIT_TOGGLE_FOLLOW)
+              .build());
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> {//Clicking main button doesn't do anything while already on the main GUI
+              }).squareBounds(imageWidth + 3, 10, 18)
+              .icon(Mekanism.rl("button/main"))
+              .tooltip(ROBIT)
+              .build());
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketEntityButtonPress(ClickedEntityButton.ROBIT_CRAFTING, robit)))
+              .squareBounds(imageWidth + 3, 30, 18)
+              .icon(Mekanism.rl("button/crafting"))
+              .tooltip(ROBIT_CRAFTING)
+              .build());
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketEntityButtonPress(ClickedEntityButton.ROBIT_INVENTORY, robit)))
+              .squareBounds(imageWidth + 3, 50, 18)
+              .icon(Mekanism.rl("button/inventory"))
+              .tooltip(ROBIT_INVENTORY)
+              .build());
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketEntityButtonPress(ClickedEntityButton.ROBIT_SMELTING, robit)))
+              .squareBounds(imageWidth + 3, 70, 18)
+              .icon(Mekanism.rl("button/smelting"))
+              .tooltip(ROBIT_SMELTING)
+              .build());
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketEntityButtonPress(ClickedEntityButton.ROBIT_REPAIR, robit)))
+              .squareBounds(imageWidth + 3, 90, 18)
+              .icon(Mekanism.rl("button/repair"))
+              .tooltip(ROBIT_REPAIR)
+              .build());
     }
 
     @Override

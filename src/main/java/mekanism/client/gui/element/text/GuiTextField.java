@@ -9,7 +9,7 @@ import mekanism.client.SpecialColors;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.PersistentWidget;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.common.lib.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -59,7 +59,7 @@ public class GuiTextField extends GuiElement {
     private float textScale = 1.0F;
 
     @Nullable
-    private MekanismImageButton checkmarkButton;
+    private MekanismButton checkmarkButton;
 
     public GuiTextField(IGuiWrapper gui, int x, int y, int width, int height) {
         this(gui, gui, x, y, width, height);
@@ -169,7 +169,6 @@ public class GuiTextField extends GuiElement {
             //TODO: Instead of capturing this can we just use the passed element?
             callback.accept(this);
             parent.setFocused(this);
-            return true;
         }));
         checkmarkButton.active = false;
         updateTextField();

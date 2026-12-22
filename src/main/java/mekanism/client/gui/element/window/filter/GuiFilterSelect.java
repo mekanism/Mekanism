@@ -3,7 +3,7 @@ package mekanism.client.gui.element.window.filter;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElementHolder;
-import mekanism.client.gui.element.button.TranslationButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.window.GuiWindow;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.SelectedWindowData;
@@ -31,12 +31,14 @@ public abstract class GuiFilterSelect<TILE extends TileEntityMekanism & ITileFil
         if (filterSupplier == null) {
             return buttonY;
         }
-        addChild(new TranslationButton(gui(), getRelativeX() + 12, buttonY, 128, FILTER_HEIGHT, translationHelper, event -> {
-            //Add the window for the filter dialog to the parent gui
-            gui().addWindow(filterSupplier.create(gui(), tile));
-            //And close the filter select dialog
-            return close(event);
-        }));
+        addChild(MekanismButton.builder(gui(), translationHelper, _ -> {
+                  //Add the window for the filter dialog to the parent gui
+                  gui().addWindow(filterSupplier.create(gui(), tile));
+                  //And close the filter select dialog
+                  close();
+              })
+              .bounds(getRelativeX() + 12, buttonY, 128, FILTER_HEIGHT)
+              .build());
         return buttonY + FILTER_HEIGHT;
     }
 

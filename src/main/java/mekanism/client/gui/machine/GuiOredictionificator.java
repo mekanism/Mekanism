@@ -3,7 +3,7 @@ package mekanism.client.gui.machine;
 import mekanism.client.gui.GuiConfigurableTile;
 import mekanism.client.gui.element.GuiElementHolder;
 import mekanism.client.gui.element.button.FilterButton;
-import mekanism.client.gui.element.button.TranslationButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.progress.GuiProgress;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.scroll.GuiScrollBar;
@@ -46,10 +46,9 @@ public class GuiOredictionificator extends GuiConfigurableTile<TileEntityOredict
         FilterManager<OredictionificatorItemFilter> filterManager = tile.getFilterManager();
         scrollBar = addRenderableWidget(new GuiScrollBar(this, 213, 17, 90, filterManager::count, () -> FILTER_COUNT));
         addRenderableWidget(new GuiProgress(() -> tile.didProcess, ProgressType.LARGE_RIGHT, this, 94, 119));
-        addRenderableWidget(new TranslationButton(this, 10, 86, 202, 20, MekanismLang.BUTTON_NEW_FILTER, _ -> {
-            addWindow(GuiOredictionificatorFilter.create(this, tile));
-            return true;
-        }));
+        addRenderableWidget(MekanismButton.builder(this, MekanismLang.BUTTON_NEW_FILTER, _ -> addWindow(GuiOredictionificatorFilter.create(this, tile)))
+              .bounds(10, 86, 202, 20)
+              .build());
         //Add each of the buttons and then just change visibility state to match filter info
         for (int i = 0; i < FILTER_COUNT; i++) {
             addRenderableWidget(new FilterButton(this, 10, 18 + i * 22, 202, 22, i, scrollBar::getCurrentSelection, filterManager, this::onClick,

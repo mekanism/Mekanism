@@ -12,7 +12,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
-public class GuiSlider extends GuiElement {
+public class GuiSlider extends MekanismWidget {
 
     private static final Identifier SLIDER = Mekanism.rl("slider/smooth");
 
@@ -34,8 +34,7 @@ public class GuiSlider extends GuiElement {
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         GuiUtils.fill(graphics, getX() + 2, getY() + 3, width - 4, 6, 0xFF555555);
         int posX = (int) (value * (width - 6));
         graphics.blitSprite(GuiPipeline.TEXTURED, SLIDER, getX() + posX, getY(), 7, height);
@@ -45,11 +44,10 @@ public class GuiSlider extends GuiElement {
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         super.onClick(event, isDoubleClick);
         set(event.x());
-        setDragging(true);
     }
 
     @Override
-    public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+    protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
         set(event.x());
     }

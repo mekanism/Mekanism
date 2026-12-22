@@ -5,7 +5,7 @@ import mekanism.client.gui.GuiConfigurableTile;
 import mekanism.client.gui.element.bar.GuiChemicalBar;
 import mekanism.client.gui.element.bar.GuiTankBar;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.progress.GuiProgress;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.tab.GuiEnergyTab;
@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
 public class GuiFactory extends GuiConfigurableTile<TileEntityFactory<?>, FactoryContainer> {
 
     @Nullable
-    private MekanismImageButton dumpButton;
+    private MekanismButton dumpButton;
 
     public GuiFactory(FactoryContainer container, Inventory inv, Component title) {
         TileEntityFactory<?> tile = container.getTileEntity();

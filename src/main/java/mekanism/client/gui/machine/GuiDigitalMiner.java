@@ -8,7 +8,7 @@ import mekanism.client.gui.element.GuiDigitalSwitch;
 import mekanism.client.gui.element.GuiDigitalSwitch.SwitchType;
 import mekanism.client.gui.element.GuiInnerScreen;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
-import mekanism.client.gui.element.button.TranslationButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.tab.GuiEnergyTab;
 import mekanism.client.gui.element.tab.GuiVisualsTab;
@@ -31,12 +31,16 @@ import mekanism.common.util.text.TextUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import org.jetbrains.annotations.UnknownNullability;
 
 public class GuiDigitalMiner extends GuiMekanismTile<TileEntityDigitalMiner, MekanismTileContainer<TileEntityDigitalMiner>> {
 
     private static final Identifier EJECT = Mekanism.rl("switch/eject");
     private static final Identifier INPUT = Mekanism.rl("switch/input");
     private static final Identifier SILK = Mekanism.rl("switch/silk");
+
+    @UnknownNullability
+    private MekanismButton startButton, stopButton, configButton;
 
     public GuiDigitalMiner(MekanismTileContainer<TileEntityDigitalMiner> container, Inventory inv, Component title) {
         super(container, inv, title, DEFAULT_IMAGE_WIDTH, DEFAULT_IMAGE_HEIGHT + 76);
@@ -99,18 +103,34 @@ public class GuiDigitalMiner extends GuiMekanismTile<TileEntityDigitalMiner, Mek
         }));
 
         int buttonStart = 19;
-        addRenderableWidget(new TranslationButton(this, 87, buttonStart, 61, 18, MekanismLang.BUTTON_START,
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.START_BUTTON, tile))))
-              .setCheckActive(() -> tile.searcher.state == State.IDLE || !tile.isRunning());
-        addRenderableWidget(new TranslationButton(this, 87, buttonStart + 17, 61, 18, MekanismLang.BUTTON_STOP,
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.STOP_BUTTON, tile))))
-              .setCheckActive(() -> tile.searcher.state != State.IDLE && tile.isRunning());
-        addRenderableWidget(new TranslationButton(this, 87, buttonStart + 34, 61, 18, MekanismLang.BUTTON_CONFIG,
-              _ -> PacketUtils.sendToServer(new PacketTileButtonPress(ClickedTileButton.DIGITAL_MINER_CONFIG, tile))))
-              .setCheckActive(() -> tile.searcher.state == State.IDLE);
-        addRenderableWidget(new TranslationButton(this, 87, buttonStart + 51, 61, 18, MekanismLang.MINER_RESET,
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.RESET_BUTTON, tile))));
+        startButton = addRenderableWidget(MekanismButton.builder(this, MekanismLang.BUTTON_START, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.START_BUTTON, tile)))
+              .bounds(87, buttonStart, 61, 18)
+              .build());
+        stopButton = addRenderableWidget(MekanismButton.builder(this, MekanismLang.BUTTON_STOP, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.STOP_BUTTON, tile)))
+              .bounds(87, buttonStart + 17, 61, 18)
+              .build());
+        configButton = addRenderableWidget(MekanismButton.builder(this, MekanismLang.BUTTON_CONFIG, _ -> PacketUtils.sendToServer(new PacketTileButtonPress(ClickedTileButton.DIGITAL_MINER_CONFIG, tile)))
+              .bounds(87, buttonStart + 34, 61, 18)
+              .build());
+        addRenderableWidget(MekanismButton.builder(this, MekanismLang.MINER_RESET, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.RESET_BUTTON, tile)))
+              .bounds(87, buttonStart + 51, 61, 18)
+              .build());
         trackWarning(WarningType.FILTER_HAS_BLACKLISTED_ELEMENT, () -> tile.getFilterManager().anyEnabledMatch(MinerFilter::hasBlacklistedElement));
         trackWarning(WarningType.NO_SPACE_IN_OUTPUT_OVERFLOW, tile::hasOverflow);
+        updateButtonStates();
+    }
+
+    @Override
+    public void containerTick() {
+        super.containerTick();
+        updateButtonStates();
+    }
+
+    private void updateButtonStates() {
+        if (startButton != null && stopButton != null && configButton != null) {
+            configButton.active = tile.searcher.state == State.IDLE;
+            startButton.active = configButton.active || !tile.isRunning();
+            stopButton.active = !startButton.active;
+        }
     }
 }

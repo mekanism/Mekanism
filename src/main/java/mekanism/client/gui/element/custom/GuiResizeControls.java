@@ -4,7 +4,7 @@ import mekanism.client.SpecialColors;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiSideHolder;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
@@ -21,7 +21,7 @@ public class GuiResizeControls extends GuiElement {
 
     private static final Tooltip COMPENSATE = TooltipUtils.create(MekanismLang.QIO_COMPENSATE_TOOLTIP);
 
-    private final MekanismImageButton expandButton, shrinkButton;
+    private final MekanismButton expandButton, shrinkButton;
 
     private int tooltipTicks;
 
@@ -30,10 +30,12 @@ public class GuiResizeControls extends GuiElement {
 
     public <GUI extends IGuiWrapper & ResizeController> GuiResizeControls(GUI gui, int y) {
         super(gui, -26, y, 26, 40);
-        expandButton = addChild(new MekanismImageButton(gui, getRelativeX() + 4, getRelativeY() + 5, 19, 9, PLUS,
-              event -> handleResize(ResizeType.EXPAND_Y, event.hasShiftDown())));
-        shrinkButton = addChild(new MekanismImageButton(gui, getRelativeX() + 4, getRelativeY() + 26, 19, 9, MINUS,
-              event -> handleResize(ResizeType.SHRINK_Y, event.hasShiftDown())));
+        expandButton = addChild(MekanismButton.iconBuilder(gui, event -> handleResize(ResizeType.EXPAND_Y, event.hasShiftDown()))
+              .bounds(getRelativeX() + 4, getRelativeY() + 5, 19, 9)
+              .icon(PLUS).build());
+        shrinkButton = addChild(MekanismButton.iconBuilder(gui, event -> handleResize(ResizeType.SHRINK_Y, event.hasShiftDown()))
+              .bounds(getRelativeX() + 4, getRelativeY() + 26, 19, 9)
+              .icon(MINUS).build());
         updateButtonState();
     }
 

@@ -7,6 +7,7 @@ import java.util.function.Predicate;
 import mekanism.api.text.EnumColor;
 import mekanism.api.text.TextComponentUtil;
 import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.slot.GuiSequencedSlotDisplay;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
@@ -22,19 +23,27 @@ import mekanism.common.content.oredictionificator.OredictionificatorItemFilter;
 import mekanism.common.content.qio.filter.QIOItemStackFilter;
 import mekanism.common.content.transporter.SorterFilter;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
-public class FilterButton extends MekanismButton {
+public class FilterButton extends GuiElement {
 
     private static final WidgetSprites SPRITES = new WidgetSprites(Mekanism.rl("list/filter/base"), Mekanism.rl("list/filter/hovered"));
 
     protected final FilterManager<?> filterManager;
+    private final ObjIntConsumer<@Nullable IFilter<?>> onPress;
     private final GuiSequencedSlotDisplay slotDisplay;
     private final IntSupplier filterIndex;
     private final RadioButton toggleButton;
@@ -53,11 +62,8 @@ public class FilterButton extends MekanismButton {
 
     public FilterButton(IGuiWrapper gui, int x, int y, int width, int height, int index, IntSupplier filterIndex, FilterManager<?> filterManager,
           ObjIntConsumer<@Nullable IFilter<?>> onPress, IntConsumer toggleButtonPress) {
-        super(gui, x, y, width, height, CommonComponents.EMPTY, _ -> {
-            int actualIndex = filterIndex.getAsInt() + index;
-            onPress.accept(getFilter(filterManager, actualIndex), actualIndex);
-            return true;
-        });
+        super(gui, x, y, width, height, CommonComponents.EMPTY);
+        this.onPress = onPress;
         this.index = index;
         this.filterIndex = filterIndex;
         this.filterManager = filterManager;
@@ -67,11 +73,8 @@ public class FilterButton extends MekanismButton {
             return filter == null ? SlotDisplay.Empty.INSTANCE : filter.asSlotDisplay(gui.registryAccess());
         }));
         toggleButton = addChild(new RadioButton(gui, getRelativeRight() - RadioButton.RADIO_SIZE - getToggleXShift(), getRelativeY() + (this.height / 2) - (RadioButton.RADIO_SIZE / 2),
-              this::isEnabled, _ -> {
-            toggleButtonPress.accept(getActualIndex());
-            return true;
-        }, MekanismLang.FILTER_STATE.translate(EnumColor.BRIGHT_GREEN, MekanismLang.MODULE_ENABLED_LOWER), MekanismLang.FILTER_STATE.translate(EnumColor.RED, MekanismLang.MODULE_DISABLED_LOWER)));
-        setButtonBackground(SPRITES);
+              this::isEnabled, _ -> toggleButtonPress.accept(getActualIndex()),
+              MekanismLang.FILTER_STATE.translate(EnumColor.BRIGHT_GREEN, MekanismLang.MODULE_ENABLED_LOWER), MekanismLang.FILTER_STATE.translate(EnumColor.RED, MekanismLang.MODULE_DISABLED_LOWER)));
     }
 
     private boolean isEnabled() {
@@ -114,8 +117,24 @@ public class FilterButton extends MekanismButton {
     }
 
     @Override
+    public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
+        onPress(event);
+    }
+
+    private boolean onPress(InputWithModifiers input) {
+        int actualIndex = filterIndex.getAsInt() + index;
+        onPress.accept(getFilter(filterManager, actualIndex), actualIndex);
+        return true;
+    }
+
+    protected void extractButtonBackground(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, SPRITES.get(isActive(), isHighlighted()), getX(), getY(), getWidth(), getHeight(), CommonColors.WHITE);
+    }
+
+    @Override
     protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         super.extractElementRenderState(graphics);
+        extractButtonBackground(graphics);
         int x = getX();
         int y = getY();
         IFilter<?> filter = getFilter();
@@ -154,5 +173,25 @@ public class FilterButton extends MekanismButton {
                 drawScaledScrollingString(graphics, MekanismLang.FUZZY_MODE.translate(), x + 19, y + 12, TextAlignment.LEFT, titleTextColor(), textWidth, 3, false, 0.7F);
             }
         }
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        //From AbstractButton with an additional check of validating that it is focused
+        if (isActive() && isFocused() && event.isSelection()) {
+            playDownSound(Minecraft.getInstance().getSoundManager());
+            return onPress(event);
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public void playDownSound(SoundManager soundHandler) {
+        playButtonClickSound(soundHandler);
+    }
+
+    @Override
+    protected boolean isValidLeaf() {
+        return true;
     }
 }

@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import mekanism.api.math.MathUtils;
 import mekanism.api.resource.IResourceContainer;
 import mekanism.client.gui.GuiMekanismTile;
+import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.recipe_book.IGhostRecipeComponent;
@@ -153,7 +154,7 @@ public abstract class GuiTankGauge<RESOURCE extends Resource, CONTAINER extends 
             amount = container.amountAsLong();
         }
         Player player = gui().getPlayer();
-        return getContentsTooltip(type, amount, TooltipContext.of(gui().getLevel(), player), player, getTooltipFlag(), label);
+        return getContentsTooltip(type, amount, TooltipContext.of(gui().getLevel(), player), player, GuiUtils.getTooltipFlag(), label);
     }
 
     protected abstract Tooltip getContentsTooltip(RESOURCE type, long amount, TooltipContext context, @Nullable Player player, TooltipFlag tooltipFlag, @Nullable Component label);

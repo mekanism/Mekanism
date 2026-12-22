@@ -3,7 +3,7 @@ package mekanism.client.gui.element.window;
 import java.util.function.Supplier;
 import mekanism.api.text.EnumColor;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.button.TranslationButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.SelectedWindowData.WindowType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -21,11 +21,16 @@ public class GuiConfirmationDialog extends GuiWindow {
         this.wrappedTextRenderer = renderer.replaceFont(this);
         active = true;
 
-        addChild(new TranslationButton(gui, getRelativeX() + width / 2 - 51, getRelativeBottom() - 24, 50, 18, MekanismLang.BUTTON_CANCEL, this::close));
-        addChild(new TranslationButton(gui, getRelativeX() + width / 2 + 1, getRelativeBottom() - 24, 50, 18, MekanismLang.BUTTON_CONFIRM, event -> {
-            onConfirm.run();
-            return close(event);
-        }, type.getColorSupplier()));
+        addChild(MekanismButton.builder(gui, MekanismLang.BUTTON_CANCEL, this::close)
+              .bounds(getRelativeX() + width / 2 - 51, getRelativeBottom() - 24, 50, 18)
+              .build());
+        addChild(MekanismButton.builder(gui, MekanismLang.BUTTON_CONFIRM, _ -> {
+                  onConfirm.run();
+                  close();
+              })
+              .bounds(getRelativeX() + width / 2 + 1, getRelativeBottom() - 24, 50, 18)
+              .blitColor(type.getColorSupplier())
+              .build());
     }
 
     public static void show(IGuiWrapper gui, Component title, Runnable onConfirm, DialogType type) {

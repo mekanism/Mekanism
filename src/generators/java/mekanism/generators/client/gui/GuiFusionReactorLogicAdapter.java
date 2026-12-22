@@ -4,7 +4,7 @@ import mekanism.api.text.EnumColor;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.element.GuiElementHolder;
-import mekanism.client.gui.element.button.ToggleButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.scroll.GuiScrollBar;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.container.tile.EmptyTileContainer;
@@ -38,8 +38,11 @@ public class GuiFusionReactorLogicAdapter extends GuiMekanismTile<TileEntityFusi
     protected void addGuiElements() {
         super.addGuiElements();
         addRenderableWidget(new GuiElementHolder(this, 26, 31, 130, 90));
-        addRenderableWidget(new ToggleButton(this, 26, 19, 11, tile::isActiveCooled,
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.NEXT_MODE, tile)), GeneratorsLang.REACTOR_LOGIC_TOGGLE_COOLING));
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.NEXT_MODE, tile)))
+              .squareBounds(26, 19, 11)
+              .toggleIcon(tile::isActiveCooled)
+              .tooltip(GeneratorsLang.REACTOR_LOGIC_TOGGLE_COOLING)
+              .build());
         scrollBar = addRenderableWidget(new GuiScrollBar(this, 156, 31, 90, () -> tile.getModes().size(), () -> DISPLAY_COUNT));
         for (int i = 0; i < DISPLAY_COUNT; i++) {
             int typeShift = 22 * i;

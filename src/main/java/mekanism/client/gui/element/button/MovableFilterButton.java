@@ -5,25 +5,17 @@ import java.util.function.IntSupplier;
 import java.util.function.ObjIntConsumer;
 import mekanism.api.text.EnumColor;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.client.render.MekanismRenderer;
-import mekanism.common.MekanismLang;
 import mekanism.common.content.filter.FilterManager;
 import mekanism.common.content.filter.IFilter;
 import mekanism.common.content.filter.IItemStackFilter;
 import mekanism.common.content.filter.IModIDFilter;
 import mekanism.common.content.filter.ITagFilter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.InputWithModifiers;
 import org.jspecify.annotations.Nullable;
 
 public class MovableFilterButton extends FilterButton {
-
-    @Nullable
-    private static final Tooltip MOVE_UP = TooltipUtils.create(MekanismLang.MOVE_UP, MekanismLang.MOVE_TO_TOP);
-    @Nullable
-    private static final Tooltip MOVE_DOWN = TooltipUtils.create(MekanismLang.MOVE_DOWN, MekanismLang.MOVE_TO_BOTTOM);
 
     private final FilterSelectButton upButton;
     private final FilterSelectButton downButton;
@@ -39,16 +31,8 @@ public class MovableFilterButton extends FilterButton {
         super(gui, x, y, width, height, index, filterIndex, filterManager, onPress, toggleButtonPress);
         int arrowX = getRelativeRight() - 14;
         int halfHeight = this.height / 2;
-        upButton = addChild(new FilterSelectButton(gui, arrowX, getRelativeY() + halfHeight - 8, false, event -> {
-            upButtonPress.accept(event, getActualIndex());
-            return true;
-        }));
-        upButton.setTooltip(MOVE_UP);
-        downButton = addChild(new FilterSelectButton(gui, arrowX, getRelativeY() + halfHeight + 1, true, event -> {
-            downButtonPress.accept(event, getActualIndex());
-            return true;
-        }));
-        downButton.setTooltip(MOVE_DOWN);
+        upButton = addChild(new FilterSelectButton(gui, arrowX, getRelativeY() + halfHeight - 8, false, event -> upButtonPress.accept(event, getActualIndex())));
+        downButton = addChild(new FilterSelectButton(gui, arrowX, getRelativeY() + halfHeight + 1, true, event -> downButtonPress.accept(event, getActualIndex())));
     }
 
     @Override

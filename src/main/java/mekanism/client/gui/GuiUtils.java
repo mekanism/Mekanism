@@ -15,6 +15,8 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.neoforge.client.ClientTooltipFlag;
 import org.jspecify.annotations.Nullable;
 
 public class GuiUtils {
@@ -29,6 +31,10 @@ public class GuiUtils {
 
     private static WidgetSprites createButtonBackground(Identifier base) {
         return new WidgetSprites(base, base.withSuffix("_inactive"), base.withSuffix("_focus"));
+    }
+
+    public static TooltipFlag getTooltipFlag() {
+        return ClientTooltipFlag.of(Minecraft.getInstance().options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
     }
 
     public static void fill(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {

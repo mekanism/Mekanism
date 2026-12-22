@@ -2,9 +2,7 @@ package mekanism.client.gui.machine;
 
 import mekanism.client.gui.GuiConfigurableTile;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
-import mekanism.client.gui.element.button.MekanismImageButton;
-import mekanism.client.gui.element.button.ToggleButton;
-import mekanism.client.gui.element.button.TooltipToggleButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.progress.GuiProgress;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.slot.GuiSlot;
@@ -29,8 +27,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import org.jetbrains.annotations.UnknownNullability;
 
 public class GuiFormulaicAssemblicator extends GuiConfigurableTile<TileEntityFormulaicAssemblicator, FormulaicAssemblicatorContainer> {
+
+    @UnknownNullability
+    private MekanismButton encodeButton, stockControlButton, fillButton, craftSingleButton, craftAvailableButton, autoToggleButton;
 
     public GuiFormulaicAssemblicator(FormulaicAssemblicatorContainer container, Inventory inv, Component title) {
         super(container, inv, title, DEFAULT_IMAGE_WIDTH, DEFAULT_IMAGE_HEIGHT + 64);
@@ -52,40 +54,66 @@ public class GuiFormulaicAssemblicator extends GuiConfigurableTile<TileEntityFor
         addRenderableWidget(new GuiProgress(() -> tile.getOperatingTicks() / (float) tile.getTicksRequired(), ProgressType.TALL_RIGHT, this, 86, 43).recipeViewerCrafting());
         addRenderableWidget(new GuiEnergyTab(this, tile.energyContainer(), tile::usedEnergy));
         addRenderableWidget(new GuiSlot(this, 88, 22).with(() -> tile.hasRecipe() ? SlotOverlay.CHECK : SlotOverlay.X));
-        addRenderableWidget(new MekanismImageButton(this, 7, 45, 14, Mekanism.rl("button/encode_formula"),
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.ENCODE_FORMULA, tile))))
-              .setCheckActive(() -> {
-                  if (!tile.getAutoMode() && tile.hasRecipe() && !tile.hasValidFormula()) {
-                      //Validate if we can encode it
-                      ItemResource resource = tile.getFormulaSlot().resource();
-                      if (!resource.isEmpty() && MekanismItems.CRAFTING_FORMULA.is(resource)) {
-                          return resource.getOrDefault(MekanismDataComponents.FORMULA_HOLDER, FormulaComponent.EMPTY).isEmpty();
-                      }
-                  }
-                  return false;
-              }).setTooltip(MekanismLang.ENCODE_FORMULA);
-        addRenderableWidget(new TooltipToggleButton(this, 26, 75, 16, Mekanism.rl("button/stock_control"), tile::getStockControl,
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.STOCK_CONTROL_BUTTON, tile)),
-              MekanismLang.STOCK_CONTROL.translate(OnOff.ON), MekanismLang.STOCK_CONTROL.translate(OnOff.OFF)))
-              .setCheckActive(tile::hasValidFormula);
-        addRenderableWidget(new ToggleButton(this, 44, 75, 16, 16, Mekanism.rl("button/empty"), Mekanism.rl("button/fill"),
-              () -> tile.formula.isEmpty(), _ -> {
-            GuiInteraction interaction = tile.formula.isEmpty() ? GuiInteraction.EMPTY_GRID : GuiInteraction.FILL_GRID;
-            return PacketUtils.sendToServer(new PacketGuiInteract(interaction, tile));
-        }, MekanismLang.EMPTY_ASSEMBLICATOR.translate(), MekanismLang.FILL_ASSEMBLICATOR.translate()))
-              .setCheckActive(() -> !tile.getAutoMode());
-        addRenderableWidget(new MekanismImageButton(this, 71, 75, 16, Mekanism.rl("button/craft_single"),
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CRAFT_SINGLE, tile))))
-              .setCheckActive(() -> !tile.getAutoMode() && tile.hasRecipe())
-              .setTooltip(MekanismLang.CRAFT_SINGLE);
-        addRenderableWidget(new MekanismImageButton(this, 89, 75, 16, Mekanism.rl("button/craft_available"),
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CRAFT_ALL, tile))))
-              .setCheckActive(() -> !tile.getAutoMode() && tile.hasRecipe())
-              .setTooltip(MekanismLang.CRAFT_AVAILABLE);
-        addRenderableWidget(new TooltipToggleButton(this, 107, 75, 16, Mekanism.rl("button/auto_toggle"), tile::getAutoMode,
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.NEXT_MODE, tile)),
-              MekanismLang.AUTO_MODE.translate(OnOff.ON), MekanismLang.AUTO_MODE.translate(OnOff.OFF)))
-              .setCheckActive(tile::hasValidFormula);
+        encodeButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.ENCODE_FORMULA, tile)))
+              .squareBounds(7, 45, 14)
+              .icon(Mekanism.rl("button/encode_formula"))
+              .tooltip(MekanismLang.ENCODE_FORMULA)
+              .build());
+        stockControlButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.STOCK_CONTROL_BUTTON, tile)))
+              .squareBounds(26, 75, 16)
+              .icon(Mekanism.rl("button/stock_control"))
+              .toggleTooltip(tile::getStockControl, MekanismLang.STOCK_CONTROL.translate(OnOff.ON), MekanismLang.STOCK_CONTROL.translate(OnOff.OFF))
+              .build());
+
+        fillButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> {
+                  GuiInteraction interaction = tile.formula.isEmpty() ? GuiInteraction.EMPTY_GRID : GuiInteraction.FILL_GRID;
+                  PacketUtils.sendToServer(new PacketGuiInteract(interaction, tile));
+              })
+              .squareBounds(44, 75, 16)
+              .toggleIcon(() -> tile.formula.isEmpty(), Mekanism.rl("button/empty"), Mekanism.rl("button/fill"))
+              .toggleTooltip(() -> tile.formula.isEmpty(), MekanismLang.EMPTY_ASSEMBLICATOR, MekanismLang.FILL_ASSEMBLICATOR)
+              .build());
+        craftSingleButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CRAFT_SINGLE, tile)))
+              .squareBounds(71, 75, 16)
+              .icon(Mekanism.rl("button/craft_single"))
+              .tooltip(MekanismLang.CRAFT_SINGLE)
+              .build());
+        craftAvailableButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CRAFT_ALL, tile)))
+              .squareBounds(89, 75, 16)
+              .icon(Mekanism.rl("button/craft_available"))
+              .tooltip(MekanismLang.CRAFT_AVAILABLE)
+              .build());
+        autoToggleButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.NEXT_MODE, tile)))
+              .squareBounds(107, 75, 16)
+              .icon(Mekanism.rl("button/auto_toggle"))
+              .toggleTooltip(tile::getAutoMode, MekanismLang.AUTO_MODE.translate(OnOff.ON), MekanismLang.AUTO_MODE.translate(OnOff.OFF))
+              .build());
+        updateButtonStates();
+    }
+
+    @Override
+    public void containerTick() {
+        super.containerTick();
+        updateButtonStates();
+    }
+
+    private void updateButtonStates() {
+        if (encodeButton != null && stockControlButton != null && fillButton != null && craftSingleButton != null && craftAvailableButton != null && autoToggleButton != null) {
+            if (!tile.getAutoMode() && tile.hasRecipe() && !tile.hasValidFormula()) {
+                //Validate if we can encode it
+                ItemResource resource = tile.getFormulaSlot().resource();
+                if (!resource.isEmpty() && MekanismItems.CRAFTING_FORMULA.is(resource)) {
+                    encodeButton.active = resource.getOrDefault(MekanismDataComponents.FORMULA_HOLDER, FormulaComponent.EMPTY).isEmpty();
+                } else {
+                    encodeButton.active = false;
+                }
+            } else {
+                encodeButton.active = false;
+            }
+            stockControlButton.active = autoToggleButton.active = tile.hasValidFormula();
+            fillButton.active = !tile.getAutoMode();
+            craftAvailableButton.active = craftSingleButton.active = !tile.getAutoMode() && tile.hasRecipe();
+        }
     }
 
     @Override

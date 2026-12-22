@@ -4,9 +4,7 @@ import mekanism.client.gui.GuiFilterHolder;
 import mekanism.client.gui.element.GuiDigitalSwitch;
 import mekanism.client.gui.element.GuiDigitalSwitch.SwitchType;
 import mekanism.client.gui.element.button.FilterButton;
-import mekanism.client.gui.element.button.MekanismImageButton;
-import mekanism.client.gui.element.button.TooltipToggleButton;
-import mekanism.client.gui.element.button.TranslationButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
 import mekanism.client.gui.element.text.GuiTextField;
@@ -14,7 +12,6 @@ import mekanism.client.gui.element.window.filter.miner.GuiMinerFilerSelect;
 import mekanism.client.gui.element.window.filter.miner.GuiMinerItemStackFilter;
 import mekanism.client.gui.element.window.filter.miner.GuiMinerModIDFilter;
 import mekanism.client.gui.element.window.filter.miner.GuiMinerTagFilter;
-import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerGhostTarget.IGhostBlockItemConsumer;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
@@ -67,13 +64,12 @@ public class GuiDigitalMinerConfig extends GuiFilterHolder<MinerFilter<?>, TileE
     @Override
     protected void addGuiElements() {
         super.addGuiElements();
-        addRenderableWidget(new TranslationButton(this, 96, 136, 156, 20, MekanismLang.BUTTON_NEW_FILTER, _ -> {
-            addWindow(new GuiMinerFilerSelect(this, tile));
-            return true;
-        }));
-        addRenderableWidget(new MekanismImageButton(this, 5, 5, 11, Mekanism.rl("button/back"),
-              _ -> PacketUtils.sendToServer(new PacketTileButtonPress(ClickedTileButton.BACK_BUTTON, tile))))
-              .setTooltip(TooltipUtils.BACK);
+        addRenderableWidget(MekanismButton.builder(this, MekanismLang.BUTTON_NEW_FILTER, _ -> addWindow(new GuiMinerFilerSelect(this, tile)))
+              .bounds(96, 136, 156, 20)
+              .build());
+        addRenderableWidget(MekanismButton.backButtonBuilder(this, _ -> PacketUtils.sendToServer(new PacketTileButtonPress(ClickedTileButton.BACK_BUTTON, tile)))
+              .squareBounds(5, 5, 11)
+              .build());
         addRenderableWidget(new GuiDigitalSwitch(this, 10, 115, INVERSE, tile::getInverse, _ ->
               PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_BUTTON, tile)), SwitchType.LEFT_ICON))
               .setTooltip(MekanismLang.MINER_INVERSE);
@@ -93,9 +89,11 @@ public class GuiDigitalMinerConfig extends GuiFilterHolder<MinerFilter<?>, TileE
                   updateInverseReplaceTarget(((ItemStack) ingredient).getItem());
                   minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
               });
-        addRenderableWidget(new TooltipToggleButton(this, 35, 137, 14, Mekanism.rl("button/exclamation"), tile::getInverseRequiresReplacement,
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_REQUIRES_REPLACEMENT_BUTTON, tile)),
-              MekanismLang.MINER_REQUIRE_REPLACE_INVERSE.translate(YesNo.YES), MekanismLang.MINER_REQUIRE_REPLACE_INVERSE.translate(YesNo.NO)));
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.INVERSE_REQUIRES_REPLACEMENT_BUTTON, tile)))
+              .squareBounds(35, 137, 14)
+              .icon(Mekanism.rl("button/exclamation"))
+              .toggleTooltip(tile::getInverseRequiresReplacement, MekanismLang.MINER_REQUIRE_REPLACE_INVERSE.translate(YesNo.YES), MekanismLang.MINER_REQUIRE_REPLACE_INVERSE.translate(YesNo.NO))
+              .build());
         addRenderableWidget(new GuiTextField(this, 13, 45, 38, 11))
               .setMaxLength(Integer.toString(MekanismConfig.general.minerMaxRadius.get()).length())
               .setInputValidator(InputValidator.DIGIT)

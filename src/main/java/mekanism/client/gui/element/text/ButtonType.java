@@ -1,29 +1,25 @@
 package mekanism.client.gui.element.text;
 
-import java.util.function.BiFunction;
-import java.util.function.Predicate;
+import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 import mekanism.client.gui.GuiUtils;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.common.Mekanism;
 import net.minecraft.client.input.InputWithModifiers;
 
 public enum ButtonType {
-    NORMAL((field, callback) -> new MekanismImageButton(field.gui(), field.getRelativeRight() - field.getHeight(), field.getRelativeY(),
-          field.getHeight(), Mekanism.rl("button/checkmark"), callback)),
-    DIGITAL((field, callback) -> {
-        MekanismImageButton ret = new MekanismImageButton(field.gui(), field.getRelativeRight() - field.getHeight(), field.getRelativeY(),
-              field.getHeight(), Mekanism.rl("button/checkmark_digital"), callback);
-        ret.setButtonBackground(GuiUtils.DIGITAL_BUTTON_BACKGROUND);
-        return ret;
-    });
+    NORMAL(builder -> builder.icon(Mekanism.rl("button/checkmark"))),
+    DIGITAL(builder -> builder.icon(Mekanism.rl("button/checkmark_digital")).background(GuiUtils.DIGITAL_BUTTON_BACKGROUND));
 
-    private final BiFunction<GuiTextField, Predicate<InputWithModifiers>, MekanismImageButton> buttonCreator;
+    private final UnaryOperator<MekanismButton.Builder<?>> buttonCreator;
 
-    ButtonType(BiFunction<GuiTextField, Predicate<InputWithModifiers>, MekanismImageButton> buttonCreator) {
+    ButtonType(UnaryOperator<MekanismButton.Builder<?>> buttonCreator) {
         this.buttonCreator = buttonCreator;
     }
 
-    public MekanismImageButton getButton(GuiTextField field, Predicate<InputWithModifiers> callback) {
-        return buttonCreator.apply(field, callback);
+    public MekanismButton getButton(GuiTextField field, Consumer<InputWithModifiers> callback) {
+        return buttonCreator.apply(MekanismButton.iconBuilder(field.gui(), callback)
+              .squareBounds(field.getRelativeRight() - field.getHeight(), field.getRelativeY(), field.getHeight()))
+              .build();
     }
 }

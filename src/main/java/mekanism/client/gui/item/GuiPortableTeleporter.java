@@ -6,7 +6,6 @@ import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.bar.GuiBar.IBarInfoHandler;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
 import mekanism.client.gui.element.button.MekanismButton;
-import mekanism.client.gui.element.button.TranslationButton;
 import mekanism.client.gui.element.custom.GuiFrequencySelector;
 import mekanism.client.gui.element.custom.GuiFrequencySelector.IGuiColorFrequencySelector;
 import mekanism.client.gui.element.custom.GuiFrequencySelector.IItemGuiFrequencySelector;
@@ -59,22 +58,23 @@ public class GuiPortableTeleporter extends GuiMekanism<PortableTeleporterContain
                   }
               }, 158, 26)
         ).warning(WarningType.NOT_ENOUGH_ENERGY, () -> menu.getStatus() == TeleporterStatus.NOT_ENOUGH_ENERGY);
-        teleportButton = addRenderableWidget(new TranslationButton(this, 42, 147, 92, 20, MekanismLang.BUTTON_TELEPORT, _ -> {
-            TeleporterFrequency frequency = getFrequency();
-            if (frequency != null && menu.getStatus().isReady()) {
-                //This should always be true if the teleport button is active, but validate it just in case
-                Player player = Minecraft.getInstance().player;
-                if (player == null) {
-                    return false;
-                }
-                ClientTickHandler.portableTeleport(player, menu.getHand(), frequency.getIdentity());
-                player.closeContainer();
-            } else if (teleportButton != null) {
-                //If something did go wrong make the teleport button not able to be pressed
-                teleportButton.active = false;
-            }
-            return true;
-        }));
+        teleportButton = addRenderableWidget(MekanismButton.builder(this, MekanismLang.BUTTON_TELEPORT, _ -> {
+                  TeleporterFrequency frequency = getFrequency();
+                  if (frequency != null && menu.getStatus().isReady()) {
+                      //This should always be true if the teleport button is active, but validate it just in case
+                      Player player = Minecraft.getInstance().player;
+                      if (player == null) {
+                          return;
+                      }
+                      ClientTickHandler.portableTeleport(player, menu.getHand(), frequency.getIdentity());
+                      player.closeContainer();
+                  } else if (teleportButton != null) {
+                      //If something did go wrong make the teleport button not able to be pressed
+                      teleportButton.active = false;
+                  }
+              })
+              .bounds(42, 147, 92, 20)
+              .build());
         //Teleporter button starts as deactivated until we have a frequency get synced
         teleportButton.active = false;
         addRenderableWidget(new GuiFrequencySelector<>(this, 14));

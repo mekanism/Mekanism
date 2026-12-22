@@ -8,7 +8,6 @@ import mekanism.client.gui.GuiMekanism;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiInnerScreen;
 import mekanism.client.gui.element.button.DigitalButton;
-import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.custom.GuiSupportedUpgrades;
 import mekanism.client.gui.element.progress.GuiProgress;
 import mekanism.client.gui.element.progress.ProgressType;
@@ -27,6 +26,7 @@ import mekanism.common.network.to_server.PacketRemoveUpgrade;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.component.TileComponentUpgrade;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
@@ -36,7 +36,7 @@ public class GuiUpgradeWindow extends GuiWindow {
     private final Map<Holder<Upgrade>, WrappedTextRenderer> upgradeTypeData = new HashMap<>();
     private final WrappedTextRenderer noSelection = new WrappedTextRenderer(this, MekanismLang.UPGRADE_NO_SELECTION.translate());
     private final TileEntityMekanism tile;
-    private final MekanismButton removeButton;
+    private final DigitalButton removeButton;
     private final GuiUpgradeScrollList scrollList;
     private final GuiInnerScreen rightScreen;
 
@@ -60,9 +60,11 @@ public class GuiUpgradeWindow extends GuiWindow {
         addChild(new GuiProgress(() -> 0, ProgressType.UNINSTALLING, gui, rightScreen.getRelativeRight() + 3, getRelativeY() + 58));
         removeButton = addChild(new DigitalButton(gui, scrollList.getRelativeRight() + 1, getRelativeY() + 54, 56, 12, MekanismLang.UPGRADE_UNINSTALL, event -> {
             Holder<Upgrade> selectedType = scrollList.getSelection();
-            return selectedType != null && PacketUtils.sendToServer(new PacketRemoveUpgrade(this.tile.getBlockPos(), selectedType, event.hasShiftDown()));
+            if (selectedType != null) {
+                PacketUtils.sendToServer(new PacketRemoveUpgrade(this.tile.getBlockPos(), selectedType, event.hasShiftDown()));
+            }
         }));
-        removeButton.setTooltip(MekanismLang.UPGRADE_UNINSTALL_TOOLTIP);
+        removeButton.setTooltip(Tooltip.create(MekanismLang.UPGRADE_UNINSTALL_TOOLTIP.translate()));
         MekanismTileContainer<?> container = (MekanismTileContainer<?>) ((GuiMekanism<?>) gui()).getMenu();
         addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, rightScreen.getRelativeRight() + 2, getRelativeY() + 18, container.getUpgradeSlot()));
         addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, rightScreen.getRelativeRight() + 2, getRelativeY() + 72, container.getUpgradeOutputSlot()));

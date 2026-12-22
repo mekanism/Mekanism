@@ -2,7 +2,7 @@ package mekanism.client.gui;
 
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.security.IBlockSecurityUtils;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.tab.GuiRedstoneControlTab;
 import mekanism.client.gui.element.tab.GuiSecurityTab;
 import mekanism.client.gui.element.tab.GuiXpContainmentTab;
@@ -118,13 +118,14 @@ public abstract class GuiMekanismTile<TILE extends TileEntityMekanism, CONTAINER
         return null;
     }
 
-    protected MekanismImageButton dumpButton(int x, int y) {
+    protected MekanismButton dumpButton(int x, int y) {
         if (!(tile instanceof IHasDumpButton)) {
             throw new IllegalStateException("Dump buttons should not be created for GUIs that don't have dump buttons");
         }
-        MekanismImageButton button = new MekanismImageButton(this, x, y, 21, 10, Mekanism.rl("button/dump"),
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.DUMP_BUTTON, tile)));
-        button.setButtonBackground(null);
-        return button;
+        return MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.DUMP_BUTTON, tile)))
+              .bounds(x, y, 21, 10)
+              .icon(Mekanism.rl("button/dump"))
+              .background(null)
+              .build();
     }
 }

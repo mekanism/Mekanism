@@ -7,8 +7,8 @@ import mekanism.api.text.EnumColor;
 import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.element.GuiElementHolder;
 import mekanism.client.gui.element.GuiInnerScreen;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.button.MovableFilterButton;
-import mekanism.client.gui.element.button.TranslationButton;
 import mekanism.client.gui.element.scroll.GuiScrollBar;
 import mekanism.client.gui.element.tab.GuiQIOFrequencyTab.GuiQIOFrequencyTileTab;
 import mekanism.client.gui.element.window.filter.qio.GuiQIOItemStackFilter;
@@ -82,10 +82,9 @@ public class GuiQIOFilterHandler<TILE extends TileEntityQIOFilterHandler> extend
         addRenderableWidget(new GuiElementHolder(this, 9, 30, 204, 68));
         //new filter button border
         addRenderableWidget(new GuiElementHolder(this, 9, 98, 204, 22));
-        addRenderableWidget(new TranslationButton(this, 10, 99, 202, 20, MekanismLang.BUTTON_NEW_FILTER, _ -> {
-            addWindow(new GuiQIOFilerSelect(this, tile));
-            return true;
-        }));
+        addRenderableWidget(MekanismButton.builder(this, MekanismLang.BUTTON_NEW_FILTER, _ -> addWindow(new GuiQIOFilerSelect(this, tile)))
+              .bounds(10, 99, 202, 20)
+              .build());
         SortableFilterManager<QIOFilter<?>> filterManager = tile.getFilterManager();
         scrollBar = addRenderableWidget(new GuiScrollBar(this, 213, 30, 90, filterManager::count, () -> FILTER_COUNT));
         //Add each of the buttons and then just change visibility state to match filter info

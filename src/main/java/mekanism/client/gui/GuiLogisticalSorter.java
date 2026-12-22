@@ -1,8 +1,7 @@
 package mekanism.client.gui;
 
 import mekanism.client.gui.element.button.ColorButton;
-import mekanism.client.gui.element.button.MekanismImageButton;
-import mekanism.client.gui.element.button.TranslationButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
 import mekanism.client.gui.element.window.filter.transporter.GuiSorterFilerSelect;
@@ -41,19 +40,24 @@ public class GuiLogisticalSorter extends GuiFilterHolder<SorterFilter<?>, TileEn
     protected void addGuiElements() {
         super.addGuiElements();
         addRenderableWidget(new GuiSlot(SlotType.NORMAL, this, 12, 136));
-        addRenderableWidget(new TranslationButton(this, 96, 136, 156, 20, MekanismLang.BUTTON_NEW_FILTER, _ -> {
-            addWindow(new GuiSorterFilerSelect(this, tile));
-            return true;
-        }));
-        addRenderableWidget(new MekanismImageButton(this, 12, 46, 14, Mekanism.rl("button/single"),
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SINGLE_ITEM_BUTTON, tile))))
-              .setTooltip(MekanismLang.SORTER_SINGLE_ITEM_DESCRIPTION);
-        addRenderableWidget(new MekanismImageButton(this, 12, 76, 14, Mekanism.rl("button/round_robin"),
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.ROUND_ROBIN_BUTTON, tile))))
-              .setTooltip(MekanismLang.SORTER_ROUND_ROBIN_DESCRIPTION);
-        addRenderableWidget(new MekanismImageButton(this, 12, 106, 14, Mekanism.rl("button/auto_eject"),
-              _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.AUTO_EJECT_BUTTON, tile))))
-              .setTooltip(MekanismLang.SORTER_AUTO_EJECT_DESCRIPTION);
+        addRenderableWidget(MekanismButton.builder(this, MekanismLang.BUTTON_NEW_FILTER, _ -> addWindow(new GuiSorterFilerSelect(this, tile)))
+              .bounds(96, 136, 156, 20)
+              .build());
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SINGLE_ITEM_BUTTON, tile)))
+              .squareBounds(12, 46, 14)
+              .icon(Mekanism.rl("button/single"))
+              .tooltip(MekanismLang.SORTER_SINGLE_ITEM_DESCRIPTION)
+              .build());
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.ROUND_ROBIN_BUTTON, tile)))
+              .squareBounds(12, 76, 14)
+              .icon(Mekanism.rl("button/round_robin"))
+              .tooltip(MekanismLang.SORTER_ROUND_ROBIN_DESCRIPTION)
+              .build());
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.AUTO_EJECT_BUTTON, tile)))
+              .squareBounds(12, 106, 14)
+              .icon(Mekanism.rl("button/auto_eject"))
+              .tooltip(MekanismLang.SORTER_AUTO_EJECT_DESCRIPTION)
+              .build());
         addRenderableWidget(new ColorButton(this, 13, 137, 16, 16, () -> tile.color,
               event -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CHANGE_COLOR, tile, event.hasShiftDown() ? -1 : TransporterUtils.getColorIndex(TransporterUtils.increment(tile.color)))),
               _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.CHANGE_COLOR, tile, TransporterUtils.getColorIndex(TransporterUtils.decrement(tile.color))))));

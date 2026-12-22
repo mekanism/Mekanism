@@ -8,7 +8,7 @@ import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.GuiConfigurableTile;
 import mekanism.client.gui.element.GuiTexturedElement;
 import mekanism.client.gui.element.bar.GuiHorizontalPowerBar;
-import mekanism.client.gui.element.button.ToggleButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.gauge.GaugeType;
 import mekanism.client.gui.element.gauge.GuiChemicalGauge;
 import mekanism.client.gui.element.gauge.GuiFluidGauge;
@@ -97,8 +97,11 @@ public class GuiRotaryCondensentrator extends GuiConfigurableTile<TileEntityRota
             }
         }, ProgressType.LARGE_LEFT, this, 64, 39).recipeViewerCategories(RecipeViewerRecipeType.DECONDENSENTRATING))
               .warning(WarningType.INPUT_DOESNT_PRODUCE_OUTPUT, tile.getWarningCheck(RecipeError.INPUT_DOESNT_PRODUCE_OUTPUT));
-        addRenderableWidget(new ToggleButton(this, 4, 4, tile::getMode, _ ->
-              PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.NEXT_MODE, tile)), MekanismLang.CONDENSENTRATOR_TOGGLE));
+        addRenderableWidget(MekanismButton.iconBuilder(this, _ -> PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.NEXT_MODE, tile)))
+              .squareBounds(4, 4, 18)
+              .toggleIcon(tile::getMode)
+              .tooltip(MekanismLang.CONDENSENTRATOR_TOGGLE)
+              .build());
 
         //Add a component to both input and output lists that properly redirects to the corresponding gauge
         DirectionalGhostRecipeComponent recipeComponent = new DirectionalGhostRecipeComponent(tile::getMode, fluidGauge, chemicalGauge);

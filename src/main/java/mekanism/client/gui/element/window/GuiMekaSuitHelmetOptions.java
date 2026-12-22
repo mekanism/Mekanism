@@ -49,7 +49,6 @@ public class GuiMekaSuitHelmetOptions extends GuiWindow {
         addChild(new GuiScreenSwitch(gui, getRelativeX() + 7, getRelativeY() + 112, 126, MekanismLang.COMPASS.translate(), MekanismConfig.client.hudCompassEnabled, _ -> {
             MekanismConfig.client.hudCompassEnabled.set(!MekanismConfig.client.hudCompassEnabled.get());
             MekanismConfig.client.save();
-            return true;
         }));
     }
 

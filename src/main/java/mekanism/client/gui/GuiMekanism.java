@@ -8,6 +8,7 @@ import java.util.ListIterator;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import mekanism.client.gui.element.IMekanismWidget;
 import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.element.slot.GuiSlot;
@@ -219,7 +220,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     @Override
     protected <T extends GuiEventListener & NarratableEntry> T addWidget(T widget) {
         super.addWidget(widget);
-        if (widget instanceof MekanismWidget mekWidget && mekWidget.noNarrator()) {
+        if (widget instanceof IMekanismWidget mekWidget && mekWidget.noNarrator()) {
             this.narratables.remove(widget);
         }
         return widget;
@@ -238,7 +239,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         super.containerTick();
         //TODO - 26.4: Look into vanilla's new Updatable interface
         for (GuiEventListener child : children()) {
-            if (child instanceof MekanismWidget element) {
+            if (child instanceof IMekanismWidget element) {
                 element.tick();
             }
         }

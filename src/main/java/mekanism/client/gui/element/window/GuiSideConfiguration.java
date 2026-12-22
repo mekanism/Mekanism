@@ -13,9 +13,7 @@ import mekanism.client.gui.GuiMekanism;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiInnerScreen;
 import mekanism.client.gui.element.button.MekanismButton;
-import mekanism.client.gui.element.button.MekanismImageButton;
 import mekanism.client.gui.element.button.SideDataButton;
-import mekanism.client.gui.element.button.TooltipToggleButton;
 import mekanism.client.gui.element.tab.GuiConfigTypeTab;
 import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.Mekanism;
@@ -78,17 +76,23 @@ public class GuiSideConfiguration<TILE extends TileEntityMekanism & ISideConfigu
             addChild(tab);
             configTabs.add(tab);
         }
-        ejectButton = addChild(new MekanismImageButton(gui, getRelativeX() + 136, getRelativeY() + 6, 14, Mekanism.rl("button/auto_eject"),
-              _ -> PacketUtils.sendToServer(new PacketEjectConfiguration(this.tile.getBlockPos(), currentType))));
-        ejectButton.setTooltip(MekanismLang.AUTO_EJECT);
-        addChild(new TooltipToggleButton(gui, getRelativeX() + 136, getRelativeY() + 95, 14, Mekanism.rl("button/clear_sides"),
-              () -> getTargetType(Minecraft.getInstance().hasShiftDown(), DataType::getNext) == DataType.NONE, event -> {
-            DataType targetType = getTargetType(event, DataType::getNext);
-            return PacketUtils.sendToServer(new PacketBatchConfiguration(this.tile.getBlockPos(), event.hasShiftDown() ? null : currentType, targetType));
-        }, event -> {
-            DataType targetType = getTargetType(event, DataType::getPrevious);
-            return PacketUtils.sendToServer(new PacketBatchConfiguration(this.tile.getBlockPos(), event.hasShiftDown() ? null : currentType, targetType));
-        }, TooltipUtils.create(MekanismLang.SIDE_CONFIG_CLEAR, MekanismLang.SIDE_CONFIG_CLEAR_ALL), TooltipUtils.create(MekanismLang.SIDE_CONFIG_INCREMENT)));
+        ejectButton = addChild(MekanismButton.iconBuilder(gui, _ -> PacketUtils.sendToServer(new PacketEjectConfiguration(this.tile.getBlockPos(), currentType)))
+              .squareBounds(getRelativeX() + 136, getRelativeY() + 6, 14)
+              .icon(Mekanism.rl("button/auto_eject"))
+              .tooltip(MekanismLang.AUTO_EJECT)
+              .build());
+        addChild(MekanismButton.iconBuilder(gui, event -> {
+                  DataType targetType = getTargetType(event, DataType::getNext);
+                  PacketUtils.sendToServer(new PacketBatchConfiguration(this.tile.getBlockPos(), event.hasShiftDown() ? null : currentType, targetType));
+              }).onRightClick(event -> {
+                  DataType targetType = getTargetType(event, DataType::getPrevious);
+                  PacketUtils.sendToServer(new PacketBatchConfiguration(this.tile.getBlockPos(), event.hasShiftDown() ? null : currentType, targetType));
+              }).squareBounds(getRelativeX() + 136, getRelativeY() + 95, 14)
+              .icon(Mekanism.rl("button/clear_sides"))
+              .tooltip(() -> getTargetType(Minecraft.getInstance().hasShiftDown(), DataType::getNext) == DataType.NONE
+                             ? TooltipUtils.create(MekanismLang.SIDE_CONFIG_CLEAR, MekanismLang.SIDE_CONFIG_CLEAR_ALL)
+                             : TooltipUtils.create(MekanismLang.SIDE_CONFIG_INCREMENT))
+              .build());
         addSideDataButton(RelativeSide.BOTTOM, 67, 92);
         addSideDataButton(RelativeSide.TOP, 67, 46);
         addSideDataButton(RelativeSide.FRONT, 67, 69);

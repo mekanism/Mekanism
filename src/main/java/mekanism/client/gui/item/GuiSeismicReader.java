@@ -8,7 +8,7 @@ import mekanism.api.text.TextComponentUtil;
 import mekanism.client.gui.GuiMekanism;
 import mekanism.client.gui.element.GuiArrowSelection;
 import mekanism.client.gui.element.GuiInnerScreen;
-import mekanism.client.gui.element.button.MekanismImageButton;
+import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.scroll.GuiScrollBar;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.FluidTextureType;
@@ -33,6 +33,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import org.jetbrains.annotations.UnknownNullability;
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
 
@@ -44,6 +45,8 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
     private final int minHeight;
     @Nullable
     private GuiScrollBar scrollBar;
+    @UnknownNullability
+    private MekanismButton upButton, downButton;
 
     public GuiSeismicReader(SeismicReaderContainer container, Inventory inv, Component title) {
         super(container, inv, title, DEFAULT_IMAGE_WIDTH - 26, DEFAULT_IMAGE_HEIGHT + 16);
@@ -119,15 +122,33 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
         addRenderableWidget(new GuiInnerScreen(this, 77, 11, 51, 160));
         scrollBar = addRenderableWidget(new GuiScrollBar(this, 129, 25, 132, blockList::size, () -> 1));
         addRenderableWidget(new GuiArrowSelection(this, 79, 81, () -> TextComponentUtil.build(minHeight + getCurrentLayer())));
-        addRenderableWidget(new MekanismImageButton(this, 129, 11, 14, Mekanism.rl("button/up"), _ -> scrollBar.adjustScroll(1)))
-              .setCheckActive(() -> scrollBar.getCurrentSelection() > 0);
-        addRenderableWidget(new MekanismImageButton(this, 129, 157, 14, Mekanism.rl("button/down"), _ -> scrollBar.adjustScroll(-1)))
-              .setCheckActive(() -> getCurrentLayer() > 0);
+        upButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> scrollBar.adjustScroll(1))
+              .squareBounds(129, 11, 14)
+              .icon(Mekanism.rl("button/up"))
+              .build());
+        downButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> scrollBar.adjustScroll(-1))
+              .squareBounds(129, 157, 14)
+              .icon(Mekanism.rl("button/down"))
+              .build());
+        updateButtonStates();
     }
 
     private int getCurrentLayer() {
         int currentSelection = scrollBar == null ? 0 : scrollBar.getCurrentSelection();
         return blockList.size() - currentSelection - 1;
+    }
+
+    @Override
+    public void containerTick() {
+        super.containerTick();
+        updateButtonStates();
+    }
+
+    private void updateButtonStates() {
+        if (upButton != null && downButton != null && scrollBar != null) {
+            upButton.active = scrollBar.getCurrentSelection() > 0;
+            downButton.active = getCurrentLayer() > 0;
+        }
     }
 
     @Override
