@@ -75,6 +75,12 @@ public class MovableFilterButton extends FilterButton {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        updateButtonVisibility(getFilter());
+    }
+
+    @Override
     public void extractButtonBackground(GuiGraphicsExtractor graphics) {
         super.extractButtonBackground(graphics);
         IFilter<?> filter = getFilter();
@@ -87,7 +93,5 @@ public class MovableFilterButton extends FilterButton {
         if (color != null) {
             graphics.fill(getX(), getY(), getRight(), getBottom(), MekanismRenderer.getColorARGB(color, 0.3F));
         }
-        //TODO - 26.4: I don't think we are meant to be updating things in extraction anymore
-        updateButtonVisibility(filter);
     }
 }

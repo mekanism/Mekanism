@@ -10,10 +10,10 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.PersistentWidget;
-import mekanism.client.gui.element.VirtualSlotWidget;
-import mekanism.client.gui.element.WindowAwareSlotWidget;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
+import mekanism.client.gui.element.slot.VirtualSlotWidget;
+import mekanism.client.gui.element.slot.WindowAwareSlotWidget;
 import mekanism.client.gui.element.tab.GuiWarningTab;
 import mekanism.client.gui.element.tab.window.GuiWindowCreatorTab;
 import mekanism.client.gui.element.window.GuiWindow;
@@ -218,9 +218,11 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
 
     @Override
     protected <T extends GuiEventListener & NarratableEntry> T addWidget(T widget) {
-        //TODO - 26.4: Override updateNarratedWidget to avoid the case of the narrator just listing indices.
-        // Alternatively add an instance check for some unaratable interface, that then removes it from the narratables list
-        return super.addWidget(widget);
+        super.addWidget(widget);
+        if (widget instanceof MekanismWidget mekWidget && mekWidget.noNarrator()) {
+            this.narratables.remove(widget);
+        }
+        return widget;
     }
 
     @Override
@@ -249,7 +251,6 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
     }
 
     protected void renderTitleText(GuiGraphicsExtractor graphics) {
-        //TODO - 26.4: Should we look this up from titleLabelX? Why were we using zero instead of that?
         drawTitleText(graphics, title, 0, titleLabelY);
     }
 
@@ -514,13 +515,6 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         return GuiUtils.checkChildrenChar(children(), event, (child, e) -> child instanceof MekanismWidget && child.charTyped(e)) || super.charTyped(event);
     }
 
-    /// @apiNote mouseXOld and mouseYOld are just guessed mappings I couldn't find any usage from a quick glance.
-    @Override
-    public boolean mouseDragged(MouseButtonEvent event, double mouseXOld, double mouseYOld) {
-        super.mouseDragged(event, mouseXOld, mouseYOld);
-        return getFocused() != null && isDragging() && event.isLeftMouse() && getFocused().mouseDragged(event, mouseXOld, mouseYOld);
-    }
-
     @Override
     protected void updateSlotWidgets() {
         List<SlotWidget> widgets = new ArrayList<>();
@@ -530,14 +524,19 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         } else {
             tooltipProvider = SlotWidget.defaultTooltipWithCustomEmpty(this.minecraft, this.recipeBookComponent::getGhostSlotTooltip);
         }
-        for (Slot slot : this.menu.slots) {
+        for (int i = 0, slotsSize = this.menu.slots.size(); i < slotsSize; i++) {
+            Slot slot = this.menu.slots.get(i);
             if (slot instanceof IVirtualSlot) {
                 widgets.add(new VirtualSlotWidget<>(this, (Slot & IVirtualSlot) slot, this.minecraft, tooltipProvider));
             } else {
-                widgets.add(new WindowAwareSlotWidget(this, slot, this.minecraft, tooltipProvider));
+                widgets.add(createBasicSlotWidget(slot, i, tooltipProvider));
             }
         }
         setSlotWidgets(widgets);
+    }
+
+    protected SlotWidget createBasicSlotWidget(Slot slot, int i, SlotWidget.TooltipProvider tooltipProvider) {
+        return new WindowAwareSlotWidget(this, slot, this.minecraft, tooltipProvider);
     }
 
     @Nullable
@@ -654,11 +653,6 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
         // Previously we checked if it was and then fell back to Minecraft's overall font. But as the minecraft
         // object we queried was actually null as well, we know that this doesn't ever get called before init
         return font;
-    }
-
-    @Override
-    public boolean currentlyQuickCrafting() {
-        return isQuickCrafting() && !quickCraftSlots.isEmpty();
     }
 
     @Override

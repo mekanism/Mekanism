@@ -260,9 +260,7 @@ public class GuiColorWindow extends GuiWindow {
         @Override
         public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
             super.onDrag(event, deltaX, deltaY);
-            if (isDragging()) {
-                set(event.x(), event.y());
-            }
+            set(event.x(), event.y());
         }
 
         @Override

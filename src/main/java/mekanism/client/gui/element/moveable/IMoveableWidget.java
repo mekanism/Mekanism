@@ -60,6 +60,16 @@ public interface IMoveableWidget extends LayoutElement, IFancyFontRenderer {
     }
 
     @NonExtendable
+    default int getGuiRight() {
+        return getGuiLeft() + getGuiWidth();
+    }
+
+    @NonExtendable
+    default int getGuiBottom() {
+        return getGuiTop() + getGuiHeight();
+    }
+
+    @NonExtendable
     default int getRelativeRight() {
         return getRelativeX() + getWidth();
     }

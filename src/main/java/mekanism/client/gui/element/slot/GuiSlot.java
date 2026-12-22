@@ -133,10 +133,6 @@ public class GuiSlot extends MekanismWidget implements IRecipeViewerGhostTarget,
         return click(onClick, 0.25F, () -> SoundEvents.UI_BUTTON_CLICK);
     }
 
-    public GuiSlot click(Predicate<InputWithModifiers> onClick, float clickVolume, Holder<SoundEvent> clickSound) {
-        return click(onClick, clickVolume, () -> clickSound);
-    }
-
     public GuiSlot click(Predicate<InputWithModifiers> onClick, float clickVolume, @Nullable Supplier<Holder<SoundEvent>> clickSound) {
         this.clickSound = clickSound;
         this.clickVolume = clickVolume;

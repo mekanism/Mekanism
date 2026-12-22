@@ -120,24 +120,19 @@ public class GuiModuleScrollList extends GuiInstallableScrollList<ModuleData<?>>
     }
 
     @Override
-    protected void updateTooltip(int mouseX, int mouseY) {
-        if (currentContainer != null && mouseX >= getX() + 1 && mouseX < getX() + barXShift - 1) {
-            int currentSelection = getCurrentSelection();
-            for (int i = 0, focused = getFocusedElements(); i < focused; i++) {
-                int index = currentSelection + i;
-                if (index > currentList.size() - 1) {
-                    break;
-                }
+    protected void updateTooltip() {
+        if (currentContainer != null && hoveredIndex >= 0 && hoveredIndex < getFocusedElements()) {
+            int index = getCurrentSelection() + hoveredIndex;
+            if (index < currentList.size()) {
                 ModuleData<?> module = currentList.get(index);
                 int installed = currentContainer.installedCount(module);
-                int multipliedElement = elementHeight * i;
-                if (installed > 0 && mouseY >= getY() + 1 + multipliedElement && mouseY < getY() + 1 + multipliedElement + elementHeight) {
+                if (installed > 0) {
                     Component info = MekanismLang.MODULE_INSTALLED.translate(MekanismLang.GENERIC_FRACTION.translateColored(EnumColor.GRAY, installed, module.getMaxStackSize()));
                     if (!info.equals(lastInfo)) {
                         lastInfo = info;
                         lastTooltip = Tooltip.create(info);
                     }
-                    cachedTooltipRect = new ScreenRectangle(getX() + 1, getY() + 1 + multipliedElement, barXShift - 2, elementHeight);
+                    cachedTooltipRect = new ScreenRectangle(getX() + 1, getY() + 1 + elementHeight * hoveredIndex, barXShift - 2, elementHeight);
                     setTooltip(lastTooltip);
                     return;
                 }

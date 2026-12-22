@@ -16,9 +16,12 @@ import mekanism.common.entity.EntityRobit;
 import mekanism.common.registries.MekanismRobitSkins;
 import mekanism.common.registries.MekanismRobitSkins.SkinLookup;
 import mekanism.common.util.MekanismUtils;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
@@ -28,7 +31,7 @@ import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
 //TODO - 26.4: Keyboard navigation?
-public class GuiRobitSkinSelectScroll extends GuiElement {
+public class GuiRobitSkinSelectScroll extends GuiElement implements Updatable {
 
     private static final int ROTATION_INCREMENT = 4;
     private static final int SLOT_DIMENSIONS = 48;
@@ -47,6 +50,8 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
     private Tooltip lastTooltip;
     @Nullable
     private ScreenRectangle cachedTooltipRect;
+    private int hoveredSlotX = -1;
+    private int hoveredSlotY = -1;
 
     public GuiRobitSkinSelectScroll(IGuiWrapper gui, int x, int y, EntityRobit robit, Supplier<@Nullable List<ResourceKey<RobitSkin>>> unlockedSkins) {
         super(gui, x, y, INNER_DIMENSIONS + 12, INNER_DIMENSIONS);
@@ -65,6 +70,32 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
         return selectedSkin;
     }
 
+    /// Similar to [net.minecraft.client.gui.components.AbstractSelectionList#update(DeltaTracker)]
+    @Override
+    public void update(DeltaTracker deltaTracker) {
+        Minecraft minecraft = Minecraft.getInstance();
+        //Safety check to make sure resources aren't being reloaded or some other overlay is being displayed
+        //TODO: This check was copied from AbstractSelectionList, is it necessary?
+        if (minecraft.gui.overlay() == null && isHovered()) {
+            int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+            int mouseY = (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+            //If we are hovering the element, check if we are hovering the specific sub part of it
+            int x = getX();
+            int y = getY();
+            int slotX = (mouseX - x) / SLOT_DIMENSIONS, slotY = (mouseY - y) / SLOT_DIMENSIONS;
+            if (slotX >= 0 && slotY >= 0 && slotX < SLOT_COUNT && slotY < SLOT_COUNT) {
+                int slotStartX = x + slotX * SLOT_DIMENSIONS, slotStartY = y + slotY * SLOT_DIMENSIONS;
+                if (mouseX >= slotStartX && mouseX < slotStartX + SLOT_DIMENSIONS && mouseY >= slotStartY && mouseY < slotStartY + SLOT_DIMENSIONS) {
+                    this.hoveredSlotX = slotX;
+                    this.hoveredSlotY = slotY;
+                    return;
+                }
+            }
+        }
+        this.hoveredSlotX = -1;
+        this.hoveredSlotY = -1;
+    }
+
     @Override
     protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         super.extractElementRenderState(graphics);
@@ -76,7 +107,10 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
             Quaternionf rotation = Axis.YP.rotationDegrees(rot);
             int slotStart = scrollBar.getCurrentSelection() * SLOT_COUNT, max = SLOT_COUNT * SLOT_COUNT;
             for (int i = 0; i < max; i++) {
-                int slotX = (i % SLOT_COUNT) * SLOT_DIMENSIONS, slotY = (i / SLOT_COUNT) * SLOT_DIMENSIONS;
+                int slotComponentX = i % SLOT_COUNT;
+                int slotComponentY = i / SLOT_COUNT;
+                int slotX = slotComponentX * SLOT_DIMENSIONS;
+                int slotY = slotComponentY * SLOT_DIMENSIONS;
                 int slot = slotStart + i;
                 if (slot < skins.size()) {
                     ResourceKey<RobitSkin> skin = skins.get(slot);
@@ -89,35 +123,22 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
                     List<Identifier> textures = skinLookup.textures();
                     //Translate to the proper position and do our best job at centering it
                     Identifier texture = MathUtils.getByIndexMod(textures, index);
+                    int slotStartX = getX() + slotX;
+                    int slotStartY = getY() + slotY;
                     graphics.submitPictureInPictureRenderState(new RobitSkinPreviewPiP.State(
-                          getX() + slotX, getY() + slotY,
+                          slotStartX, slotStartY,
                           SLOT_DIMENSIONS,
                           graphics.peekScissorStack(),
                           rotation,
                           RobitSkinManager.get().getBaked(skinLookup.skin(), texture)
                     ));
+                    //If we are hovering the element, check if we are hovering the specific sub part of it
+                    if (hoveredSlotX == slotComponentX && hoveredSlotY == slotComponentY) {
+                        //Only draw the selection hover layer if we are actually rendering over a slot
+                        graphics.fill(slotStartX, slotStartY, slotStartX + SLOT_DIMENSIONS, slotStartY + SLOT_DIMENSIONS, 0x70FFEA00);
+                    }
                 } else {
                     renderSlotBackground(graphics, slotX, slotY, GuiElementHolder.HOLDER);
-                }
-            }
-            //Foreground
-            if (isHovered()) {
-                //If we are hovering the element, check if we are hovering the specific sub part of it
-                int x = getX();
-                int y = getY();
-                int mouseX = graphics.mouseX();
-                int mouseY = graphics.mouseY();
-                //TODO - 26.4: Test this
-                int slotX = (mouseX - x) / SLOT_DIMENSIONS, slotY = (mouseY - y) / SLOT_DIMENSIONS;
-                if (slotX >= 0 && slotY >= 0 && slotX < SLOT_COUNT && slotY < SLOT_COUNT) {
-                    int slotStartX = x + slotX * SLOT_DIMENSIONS, slotStartY = y + slotY * SLOT_DIMENSIONS;
-                    if (mouseX >= slotStartX && mouseX < slotStartX + SLOT_DIMENSIONS && mouseY >= slotStartY && mouseY < slotStartY + SLOT_DIMENSIONS) {
-                        int slot = (slotY + scrollBar.getCurrentSelection()) * SLOT_COUNT + slotX;
-                        if (slot < skins.size()) {
-                            //Only draw the selection hover layer if we are actually rendering over a slot
-                            graphics.fill(slotStartX, slotStartY, slotStartX + SLOT_DIMENSIONS, slotStartY + SLOT_DIMENSIONS, 0x70FFEA00);
-                        }
-                    }
                 }
             }
         }
@@ -140,10 +161,19 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
     }
 
     @Override
-    protected void updateTooltip(int mouseX, int mouseY) {
-        ResourceKey<RobitSkin> skin = getSkin(mouseX, mouseY, true);
+    protected void updateTooltip() {
+        ResourceKey<RobitSkin> skin = null;
+        List<ResourceKey<RobitSkin>> skins = getUnlockedSkins();
+        if (skins != null && hoveredSlotX >= 0 && hoveredSlotY >= 0) {
+            int slot = (hoveredSlotY + scrollBar.getCurrentSelection()) * SLOT_COUNT + hoveredSlotX;
+            if ((hoveredSlotY + scrollBar.getCurrentSelection()) * SLOT_COUNT + hoveredSlotX < skins.size()) {
+                cachedTooltipRect = new ScreenRectangle(getX() + hoveredSlotX * SLOT_DIMENSIONS, getY() + hoveredSlotY * SLOT_DIMENSIONS, SLOT_DIMENSIONS, SLOT_DIMENSIONS);
+                skin = skins.get(slot);
+            }
+        }
         if (skin == null) {
             lastTooltip = null;
+            cachedTooltipRect = null;
         } else if (lastSkin != skin) {
             lastTooltip = Tooltip.create(MekanismLang.ROBIT_SKIN.translate(RobitSkin.getTranslatedName(skin)));
         }
@@ -159,30 +189,15 @@ public class GuiRobitSkinSelectScroll extends GuiElement {
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         super.onClick(event, isDoubleClick);
-        ResourceKey<RobitSkin> skin = getSkin(event.x(), event.y(), false);
-        if (skin != null) {
-            selectedSkin = skin;
-        }
-    }
-
-    @Nullable
-    private ResourceKey<RobitSkin> getSkin(double mouseX, double mouseY, boolean updateTooltipRect) {
         List<ResourceKey<RobitSkin>> skins = getUnlockedSkins();
         if (skins != null) {
-            int slotX = (int) ((mouseX - getX()) / SLOT_DIMENSIONS), slotY = (int) ((mouseY - getY()) / SLOT_DIMENSIONS);
+            int slotX = (int) ((event.x() - getX()) / SLOT_DIMENSIONS), slotY = (int) ((event.y() - getY()) / SLOT_DIMENSIONS);
             if (slotX >= 0 && slotY >= 0 && slotX < SLOT_COUNT && slotY < SLOT_COUNT) {
                 int slot = (slotY + scrollBar.getCurrentSelection()) * SLOT_COUNT + slotX;
                 if (slot < skins.size()) {
-                    if (updateTooltipRect) {
-                        cachedTooltipRect = new ScreenRectangle(getX() + slotX * SLOT_DIMENSIONS, getY() + slotY * SLOT_DIMENSIONS, SLOT_DIMENSIONS, SLOT_DIMENSIONS);
-                    }
-                    return skins.get(slot);
+                    selectedSkin = skins.get(slot);
                 }
             }
         }
-        if (updateTooltipRect) {
-            cachedTooltipRect = null;
-        }
-        return null;
     }
 }

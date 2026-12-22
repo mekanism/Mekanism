@@ -51,9 +51,7 @@ public class GuiSlider extends GuiElement {
     @Override
     public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
-        if (isDragging()) {
-            set(event.x());
-        }
+        set(event.x());
     }
 
     @Override

@@ -154,9 +154,25 @@ public abstract class GuiElement extends MekanismWidget implements ContainerEven
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        //TODO - 26.4: Re-evaluate this impl
-        boolean clicked = ContainerEventHandler.super.mouseClicked(event, isDoubleClick);
-        return clicked || super.mouseClicked(event, isDoubleClick);
+        if (ContainerEventHandler.super.mouseClicked(event, isDoubleClick)) {
+            return true;
+        }
+        //Mark the sub element as no longer focused if the click wasn't handled by it so that we can properly intercept window dragging and only allow dragging when not trying to drag a sub element
+        setFocused(null);
+        return super.mouseClicked(event, isDoubleClick);
+    }
+
+    //TODO - 26.4: Do we need to override mouseScrolled?
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        super.mouseDragged(event, dx, dy);
+        return ContainerEventHandler.super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        super.mouseReleased(event);
+        return ContainerEventHandler.super.mouseReleased(event);
     }
 
     @Override
@@ -167,26 +183,6 @@ public abstract class GuiElement extends MekanismWidget implements ContainerEven
     @Override
     public boolean charTyped(CharacterEvent event) {
         return GuiUtils.checkChildrenChar(children(), event, GuiEventListener::charTyped) || super.charTyped(event);
-    }
-
-    //TODO - 26.4: Do we need to override mouseScrolled?
-    @Override
-    public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
-        //TODO - 1.20.4: For this and onRelease etc do we want to somewhat do something like ContainerEventHandler does
-        // where it only does the focused element?
-        for (MekanismWidget element : children()) {
-            element.onDrag(event, deltaX, deltaY);
-        }
-        super.onDrag(event, deltaX, deltaY);
-    }
-
-    @Override
-    public void onRelease(MouseButtonEvent event) {
-        setDragging(false);
-        for (AbstractWidget element : children()) {
-            element.onRelease(event);
-        }
-        super.onRelease(event);
     }
 
     /// Override to ensure we also check that no window is blocking it

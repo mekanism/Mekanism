@@ -86,6 +86,11 @@ public class GuiUpgradeWindow extends GuiWindow {
     protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         super.extractElementRenderState(graphics);
         drawTitleText(graphics, MekanismLang.UPGRADES.translate(), getX(), getY() + 5);
+    }
+
+    @Override
+    protected void extractChildrenRenderState(GuiGraphicsExtractor graphics) {
+        super.extractChildrenRenderState(graphics);
         Holder<Upgrade> selectedType = scrollList.getSelection();
         if (selectedType != null) {
             int amount = tile.getUpgrades(selectedType);
@@ -95,16 +100,14 @@ public class GuiUpgradeWindow extends GuiWindow {
                 upgradeTypeData.put(selectedType, textRenderer);
             }
             int screenWidth = rightScreen.getWidth() - 2;
-            int lines = textRenderer.renderWithScale(graphics, rightScreen.getX() + 2, rightScreen.getY() + 2, TextAlignment.LEFT, screenTextColor(),
-                  screenWidth - 2, 0.6F);
+            int lines = textRenderer.renderWithScale(graphics, rightScreen.getX() + 2, rightScreen.getY() + 2, TextAlignment.LEFT, screenTextColor(), screenWidth - 2, 0.6F);
             int textY = rightScreen.getY() + 4 + 6 * lines;
             drawScaledScrollingString(graphics, MekanismLang.UPGRADE_COUNT.translate(amount, selectedType.value().max()), rightScreen.getX(), textY,  TextAlignment.LEFT,
                   screenTextColor(), screenWidth, 2, false, 0.6F, msSelected);
             for (Component component : tile.getUpgradeWindowInfo(selectedType)) {
                 //Note: We add the six here instead of after to account for the line above this for loop that draws the upgrade count
                 textY += 6;
-                drawScaledScrollingString(graphics, component, rightScreen.getX(), textY, TextAlignment.LEFT, screenTextColor(), screenWidth, 2,
-                      false, 0.6F, msSelected);
+                drawScaledScrollingString(graphics, component, rightScreen.getX(), textY, TextAlignment.LEFT, screenTextColor(), screenWidth, 2, false, 0.6F, msSelected);
             }
         } else {
             noSelection.renderWithScale(graphics, rightScreen.getX() + 2, rightScreen.getY() + 2, TextAlignment.LEFT, screenTextColor(), 56, 0.8F);

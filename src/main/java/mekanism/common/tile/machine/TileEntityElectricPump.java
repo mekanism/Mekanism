@@ -59,8 +59,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.material.FluidIds;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -255,7 +254,7 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
             if (inserted < amountProduced) {
                 //If we can't insert everything that we would pump up, just return that we couldn't suck
                 return false;
-            } else if (isInfiniteSource(level, sourceFluid)) {
+            } else if (isInfiniteSource(level, pos, fluidState, sourceFluid)) {
                 //If it is an infinite source, we can just go ahead and commit and mark it as having been sucked
                 subTransaction.commit();
                 suck(level, fluidType, pos, addRecurring);
@@ -307,18 +306,9 @@ public class TileEntityElectricPump extends TileEntityMekanism implements IConfi
         }
     }
 
-    private boolean isInfiniteSource(ServerLevel level, FluidResource sourceFluid) {
-        if (!MekanismConfig.general.pumpInfiniteFluidSources.get()) {
-            if (sourceFluid.is(FluidIds.WATER)) {
-                //If we don't pump infinite sources, only pump it if water conversion is turned off
-                return level.getGameRules().get(GameRules.WATER_SOURCE_CONVERSION);
-            } else if (sourceFluid.is(FluidIds.LAVA)) {
-                //If we don't pump infinite sources, only pump it if lava conversion is turned off
-                return level.getGameRules().get(GameRules.LAVA_SOURCE_CONVERSION);
-            }
-            //TODO - 26.4: FlowingFluid#canConvertToSource?
-        }
-        return false;
+    private boolean isInfiniteSource(ServerLevel level, BlockPos pos, FluidState state, FluidResource sourceFluid) {
+        //If we don't pump infinite sources, only pump it sources can't be created
+        return !MekanismConfig.general.pumpInfiniteFluidSources.get() && sourceFluid.getFluid() instanceof FlowingFluid flowingFluid && flowingFluid.canConvertToSource(state, level, pos);
     }
 
     private FluidStack getOutput(FluidResource sourceFluid, boolean hasFilter) {

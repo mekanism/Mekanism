@@ -1,8 +1,6 @@
-package mekanism.client.gui.element;
+package mekanism.client.gui.element.slot;
 
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.slot.GuiSlot;
-import mekanism.client.gui.element.slot.GuiVirtualSlot;
 import mekanism.client.gui.element.window.GuiWindow;
 import mekanism.common.inventory.container.slot.IVirtualSlot;
 import net.minecraft.client.Minecraft;
@@ -103,7 +101,7 @@ public class VirtualSlotWidget<SLOT extends Slot & IVirtualSlot> extends WindowA
         //NO-OP, this will be rendered via extractWidgetRenderStateVirtual
     }
 
-    /// Copy of [super#extractRenderState(GuiGraphicsExtractor)] but modified to support disabling rendering.
+    /// Copy of [super#extractWidgetRenderState(GuiGraphicsExtractor)] but modified to support disabling rendering.
     public void extractVirtualWidgetRenderState(GuiGraphicsExtractor graphics) {
         SLOT slot = slot();
         if (slot.isActive()) {

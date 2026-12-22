@@ -72,10 +72,13 @@ public class GuiRadialSelector extends Screen {
         // center of screen
         float centerX = graphics.guiWidth() / 2F;
         float centerY = graphics.guiHeight() / 2F;
-        render(graphics, centerX, centerY, radialData);
+        //TODO - 26.4: Move this to Updatable
+        double xDiff = graphics.mouseX() - centerX;
+        double yDiff = graphics.mouseY() - centerY;
+        render(graphics, centerX, centerY, xDiff, yDiff, radialData);
     }
 
-    private <MODE extends IRadialMode> void render(GuiGraphicsExtractor graphics, float centerX, float centerY, RadialData<MODE> radialData) {
+    private <MODE extends IRadialMode> void render(GuiGraphicsExtractor graphics, float centerX, float centerY, double xDiff, double yDiff, RadialData<MODE> radialData) {
         // Calculate number of available modes to switch between
         List<MODE> modes = radialData.getModes();
         int activeModes = modes.size();
@@ -123,8 +126,6 @@ public class GuiRadialSelector extends Screen {
         }
 
         // Draw current hovered selection and selection highlighter
-        double xDiff = graphics.mouseX() - centerX;
-        double yDiff = graphics.mouseY() - centerY;
         double distanceFromCenter = Mth.length(xDiff, yDiff);
         if (distanceFromCenter > (parents.isEmpty() ? SELECT_RADIUS : SELECT_RADIUS_WITH_PARENT)) {
             // draw mouse selection highlight

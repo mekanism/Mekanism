@@ -2,7 +2,6 @@ package mekanism.client.gui.element.slot;
 
 import java.util.Optional;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.VirtualSlotWidget;
 import mekanism.common.inventory.container.IGUIWindow;
 import mekanism.common.inventory.container.slot.IVirtualSlot;
 import mekanism.common.inventory.container.slot.VirtualInventoryContainerSlot;
@@ -44,6 +43,8 @@ public class GuiVirtualSlot extends GuiSlot {
     @Override
     protected void drawContents(GuiGraphicsExtractor graphics) {
         if (!tryDrawGhost(graphics) && virtualSlotWidget != null) {
+            //TODO - 26.4: This doesn't work right for rendering splitting stacks.
+            // The slots also seem to capture the window's focus when trying to split stacks and try to move the window around
             virtualSlotWidget.extractVirtualWidgetRenderState(graphics);
         }
     }

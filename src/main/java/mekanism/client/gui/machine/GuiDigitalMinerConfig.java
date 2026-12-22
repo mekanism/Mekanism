@@ -52,7 +52,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
-//TODO - 26.4: Mouse interactions don't work in this ui
 public class GuiDigitalMinerConfig extends GuiFilterHolder<MinerFilter<?>, TileEntityDigitalMiner, MekanismTileContainer<TileEntityDigitalMiner>> {
 
     private static final Identifier INVERSE = Mekanism.rl("switch/inverse");

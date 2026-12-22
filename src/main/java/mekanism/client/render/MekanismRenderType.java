@@ -2,6 +2,7 @@ package mekanism.client.render;
 
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import java.util.function.Function;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.pipeline.RenderPipelines.GuiParameters;
@@ -13,15 +14,13 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
 public class MekanismRenderType {
 
-    //TODO - 26.4: Test this
     public static final RenderType GUI_SPRITES = RenderType.create("mekanism_gui_sprite", RenderSetup.nonOitBuilder(RenderPipelines.gui(new GuiParameters(GuiRenderPipelineVariant.TEXTURED)))
-          .withTexture("Sampler0", AtlasIds.GUI.withPrefix("textures/atlas/").withSuffix(".png"))
+          .withTexture("Sampler0", Sheets.GUI_SHEET)
           .sortOnUpload()
           .createRenderSetup()
     );

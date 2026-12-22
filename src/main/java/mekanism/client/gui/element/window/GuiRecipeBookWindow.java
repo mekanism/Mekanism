@@ -39,7 +39,7 @@ public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngre
             //Ensure we are marked as pinned (this has to happen before we adopt the position as that sets it to being visible)
             togglePinned();
         }
-        this.recipeBook.adoptPosition(getX(), getY() + Y_OFFSET);
+        this.recipeBook.adoptPosition(this, getX(), getY() + Y_OFFSET);
     }
 
     @Override

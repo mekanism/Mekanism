@@ -101,7 +101,6 @@ public abstract class GuiGauge<T extends @Nullable Object> extends MekanismWidge
             if (warning && (scale / (double) (height - 2)) > 0.98) {
                 //If we have a warning and the gauge is entirely filled (or almost completely filled, > 95%), draw a warning vertically next to it
                 int halfWidth = (width - 2) / 2;
-                //TODO - 26.4: Test this functions properly for scissor position
                 int x0 = x + 1 + halfWidth;
                 int y0 = y + 1;
                 //Note: We also scissor the drawing to start after half the dimension so that we are sure it will properly line up with the background
@@ -157,7 +156,6 @@ public abstract class GuiGauge<T extends @Nullable Object> extends MekanismWidge
 
     @Override
     protected boolean isValidLeaf() {
-        //TODO - 26.4: Re-evaluate this
         return true;
     }
 }

@@ -76,18 +76,17 @@ public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorC
         addRenderableWidget(new TranslationButton(this, 6, 75, 81, 16, GeneratorsLang.FISSION_ACTIVATE, _ ->
               PacketUtils.sendToServer(new PacketGeneratorsGuiInteract(GeneratorsGuiInteraction.FISSION_ACTIVE, tile, 1)), () -> EnumColor.DARK_GREEN) {
             @Override
-            protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-                super.extractElementRenderState(graphics);
-                if (!isActive() && tile.getMultiblock().isForceDisabled()) {
-                    active = true;
-                    //Temporarily set active to true, so we can easily check if the mouse is over the button
-                    // Note: We can't just use the delayed tooltip rendering as it doesn't work for inactive buttons
-                    if (isMouseOver(graphics.mouseX(), graphics.mouseY())) {
-                        //Tooltip.MAX_WIDTH = 170
-                        graphics.setTooltipForNextFrame(font, font.split(GeneratorsLang.FISSION_FORCE_DISABLED.translate(), 170), graphics.mouseX(), graphics.mouseY());
-                    }
-                    active = false;
+            protected void updateTooltip() {
+                if (tile.getMultiblock().isForceDisabled()) {
+                    setTooltip(GeneratorsLang.FISSION_FORCE_DISABLED);
+                } else {
+                    clearTooltip();
                 }
+            }
+
+            @Override
+            protected boolean canDisplayTooltip() {
+                return isHighlighted() && (isActive() || tile.getMultiblock().isForceDisabled());
             }
         }).setCheckActive(() -> {
             FissionReactorMultiblockData multiblock = tile.getMultiblock();

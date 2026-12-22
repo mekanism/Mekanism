@@ -62,10 +62,6 @@ public interface IGuiWrapper extends ContainerEventHandler, IFancyFontRenderer {
         Mekanism.logger.error("Tried to call 'checkWindowFocus' but unsupported in {}", getClass().getName());
     }
 
-    default boolean currentlyQuickCrafting() {
-        return false;
-    }
-
     @Nullable
     default GuiWindow getWindowHovering() {
         return getWindowHovering(null);

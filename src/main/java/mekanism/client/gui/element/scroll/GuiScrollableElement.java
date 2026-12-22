@@ -19,28 +19,25 @@ public abstract class GuiScrollableElement extends GuiElement {
     protected final int barWidth;
     protected final int barHeight;
     protected final int barXShift;
+    protected final int barYShift;
     protected double scroll;
     private int dragOffset;
-    protected int barX;
-    protected int barY;
 
     protected GuiScrollableElement(IGuiWrapper gui, int x, int y, int width, int height, int barXShift, int barYShift, int barWidth, int barHeight, int maxBarHeight) {
         super(gui, x, y, width, height);
         this.barXShift = barXShift;
-        this.barX = getX() + barXShift;
-        this.barY = getY() + barYShift;
+        this.barYShift = barYShift;
         this.barWidth = barWidth;
         this.barHeight = barHeight;
         this.maxBarHeight = maxBarHeight;
     }
 
-    @Override
-    public void move(int changeX, int changeY) {
-        super.move(changeX, changeY);
-        //Note: When moving we need to adjust our relative position but when resizing, we don't as we are relative to the
-        // positions changing when resizing, instead of moving where we are in relation to
-        barX += changeX;
-        barY += changeY;
+    protected int barX() {
+        return getX() + barXShift;
+    }
+
+    protected int barY() {
+        return getY() + barYShift;
     }
 
     protected abstract int getMaxElements();
@@ -51,6 +48,8 @@ public abstract class GuiScrollableElement extends GuiElement {
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         super.onClick(event, isDoubleClick);
         int scroll = getScroll();
+        int barX = barX();
+        int barY = barY();
         if (event.x() >= barX && event.x() <= barX + barWidth && event.y() >= barY + scroll && event.y() <= barY + scroll + barHeight) {
             if (needsScrollBars()) {
                 dragOffset = (int) (event.y() - (scroll + barY));
@@ -65,8 +64,8 @@ public abstract class GuiScrollableElement extends GuiElement {
     @Override
     public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
-        if (isDragging() && needsScrollBars()) {
-            this.scroll = Math.clamp((event.y() - barY - dragOffset) / getMax(), 0, 1);
+        if (needsScrollBars()) {
+            this.scroll = Math.clamp((event.y() - barY() - dragOffset) / getMax(), 0, 1);
         }
     }
 
@@ -120,6 +119,8 @@ public abstract class GuiScrollableElement extends GuiElement {
     }
 
     protected void drawScrollBar(GuiGraphicsExtractor graphics) {
+        int barX = barX();
+        int barY = barY();
         graphics.blitSprite(GuiPipeline.TEXTURED, BORDER_TEXTURE, barX - 1, barY - 1, 6, maxBarHeight + 2);
         //Scroll bar
         graphics.blitSprite(GuiPipeline.TEXTURED, BAR_TEXTURE, barX, barY + getScroll(), barWidth, barHeight);

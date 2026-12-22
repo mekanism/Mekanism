@@ -14,9 +14,12 @@ import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.client.render.IFancyFontRenderer;
 import mekanism.common.MekanismLang;
 import mekanism.common.lib.Color;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.Registry;
@@ -24,7 +27,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
 import org.jspecify.annotations.Nullable;
 
-public class GuiSupportedUpgrades extends MekanismWidget {
+public class GuiSupportedUpgrades extends MekanismWidget implements Updatable {
 
     private static final Component SUPPORTED = MekanismLang.UPGRADES_SUPPORTED.translate();
     private static final int ELEMENT_WIDTH = 167;
@@ -63,6 +66,7 @@ public class GuiSupportedUpgrades extends MekanismWidget {
     private Tooltip lastTooltip;
     @Nullable
     private ScreenRectangle cachedTooltipRect;
+    private int hoveredIndex = -1;
 
     public GuiSupportedUpgrades(IGuiWrapper gui, int x, int y, TagKey<Upgrade> supportedUpgrades, Supplier<@Nullable Registry<Upgrade>> upgradeRegistry) {
         super(gui, x, y, ELEMENT_WIDTH, ELEMENT_SIZE * calculateNeededRows(gui) + 2);
@@ -98,28 +102,44 @@ public class GuiSupportedUpgrades extends MekanismWidget {
         drawScrollingString(graphics, SUPPORTED, getX(), getY() + 3, TextAlignment.LEFT, titleTextColor(), 2, false);
     }
 
+    /// Similar to [net.minecraft.client.gui.components.AbstractSelectionList#update(DeltaTracker)]
+    @Override
+    public void update(DeltaTracker deltaTracker) {
+        Minecraft minecraft = Minecraft.getInstance();
+        //Safety check to make sure resources aren't being reloaded or some other overlay is being displayed
+        //TODO: This check was copied from AbstractSelectionList, is it necessary?
+        if (minecraft.gui.overlay() == null) {
+            int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+            int mouseY = (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+            int relativeMouseX = mouseX - getX() - 1;
+            int relativeMouseY = mouseY - getY() - 1;
+            Registry<Upgrade> upgrades = upgradeRegistry.get();
+            int size = upgrades == null ? 0 : upgrades.size();
+            if (size > 0 && relativeMouseX >= 0 && relativeMouseX < PADDED_ELEMENT_WIDTH && relativeMouseY >= 0 && relativeMouseY < ELEMENT_SIZE * (getRow(size - 1) + 1)) {
+                int targetRow = relativeMouseY / ELEMENT_SIZE;
+                if (targetRow == 0) {
+                    relativeMouseX -= firstRowStart;
+                    this.hoveredIndex = relativeMouseX / ELEMENT_SIZE;
+                } else {
+                    this.hoveredIndex = firstRowRoom + ROW_ROOM * (targetRow - 1) + relativeMouseX / ELEMENT_SIZE;
+                }
+                return;
+            }
+        }
+        this.hoveredIndex = -1;
+    }
+
     @Override
     protected ScreenRectangle getTooltipRectangle() {
         return cachedTooltipRect == null ? super.getTooltipRectangle() : cachedTooltipRect;
     }
 
     @Override
-    protected void updateTooltip(int mouseX, int mouseY) {
-        Registry<Upgrade> upgrades = upgradeRegistry.get();
-        int size = upgrades == null ? 0 : upgrades.size();
-        int relativeMouseX = mouseX - getX() - 1;
-        int relativeMouseY = mouseY - getY() - 1;
-        if (size > 0 && relativeMouseX >= 0 && relativeMouseX < PADDED_ELEMENT_WIDTH && relativeMouseY >= 0 && relativeMouseY < ELEMENT_SIZE * (getRow(size - 1) + 1)) {
-            int targetRow = relativeMouseY / ELEMENT_SIZE;
-            int index;
-            if (targetRow == 0) {
-                relativeMouseX -= firstRowStart;
-                index = relativeMouseX / ELEMENT_SIZE;
-            } else {
-                index = firstRowRoom + ROW_ROOM * (targetRow - 1) + relativeMouseX / ELEMENT_SIZE;
-            }
+    protected void updateTooltip() {
+        if (this.hoveredIndex >= 0) {
+            Registry<Upgrade> upgrades = upgradeRegistry.get();
             //Note: Registry#get returns an empty optional
-            Reference<Upgrade> holder = upgrades.get(index).orElse(null);
+            Reference<Upgrade> holder = upgrades == null ? null : upgrades.get(this.hoveredIndex).orElse(null);
             if (holder != null) {
                 Upgrade upgrade = holder.value();
                 Component upgradeName = MekanismLang.UPGRADE_TYPE.translateColored(EnumColor.YELLOW, upgrade);
@@ -132,7 +152,7 @@ public class GuiSupportedUpgrades extends MekanismWidget {
                 if (!info.equals(lastInfo)) {
                     lastInfo = info;
                     lastTooltip = TooltipUtils.create(info);
-                    UpgradePos pos = getUpgradePos(index);
+                    UpgradePos pos = getUpgradePos(this.hoveredIndex);
                     //Note: We only have to update the tooltip rect if the tooltip changed as we know none of the elements share the same tooltips
                     cachedTooltipRect = new ScreenRectangle(getX() + 1 + pos.x, getY() + 1 + pos.y, ELEMENT_SIZE, ELEMENT_SIZE);
                 }

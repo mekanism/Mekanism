@@ -43,20 +43,16 @@ class EnumToggle<TYPE extends Enum<TYPE> & IHasTextComponent> extends MiniElemen
     }
 
     @Override
-    protected void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         int center = optionDistance * data.get().ordinal();
         graphics.blitSprite(GuiPipeline.TEXTURED, ARROW, getX() + BAR_START + center - 2, getY() + 11, 5, 6);
         graphics.blitSprite(GuiPipeline.TEXTURED, BAR, getX() + BAR_START, getY() + 17, barLength, 2);
-    }
-
-    @Override
-    protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int textColor = parent.screenTextColor();
         Component description = this.description;
         if (usesIcons) {
             description = MekanismLang.GENERIC_STORED.translate(description, data.get());
         }
-        drawScaledScrollingString(graphics, description, xPos, yPos, TextAlignment.LEFT, textColor, parent.getScreenWidth() - GuiScrollList.TEXTURE_WIDTH,
+        drawScaledScrollingString(graphics, description, 0, 0, TextAlignment.LEFT, textColor, parent.getScreenWidth() - GuiScrollList.TEXTURE_WIDTH,
               2, false, 0.8F);
         for (TYPE option : enumConstants) {
             Component text = option.getTextComponent();
@@ -76,17 +72,18 @@ class EnumToggle<TYPE extends Enum<TYPE> & IHasTextComponent> extends MiniElemen
                 if (optionCenter < objectWidth / 2) {
                     //Note: We know it will overflow, so it doesn't actually matter if we center it here or not
                     // We can also take some shortcuts calculating the width, as it goes all the way to zero
-                    drawScaledScrollingString(graphics, text, xPos, yPos + 20, TextAlignment.CENTER, textColor, BAR_START + optionDistance / 2,
+                    drawScaledScrollingString(graphics, text, 0, 20, TextAlignment.CENTER, textColor, BAR_START + optionDistance / 2,
                           1, false, TEXT_SCALE);
                 } else {
                     int max = parent.getScreenWidth() - 1;
-                    int start = xPos + optionCenter - optionDistance / 2;
+                    int offset = optionCenter - optionDistance / 2;
+                    int start = xPos + offset;
                     if (start + Mth.ceil(objectWidth) > max) {
                         //Note: We know it will overflow, so it doesn't actually matter if we center it here or not
-                        drawScaledScrollingString(graphics, text, start, yPos + 20, TextAlignment.CENTER, textColor, max - start, 1, false, TEXT_SCALE);
+                        drawScaledScrollingString(graphics, text, offset, 20, TextAlignment.CENTER, textColor, max - start, 1, false, TEXT_SCALE);
                     } else {
                         //TODO: For some things like locomotive boosting unit, this is ever so slightly off-center. Do we care enough to adjust it?
-                        drawScaledScrollingString(graphics, text, start, yPos + 20, TextAlignment.CENTER, textColor, optionDistance, 1, false, TEXT_SCALE);
+                        drawScaledScrollingString(graphics, text, offset, 20, TextAlignment.CENTER, textColor, optionDistance, 1, false, TEXT_SCALE);
                     }
                 }
             }

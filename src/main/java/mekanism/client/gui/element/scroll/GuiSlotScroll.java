@@ -18,10 +18,12 @@ import mekanism.common.inventory.ISlotClickHandler.IScrollableSlot;
 import mekanism.common.util.UnitDisplayUtils;
 import mekanism.common.util.text.TextUtils;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -30,9 +32,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
-public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredientHelper {
+public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredientHelper, Updatable {
 
     private static final Component ZERO = TextComponentUtil.build(ChatFormatting.YELLOW, 0);
     private static final int SLOT_SIZE = SlotType.SLOT_SIZE;
@@ -44,6 +47,11 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
     private final Supplier<List<IScrollableSlot>> slotList;
     private final ISlotClickHandler clickHandler;
 
+    @Nullable
+    private IScrollableSlot hoveredSlot;
+    private int hoveredSlotX = -1;
+    private int hoveredSlotY = -1;
+
     public GuiSlotScroll(IGuiWrapper gui, int x, int y, int xSlots, int ySlots, Supplier<List<IScrollableSlot>> slotList, ISlotClickHandler clickHandler) {
         super(gui, x, y, SLOT_SIZE * xSlots + SLOT_SIZE, SLOT_SIZE * ySlots);
         this.xSlots = xSlots;
@@ -52,6 +60,37 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
         this.clickHandler = clickHandler;
         scrollBar = addChild(new GuiScrollBar(gui, getRelativeX() + SLOT_SIZE * xSlots + 4, y, SLOT_SIZE * ySlots,
               () -> Mth.ceil((double) getSlotList().size() / this.xSlots), () -> this.ySlots));
+    }
+
+    /// Similar to [net.minecraft.client.gui.components.AbstractSelectionList#update(DeltaTracker)]
+    @Override
+    public void update(DeltaTracker deltaTracker) {
+        Minecraft minecraft = Minecraft.getInstance();
+        //Safety check to make sure resources aren't being reloaded or some other overlay is being displayed
+        //TODO: This check was copied from AbstractSelectionList, is it necessary?
+        if (minecraft.gui.overlay() == null && isHovered()) {
+            double mouseX = minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+            double mouseY = minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+            this.hoveredSlot = getSlot(mouseX, mouseY);
+            if (this.hoveredSlot != null) {
+                //Don't set these as we want it to skip the rendering when we have a slot
+                this.hoveredSlotX = -1;
+                this.hoveredSlotY = -1;
+                return;
+            }
+            int slotX = ((int) mouseX - getX()) / SLOT_SIZE, slotY = ((int) mouseY - getY()) / SLOT_SIZE;
+            if (slotX >= 0 && slotY >= 0 && slotX < xSlots && slotY < ySlots) {
+                int slotStartX = getX() + slotX * SLOT_SIZE + 1, slotStartY = getY() + slotY * SLOT_SIZE + 1;
+                if (mouseX >= slotStartX && mouseX < slotStartX + INNER_SIZE && mouseY >= slotStartY && mouseY < slotStartY + INNER_SIZE) {
+                    this.hoveredSlotX = slotX;
+                    this.hoveredSlotY = slotY;
+                    return;
+                }
+            }
+        }
+        this.hoveredSlot = null;
+        this.hoveredSlotX = -1;
+        this.hoveredSlotY = -1;
     }
 
     @Override
@@ -72,30 +111,25 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
             }
         }
         //If we are hovering the element, check if we are hovering the specific sub part of it
-        if (isHovered()) {
-            //TODO - 26.4: Test this
-            int mouseX = graphics.mouseX();
-            int mouseY = graphics.mouseY();
-            int slotX = (mouseX - getX()) / SLOT_SIZE, slotY = (mouseY - getY()) / SLOT_SIZE;
-            if (slotX >= 0 && slotY >= 0 && slotX < xSlots && slotY < ySlots) {
-                int slotStartX = getX() + slotX * SLOT_SIZE + 1, slotStartY = getY() + slotY * SLOT_SIZE + 1;
-                if (mouseX >= slotStartX && mouseX < slotStartX + INNER_SIZE && mouseY >= slotStartY && mouseY < slotStartY + INNER_SIZE) {
-                    graphics.fill(slotStartX, slotStartY, slotStartX + INNER_SIZE, slotStartY + INNER_SIZE, GuiSlot.DEFAULT_HOVER_COLOR);
-                }
-            }
+        if (isHovered() && this.hoveredSlot == null && this.hoveredSlotX >= 0 && this.hoveredSlotY >= 0) {
+            int slotStartX = getX() + hoveredSlotX * SLOT_SIZE + 1;
+            int slotStartY = getY() + hoveredSlotY * SLOT_SIZE + 1;
+            graphics.fill(slotStartX, slotStartY, slotStartX + INNER_SIZE, slotStartY + INNER_SIZE, GuiSlot.DEFAULT_HOVER_COLOR);
         }
     }
 
     @Override
-    protected void updateTooltip(int mouseX, int mouseY) {
-        IScrollableSlot slot = getSlot(mouseX, mouseY);
-        if (slot != null) {
-            ItemStack stack = slot.itemType().toStack();
-            if (stack.isEmpty()) {//Sanity check
+    protected void updateTooltip() {
+        if (this.hoveredSlot == null) {
+            clearTooltip();
+        } else {
+            ItemResource type = this.hoveredSlot.itemType();
+            if (type.isEmpty()) {//Sanity check
                 return;
             }
+            ItemStack stack = type.toStack();
             List<Component> lines = Screen.getTooltipFromItem(Minecraft.getInstance(), stack);
-            long count = slot.count();
+            long count = this.hoveredSlot.count();
             if (count >= 10_000) {
                 //If the slot's displayed count is truncated, make sure we also add the actual amount to the tooltip
                 lines = new ArrayList<>(lines);
@@ -111,12 +145,9 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
     }
 
     @Override
-    public void onRelease(MouseButtonEvent event) {
-        super.onRelease(event);
-        //If the player is currently quick crafting don't do any special handling for as if they clicked in the screen
-        if (!gui().currentlyQuickCrafting()) {
-            clickHandler.onClick(() -> getSlot(event.x(), event.y()), event.button(), event.hasShiftDown(), gui().getCarriedItem());
-        }
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        super.onClick(event, doubleClick);
+        clickHandler.onClick(() -> getSlot(event.x(), event.y()), event.button(), event.hasShiftDown(), gui().getCarriedItem());
     }
 
     @Override
@@ -150,38 +181,41 @@ public class GuiSlotScroll extends GuiElement implements IRecipeViewerIngredient
     }
 
     private void renderSlot(GuiGraphicsExtractor graphics, IScrollableSlot slot, int slotX, int slotY) {
-        ItemStack stack = slot.itemType().toStack();
-        if (stack.isEmpty()) {//Sanity check
-            return;
-        }
         int itemX = getX() + slotX + 1;
         int itemY = getY() + slotY + 1;
-        graphics.item(stack, itemX, itemY);
-        graphics.itemDecorations(font(), stack, itemX, itemY, "");
-        long count = slot.count();
-        Component text = null;
-        if (count == 0) {
-            //If there is no items stored, display the text in yellow, similar to what mojang does when it has to display a zero count
-            // See: AbstractContainerScreen#render(GuiGraphicsExtractor, int, int, float) and rendering the dragging item
-            text = ZERO;
-        } else if (count > 1) {
-            //Note: For cases like 9,999,999 we intentionally display as 9999.9K instead of 10M so that people
-            // do not think they have more stored than they actually have just because it is rounding up
-            if (count < 10_000) {
-                text = TextComponentUtil.getString(Long.toString(count));
-            } else {
-                text = UnitDisplayUtils.getDisplay(count, 1);
+        ItemStack stack = slot.itemType().toStack();
+        if (!stack.isEmpty()) {//Sanity check
+            graphics.item(stack, itemX, itemY);
+            graphics.itemDecorations(font(), stack, itemX, itemY, "");
+            long count = slot.count();
+            Component text = null;
+            if (count == 0) {
+                //If there is no items stored, display the text in yellow, similar to what mojang does when it has to display a zero count
+                // See: AbstractContainerScreen#render(GuiGraphicsExtractor, int, int, float) and rendering the dragging item
+                text = ZERO;
+            } else if (count > 1) {
+                //Note: For cases like 9,999,999 we intentionally display as 9999.9K instead of 10M so that people
+                // do not think they have more stored than they actually have just because it is rounding up
+                if (count < 10_000) {
+                    text = TextComponentUtil.getString(Long.toString(count));
+                } else {
+                    text = UnitDisplayUtils.getDisplay(count, 1);
+                }
+            }
+            if (text != null) {
+                float scale = 0.6F;
+                float scaledWidth = font().width(text) * scale;
+                if (scaledWidth >= INNER_SIZE) {
+                    //If we need a lower scale slightly due to having a lot of text, calculate it
+                    //Note: If it would still overflow, then we just let the scrolling text handle it
+                    scale = 0.5F;
+                }
+                drawScaledScrollingString(graphics, text, itemX, itemY + 9, TextAlignment.RIGHT, CommonColors.WHITE, INNER_SIZE, 0, true, scale);
             }
         }
-        if (text != null) {
-            float scale = 0.6F;
-            float scaledWidth = font().width(text) * scale;
-            if (scaledWidth >= INNER_SIZE) {
-                //If we need a lower scale slightly due to having a lot of text, calculate it
-                //Note: If it would still overflow, then we just let the scrolling text handle it
-                scale = 0.5F;
-            }
-            drawScaledScrollingString(graphics, text, itemX, itemY + 9, TextAlignment.RIGHT, CommonColors.WHITE, INNER_SIZE, 0, true, scale);
+        //We can just do identity equals as we looked both up from the same list
+        if (slot == this.hoveredSlot) {
+            graphics.fill(itemX, itemY, itemX + INNER_SIZE, itemY + INNER_SIZE, GuiSlot.DEFAULT_HOVER_COLOR);
         }
     }
 

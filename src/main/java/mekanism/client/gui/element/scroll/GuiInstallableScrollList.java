@@ -3,8 +3,11 @@ package mekanism.client.gui.element.scroll;
 import java.util.List;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.common.Mekanism;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -12,7 +15,7 @@ import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
-public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
+public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList implements Updatable {
 
     public static final Identifier BASE = Mekanism.rl("list/base");
     public static final Identifier HOVERED = Mekanism.rl("list/hovered");
@@ -21,6 +24,7 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
     private static final Identifier HOVERED_SLOT = Mekanism.rl("list/slot_hovered");
     private static final Identifier SELECTED_SLOT = Mekanism.rl("list/slot_selected");
 
+    protected int hoveredIndex = -1;
     @Nullable
     protected TYPE selectedType;
     @Nullable
@@ -68,6 +72,26 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
         setSelected(null);
     }
 
+    /// Similar to [net.minecraft.client.gui.components.AbstractSelectionList#update(DeltaTracker)]
+    @Override
+    public void update(DeltaTracker deltaTracker) {
+        Minecraft minecraft = Minecraft.getInstance();
+        //Safety check to make sure resources aren't being reloaded or some other overlay is being displayed
+        //TODO: This check was copied from AbstractSelectionList, is it necessary?
+        if (minecraft.gui.overlay() == null) {
+            int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+            if (mouseX >= getX() + 1 && mouseX < getX() + barXShift - 1) {
+                int mouseY = (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+                int index = (mouseY - getY() - 1) / elementHeight;
+                if (index >= 0) {
+                    this.hoveredIndex = index;
+                    return;
+                }
+            }
+        }
+        this.hoveredIndex = -1;
+    }
+
     @Override
     protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         super.extractElementRenderState(graphics);
@@ -100,14 +124,12 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
         int max = Math.min(getFocusedElements(), currentInstalled.size());
         for (int i = 0; i < max; i++) {
             TYPE type = currentInstalled.get(currentSelection + i);
-            int multipliedElement = i * elementHeight;
-            int shiftedY = getY() + 1 + multipliedElement;
             Identifier texture;
             Identifier slotTexture;
             if (type == getSelection()) {
                 texture = SELECTED;
                 slotTexture = SELECTED_SLOT;
-            } else if (graphics.mouseX() >= getX() + 1 && graphics.mouseX() < getX() + barXShift - 1 && graphics.mouseY() >= shiftedY && graphics.mouseY() < shiftedY + elementHeight) {
+            } else if (i == this.hoveredIndex) {
                 texture = HOVERED;
                 slotTexture = HOVERED_SLOT;
             } else {
@@ -116,7 +138,7 @@ public abstract class GuiInstallableScrollList<TYPE> extends GuiScrollList {
             }
             int color = getColor(type);
             int targetX = getX() + 1;
-            int targetY = getY() + 1 + multipliedElement;
+            int targetY = getY() + 1 + i * elementHeight;
             graphics.blitSprite(GuiPipeline.TEXTURED, texture, targetX, targetY, width - 8, elementHeight, color);
             graphics.blitSprite(GuiPipeline.TEXTURED, slotTexture, targetX + 1, targetY + 1, 10, 10, color);
             gui().renderItem(graphics, getRenderStack(type), getX() + 3, getY() + 3 + i * elementHeight, 0.5F);

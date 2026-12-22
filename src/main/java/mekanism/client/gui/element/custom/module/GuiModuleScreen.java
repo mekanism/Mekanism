@@ -20,8 +20,11 @@ import mekanism.client.gui.element.scroll.GuiScrollList;
 import mekanism.client.gui.element.scroll.GuiScrollableElement;
 import mekanism.common.MekanismLang;
 import mekanism.common.content.gear.Module;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -30,7 +33,7 @@ import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
 
 //TODO: Eventually try to add support for defining ways to render custom config types
-public class GuiModuleScreen extends GuiScrollableElement {
+public class GuiModuleScreen extends GuiScrollableElement implements Updatable {
 
     private static final int ELEMENT_SPACER = 4;
 
@@ -94,13 +97,6 @@ public class GuiModuleScreen extends GuiScrollableElement {
 
         currentModule = module;
         miniElements = newElements;
-    }
-
-    private static int getStartY(@Nullable IModule<?> module) {
-        if (module == null) {
-            return ELEMENT_SPACER + 1;
-        }
-        return getStartY(module.getUntypedData());
     }
 
     private static int getStartY(ModuleData<?> untypedData) {
@@ -186,51 +182,56 @@ public class GuiModuleScreen extends GuiScrollableElement {
         }
     }
 
+    /// Similar to [net.minecraft.client.gui.components.AbstractSelectionList#update(DeltaTracker)]
+    @Override
+    public void update(DeltaTracker deltaTracker) {
+        Minecraft minecraft = Minecraft.getInstance();
+        //Safety check to make sure resources aren't being reloaded or some other overlay is being displayed
+        //TODO: This check was copied from AbstractSelectionList, is it necessary?
+        if (minecraft.gui.overlay() == null) {
+            double mouseX = minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+            //Shift the mouse y by the proper amount
+            double mouseY = minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()) + getCurrentSelection();
+            for (MiniElement<?> element : miniElements.values()) {
+                element.update(deltaTracker, mouseX, mouseY, false);
+            }
+        } else {
+            for (MiniElement<?> element : miniElements.values()) {
+                element.update(deltaTracker, 0, 0, true);
+            }
+        }
+    }
+
     @Override
     protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         super.extractElementRenderState(graphics);
         graphics.blitSprite(GuiPipeline.TEXTURED, GuiInnerScreen.SCREEN, getX(), getY(), getWidth(), getHeight());
         drawScrollBar(graphics);
-        //TODO - 26.4: Figure out how to convert this to not being relative coordinates (most of inner rendering logic has been switched to absolute
         //Draw contents
-        //TODO - 26.4: Can we merge these two scissor screen calls?
-        scissorScreen(graphics, (_, module, _) -> getStartY(module), MiniElement::renderBackground);
-        scissorScreen(graphics, (g, module, shift) -> {
-            int startY = getY() + ELEMENT_SPACER + 1;
-            if (module != null) {
-                if (module.getUntypedData().isExclusive(ExclusiveFlag.ANY)) {
-                    if (startY + 13 > shift) {
-                        drawScaledScrollingString(g, MekanismLang.MODULE_EXCLUSIVE.translate(), getX() + 2, startY, TextAlignment.LEFT, 0xFF635BD4,
-                              getScreenWidth() - GuiScrollList.TEXTURE_WIDTH, 2, false, 0.8F);
-                    }
-                    startY += 13;
-                }
-                if (module.getUntypedData().getMaxStackSize() > 1) {
-                    if (startY + 13 > shift) {
-                        drawScaledScrollingString(g, MekanismLang.MODULE_INSTALLED.translate(module.getInstalledCount()), getX() + 2, startY, TextAlignment.LEFT, screenTextColor(),
-                              getScreenWidth() - GuiScrollList.TEXTURE_WIDTH, 2, false, 0.8F);
-                    }
-                    startY += 13;
-                }
-            }
-            return startY;
-        }, MiniElement::renderForeground);
-    }
-
-    private void scissorScreen(GuiGraphicsExtractor graphics, ScissorRender renderer, ScissorMiniElementRender miniElementRender) {
-        int mouseX = graphics.mouseX();
-        int mouseY = graphics.mouseY();
-        //Note: Scissor width at edge of monitor to make it, so we effectively only are scissoring height
-        graphics.enableScissor(getX(), getY() + 1, graphics.guiWidth() - getX(), getBottom() - 1);
+        graphics.enableScissor(getX(), getY() + 1, getRight(), getBottom() - 1);
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         int shift = getCurrentSelection();
         pose.translate(0, -shift);
-        //Shift the mouse y by the proper amount
-        mouseY += shift;
 
         //Draw any needed text and calculate where our elements will start rendering
-        int startY = renderer.render(graphics, currentModule, shift);
+        int startY = ELEMENT_SPACER + 1;
+        if (currentModule != null) {
+            if (currentModule.getUntypedData().isExclusive(ExclusiveFlag.ANY)) {
+                if (startY + 13 > shift) {
+                    drawScaledScrollingString(graphics, MekanismLang.MODULE_EXCLUSIVE.translate(), getX() + 2, getY() + startY, TextAlignment.LEFT, 0xFF635BD4,
+                          getScreenWidth() - GuiScrollList.TEXTURE_WIDTH, 2, false, 0.8F);
+                }
+                startY += 13;
+            }
+            if (currentModule.getUntypedData().getMaxStackSize() > 1) {
+                if (startY + 13 > shift) {
+                    drawScaledScrollingString(graphics, MekanismLang.MODULE_INSTALLED.translate(currentModule.getInstalledCount()), getX() + 2, getY() + startY,
+                          TextAlignment.LEFT, screenTextColor(), getScreenWidth() - GuiScrollList.TEXTURE_WIDTH, 2, false, 0.8F);
+                }
+                startY += 13;
+            }
+        }
         //Draw elements
         for (MiniElement<?> element : miniElements.values()) {
             if (startY >= shift + height) {
@@ -238,24 +239,11 @@ public class GuiModuleScreen extends GuiScrollableElement {
                 break;
             } else if (startY + element.getNeededHeight() > shift) {
                 //Only draw it if it would be in our view
-                miniElementRender.render(element, graphics, mouseX, mouseY);
+                element.extractElementRenderState(graphics);
             }
             startY += element.getNeededHeight() + ELEMENT_SPACER;
         }
-
         pose.popMatrix();
         graphics.disableScissor();
-    }
-
-    @FunctionalInterface
-    private interface ScissorRender {
-
-        int render(GuiGraphicsExtractor graphics, @Nullable IModule<?> module, int shift);
-    }
-
-    @FunctionalInterface
-    private interface ScissorMiniElementRender {
-
-        void render(MiniElement<?> element, GuiGraphicsExtractor graphics, int mouseX, int mouseY);
     }
 }

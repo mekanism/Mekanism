@@ -14,6 +14,7 @@ import mekanism.client.gui.element.button.TranslationButton;
 import mekanism.client.gui.element.custom.module.GuiModuleScreen;
 import mekanism.client.gui.element.scroll.GuiModuleScrollList;
 import mekanism.client.gui.element.slot.GuiSlot;
+import mekanism.client.gui.element.slot.ModuleTweakerSlotWidget;
 import mekanism.client.gui.element.slot.SlotType;
 import mekanism.client.gui.element.window.GuiMekaSuitHelmetOptions;
 import mekanism.common.MekanismLang;
@@ -22,9 +23,9 @@ import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.network.PacketUtils;
 import mekanism.common.network.to_server.PacketUpdateModuleSettings;
 import mekanism.common.registries.MekanismItems;
-import mekanism.common.registries.MekanismSounds;
 import mekanism.common.util.StackUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -98,10 +99,14 @@ public class GuiModuleTweaker extends GuiMekanism<ModuleTweakerContainer> {
                 select(index);
             }
             addRenderableWidget(new GuiSlot(SlotType.NORMAL, this, slot.x - 1, slot.y - 1)
-                  .click(_ -> select(index), 1.0F, MekanismSounds.BEEP_ON)
                   .overlayColor(isValidItem(index) ? null : () -> 0xCC333333)
                   .with(() -> index == selected ? SlotOverlay.SELECT : null));
         }
+    }
+
+    @Override
+    protected SlotWidget createBasicSlotWidget(Slot slot, int i, SlotWidget.TooltipProvider tooltipProvider) {
+        return new ModuleTweakerSlotWidget(this, slot, this.minecraft, tooltipProvider, i);
     }
 
     private void openOptions() {
@@ -113,6 +118,7 @@ public class GuiModuleTweaker extends GuiMekanism<ModuleTweakerContainer> {
         if (super.keyPressed(event)) {
             return true;
         }
+        //TODO - 26.4: Replace this and similar with arrow navigation handling?
         if (selected != -1 && (isPreviousButton(event) || isNextButton(event))) {
             int curIndex = -1;
             IntList selectable = new IntArrayList();
@@ -158,7 +164,7 @@ public class GuiModuleTweaker extends GuiMekanism<ModuleTweakerContainer> {
         renderTitleTextWithOffset(graphics, 24);
     }
 
-    private boolean select(int index) {
+    public boolean select(int index) {
         if (isValidItem(index)) {
             selected = index;
             ItemResource itemType = getItemType(index);

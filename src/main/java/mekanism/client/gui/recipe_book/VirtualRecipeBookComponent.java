@@ -20,6 +20,7 @@ import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+import net.minecraft.client.gui.screens.recipebook.RecipeButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.world.inventory.RecipeBookMenu;
@@ -34,6 +35,8 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
 
     private boolean initializing;
     private final IGuiWrapper gui;
+    @Nullable
+    private GuiRecipeBookWindow window;
     private int x;
     private int y;
 
@@ -115,43 +118,48 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
 
     @Override
     public final boolean areCoordinatesInRectangle(double x, double y) {
-        return super.areCoordinatesInRectangle(x, y) && hasNoOverlappingWindow(x, y);
+        return super.areCoordinatesInRectangle(x, y) && hasNoOverlappingWindow();
     }
 
-    private boolean hasNoOverlappingWindow(double x, double y) {
-        if (gui == null) {
-            return true;
-        }
+    private boolean hasNoOverlappingWindow() {
         //If the mouse is over this element, check if there is a window that would intercept the mouse
         GuiWindow window = gui.getWindowHovering();
         //If there is and this element is not part of that window, then mark that our mouse is not over the element
-        return window == null || window instanceof GuiRecipeBookWindow;
+        return window == null || window == this.window;
+    }
+
+    @Nullable
+    private MekanismRecipeButton getHoveredButton(double mouseX, double mouseY) {
+        if (!this.overlay.isVisible() || !this.overlay.isMouseOver(mouseX, mouseY)) {
+            for (RecipeButton button : this.recipeBookPage.buttons) {
+                if (button instanceof MekanismRecipeButton mekanismButton && mekanismButton.isMouseOver(mouseX, mouseY)) {
+                    return mekanismButton;
+                }
+            }
+        }
+        //Covered by the overlay or not over a button
+        return null;
     }
 
     @Override
     public Optional<?> getIngredient(double mouseX, double mouseY) {
-        //TODO - 26.4: Re-evaluate this getOpener check
-        if (this.minecraft.gui.screen() != null && this.overlay.getOpener() instanceof MekanismRecipeButton recipeButton && !this.overlay.isVisible()) {
-            return recipeButton.getIngredient(mouseX, mouseY);
-        }
-        return Optional.empty();
+        MekanismRecipeButton button = getHoveredButton(mouseX, mouseY);
+        return button == null ? Optional.empty() : button.getIngredient(mouseX, mouseY);
     }
 
     @Override
     public Rect2i getIngredientBounds(double mouseX, double mouseY) {
-        //TODO - 26.4: Re-evaluate this getOpener check
-        if (this.minecraft.gui.screen() != null && this.overlay.getOpener() instanceof MekanismRecipeButton recipeButton && !this.overlay.isVisible()) {
-            return recipeButton.getIngredientBounds(mouseX, mouseY);
-        }
-        //Note: This should never be the case as we validated we had an ingredient but if it is just return the entire gui portion
-        return new Rect2i(x, y, IMAGE_WIDTH, IMAGE_HEIGHT);
+        MekanismRecipeButton button = getHoveredButton(mouseX, mouseY);
+        //Note: This should never be null as we validated we had an ingredient but if it is just return the entire gui portion
+        return button == null ? new Rect2i(getX(), getY(), getWidth(), getHeight()) : button.getIngredientBounds(mouseX, mouseY);
     }
 
     public void init(Minecraft minecraft) {
         init(0, 0, minecraft);
     }
 
-    public void adoptPosition(int x, int y) {
+    public void adoptPosition(GuiRecipeBookWindow window, int x, int y) {
+        this.window = window;
         this.x = x;
         this.y = y;
         setVisible(true);
@@ -193,9 +201,9 @@ public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> ex
         int offset = 7;
         //Modified call to include an offset so that the full texture doesn't get rendered
         graphics.blit(GuiPipeline.TEXTURED, RECIPE_BOOK_LOCATION, getX() + offset, getY() + offset, 1 + offset, 1 + offset,
-              IMAGE_WIDTH - 2 * offset, IMAGE_HEIGHT - 2 * offset, 256, 256);
+              getWidth() - 2 * offset, getHeight() - 2 * offset, 256, 256);
         //Modify this check to skip tooltips and the like if there is window overlapping this one
-        if (this.overlay.isVisible() || !hasNoOverlappingWindow(graphics.mouseX(), graphics.mouseY())) {
+        if (this.overlay.isVisible() || !hasNoOverlappingWindow()) {
             graphics.extractWithoutMouse(() -> children().forEach(child -> child.extractRenderState(graphics)));
         } else {
             children().forEach(child -> child.extractRenderState(graphics));

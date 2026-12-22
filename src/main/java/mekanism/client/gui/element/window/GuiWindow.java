@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import mekanism.client.gui.GuiMekanism;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.button.GuiCloseButton;
 import mekanism.client.gui.element.button.GuiPinButton;
 import mekanism.client.gui.element.moveable.IMoveableWidget;
@@ -111,37 +112,46 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     }
 
     public ClickProcessing mouseClickedPre(MouseButtonEvent event, boolean isDoubleClick) {
-        //If we don't allow interacting with the container that means we don't allow interacting with anything, so consume the click, otherwise skip the click
-        return interactionStrategy.allowContainer() ? ClickProcessing.CONTINUE : ClickProcessing.CONSUME;
+        if (isHovered() || interactionStrategy.allowAll()) {
+            //Allow the click to continue normal handling
+            return ClickProcessing.CONTINUE;
+        } else if (interactionStrategy.allowContainer()) {
+            if (gui() instanceof GuiMekanism<?> gui) {
+                AbstractContainerMenu c = gui.getMenu();
+                if (!(c instanceof IEmptyContainer)) {
+                    // allow interaction with slots
+                    if (event.x() >= getGuiLeft() && event.x() < getGuiRight() && event.y() >= getGuiBottom() - 90 && event.y() < getGuiBottom()) {
+                        //Over slots, allow normal processing to occur
+                        return ClickProcessing.CONTINUE;
+                    }
+                }
+            }
+        }
+        //If we don't allow interacting with anything, and we aren't hovering the window itself, so consume the click
+        return ClickProcessing.CONSUME;
     }
 
     @Override
     public final boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        boolean ret = super.mouseClicked(event, isDoubleClick);
+        //Note: We already blocked out the case of interaction strategy in pre
+        if (super.mouseClicked(event, isDoubleClick)) {
+            gui().changeFocusedWindow(this);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        super.onClick(event, doubleClick);
         // drag 'safe area'
-        if (isHovered() && event.y() < getY() + 18) {
+        if (event.y() < getY() + 18) {
             setDragging(true);
             dragX = event.x();
             dragY = event.y();
             prevDX = 0;
             prevDY = 0;
-        } else if (!ret && interactionStrategy.allowContainer()) {
-            if (gui() instanceof GuiMekanism<?> gui) {
-                AbstractContainerMenu c = gui.getMenu();
-                if (!(c instanceof IEmptyContainer)) {
-                    // allow interaction with slots
-                    if (event.x() >= getGuiLeft() && event.x() < getGuiLeft() + getGuiWidth() && event.y() >= getGuiTop() + getGuiHeight() - 90) {
-                        return false;
-                    }
-                }
-            }
         }
-        //Note: We already blocked out the case of interaction strategy in pre
-        //TODO - 26.4: Do more testing that this behaves properly, should we be setting this regardless?
-        if (ret) {
-            gui().checkWindowFocus(this, event.isLeftMouse());
-        }
-        return ret;
     }
 
     @Override
@@ -155,7 +165,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     @Override
     public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
-        if (isDragging()) {
+        if (getFocused() == null) {
             int newDX = (int) Math.round(event.x() - dragX), newDY = (int) Math.round(event.y() - dragY);
             int changeX = Math.clamp(newDX - prevDX, -getX(), getGuiScaledWidth() - getRight());
             int changeY = Math.clamp(newDY - prevDY, -getY(), getGuiScaledHeight() - getBottom());
@@ -167,6 +177,11 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
 
     @Override
     public void update(DeltaTracker deltaTracker) {
+        for (MekanismWidget child : children()) {
+            if (child instanceof Updatable updatable) {
+                updatable.update(deltaTracker);
+            }
+        }
     }
 
     @Override

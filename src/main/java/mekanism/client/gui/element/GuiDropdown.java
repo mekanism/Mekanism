@@ -5,12 +5,16 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.MultiLayerRenderable;
 import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.inventory.GuiComponents.IDropdownEnum;
 import mekanism.common.registries.MekanismSounds;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -19,7 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
-public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends GuiElement {
+public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends MekanismWidget implements MultiLayerRenderable, PersistentWidget, Updatable {
 
     private static final int ELEMENT_HEIGHT = 12;
     private static final int ICON_SIZE = 6;
@@ -34,6 +38,7 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
     @Nullable
     private ScreenRectangle cachedTooltipRect;
 
+    private int hoveredIndex = -1;
     private long msOpened;
     private boolean isOpen;
 
@@ -48,26 +53,45 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
 
     @Override
     public boolean hasRenderingAboveItems() {
-        return isOpen || super.hasRenderingAboveItems();
+        return isOpen;
+    }
+
+    /// Similar to [net.minecraft.client.gui.components.AbstractSelectionList#update(DeltaTracker)]
+    @Override
+    public void update(DeltaTracker deltaTracker) {
+        Minecraft minecraft = Minecraft.getInstance();
+        //Safety check to make sure resources aren't being reloaded or some other overlay is being displayed
+        //TODO: This check was copied from AbstractSelectionList, is it necessary?
+        if (minecraft.gui.overlay() == null) {
+            int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+            int mouseY = (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+            if (isOpen && mouseX >= getX() && mouseX < getRight() && mouseY >= getY() + 11 && mouseY < getBottom()) {
+                this.hoveredIndex = Math.clamp((mouseY - getY() - 11) / 10, 0, options.length - 1);
+                return;
+            }
+        }
+        this.hoveredIndex = -1;
+    }
+
+    @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        if (!focused && isOpen) {
+            setOpen(false);
+        }
     }
 
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
         super.onClick(event, isDoubleClick);
-        setDragging(true);
-        setOpen(!isOpen || event.y() > getY() + 11);
-    }
-
-    @Override
-    public void onRelease(MouseButtonEvent event) {
-        boolean wasDragging = isDragging();
-        super.onRelease(event);
-        if (wasDragging && isOpen && event.y() > getY() + 11) {
-            int hoveredIndex = getHoveredIndex(event.x(), event.y());
+        if (isOpen) {
             if (hoveredIndex != -1) {
                 handler.accept(options[hoveredIndex]);
             }
             setOpen(false);
+        } else {
+            //Open the dropdown if it isn't already open
+            setOpen(true);
         }
     }
 
@@ -79,8 +103,7 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if (!isOpen) {
             extractCommon(graphics);
         }
@@ -96,13 +119,11 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
     }
 
     @Override
-    protected void extractElementRenderStateAfterItems(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderStateAfterItems(graphics);
+    public void extractWidgetRenderStateAfterItems(GuiGraphicsExtractor graphics) {
         extractCommon(graphics);
         if (isOpen) {
-            int index = getHoveredIndex(graphics.mouseX(), graphics.mouseY());
-            if (index != -1) {
-                graphics.outline(getX() + 1, getY() + ELEMENT_HEIGHT + index * 10, width - 2, 10, screenTextColor());
+            if (hoveredIndex != -1) {
+                graphics.outline(getX() + 1, getY() + ELEMENT_HEIGHT + hoveredIndex * 10, width - 2, 10, screenTextColor());
             }
             for (int i = 0; i < options.length; i++) {
                 TYPE option = options[i];
@@ -122,11 +143,10 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
     }
 
     @Override
-    protected void updateTooltip(int mouseX, int mouseY) {
-        int index = getHoveredIndex(mouseX, mouseY);
-        if (index != -1) {
-            cachedTooltipRect = new ScreenRectangle(getX() + 1, getY() + ELEMENT_HEIGHT + index * 10, width - 2, 10);
-            setTooltip(typeTooltips.computeIfAbsent(options[index], t -> TooltipUtils.create(t.getTooltip())));
+    protected void updateTooltip() {
+        if (hoveredIndex != -1) {
+            cachedTooltipRect = new ScreenRectangle(getX() + 1, getY() + ELEMENT_HEIGHT + hoveredIndex * 10, width - 2, 10);
+            setTooltip(typeTooltips.computeIfAbsent(options[hoveredIndex], t -> TooltipUtils.create(t.getTooltip())));
         } else {
             clearTooltip();
             cachedTooltipRect = null;
@@ -136,13 +156,6 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
     @Override
     public void playDownSound(SoundManager soundHandler) {
         soundHandler.play(SimpleSoundInstance.forUI(MekanismSounds.BEEP_ON, 1, 1));
-    }
-
-    private int getHoveredIndex(double mouseX, double mouseY) {
-        if (isOpen && mouseX >= getX() && mouseX < getRight() && mouseY >= getY() + 11 && mouseY < getBottom()) {
-            return Math.clamp((int) ((mouseY - getY() - 11) / 10), 0, options.length - 1);
-        }
-        return -1;
     }
 
     private void setOpen(boolean open) {
@@ -159,7 +172,6 @@ public class GuiDropdown<TYPE extends Enum<TYPE> & IDropdownEnum<TYPE>> extends 
 
     @Override
     public void syncFrom(PersistentWidget oldWidget) {
-        super.syncFrom(oldWidget);
         GuiDropdown<?> old = (GuiDropdown<?>) oldWidget;
         if (old.isOpen) {
             //Sync the fact it is open, and how long it has been open for

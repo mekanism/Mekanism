@@ -72,22 +72,18 @@ public abstract class MekanismWidget extends AbstractWidget implements IMoveable
         setTooltip((Tooltip) null);
     }
 
-    //TODO - 26.4: Re-evaluate this and if we can update the tooltip in a spot that doesn't then require the mouse positioning
-    protected void updateTooltip(int mouseX, int mouseY) {
-        updateTooltip();
+    protected void updateTooltip() {
     }
 
-    protected void updateTooltip() {
+    protected boolean canDisplayTooltip() {
+        return isActive() && isHighlighted();
     }
 
     @Override
     protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics) {
         //Based on SlotWidget#extractTooltipForNextRenderPass
-        //TODO - 26.4: Do we need the active check here?
-        if (isActive() && isHighlighted()) {
-            int mouseX = graphics.mouseX();
-            int mouseY = graphics.mouseY();
-            updateTooltip(mouseX, mouseY);
+        if (canDisplayTooltip()) {
+            updateTooltip();
             //Instead of calling super we use our own tooltip rectangle
             //TODO - 26.4: Should this only be super.isFocused()?
             tooltip.refreshTooltipForNextRenderPass(graphics, graphics.mouseX(), graphics.mouseY(), isHovered(), isFocused(), getTooltipRectangle());
@@ -137,5 +133,10 @@ public abstract class MekanismWidget extends AbstractWidget implements IMoveable
     @Override
     public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
+    }
+
+    //TODO - 26.4: Re-evaluate this and implement as appropriate
+    public boolean noNarrator() {
+        return false;
     }
 }

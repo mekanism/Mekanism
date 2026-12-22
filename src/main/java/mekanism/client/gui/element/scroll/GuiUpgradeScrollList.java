@@ -63,22 +63,14 @@ public class GuiUpgradeScrollList extends GuiInstallableScrollList<Holder<Upgrad
     }
 
     @Override
-    protected void updateTooltip(int mouseX, int mouseY) {
-        if (mouseX >= getX() + 1 && mouseX < getX() + barXShift - 1) {
+    protected void updateTooltip() {
+        if (hoveredIndex >= 0 && hoveredIndex < getFocusedElements()) {
+            int index = getCurrentSelection() + hoveredIndex;
             List<Holder<Upgrade>> currentInstalled = getCurrentInstalled();
-            int currentSelection = getCurrentSelection();
-            for (int i = 0, focused = getFocusedElements(); i < focused; i++) {
-                int index = currentSelection + i;
-                if (index > currentInstalled.size() - 1) {
-                    break;
-                }
-                Holder<Upgrade> upgrade = currentInstalled.get(index);
-                int multipliedElement = elementHeight * i;
-                if (mouseY >= getY() + 1 + multipliedElement && mouseY < getY() + 1 + multipliedElement + elementHeight) {
-                    cachedTooltipRect = new ScreenRectangle(getX() + 1, getY() + 1 + multipliedElement, barXShift - 2, elementHeight);
-                    setTooltip(tooltips.computeIfAbsent(upgrade, u -> Tooltip.create(u.value().description())));
-                    return;
-                }
+            if (index < currentInstalled.size()) {
+                cachedTooltipRect = new ScreenRectangle(getX() + 1, getY() + 1 + elementHeight * hoveredIndex, barXShift - 2, elementHeight);
+                setTooltip(tooltips.computeIfAbsent(currentInstalled.get(index), u -> Tooltip.create(u.value().description())));
+                return;
             }
         }
         cachedTooltipRect = null;

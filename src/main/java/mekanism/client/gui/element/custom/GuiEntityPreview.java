@@ -2,8 +2,8 @@ package mekanism.client.gui.element.custom;
 
 import java.util.function.Supplier;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiInnerScreen;
+import mekanism.client.gui.element.MekanismWidget;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public class GuiEntityPreview extends GuiElement {
+public class GuiEntityPreview extends MekanismWidget {
 
     private static final Vector3f PREVIEW_TRANSLATION = new Vector3f(0, 1, 0);
     private static final Quaternionf PREVIEW_ANGLE = new Quaternionf().rotateZ(Mth.PI);
@@ -22,10 +22,6 @@ public class GuiEntityPreview extends GuiElement {
 
     private float rotation;
 
-    public GuiEntityPreview(IGuiWrapper gui, int x, int y, int size, Supplier<? extends LivingEntityRenderState> preview) {
-        this(gui, x, y, size, size, preview);
-    }
-
     public GuiEntityPreview(IGuiWrapper gui, int x, int y, int width, int height, Supplier<? extends LivingEntityRenderState> preview) {
         super(gui, x, y, width, height);
         int size = Math.min(this.width, this.height);
@@ -34,30 +30,20 @@ public class GuiEntityPreview extends GuiElement {
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.blitSprite(GuiPipeline.TEXTURED, GuiInnerScreen.SCREEN, getX(), getY(), getWidth(), getHeight());
         LivingEntityRenderState preview = this.preview.get();
         //Apply our rotation to the render state (copied from InventoryScreen#renderEntityInInventory)
         preview.bodyRot = Mth.wrapDegrees(180.0F + rotation * 20.0F);
         preview.yRot = Mth.wrapDegrees(rotation * 20.0F);
         preview.xRot = 0;
-        //TODO - 26.4: Test this positioning
         graphics.entity(preview, scale, PREVIEW_TRANSLATION, PREVIEW_ANGLE, null, getX(), getY(), getRight(), getBottom());
-    }
-
-    @Override
-    public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
-        super.onClick(event, isDoubleClick);
-        setDragging(true);
     }
 
     @Override
     public void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
-        if (isDragging()) {
-            rotation = Mth.wrapDegrees(rotation - (float) (deltaX / 10));
-        }
+        rotation = Mth.wrapDegrees(rotation - (float) (deltaX / 10));
     }
 
     @Override
@@ -71,7 +57,7 @@ public class GuiEntityPreview extends GuiElement {
 
     @Override
     protected boolean isValidLeaf() {
-        //TODO - 26.4: Can we get it so that this is rotatable?
-        return false;
+        //TODO - 26.4: Can we get it so that this is rotatable with the arrow keys?
+        return true;
     }
 }

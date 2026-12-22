@@ -2,6 +2,7 @@ package mekanism.client.gui.element.custom.module;
 
 import mekanism.api.gear.config.ModuleConfig;
 import mekanism.client.render.IFancyFontRenderer.TextAlignment;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
@@ -21,9 +22,7 @@ abstract class MiniElement<TYPE> {
         this.yPos = yPos;
     }
 
-    protected abstract void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY);
-
-    protected abstract void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY);
+    protected abstract void extractElementRenderState(GuiGraphicsExtractor graphics);
 
     protected abstract void click(double mouseX, double mouseY);
 
@@ -56,16 +55,19 @@ abstract class MiniElement<TYPE> {
         parent.saveCallback.accept(data);
     }
 
+    public void update(DeltaTracker deltaTracker, double mouseX, double mouseY, boolean clear) {
+    }
+
     protected RegistryAccess registryAccess() {
         return parent.gui().registryAccess();
     }
 
     protected void drawScaledScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int maxLengthPad,
           boolean shadow, float scale) {
-        parent.drawScaledScrollingString(graphics, text, parent.getX() + x, parent.getY() + y, alignment, color, width, maxLengthPad, shadow, scale);
+        parent.drawScaledScrollingString(graphics, text, getX() + x, getY() + y, alignment, color, width, maxLengthPad, shadow, scale);
     }
 
     protected void drawScrollingString(GuiGraphicsExtractor graphics, Component text, int x, int y, TextAlignment alignment, int color, int width, int maxLengthPad, boolean shadow) {
-        parent.drawScrollingString(graphics, text, parent.getX() + x, parent.getY() + y, alignment, color, width, maxLengthPad, shadow);
+        parent.drawScrollingString(graphics, text, getX() + x, getY() + y, alignment, color, width, maxLengthPad, shadow);
     }
 }
