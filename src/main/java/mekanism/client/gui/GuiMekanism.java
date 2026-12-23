@@ -219,7 +219,7 @@ public abstract class GuiMekanism<CONTAINER extends AbstractContainerMenu> exten
 
     @Override
     protected <T extends GuiEventListener & NarratableEntry> T addWidget(T widget) {
-        super.addWidget(widget);
+        widget = super.addWidget(widget);
         if (widget instanceof IMekanismWidget mekWidget && mekWidget.noNarrator()) {
             this.narratables.remove(widget);
         }

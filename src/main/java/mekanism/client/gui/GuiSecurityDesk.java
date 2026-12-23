@@ -6,7 +6,7 @@ import mekanism.api.text.EnumColor;
 import mekanism.client.gui.element.GuiElementHolder;
 import mekanism.client.gui.element.GuiSecurityLight;
 import mekanism.client.gui.element.GuiSecurityLight.SecurityLight;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.TextureWidget;
 import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.scroll.GuiTextScrollList;
 import mekanism.client.gui.element.slot.GuiSlot;
@@ -72,8 +72,8 @@ public class GuiSecurityDesk extends GuiMekanismTile<TileEntitySecurityDesk, Mek
             }
             return SecurityLight.NOT_APPLICABLE;
         }));
-        addRenderableWidget(GuiTexturedElement.textureOnly(PUBLIC, this, 145, 32, 18, 18));
-        addRenderableWidget(GuiTexturedElement.textureOnly(PRIVATE, this, 145, 111, 18, 18));
+        addRenderableWidget(TextureWidget.textureOnly(PUBLIC, this, 145, 32, 18, 18));
+        addRenderableWidget(TextureWidget.textureOnly(PRIVATE, this, 145, 111, 18, 18));
         scrollList = addRenderableWidget(new GuiTextScrollList(this, 13, 13, 122, 42));
         removeButton = addRenderableWidget(MekanismButton.builder(this, MekanismLang.BUTTON_REMOVE, _ -> {
                   int selection = scrollList.getSelection();

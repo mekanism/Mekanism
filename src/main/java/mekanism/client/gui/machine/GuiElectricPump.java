@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.element.GuiInnerScreen;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.TextureWidget;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
 import mekanism.client.gui.element.gauge.GaugeType;
 import mekanism.client.gui.element.gauge.GuiFluidGauge;
@@ -46,7 +46,7 @@ public class GuiElectricPump extends GuiMekanismTile<TileEntityElectricPump, Mek
             }
             return list;
         }));
-        addRenderableWidget(GuiTexturedElement.downArrow(this, 32, 39));
+        addRenderableWidget(TextureWidget.downArrow(this, 32, 39));
         addRenderableWidget(new GuiVerticalPowerBar(this, tile.energyContainer(), 164, 15))
               .warning(WarningType.NOT_ENOUGH_ENERGY, () -> {
                   MachineEnergyContainer<TileEntityElectricPump> energyContainer = tile.energyContainer();

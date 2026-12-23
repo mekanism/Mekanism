@@ -10,14 +10,16 @@ import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.inventory.warning.IWarningTracker;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
-public class GuiWarningTab extends MekanismWidget {
+public class GuiWarningTab extends MekanismWidget implements Updatable {
 
     private static final Identifier WARNING_LEFT = Mekanism.rl("tab/warning_info_left");
     private static final Identifier WARNING_RIGHT = Mekanism.rl("tab/warning_info_right");
@@ -32,11 +34,6 @@ public class GuiWarningTab extends MekanismWidget {
         this.left = left;
         this.warningTracker = warningTracker;
         super(gui, left ? -26 : gui.getImageWidth(), 109, 26, 26);
-        updateVisibility();
-    }
-
-    private void updateVisibility() {
-        setVisible(warningTracker.hasWarning());
     }
 
     @Override
@@ -45,10 +42,9 @@ public class GuiWarningTab extends MekanismWidget {
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    public void update(DeltaTracker deltaTracker) {
         //Ensure the visibility of the warning tab is correct based on if we have any warnings to display
-        updateVisibility();
+        setVisible(warningTracker.hasWarning());
     }
 
     @Override

@@ -2,7 +2,7 @@ package mekanism.client.gui.machine;
 
 import mekanism.api.recipes.cache.CachedRecipe.OperationTracker.RecipeError;
 import mekanism.client.gui.GuiConfigurableTile;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.TextureWidget;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
 import mekanism.client.gui.element.progress.GuiProgress;
 import mekanism.client.gui.element.progress.ProgressType;
@@ -23,7 +23,7 @@ public class GuiCombiner extends GuiConfigurableTile<TileEntityCombiner, Mekanis
     @Override
     protected void addGuiElements() {
         super.addGuiElements();
-        addRenderableWidget(GuiTexturedElement.upArrow(this, 68, 38));
+        addRenderableWidget(TextureWidget.upArrow(this, 68, 38));
         addRenderableWidget(new GuiVerticalPowerBar(this, tile.energyContainer(), 164, 15))
               .warning(WarningType.NOT_ENOUGH_ENERGY, tile.getWarningCheck(RecipeError.NOT_ENOUGH_ENERGY));
         addRenderableWidget(new GuiEnergyTab(this, tile.energyContainer(), tile::getActive));

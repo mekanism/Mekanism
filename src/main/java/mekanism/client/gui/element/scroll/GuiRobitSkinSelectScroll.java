@@ -57,6 +57,7 @@ public class GuiRobitSkinSelectScroll extends GuiElement implements Updatable {
         super(gui, x, y, INNER_DIMENSIONS + 12, INNER_DIMENSIONS);
         this.selectedSkin = robit.getSkinId();
         this.unlockedSkins = unlockedSkins;
+        //TODO - 26.4: Instead of having this be a child, should we just extend a scrollable class?
         scrollBar = addChild(new GuiScrollBar(gui, getRelativeX() + INNER_DIMENSIONS, getRelativeY(), INNER_DIMENSIONS,
               () -> getUnlockedSkins() == null ? 0 : Mth.ceil((double) getUnlockedSkins().size() / SLOT_COUNT), () -> SLOT_COUNT));
     }

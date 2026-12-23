@@ -5,15 +5,18 @@ import java.util.List;
 import java.util.function.Supplier;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.tooltip.TooltipUtils;
+import mekanism.client.recipe_viewer.interfaces.IRecipeViewerRecipeArea;
+import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mekanism.common.Mekanism;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
-public class GuiInnerScreen extends GuiTexturedElement {
+public class GuiInnerScreen extends GuiElement implements IRecipeViewerRecipeArea<GuiInnerScreen> {
 
     public static final Identifier SCREEN = Mekanism.rl("inner_screen");
 
@@ -26,6 +29,7 @@ public class GuiInnerScreen extends GuiTexturedElement {
     @Nullable
     private Supplier<List<Component>> tooltipStrings;
 
+    private IRecipeViewerRecipeType<?> @Nullable [] recipeCategories;
     private TextAlignment textAlignment = TextAlignment.LEFT;
     private VerticalPositioning verticalAlignment = VerticalPositioning.TOP;
     private int spacing;
@@ -33,7 +37,7 @@ public class GuiInnerScreen extends GuiTexturedElement {
     private float textScale = 1.0F;
 
     public GuiInnerScreen(IGuiWrapper gui, int x, int y, int width, int height) {
-        super(SCREEN, gui, x, y, width, height);
+        super(gui, x, y, width, height);
         active = false;
     }
 
@@ -103,6 +107,7 @@ public class GuiInnerScreen extends GuiTexturedElement {
     @Override
     protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
         super.extractElementRenderState(graphics);
+        graphics.blitSprite(GuiPipeline.TEXTURED, SCREEN, getX(), getY(), getWidth(), getHeight());
         List<Component> list = getRenderStrings();
         if (!list.isEmpty()) {
             int x = getX();
@@ -158,6 +163,19 @@ public class GuiInnerScreen extends GuiTexturedElement {
     public boolean isMouseOverRecipeViewerArea(double mouseX, double mouseY) {
         //Override as active is occasionally false here so isMouseOver would return false
         return isVisible() && mouseX >= getX() && mouseY >= getY() && mouseX < getRight() && mouseY < getBottom();
+    }
+
+
+
+    @Override
+    public GuiInnerScreen recipeViewerCategories(IRecipeViewerRecipeType<?>... recipeCategories) {
+        this.recipeCategories = recipeCategories;
+        return this;
+    }
+
+    @Override
+    public IRecipeViewerRecipeType<?> @Nullable [] getRecipeCategories() {
+        return recipeCategories;
     }
 
     public enum VerticalPositioning {

@@ -9,27 +9,25 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
-public class GuiTexturedElement extends GuiElement implements IRecipeViewerRecipeArea<GuiTexturedElement> {
+public final class TextureWidget extends MekanismWidget implements IRecipeViewerRecipeArea<TextureWidget> {
 
     private static final Identifier DOWN_ARROW = Mekanism.rl("arrow/down");
     private static final Identifier UP_ARROW = Mekanism.rl("arrow/up");
     private static final Identifier RIGHT_ARROW = Mekanism.rl("arrow/right");
 
-    public static GuiTexturedElement textureOnly(Identifier texture, IGuiWrapper gui, int x, int y, int width, int height) {
-        GuiTexturedElement element = new GuiTexturedElement(texture, gui, x, y, width, height);
-        element.active = false;
-        return element;
+    public static TextureWidget textureOnly(Identifier texture, IGuiWrapper gui, int x, int y, int width, int height) {
+        return new TextureWidget(texture, gui, x, y, width, height);
     }
 
-    public static GuiTexturedElement upArrow(IGuiWrapper gui, int x, int y) {
+    public static TextureWidget upArrow(IGuiWrapper gui, int x, int y) {
         return textureOnly(UP_ARROW, gui, x, y, 8, 10);
     }
 
-    public static GuiTexturedElement downArrow(IGuiWrapper gui, int x, int y) {
+    public static TextureWidget downArrow(IGuiWrapper gui, int x, int y) {
         return textureOnly(DOWN_ARROW, gui, x, y, 8, 9);
     }
 
-    public static GuiTexturedElement rightArrow(IGuiWrapper gui, int x, int y) {
+    public static TextureWidget rightArrow(IGuiWrapper gui, int x, int y) {
         return textureOnly(RIGHT_ARROW, gui, x, y, 22, 15);
     }
 
@@ -37,19 +35,19 @@ public class GuiTexturedElement extends GuiElement implements IRecipeViewerRecip
 
     private IRecipeViewerRecipeType<?> @Nullable [] recipeCategories;
 
-    public GuiTexturedElement(Identifier resource, IGuiWrapper gui, int x, int y, int width, int height) {
-        super(gui, x, y, width, height);
+    private TextureWidget(Identifier resource, IGuiWrapper gui, int x, int y, int width, int height) {
         this.resource = resource;
+        super(gui, x, y, width, height);
+        this.active = false;
     }
 
     @Override
-    protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-        super.extractElementRenderState(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.blitSprite(GuiPipeline.TEXTURED, resource, getX(), getY(), getWidth(), getHeight());
     }
 
     @Override
-    public GuiTexturedElement recipeViewerCategories(IRecipeViewerRecipeType<?>... recipeCategories) {
+    public TextureWidget recipeViewerCategories(IRecipeViewerRecipeType<?>... recipeCategories) {
         this.recipeCategories = recipeCategories;
         return this;
     }

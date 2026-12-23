@@ -23,9 +23,11 @@ import mekanism.common.content.oredictionificator.OredictionificatorItemFilter;
 import mekanism.common.content.qio.filter.QIOItemStackFilter;
 import mekanism.common.content.transporter.SorterFilter;
 import mekanism.common.inventory.warning.WarningTracker.WarningType;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
@@ -38,7 +40,7 @@ import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
-public class FilterButton extends GuiElement {
+public class FilterButton extends GuiElement implements Updatable {
 
     private static final WidgetSprites SPRITES = new WidgetSprites(Mekanism.rl("list/filter/base"), Mekanism.rl("list/filter/hovered"));
 
@@ -104,16 +106,14 @@ public class FilterButton extends GuiElement {
     @Override
     public void setVisible(boolean visible) {
         super.setVisible(visible);
-        //TODO: Should we check visibility before passing things like tooltip to children? That way we don't have to manually hide the children as well
         this.slot.setVisible(visible);
         this.slotDisplay.setVisible(visible);
         this.toggleButton.setVisible(visible);
     }
 
     @Override
-    public void tick() {
+    public void update(DeltaTracker deltaTracker) {
         setVisible(getFilter() != null);
-        super.tick();
     }
 
     @Override
@@ -156,7 +156,7 @@ public class FilterButton extends GuiElement {
 
         if (filter instanceof SorterFilter<?> sorterFilter) {
             int colorX = x + 22;
-            int colorY = x + 13;
+            int colorY = y + 13;
             graphics.outline(colorX, colorY, 6, 6, 0xFF393939);
             if (sorterFilter.color != null) {
                 graphics.fill(colorX + 1, colorY + 1, colorX + 5, colorY + 5, sorterFilter.color.getPackedColor());

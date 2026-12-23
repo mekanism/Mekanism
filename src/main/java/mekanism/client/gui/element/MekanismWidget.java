@@ -77,7 +77,7 @@ public abstract class MekanismWidget extends AbstractWidget implements IMoveable
         if (canDisplayTooltip()) {
             updateTooltip();
             //Instead of calling super we use our own tooltip rectangle
-            //TODO - 26.4: Should this only be super.isFocused()?
+            //TODO - 26.4: Should this only be super.isFocused()? At least for GuiElement?
             tooltip.refreshTooltipForNextRenderPass(graphics, graphics.mouseX(), graphics.mouseY(), isHovered(), isFocused(), getTooltipRectangle());
         }
     }

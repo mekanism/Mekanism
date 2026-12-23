@@ -40,6 +40,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     private static final int PIN_WIDTH = 16;
 
     private final SelectedWindowData windowData;
+    private boolean movingWindow;
     private double dragX, dragY;
     private int prevDX, prevDY;
     private boolean pinned;
@@ -155,10 +156,13 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         // drag 'safe area'
         if (event.y() < getY() + 18) {
             setDragging(true);
+            movingWindow = true;
             dragX = event.x();
             dragY = event.y();
             prevDX = 0;
             prevDY = 0;
+        } else {
+            movingWindow = false;
         }
     }
 
@@ -173,7 +177,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     @Override
     protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
-        if (getFocused() == null) {
+        if (movingWindow) {
             int newDX = (int) Math.round(event.x() - dragX), newDY = (int) Math.round(event.y() - dragY);
             int changeX = Math.clamp(newDX - prevDX, -getX(), getGuiScaledWidth() - getRight());
             int changeY = Math.clamp(newDY - prevDY, -getY(), getGuiScaledHeight() - getBottom());

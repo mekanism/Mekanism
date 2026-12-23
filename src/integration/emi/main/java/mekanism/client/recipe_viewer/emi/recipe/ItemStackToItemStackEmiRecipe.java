@@ -3,7 +3,7 @@ package mekanism.client.recipe_viewer.emi.recipe;
 import dev.emi.emi.api.widget.WidgetHolder;
 import mekanism.api.recipes.ItemStackToItemStackRecipe;
 import mekanism.api.recipes.book.MekanismBookCategory;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.TextureWidget;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.slot.SlotType;
@@ -30,7 +30,7 @@ public class ItemStackToItemStackEmiRecipe<BOOK_CATEGORY extends MekanismBookCat
 
     @Override
     public void addWidgets(WidgetHolder widgetHolder) {
-        addElement(widgetHolder, GuiTexturedElement.upArrow(this, 68, 38));
+        addElement(widgetHolder, TextureWidget.upArrow(this, 68, 38));
 
         addSlot(widgetHolder, SlotType.INPUT, 64, 17, input(0));
         addSlot(widgetHolder, SlotType.OUTPUT, 116, 35, output(0)).recipeContext(this);

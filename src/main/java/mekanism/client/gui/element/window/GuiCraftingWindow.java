@@ -1,7 +1,7 @@
 package mekanism.client.gui.element.window;
 
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.TextureWidget;
 import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.slot.GuiVirtualSlot;
 import mekanism.client.gui.element.slot.SlotType;
@@ -34,7 +34,7 @@ public class GuiCraftingWindow extends GuiWindow {
                       container.getCraftingWindowSlot(this.index, row * 3 + column)));
             }
         }
-        addChild(GuiTexturedElement.rightArrow(gui, getRelativeX() + 70, getRelativeY() + 38).recipeViewerCrafting());
+        addChild(TextureWidget.rightArrow(gui, getRelativeX() + 70, getRelativeY() + 38).recipeViewerCrafting());
         addChild(new GuiVirtualSlot(this, SlotType.NORMAL, gui, getRelativeX() + 100, getRelativeY() + 36,
               container.getCraftingWindowSlot(this.index, 9)));
         addChild(MekanismButton.iconBuilder(gui, event -> PacketUtils.sendToServer(new PacketQIOClearCraftingWindow(index, event.hasShiftDown())))

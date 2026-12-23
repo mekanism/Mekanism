@@ -11,12 +11,14 @@ import mekanism.common.network.to_server.PacketEntityGuiInteract;
 import mekanism.common.network.to_server.PacketEntityGuiInteract.GuiInteractionEntity;
 import mekanism.common.network.to_server.PacketGuiInteract;
 import mekanism.common.network.to_server.PacketGuiInteract.GuiInteraction;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.components.Updatable;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-public class GuiXpContainmentTab extends GuiInsetElement<SupportsXpContainment> {
+public class GuiXpContainmentTab extends GuiInsetElement<SupportsXpContainment> implements Updatable {
 
     private static final Identifier ICON = Mekanism.rl("tab/xp_containment");
 
@@ -48,8 +50,7 @@ public class GuiXpContainmentTab extends GuiInsetElement<SupportsXpContainment> 
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    public void update(DeltaTracker deltaTracker) {
         setVisible(dataSource.hasXpContainment());
     }
 }

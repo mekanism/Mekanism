@@ -6,7 +6,7 @@ import mekanism.api.recipes.display.recipe.CondensentratingRecipeDisplay;
 import mekanism.api.recipes.display.recipe.DecondensentratingRecipeDisplay;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.GuiConfigurableTile;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.TextureWidget;
 import mekanism.client.gui.element.bar.GuiHorizontalPowerBar;
 import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.gauge.GaugeType;
@@ -51,8 +51,8 @@ public class GuiRotaryCondensentrator extends GuiConfigurableTile<TileEntityRota
     @Override
     protected void addGuiElements() {
         super.addGuiElements();
-        addRenderableWidget(GuiTexturedElement.downArrow(this, 9, 44));
-        addRenderableWidget(GuiTexturedElement.downArrow(this, 159, 44));
+        addRenderableWidget(TextureWidget.downArrow(this, 9, 44));
+        addRenderableWidget(TextureWidget.downArrow(this, 159, 44));
         addRenderableWidget(new GuiHorizontalPowerBar(this, tile.energyContainer(), ENERGY_BAR_X, 75))
               .warning(WarningType.NOT_ENOUGH_ENERGY, tile.getWarningCheck(RecipeError.NOT_ENOUGH_ENERGY))
               .warning(WarningType.NOT_ENOUGH_ENERGY_REDUCED_RATE, tile.getWarningCheck(RecipeError.NOT_ENOUGH_ENERGY_REDUCED_RATE));

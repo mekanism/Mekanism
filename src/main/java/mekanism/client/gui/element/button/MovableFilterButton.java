@@ -44,24 +44,14 @@ public class MovableFilterButton extends FilterButton {
     public void setVisible(boolean visible) {
         super.setVisible(visible);
         if (visible) {
-            updateButtonVisibility(getFilter());
+            int index = getActualIndex();
+            upButton.setVisible(index > 0);
+            downButton.setVisible(index < filterManager.count() - 1);
         } else {
             //Ensure the subcomponents are not marked as visible
             upButton.setVisible(false);
             downButton.setVisible(false);
         }
-    }
-
-    private void updateButtonVisibility(@Nullable IFilter<?> filter) {
-        int index = getActualIndex();
-        upButton.setVisible(filter != null && index > 0);
-        downButton.setVisible(filter != null && index < filterManager.count() - 1);
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        updateButtonVisibility(getFilter());
     }
 
     @Override

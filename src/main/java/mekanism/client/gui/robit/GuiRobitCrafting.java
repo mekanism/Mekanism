@@ -1,6 +1,6 @@
 package mekanism.client.gui.robit;
 
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.TextureWidget;
 import mekanism.client.gui.recipe_book.VirtualCraftingRecipeBookComponent;
 import mekanism.common.Mekanism;
 import mekanism.common.inventory.container.entity.robit.CraftingRobitContainer;
@@ -21,7 +21,7 @@ public class GuiRobitCrafting extends GuiRobit<CraftingRobitContainer> {
     @Override
     protected void addGuiElements() {
         super.addGuiElements();
-        addRenderableWidget(GuiTexturedElement.rightArrow(this, 90, 35).recipeViewerCrafting());
+        addRenderableWidget(TextureWidget.rightArrow(this, 90, 35).recipeViewerCrafting());
     }
 
     @Override

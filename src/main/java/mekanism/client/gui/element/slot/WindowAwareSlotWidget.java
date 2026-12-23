@@ -40,6 +40,6 @@ public class WindowAwareSlotWidget extends SlotWidget {
     }
 
     protected final boolean isBlockingElement(AbstractWidget element) {
-        return element.isHovered() && !(element instanceof GuiSlot);
+        return element.isVisible() && element.isHovered() && !(element instanceof GuiSlot);
     }
 }

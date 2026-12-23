@@ -8,32 +8,29 @@ import mekanism.common.inventory.container.slot.VirtualInventoryContainerSlot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jspecify.annotations.Nullable;
 
-//TODO - 26.4: Figure out and get virtual slots working again
 public class GuiVirtualSlot extends GuiSlot {
 
     @Nullable
-    private IVirtualSlot virtualSlot;
+    private final VirtualInventoryContainerSlot virtualSlot;
     @Nullable
     private VirtualSlotWidget<?> virtualSlotWidget;
 
     public GuiVirtualSlot(@Nullable IGUIWindow window, SlotType type, IGuiWrapper gui, int x, int y, @Nullable VirtualInventoryContainerSlot containerSlot) {
-        this(type, gui, x, y);
+        super(type, gui, x, y);
+        this.virtualSlot = containerSlot;
         if (containerSlot != null) {
-            this.virtualSlot = containerSlot;
             this.virtualSlot.updatePosition(window, () -> getRelativeX() + 1, () -> getRelativeY() + 1);
-            if (this.virtualSlot.getSlotWidget() instanceof VirtualSlotWidget<?> widget) {
-                //Should always be true
-                this.virtualSlotWidget = widget;
-            } else {
-                this.virtualSlotWidget = null;
-            }
         }
+        updateVirtualWidget();
     }
 
-    public GuiVirtualSlot(SlotType type, IGuiWrapper gui, int x, int y) {
-        super(type, gui, x, y);
-        //Virtual slots need to render the hovered overlay as they don't let vanilla render it
-        setRenderHover(true);
+    private void updateVirtualWidget() {
+        if (this.virtualSlot != null && this.virtualSlot.getSlotWidget() instanceof VirtualSlotWidget<?> widget) {
+            //Should always be true
+            this.virtualSlotWidget = widget;
+        } else {
+            this.virtualSlotWidget = null;
+        }
     }
 
     public boolean isElementForSlot(IVirtualSlot virtualSlot) {
@@ -43,8 +40,6 @@ public class GuiVirtualSlot extends GuiSlot {
     @Override
     protected void drawContents(GuiGraphicsExtractor graphics) {
         if (!tryDrawGhost(graphics) && virtualSlotWidget != null) {
-            //TODO - 26.4: This doesn't work right for rendering splitting stacks.
-            // The slots also seem to capture the window's focus when trying to split stacks and try to move the window around
             virtualSlotWidget.extractVirtualWidgetRenderState(graphics);
         }
     }
@@ -57,5 +52,11 @@ public class GuiVirtualSlot extends GuiSlot {
         }
         //Note: We can get away with just using the stack to render
         return Optional.of(virtualSlotWidget.getStackToRender());
+    }
+
+    @Override
+    public void resize(int prevLeft, int prevTop, int left, int top) {
+        super.resize(prevLeft, prevTop, left, top);
+        updateVirtualWidget();
     }
 }

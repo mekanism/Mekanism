@@ -8,7 +8,6 @@ import mekanism.api.text.EnumColor;
 import mekanism.api.text.ILangEntry;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
 import mekanism.client.gui.element.GuiElementHolder;
 import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.button.MekanismButton;
@@ -244,7 +243,7 @@ public class GuiColorWindow extends GuiWindow {
         }
     }
 
-    private abstract static class GuiPicker extends GuiElement {
+    private abstract static class GuiPicker extends MekanismWidget {
 
         public GuiPicker(IGuiWrapper gui, int x, int y, int width, int height) {
             super(gui, x, y, width, height);
@@ -256,7 +255,6 @@ public class GuiColorWindow extends GuiWindow {
         public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
             super.onClick(event, isDoubleClick);
             set(event.x(), event.y());
-            setDragging(true);
         }
 
         @Override
@@ -266,8 +264,7 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-            super.extractElementRenderState(graphics);
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             graphics.blitSprite(GuiPipeline.TEXTURED, GuiElementHolder.HOLDER, getX() - 1, getY() - 1, getWidth() + 2, getHeight() + 2);
         }
     }
@@ -279,8 +276,8 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-            super.extractElementRenderState(graphics);
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            super.extractWidgetRenderState(graphics);
             int x = getX();
             int y = getY();
             drawTiledGradient(graphics, x, y, width, height);
@@ -356,8 +353,8 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-            super.extractElementRenderState(graphics);
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            super.extractWidgetRenderState(graphics);
             int x = getX();
             int y = getY();
             drawColorBar(graphics, x, y, width, height);
@@ -390,8 +387,8 @@ public class GuiColorWindow extends GuiWindow {
         }
 
         @Override
-        protected void extractElementRenderState(GuiGraphicsExtractor graphics) {
-            super.extractElementRenderState(graphics);
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            super.extractWidgetRenderState(graphics);
             int x = getX();
             int y = getY();
             //Draw transparency checkerboard

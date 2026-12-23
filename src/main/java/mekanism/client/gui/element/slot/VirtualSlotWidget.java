@@ -7,13 +7,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 //TODO - 26.4: How does SlotGroup handle when this widget isn't "available"? And also check various vanilla calls to the slot method
 public class VirtualSlotWidget<SLOT extends Slot & IVirtualSlot> extends WindowAwareSlotWidget {
+
+    @Nullable
+    private Integer cachedSeed;
 
     public VirtualSlotWidget(IGuiWrapper gui, SLOT slot, Minecraft minecraft, TooltipProvider tooltipProvider) {
         super(gui, slot, minecraft, tooltipProvider);
@@ -105,6 +110,11 @@ public class VirtualSlotWidget<SLOT extends Slot & IVirtualSlot> extends WindowA
     public void extractVirtualWidgetRenderState(GuiGraphicsExtractor graphics) {
         SLOT slot = slot();
         if (slot.isActive()) {
+            if (gui() instanceof AbstractContainerScreen<?> screen) {
+                //Update the quick crafting before rendering, similar to what vanilla does when rendering the slot normally
+                screen.updateQuickCrafting(this);
+            }
+
             int itemX = getX() + 1;
             int itemY = getY() + 1;
             extractSlotHighlight(graphics, SLOT_HIGHLIGHT_BACK_SPRITE);
@@ -123,12 +133,14 @@ public class VirtualSlotWidget<SLOT extends Slot & IVirtualSlot> extends WindowA
                 graphics.fill(itemX, itemY, itemX + 16, itemY + 16, GuiSlot.DEFAULT_HOVER_COLOR);
             }
 
-            //TODO - 26.4: Should this be using some alternate position for the x and y for seed?
-            int seed = slot.x + slot.y * gui().getImageWidth();
+            if (cachedSeed == null) {
+                //Cache the seed for where the slots were when first rendered so that it is consistent but provides a little bit more variety than always using the base of zero
+                cachedSeed = slot.getActualX() + slot.getActualY() * gui().getImageWidth();
+            }
             if (slot.isFake()) {
-                graphics.fakeItem(itemStackToRender, itemX, itemY, seed);
+                graphics.fakeItem(itemStackToRender, itemX, itemY, cachedSeed);
             } else {
-                graphics.item(itemStackToRender, itemX, itemY, seed);
+                graphics.item(itemStackToRender, itemX, itemY, cachedSeed);
             }
 
             graphics.itemDecorations(gui().font(), itemStackToRender, itemX, itemY, this.overrideItemCount);

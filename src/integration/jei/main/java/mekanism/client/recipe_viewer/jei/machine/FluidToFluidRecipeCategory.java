@@ -5,7 +5,7 @@ import mekanism.api.heat.HeatAPI;
 import mekanism.api.recipes.FluidToFluidRecipe;
 import mekanism.api.recipes.book.MekanismBookCategory;
 import mekanism.client.gui.element.GuiInnerScreen;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.TextureWidget;
 import mekanism.client.gui.element.bar.GuiHorizontalRateBar;
 import mekanism.client.gui.element.gauge.GaugeType;
 import mekanism.client.gui.element.gauge.GuiFluidGauge;
@@ -41,8 +41,8 @@ public class FluidToFluidRecipeCategory<BOOK_CATEGORY extends MekanismBookCatego
               MekanismLang.TEMPERATURE.translate(MekanismUtils.getTemperatureDisplay(HeatAPI.AMBIENT_TEMP, TemperatureUnit.KELVIN, true)),
               MekanismLang.FLUID_PRODUCTION.translate(0.0))
         ).padding(3).clearSpacing());
-        addElement(GuiTexturedElement.downArrow(this, 32, 39));
-        addElement(GuiTexturedElement.downArrow(this, 142, 39));
+        addElement(TextureWidget.downArrow(this, 32, 39));
+        addElement(TextureWidget.downArrow(this, 142, 39));
         addElement(new GuiHorizontalRateBar(this, RecipeViewerUtils.FULL_BAR, 51, 63));
         addSlot(SlotType.INPUT, 28, 20);
         addSlot(SlotType.OUTPUT, 28, 51);

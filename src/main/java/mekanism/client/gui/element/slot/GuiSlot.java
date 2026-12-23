@@ -11,6 +11,7 @@ import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.text.EnumColor;
 import mekanism.client.gui.GuiMekanismTile;
 import mekanism.client.gui.IGuiWrapper;
+import mekanism.client.gui.MultiLayerRenderable;
 import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.PersistentWidget;
 import mekanism.client.gui.recipe_book.IGhostRecipeComponent;
@@ -51,7 +52,7 @@ import net.minecraft.world.item.crafting.display.SlotDisplay;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jspecify.annotations.Nullable;
 
-public class GuiSlot extends MekanismWidget implements IRecipeViewerGhostTarget, IGhostRecipeComponent, ISupportsWarning<GuiSlot>, IRecipeViewerIngredientHelper, PersistentWidget {
+public class GuiSlot extends MekanismWidget implements IRecipeViewerGhostTarget, IGhostRecipeComponent, ISupportsWarning<GuiSlot>, IRecipeViewerIngredientHelper, PersistentWidget, MultiLayerRenderable {
 
     private static final int INVALID_SLOT_COLOR = MekanismRenderer.getColorARGB(EnumColor.DARK_RED, 0.8F);
     public static final int DEFAULT_HOVER_COLOR = 0x80FFFFFF;
@@ -137,6 +138,7 @@ public class GuiSlot extends MekanismWidget implements IRecipeViewerGhostTarget,
         this.clickSound = clickSound;
         this.clickVolume = clickVolume;
         this.onClick = onClick;
+        this.active = true;
         return this;
     }
 
@@ -190,7 +192,11 @@ public class GuiSlot extends MekanismWidget implements IRecipeViewerGhostTarget,
             graphics.blitSprite(GuiPipeline.TEXTURED, overlay.getTexture(), getX(), getY(), width, height);
         }
         drawContents(graphics);
-        //TODO - 26.4: Does this need to be in extractElementRenderStateAfterItems?
+
+    }
+
+    @Override
+    public void extractWidgetRenderStateAfterItems(GuiGraphicsExtractor graphics) {
         if (renderHover && isHovered()) {
             int xPos = getX() + 1;
             int yPos = getY() + 1;
@@ -358,5 +364,10 @@ public class GuiSlot extends MekanismWidget implements IRecipeViewerGhostTarget,
     @Override
     public Rect2i getIngredientBounds(double mouseX, double mouseY) {
         return new Rect2i(getX() + 1, getY() + 1, 16, 16);
+    }
+
+    @Override
+    public boolean hasRenderingAboveItems() {
+        return renderHover && isHovered() || overlayColorSupplier != null;
     }
 }

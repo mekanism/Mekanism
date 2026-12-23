@@ -3,7 +3,7 @@ package mekanism.client.gui;
 import java.util.ArrayList;
 import java.util.List;
 import mekanism.api.text.EnumColor;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.TextureWidget;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
 import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.tab.GuiEnergyTab;
@@ -104,7 +104,7 @@ public class GuiDimensionalStabilizer extends GuiMekanismTile<TileEntityDimensio
                 }
             }
         }
-        addRenderableWidget(GuiTexturedElement.upArrow(this, 52, 28));
+        addRenderableWidget(TextureWidget.upArrow(this, 52, 28));
     }
 
     private boolean hasAtRadius(int radius, boolean state) {

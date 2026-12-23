@@ -2,7 +2,7 @@ package mekanism.client.recipe_viewer.jei.machine;
 
 import mekanism.api.recipes.ItemStackToItemStackRecipe;
 import mekanism.api.recipes.book.MekanismBookCategory;
-import mekanism.client.gui.element.GuiTexturedElement;
+import mekanism.client.gui.element.TextureWidget;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.slot.GuiSlot;
@@ -28,7 +28,7 @@ public class ItemStackToItemStackRecipeCategory<BOOK_CATEGORY extends MekanismBo
 
     public ItemStackToItemStackRecipeCategory(IGuiHelper helper, IRecipeViewerRecipeType<ItemStackToItemStackRecipe<BOOK_CATEGORY, BOOK_INFO>> recipeType) {
         super(helper, recipeType);
-        addElement(GuiTexturedElement.upArrow(this, 68, 38));
+        addElement(TextureWidget.upArrow(this, 68, 38));
         input = addSlot(SlotType.INPUT, 64, 17);
         output = addSlot(SlotType.OUTPUT, 116, 35);
         addSlot(SlotType.POWER, 64, 53).with(SlotOverlay.POWER);
