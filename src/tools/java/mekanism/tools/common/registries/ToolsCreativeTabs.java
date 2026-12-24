@@ -40,6 +40,9 @@ public class ToolsCreativeTabs {
                 CreativeTabDeferredRegister.addToDisplay(event, material.tools.spear());
             }
             for (MaterialType material : MaterialType.VALUES) {
+                CreativeTabDeferredRegister.addToDisplay(event, material.tools.axe());
+            }
+            for (MaterialType material : MaterialType.VALUES) {
                 CreativeTabDeferredRegister.addToDisplay(event, material.tools.shield());
             }
             for (MaterialType material : MaterialType.VALUES) {
