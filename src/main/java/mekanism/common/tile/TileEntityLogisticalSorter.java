@@ -227,8 +227,8 @@ public class TileEntityLogisticalSorter extends TileEntityMekanism implements IT
     }
 
     public boolean hasConnectedInventory() {
-        Direction oppositeDirection = getOppositeDirection();
-        return TransporterUtils.isValidAcceptorOnSide(getLevel(), worldPosition.relative(oppositeDirection), oppositeDirection);
+        Direction direction = getDirection();
+        return TransporterUtils.isValidAcceptorOnSide(getLevel(), worldPosition.relative(direction.getOpposite()), direction);
     }
 
     @Nullable
