@@ -11,7 +11,14 @@ public interface IFrequencyHandler {
 
     @Nullable
     default <FREQ extends Frequency> FREQ getFrequency(FrequencyType<FREQ> type) {
-        return getFrequencyComponent().getFrequency(type);
+        FREQ freq = getFrequencyComponent().getFrequency(type);
+        if (freq != null) {
+            if (!freq.isValid() || freq.isRemoved()) {
+                //If a frequency is marked as removed or isn't valid, treat it as not being able to be looked up, even if the component hasn't ticked yet
+                return null;
+            }
+        }
+        return freq;
     }
 
     /// Sets or creates a frequency from the data using the given player as the frequency owner.

@@ -709,14 +709,13 @@ public class TileEntityTeleporter extends TileEntityMekanism implements IChunkLo
 
     @ComputerMethod
     boolean hasFrequency() {
-        TeleporterFrequency frequency = getFrequency(FrequencyTypes.TELEPORTER);
-        return frequency != null && frequency.isValid() && !frequency.isRemoved();
+        return getFrequency(FrequencyTypes.TELEPORTER) != null;
     }
 
     @ComputerMethod(methodDescription = "Requires a frequency to be selected")
     TeleporterFrequency getFrequency() throws ComputerException {
         TeleporterFrequency frequency = getFrequency(FrequencyTypes.TELEPORTER);
-        if (frequency == null || !frequency.isValid() || frequency.isRemoved()) {
+        if (frequency == null) {
             throw new ComputerException("No frequency is currently selected.");
         }
         return frequency;
