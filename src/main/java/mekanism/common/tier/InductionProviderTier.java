@@ -25,10 +25,10 @@ import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.Nullable;
 
 public enum InductionProviderTier implements ITier, TooltipProvider {
-    BASIC(BaseTier.BASIC, 256_000L),
-    ADVANCED(BaseTier.ADVANCED, 2_048_000L),
-    ELITE(BaseTier.ELITE, 16_384_000L),
-    ULTIMATE(BaseTier.ULTIMATE, 131_072_000L);
+    BASIC(BaseTier.BASIC, 256L),
+    ADVANCED(BaseTier.ADVANCED, 2_048L),
+    ELITE(BaseTier.ELITE, 16_384L),
+    ULTIMATE(BaseTier.ULTIMATE, 131_072L);
 
     /// Cached value of [InductionProviderTier#values()].
     @Unmodifiable
