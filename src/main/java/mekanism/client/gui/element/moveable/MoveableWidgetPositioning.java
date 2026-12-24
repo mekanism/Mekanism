@@ -2,6 +2,7 @@ package mekanism.client.gui.element.moveable;
 
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.window.GuiWindow;
+import net.minecraft.client.gui.layouts.LayoutElement;
 import org.jspecify.annotations.Nullable;
 
 public final class MoveableWidgetPositioning {
@@ -11,6 +12,10 @@ public final class MoveableWidgetPositioning {
     private int relativeY;
     @Nullable
     private GuiWindow parentWindow;
+
+    public MoveableWidgetPositioning(IGuiWrapper gui, LayoutElement layoutElement) {
+        this(gui, layoutElement.getX() - gui.getLeftPos(), layoutElement.getY() - gui.getTopPos());
+    }
 
     public MoveableWidgetPositioning(IGuiWrapper gui, int relativeX, int relativeY) {
         this.gui = gui;

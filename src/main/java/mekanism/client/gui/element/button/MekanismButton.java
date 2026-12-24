@@ -45,7 +45,6 @@ public class MekanismButton extends Button implements IMoveableWidget {
     private final Supplier<@Nullable Tooltip> tooltipUpdater;
 
     public MekanismButton(MekanismButton.Builder<?> builder) {
-        this.widgetPositioning = new MoveableWidgetPositioning(builder.gui, builder.x(), builder.y());
         this.onLeftClick = builder.onLeftClick;
         this.onRightClick = builder.onRightClick;
         this.buttonBackground = builder.background;
@@ -53,7 +52,7 @@ public class MekanismButton extends Button implements IMoveableWidget {
         this.blitColor = builder.blitColor;
         this.tooltipUpdater = builder.tooltipUpdater;
         super(builder);
-        setPosition(widgetPositioning.gui().getLeftPos() + widgetPositioning.relativeX(), widgetPositioning.gui().getTopPos() + widgetPositioning.relativeY());
+        this.widgetPositioning = new MoveableWidgetPositioning(builder.gui, this);
     }
 
     @Override
@@ -197,6 +196,11 @@ public class MekanismButton extends Button implements IMoveableWidget {
             this.gui = gui;
             this.onLeftClick = onLeftClick;
             super(message, IGNORED_PRESS);
+        }
+
+        @Override
+        public B pos(int x, int y) {
+            return super.pos(gui.getLeftPos() + x, gui.getTopPos() + y);
         }
 
         public B size(int size) {
