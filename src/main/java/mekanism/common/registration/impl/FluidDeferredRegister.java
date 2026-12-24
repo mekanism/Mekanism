@@ -26,6 +26,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jspecify.annotations.Nullable;
 
 public class FluidDeferredRegister {
 
@@ -54,7 +55,7 @@ public class FluidDeferredRegister {
     }
 
     public FluidRegistryObject<MekanismFluid, LiquidBlock, BucketItem> registerLiquidChemical(IChemicalConstant constants) {
-        return register(constants.key().identifier().getPath(), properties -> properties.lightEmission(constants.lightLevel()), constants.color());
+        return register(constants.key().identifier().getPath(), BucketItem::new, properties -> properties.lightEmission(constants.lightLevel()), constants.color(), constants);
     }
 
     public FluidRegistryObject<MekanismFluid, LiquidBlock, BucketItem> register(String name, int tint) {
@@ -67,11 +68,18 @@ public class FluidDeferredRegister {
 
     public <BUCKET extends BucketItem> FluidRegistryObject<MekanismFluid, LiquidBlock, BUCKET> register(String name, BucketCreator<BUCKET> bucketCreator,
           UnaryOperator<Fluid.Properties> fluidProperties, int tint) {
+        return register(name, bucketCreator, fluidProperties, tint, null);
+    }
+
+    @Deprecated
+    public <BUCKET extends BucketItem> FluidRegistryObject<MekanismFluid, LiquidBlock, BUCKET> register(String name, BucketCreator<BUCKET> bucketCreator,
+          UnaryOperator<Fluid.Properties> fluidProperties, int tint, @Nullable IChemicalConstant chemicalConstant) {
         DeferredHolder<Fluid, MekanismFluid> fluid = fluidRegister.register(name, rl -> new MekanismFluid(fluidProperties.apply(getMekBaseBuilder())
               //Set the translation string to the same as the block (we rely on the implementation detail that we make our fluid type's name is the same as the block's)
               .descriptionId(rl.toLanguageKey("block"))
               .bucketItem(ResourceKey.create(Registries.ITEM, rl.withSuffix("_bucket"))),
-              DeferredHolder.create(Registries.BLOCK, rl)
+              DeferredHolder.create(Registries.BLOCK, rl),
+              chemicalConstant
         ));
         ItemRegistryObject<BUCKET> bucket = itemRegister.registerItem(name + "_bucket", itemProperties -> bucketCreator.create(fluid.get(), itemProperties
               .stacksTo(1)

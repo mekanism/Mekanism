@@ -1,14 +1,21 @@
 package mekanism.common.fluid;
 
 import java.util.function.Supplier;
+import mekanism.common.base.IChemicalConstant;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.InsideBlockEffectType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.LavaFluid;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.registries.datamaps.builtin.FluidTemperature;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
@@ -20,7 +27,17 @@ public class MekanismFluid extends BaseFlowingFluid {
     private static final int WATER_DENSITY = 1_000;
     private static final int LAVA_DENSITY = 3_000;
 
+    @Nullable
+    private final IChemicalConstant chemicalConstant;
+
     public MekanismFluid(Fluid.Properties properties, @Nullable Supplier<? extends LiquidBlock> block) {
+        this(properties, block, null);
+    }
+
+    //TODO - 26.4: Re-implement some sort of logic for movement that doesn't rely on the legacy viscosity/density numbers
+    @Deprecated
+    public MekanismFluid(Fluid.Properties properties, @Nullable Supplier<? extends LiquidBlock> block, @Nullable IChemicalConstant chemicalConstant) {
+        this.chemicalConstant = chemicalConstant;
         super(properties, block);
     }
 
@@ -47,8 +64,15 @@ public class MekanismFluid extends BaseFlowingFluid {
         }
     }
 
-    //TODO - 26.4: Re-implement some sort of logic for this but with better variables
-    /*@Override
+    private int getViscosity() {
+        return chemicalConstant == null ? WATER_VISCOSITY : chemicalConstant.viscosity();
+    }
+
+    private int getDensity() {
+        return chemicalConstant == null ? WATER_DENSITY : Math.round(chemicalConstant.density());
+    }
+
+    @Override
     public void setItemMovement(ItemEntity entity) {
         if (getViscosity() <= WATER_VISCOSITY) {
             super.setItemMovement(entity);
@@ -90,5 +114,5 @@ public class MekanismFluid extends BaseFlowingFluid {
         }
         entity.jumpOutOfFluid(oldY);
         return true;
-    }*/
+    }
 }
