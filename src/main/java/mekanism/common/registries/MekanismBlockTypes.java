@@ -144,14 +144,17 @@ import mekanism.common.tile.transmitter.TileEntityTransmitter;
 import mekanism.common.tile.transmitter.TileEntityUniversalCable;
 import mekanism.common.util.ChemicalUtils;
 import mekanism.common.util.MekanismUtils;
+import mekanism.common.util.VoxelShapeUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.jspecify.annotations.Nullable;
 
 public class MekanismBlockTypes {
@@ -229,7 +232,7 @@ public class MekanismBlockTypes {
           .withSound(MekanismSounds.METALLURGIC_INFUSER)
           .withEnergyUsage(MekanismConfig.usage.metallurgicInfuser, TileEntityMetallurgicInfuser.BASE_TICKS_REQUIRED)
           .with(AttributeSideConfig.ADVANCED_ELECTRIC_MACHINE)
-          .withCustomShape(BlockShapes.METALLURGIC_INFUSER)
+          .withCustomShape(BlockShapes.METALLURGIC_INFUSER).withFullBlockInteraction()
           .withComputerSupport("metallurgicInfuser")
           .build();
     // Purification Chamber
@@ -260,7 +263,7 @@ public class MekanismBlockTypes {
           .withSound(MekanismSounds.PRESSURIZED_REACTION_CHAMBER)
           .withEnergyUsage(MekanismConfig.usage.pressurizedReactionBase, TileEntityPressurizedReactionChamber.BASE_DURATION)
           .withSideConfig(TransmissionType.ITEM, TransmissionType.CHEMICAL, TransmissionType.FLUID, TransmissionType.ENERGY)
-          .withCustomShape(BlockShapes.PRESSURIZED_REACTION_CHAMBER)
+          .withCustomShape(BlockShapes.PRESSURIZED_REACTION_CHAMBER).withFullBlockInteraction()
           .withComputerSupport("pressurizedReactionChamber")
           .build();
     // Chemical Crystallizer
@@ -268,10 +271,10 @@ public class MekanismBlockTypes {
           .createMachine(() -> MekanismTileEntityTypes.CHEMICAL_CRYSTALLIZER, MekanismLang.DESCRIPTION_CHEMICAL_CRYSTALLIZER)
           .withGui(() -> MekanismContainerTypes.CHEMICAL_CRYSTALLIZER)
           .with(AttributeUpgradeSupport.DEFAULT_MACHINE_UPGRADES)
-          .withSound(MekanismSounds.CHEMICAL_CRYSTALLIZER)
+          .withSound(MekanismSounds.CHEMICAL_CRYSTALLIZER).withFullBlockInteraction()
           .withEnergyUsage(MekanismConfig.usage.chemicalCrystallizer, TileEntityChemicalCrystallizer.BASE_TICKS_REQUIRED)
           .with(AttributeSideConfig.ADVANCED_ELECTRIC_MACHINE)
-          .withCustomShape(BlockShapes.CHEMICAL_CRYSTALLIZER)
+          .withCustomShape(BlockShapes.CHEMICAL_CRYSTALLIZER).withFullBlockInteraction()
           .withComputerSupport("chemicalCrystallizer")
           .build();
     // Chemical Dissolution Chamber
@@ -282,7 +285,7 @@ public class MekanismBlockTypes {
           .withEnergyUsage(MekanismConfig.usage.chemicalDissolutionChamber, TileEntityChemicalDissolutionChamber.BASE_TICKS_REQUIRED)
           .with(AttributeUpgradeSupport.DEFAULT_ADVANCED_MACHINE_UPGRADES)
           .with(AttributeSideConfig.ADVANCED_ELECTRIC_MACHINE)
-          .withCustomShape(BlockShapes.CHEMICAL_DISSOLUTION_CHAMBER)
+          .withCustomShape(BlockShapes.CHEMICAL_DISSOLUTION_CHAMBER).withFullBlockInteraction()
           .withComputerSupport("chemicalDissolutionChamber")
           .build();
     // Chemical Infuser
@@ -293,7 +296,7 @@ public class MekanismBlockTypes {
           .withSound(MekanismSounds.CHEMICAL_INFUSER)
           .withEnergyUsage(MekanismConfig.usage.chemicalInfuser)
           .withSideConfig(TransmissionType.CHEMICAL, TransmissionType.ITEM, TransmissionType.ENERGY)
-          .withCustomShape(BlockShapes.CHEMICAL_INFUSER)
+          .withCustomShape(BlockShapes.CHEMICAL_INFUSER).withFullBlockInteraction()
           .withComputerSupport("chemicalInfuser")
           .build();
     // Chemical Oxidizer
@@ -304,7 +307,7 @@ public class MekanismBlockTypes {
           .withSound(MekanismSounds.CHEMICAL_OXIDIZER)
           .withEnergyUsage(MekanismConfig.usage.chemicalOxidizer, TileEntityChemicalOxidizer.BASE_TICKS_REQUIRED)
           .with(AttributeSideConfig.ADVANCED_ELECTRIC_MACHINE)
-          .withCustomShape(BlockShapes.CHEMICAL_OXIDIZER)
+          .withCustomShape(BlockShapes.CHEMICAL_OXIDIZER).withFullBlockInteraction()
           .withComputerSupport("chemicalOxidizer")
           .build();
     // Chemical Washer
@@ -315,7 +318,7 @@ public class MekanismBlockTypes {
           .withSound(MekanismSounds.CHEMICAL_WASHER)
           .withEnergyUsage(MekanismConfig.usage.chemicalWasher)
           .withSideConfig(TransmissionType.CHEMICAL, TransmissionType.FLUID, TransmissionType.ITEM, TransmissionType.ENERGY)
-          .withCustomShape(BlockShapes.CHEMICAL_WASHER)
+          .withCustomShape(BlockShapes.CHEMICAL_WASHER).withFullBlockInteraction()
           .withComputerSupport("chemicalWasher")
           .build();
     // Rotary Condensentrator
@@ -326,7 +329,7 @@ public class MekanismBlockTypes {
           .withSound(MekanismSounds.ROTARY_CONDENSENTRATOR)
           .withEnergyUsage(MekanismConfig.usage.rotaryCondensentrator)
           .withSideConfig(TransmissionType.CHEMICAL, TransmissionType.FLUID, TransmissionType.ITEM, TransmissionType.ENERGY)
-          .withCustomShape(BlockShapes.ROTARY_CONDENSENTRATOR)
+          .withCustomShape(BlockShapes.ROTARY_CONDENSENTRATOR).withFullBlockInteraction()
           .withComputerSupport("rotaryCondensentrator")
           .build();
     // Electrolytic Separator
@@ -337,7 +340,7 @@ public class MekanismBlockTypes {
           .withSound(MekanismSounds.ELECTROLYTIC_SEPARATOR)
           .withEnergyUsage(() -> MathUtils.multiplyClamped(2, ChemicalUtils.hydrogenEnergyDensity()))
           .withSideConfig(TransmissionType.FLUID, TransmissionType.CHEMICAL, TransmissionType.ITEM, TransmissionType.ENERGY)
-          .withCustomShape(BlockShapes.ELECTROLYTIC_SEPARATOR)
+          .withCustomShape(BlockShapes.ELECTROLYTIC_SEPARATOR).withFullBlockInteraction()
           .withComputerSupport("electrolyticSeparator")
           .build();
     // Digital Miner
@@ -440,7 +443,7 @@ public class MekanismBlockTypes {
           .withEnergyUsage(MekanismConfig.usage.laser)
           .withSound(MekanismSounds.LASER)
           .with(Attributes.ACTIVE, new AttributeStateFacing(BlockStateProperties.FACING, FacePlacementType.SELECTED_FACE), Attributes.SECURITY)
-          .withCustomShape(BlockShapes.LASER)
+          .withCustomShape(BlockShapes.LASER, BlockShapes.LASER_INTERACTION)
           .withComputerSupport("laser")
           .build();
     // Laser Amplifier
@@ -449,7 +452,7 @@ public class MekanismBlockTypes {
           .withEnergyStorage(MekanismConfig.storage.laserAmplifier)
           .with(new AttributeStateFacing(BlockStateProperties.FACING, FacePlacementType.SELECTED_FACE), Attributes.REDSTONE, Attributes.COMPARATOR, Attributes.SECURITY)
           .with(new AttributeRedstoneEmitter<>((tile, _) -> tile.getRedstoneLevel(), (state, direction) -> direction != null && direction.getOpposite() != Attribute.getFacing(state)))
-          .withCustomShape(BlockShapes.LASER_AMPLIFIER)
+          .withCustomShape(BlockShapes.LASER_AMPLIFIER).withFullBlockInteraction()
           .withComputerSupport("laserAmplifier")
           .build();
     // Laser Tractor Beam
@@ -459,7 +462,7 @@ public class MekanismBlockTypes {
           .withEnergyStorage(MekanismConfig.storage.laserTractorBeam)
           .with(AttributeUpgradeSupport.XP_CONTAINMENT_ONLY)
           .with(new AttributeStateFacing(BlockStateProperties.FACING, FacePlacementType.SELECTED_FACE), Attributes.COMPARATOR, Attributes.SECURITY, Attributes.INVENTORY)
-          .withCustomShape(BlockShapes.LASER_AMPLIFIER)
+          .withCustomShape(BlockShapes.LASER_AMPLIFIER).withFullBlockInteraction()
           .withComputerSupport("laserTractorBeam")
           .build();
     // Resistive Heater
@@ -469,7 +472,7 @@ public class MekanismBlockTypes {
           //The storage is the same as the default, but in case we change the heater usage multiplier then we want this to update
           .withEnergyUsage(() -> TileEntityResistiveHeater.BASE_USAGE)
           .without(AttributeComparator.class)
-          .withCustomShape(BlockShapes.RESISTIVE_HEATER)
+          .withCustomShape(BlockShapes.RESISTIVE_HEATER).withFullBlockInteraction()
           .withSound(MekanismSounds.RESISTIVE_HEATER)
           .withComputerSupport("resistiveHeater")
           .with(AttributeUpgradeSupport.MUFFLING_ONLY)
@@ -481,7 +484,7 @@ public class MekanismBlockTypes {
           .withGui(() -> MekanismContainerTypes.SEISMIC_VIBRATOR)
           .withEnergyUsage(MekanismConfig.usage.seismicVibrator)
           .without(AttributeComparator.class, AttributeParticleFX.class)
-          .withCustomShape(BlockShapes.SEISMIC_VIBRATOR)
+          .withCustomShape(BlockShapes.SEISMIC_VIBRATOR, Block.column(16, 0, 32))
           .with(AttributeCustomSelectionBox.JAVA)
           .with(AttributeHasBounding.ABOVE_ONLY)
           .withComputerSupport("seismicVibrator")
@@ -525,7 +528,7 @@ public class MekanismBlockTypes {
           .with(AttributeUpgradeSupport.ANCHOR_ONLY)
           .with(new AttributeStateFacing(BlockStateProperties.FACING), Attributes.INVENTORY, Attributes.SECURITY, Attributes.REDSTONE)
           .withSideConfig(TransmissionType.ITEM, TransmissionType.FLUID, TransmissionType.CHEMICAL, TransmissionType.ENERGY, TransmissionType.HEAT)
-          .withCustomShape(BlockShapes.QUANTUM_ENTANGLOPORTER)
+          .withCustomShape(BlockShapes.QUANTUM_ENTANGLOPORTER).withFullBlockInteraction()
           .withComputerSupport("quantumEntangloporter")
           .build();
     // Logistical Sorter
@@ -534,7 +537,7 @@ public class MekanismBlockTypes {
           .withGui(() -> MekanismContainerTypes.LOGISTICAL_SORTER)
           .with(AttributeUpgradeSupport.MUFFLING_ONLY)
           .with(new AttributeStateFacing(BlockStateProperties.FACING, FacePlacementType.SELECTED_FACE))
-          .withCustomShape(BlockShapes.LOGISTICAL_SORTER)
+          .withCustomShape(BlockShapes.LOGISTICAL_SORTER, BlockShapes.SORTER_INTERACTION)
           .withSound(MekanismSounds.LOGISTICAL_SORTER)
           .withComputerSupport("logisticalSorter")
           .replace(Attributes.ACTIVE)
@@ -587,7 +590,10 @@ public class MekanismBlockTypes {
           .withEnergyUsage(MekanismConfig.usage.isotopicCentrifuge)
           .withSideConfig(TransmissionType.CHEMICAL, TransmissionType.ITEM, TransmissionType.ENERGY)
           .withSound(MekanismSounds.ISOTOPIC_CENTRIFUGE)
-          .withCustomShape(BlockShapes.ISOTOPIC_CENTRIFUGE)
+          .withCustomShape(BlockShapes.ISOTOPIC_CENTRIFUGE, VoxelShapeUtils.combine(
+                Shapes.block(),
+                Block.column(10, 0, 32)
+          ))
           .with(AttributeHasBounding.ABOVE_ONLY)
           .withComputerSupport("isotopicCentrifuge")
           .build();
@@ -609,7 +615,7 @@ public class MekanismBlockTypes {
           .withSound(MekanismSounds.ANTIPROTONIC_NUCLEOSYNTHESIZER)
           .with(new AttributeUpgradeSupport(MekanismTags.Upgrades.NUCLEOSYNTHESIZER))
           .with(AttributeSideConfig.ADVANCED_ELECTRIC_MACHINE)
-          .withCustomShape(BlockShapes.ANTIPROTONIC_NUCLEOSYNTHESIZER)
+          .withCustomShape(BlockShapes.ANTIPROTONIC_NUCLEOSYNTHESIZER).withFullBlockInteraction()
           .withComputerSupport("antiprotonicNucleosynthesizer")
           .build();
     // Pigment Extractor
@@ -659,7 +665,7 @@ public class MekanismBlockTypes {
     public static final BlockTypeTile<TileEntityQIODriveArray> QIO_DRIVE_ARRAY = BlockTileBuilder
           .createBlock(() -> MekanismTileEntityTypes.QIO_DRIVE_ARRAY, MekanismLang.DESCRIPTION_QIO_DRIVE_ARRAY)
           .withGui(() -> MekanismContainerTypes.QIO_DRIVE_ARRAY)
-          .withCustomShape(BlockShapes.QIO_DRIVE_ARRAY)
+          .withCustomShape(BlockShapes.QIO_DRIVE_ARRAY).withFullBlockInteraction()
           .with(new AttributeStateFacing(), Attributes.SECURITY, Attributes.INVENTORY, Attributes.ACTIVE)
           .withComputerSupport("qioDriveArray")
           .build();
@@ -675,7 +681,7 @@ public class MekanismBlockTypes {
     public static final BlockTypeTile<TileEntityQIOImporter> QIO_IMPORTER = BlockTileBuilder
           .createBlock(() -> MekanismTileEntityTypes.QIO_IMPORTER, MekanismLang.DESCRIPTION_QIO_IMPORTER)
           .withGui(() -> MekanismContainerTypes.QIO_IMPORTER)
-          .withCustomShape(BlockShapes.QIO_IMPORTER)
+          .withCustomShape(BlockShapes.QIO_IMPORTER, BlockShapes.QIO_IMPORTER_INTERACTION)
           .with(new AttributeStateFacing(BlockStateProperties.FACING, FacePlacementType.SELECTED_FACE), Attributes.SECURITY, Attributes.REDSTONE, Attributes.ACTIVE)
           .with(AttributeUpgradeSupport.QIO_FILTER_HANDLER)
           .withComputerSupport("qioImporter")
@@ -684,7 +690,7 @@ public class MekanismBlockTypes {
     public static final BlockTypeTile<TileEntityQIOExporter> QIO_EXPORTER = BlockTileBuilder
           .createBlock(() -> MekanismTileEntityTypes.QIO_EXPORTER, MekanismLang.DESCRIPTION_QIO_EXPORTER)
           .withGui(() -> MekanismContainerTypes.QIO_EXPORTER)
-          .withCustomShape(BlockShapes.QIO_EXPORTER)
+          .withCustomShape(BlockShapes.QIO_EXPORTER, BlockShapes.QIO_EXPORTER_INTERACTION)
           .with(new AttributeStateFacing(BlockStateProperties.FACING, FacePlacementType.SELECTED_FACE), Attributes.SECURITY, Attributes.REDSTONE, Attributes.ACTIVE, Attributes.INVENTORY)
           .with(AttributeUpgradeSupport.QIO_FILTER_HANDLER)
           .withComputerSupport("qioExporter")
@@ -693,7 +699,7 @@ public class MekanismBlockTypes {
     public static final BlockTypeTile<TileEntityQIORedstoneAdapter> QIO_REDSTONE_ADAPTER = BlockTileBuilder
           .createBlock(() -> MekanismTileEntityTypes.QIO_REDSTONE_ADAPTER, MekanismLang.DESCRIPTION_QIO_REDSTONE_ADAPTER)
           .withGui(() -> MekanismContainerTypes.QIO_REDSTONE_ADAPTER)
-          .withCustomShape(BlockShapes.QIO_REDSTONE_ADAPTER)
+          .withCustomShape(BlockShapes.QIO_REDSTONE_ADAPTER, BlockShapes.QIO_REDSTONE_ADAPTER_INTERACTION)
           .with(new AttributeStateFacing(BlockStateProperties.FACING, FacePlacementType.SELECTED_FACE), Attributes.SECURITY, Attributes.ACTIVE)
           .with(new AttributeRedstoneEmitter<>(TileEntityQIORedstoneAdapter::getRedstoneLevel, (state, direction) -> direction != null && direction.getOpposite() == Attribute.getFacing(state)))
           .withComputerSupport("qioRedstoneAdapter")
@@ -825,7 +831,7 @@ public class MekanismBlockTypes {
     public static final BlockTypeTile<TileEntitySuperchargedCoil> SUPERCHARGED_COIL = BlockTileBuilder
           .createBlock(() -> MekanismTileEntityTypes.SUPERCHARGED_COIL, MekanismLang.DESCRIPTION_SUPERCHARGED_COIL)
           .with(new AttributeStateFacing(BlockStateProperties.FACING, FacePlacementType.SELECTED_FACE))
-          .withCustomShape(BlockShapes.SUPERCHARGED_COIL)
+          .withCustomShape(BlockShapes.SUPERCHARGED_COIL, BlockShapes.SUPERCHARGED_COIL_INTERACTION)
           .internalMultiblock()
           .build();
 
@@ -955,7 +961,7 @@ public class MekanismBlockTypes {
     private static <TILE extends TileEntityChemicalTank> Machine<TILE> createChemicalTank(ChemicalTankTier tier, Supplier<TileEntityTypeRegistryObject<TILE>> tile, @Nullable Supplier<BlockRegistryObject<?, ?>> upgradeBlock) {
         return MachineBuilder.createMachine(tile, MekanismLang.DESCRIPTION_CHEMICAL_TANK)
               .withGui(() -> MekanismContainerTypes.CHEMICAL_TANK)
-              .withCustomShape(BlockShapes.CHEMICAL_TANK)
+              .withCustomShape(BlockShapes.CHEMICAL_TANK, BlockShapes.CHEMICAL_TANK_INTERACTION)
               .with(new AttributeTier<>(tier), new AttributeUpgradeable(upgradeBlock))
               .withSideConfig(TransmissionType.CHEMICAL, TransmissionType.ITEM)
               .without(AttributeParticleFX.class, AttributeStateActive.class)

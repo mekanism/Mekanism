@@ -116,9 +116,8 @@ public class BlockEnergyCube extends BlockTileModel<TileEntityEnergyCube, Machin
 
     /// 0 for an input is equivalent to false, 1 is equivalent to true
     private static int getIndex(int top, int bottom, int front, int back, int left, int right, boolean rotateVertical, boolean rotateHorizontal) {
-        return ((((((top | bottom << 1) | front << 2) | back << 3) | left << 4) | right << 5) | (rotateVertical ? 1 : 0) << 6) | (rotateHorizontal ? 1 : 0) << 7;
+        return top | bottom << 1 | front << 2 | back << 3 | left << 4 | right << 5 | (rotateVertical ? 1 : 0) << 6 | (rotateHorizontal ? 1 : 0) << 7;
     }
-
 
     public BlockEnergyCube(Machine<TileEntityEnergyCube> type, BlockBehaviour.Properties properties) {
         //Note: We require setting variable opacity so that the block state does not cache the ability of if blocks can be placed on top of the energy cube
@@ -160,6 +159,11 @@ public class BlockEnergyCube extends BlockTileModel<TileEntityEnergyCube, Machin
             }
         }
         return bounds[index];
+    }
+
+    @Override
+    protected VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return Shapes.block();
     }
 
     /// @return 1 if the side is enabled, 0 otherwise

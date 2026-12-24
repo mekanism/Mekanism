@@ -81,6 +81,7 @@ public abstract class BlockTransmitter<TILE extends TileEntityTransmitter> exten
         return false;
     }
 
+    //TODO - 26.4: Is it worth overriding the interaction shape?
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         if (!context.isHoldingItem(MekanismItems.CONFIGURATOR.value())) {

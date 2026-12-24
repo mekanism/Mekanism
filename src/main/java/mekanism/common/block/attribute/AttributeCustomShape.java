@@ -5,5 +5,5 @@ import java.util.Map;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public record AttributeCustomShape(Either<VoxelShape, Map<Direction, VoxelShape>> bounds) implements Attribute {
+public record AttributeCustomShape(Either<VoxelShape, Map<Direction, VoxelShape>> bounds) implements CustomShapeAttribute {
 }

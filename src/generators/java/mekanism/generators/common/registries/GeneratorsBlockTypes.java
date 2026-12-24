@@ -61,7 +61,7 @@ public class GeneratorsBlockTypes {
           .createGenerator(() -> GeneratorsTileEntityTypes.HEAT_GENERATOR, GeneratorsLang.DESCRIPTION_HEAT_GENERATOR)
           .withGui(() -> GeneratorsContainerTypes.HEAT_GENERATOR)
           .withEnergyStorage(MekanismGeneratorsConfig.storageConfig.heatGenerator)
-          .withCustomShape(BlockShapes.HEAT_GENERATOR)
+          .withCustomShape(BlockShapes.HEAT_GENERATOR).withFullBlockInteraction()
           .withSound(GeneratorsSounds.HEAT_GENERATOR)
           .with(AttributeUpgradeSupport.MUFFLING_ONLY)
           .withComputerSupport("heatGenerator")
@@ -75,7 +75,7 @@ public class GeneratorsBlockTypes {
           .createGenerator(() -> GeneratorsTileEntityTypes.BIO_GENERATOR, GeneratorsLang.DESCRIPTION_BIO_GENERATOR)
           .withGui(() -> GeneratorsContainerTypes.BIO_GENERATOR)
           .withEnergyStorage(MekanismGeneratorsConfig.storageConfig.bioGenerator)
-          .withCustomShape(BlockShapes.BIO_GENERATOR)
+          .withCustomShape(BlockShapes.BIO_GENERATOR).withFullBlockInteraction()
           .withSound(GeneratorsSounds.BIO_GENERATOR)
           .with(AttributeUpgradeSupport.MUFFLING_ONLY)
           .withComputerSupport("bioGenerator")
@@ -125,7 +125,7 @@ public class GeneratorsBlockTypes {
           .withGui(() -> GeneratorsContainerTypes.GAS_BURNING_GENERATOR)
           //TODO - 26.3: re-implement the change here
           .withEnergyStorage(() -> MathUtils.multiplyClamped(1_000, ChemicalUtils.hydrogenEnergyDensity()))
-          .withCustomShape(BlockShapes.GAS_BURNING_GENERATOR)
+          .withCustomShape(BlockShapes.GAS_BURNING_GENERATOR).withFullBlockInteraction()
           .with(AttributeCustomSelectionBox.JSON)
           .withSound(GeneratorsSounds.GAS_BURNING_GENERATOR)
           .with(AttributeUpgradeSupport.MUFFLING_ONLY)
@@ -235,13 +235,13 @@ public class GeneratorsBlockTypes {
     public static final BlockTypeTile<TileEntityFissionFuelAssembly> FISSION_FUEL_ASSEMBLY = BlockTileBuilder
           .createBlock(() -> GeneratorsTileEntityTypes.FISSION_FUEL_ASSEMBLY, GeneratorsLang.DESCRIPTION_FISSION_FUEL_ASSEMBLY)
           .internalMultiblock()
-          .withCustomShape(BlockShapes.FUEL_ASSEMBLY)
+          .withCustomShape(BlockShapes.FUEL_ASSEMBLY).withFullBlockInteraction()
           .build();
     // Control Rod Assembly
     public static final BlockTypeTile<TileEntityControlRodAssembly> CONTROL_ROD_ASSEMBLY = BlockTileBuilder
           .createBlock(() -> GeneratorsTileEntityTypes.CONTROL_ROD_ASSEMBLY, GeneratorsLang.DESCRIPTION_CONTROL_ROD_ASSEMBLY)
           .internalMultiblock()
-          .withCustomShape(BlockShapes.CONTROL_ROD_ASSEMBLY)
+          .withCustomShape(BlockShapes.CONTROL_ROD_ASSEMBLY).withFullBlockInteraction()
           .build();
 
     // Fusion Reactor Controller

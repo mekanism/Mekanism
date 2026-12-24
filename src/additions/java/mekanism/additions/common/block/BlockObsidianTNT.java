@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockObsidianTNT extends TntBlock implements SimpleWaterloggedBlock {
 
-    private static final VoxelShape bounds = VoxelShapeUtils.combine(
+    private static final VoxelShape BOUNDS = VoxelShapeUtils.combine(
           box(0, 0, 0, 16, 3, 16),//Wooden1
           box(0, 8, 0, 16, 11, 16),//Wooden2
           box(12.5, 11.8, 12.5, 13.5, 13.8, 13.5),//Wick1
@@ -68,6 +68,7 @@ public class BlockObsidianTNT extends TntBlock implements SimpleWaterloggedBlock
           box(1, -1, 11, 5, 12, 15),//Rod8
           box(1, -1, 1, 5, 12, 5)//Rod9
     );
+    private static final VoxelShape INTERACTION_SHAPE = column(16, -1, 13.8);
 
     public BlockObsidianTNT(BlockBehaviour.Properties properties) {
         super(BlockStateHelper.applyLightLevelAdjustments(properties.mapColor(MapColor.COLOR_BLACK).ignitedByLava()));
@@ -116,8 +117,13 @@ public class BlockObsidianTNT extends TntBlock implements SimpleWaterloggedBlock
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return bounds;
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return BOUNDS;
+    }
+
+    @Override
+    protected VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return INTERACTION_SHAPE;
     }
 
     @Override

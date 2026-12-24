@@ -328,6 +328,7 @@ public final class BlockShapes {
           box(6, 13, 6, 10, 14, 10), // ring1
           box(6, 11, 6, 10, 12, 10) // ring2
     ));
+    public static final Map<Direction, VoxelShape> LASER_INTERACTION = VoxelShapeUtils.rotateAllLegacy(Block.column(8, 0, 16));
     public static final Map<Direction, VoxelShape> LASER_AMPLIFIER = VoxelShapeUtils.rotateAllInitialDown(VoxelShapeUtils.combine(
           box(1, 1, 1, 15, 15, 15),//Base
           box(0, 3, 3, 1, 13, 13),//S1
@@ -460,6 +461,8 @@ public final class BlockShapes {
           box(3.5, 7.5, 6, 4.5, 8.5, 7), // bulb3
           box(11.5, 7.5, 6, 12.5, 8.5, 7) // bulb4
     ));
+    //TODO: Optimize this to only have to be three shapes not six?
+    public static final Map<Direction, VoxelShape> SORTER_INTERACTION = Shapes.rotateAll(Block.column(12, 0, 16));
     public static final Map<Direction, VoxelShape> SECURITY_DESK = Shapes.rotateHorizontal(VoxelShapeUtils.combine(
           box(0, 6, 0, 16, 13, 16), // desk_top
           box(1, 5, 1, 15, 6, 15), // desk_middle
@@ -484,6 +487,7 @@ public final class BlockShapes {
           box(6.5, 14, 6.5, 9.5, 15, 9.5), // valve
           box(7, 12, 7, 9, 14, 9) // valveBase
     ));
+    public static final VoxelShape CHEMICAL_TANK_INTERACTION = Block.column(10, 0, 16);
     public static final Map<Direction, VoxelShape> INDUSTRIAL_ALARM = VoxelShapeUtils.rotateAllInitialDown(VoxelShapeUtils.combine(
           box(5, 15, 5, 11, 16, 11),
           box(6, 11, 6, 10, 15, 10)
@@ -522,6 +526,7 @@ public final class BlockShapes {
           box(9, 7, 9, 10, 8, 10), // antenna_1
           box(6, 7, 6, 7, 9, 7) // antenna_2
     ));
+    public static final Map<Direction, VoxelShape> QIO_IMPORTER_INTERACTION = VoxelShapeUtils.rotateAllLegacy(Block.column(8, 0, 10));
     public static final Map<Direction, VoxelShape> QIO_EXPORTER = VoxelShapeUtils.rotateAll(VoxelShapeUtils.combine(
           box(4, 0, 4, 12, 1, 12), // disc_base
           box(5, 4, 5, 11, 5, 6), // ring_top_led_1
@@ -546,6 +551,7 @@ public final class BlockShapes {
           box(6, 9, 6, 7, 10, 7), // crown_3
           box(9, 9, 6, 10, 10, 7) // crown_4
     ), OctahedralGroup.BLOCK_ROT_X_90);
+    public static final Map<Direction, VoxelShape> QIO_EXPORTER_INTERACTION = VoxelShapeUtils.rotateAll(Block.column(8, 0, 10), OctahedralGroup.BLOCK_ROT_X_90);
     public static final Map<Direction, VoxelShape> QIO_REDSTONE_ADAPTER = VoxelShapeUtils.rotateAll(VoxelShapeUtils.combine(
           box(4, 0, 4, 12, 1, 12), // disc_base
           box(5, 2, 5, 11, 3, 6), // ring_led_1
@@ -561,6 +567,7 @@ public final class BlockShapes {
           box(6, 8, 6, 10, 9, 10), // disc_top
           box(7, 5, 7, 9, 11, 9) // torch
     ), OctahedralGroup.BLOCK_ROT_X_90);
+    public static final Map<Direction, VoxelShape> QIO_REDSTONE_ADAPTER_INTERACTION = VoxelShapeUtils.rotateAll(Block.column(8, 0, 11), OctahedralGroup.BLOCK_ROT_X_90);
     //Save a tiny bit of memory by just referencing the fluid tank shape as it is identical
     public static final VoxelShape RADIOACTIVE_WASTE_BARREL = FLUID_TANK;
     public static final Map<Direction, VoxelShape> MODIFICATION_STATION = Shapes.rotateHorizontal(VoxelShapeUtils.combine(
@@ -636,6 +643,7 @@ public final class BlockShapes {
           box(4, 3, 7, 6, 8, 9), // coil_3
           box(10, 3, 7, 12, 8, 9) // coil_4
     ), OctahedralGroup.BLOCK_ROT_X_90);
+    public static final Map<Direction, VoxelShape> SUPERCHARGED_COIL_INTERACTION = VoxelShapeUtils.rotateAll(Block.column(4, 0, 16), OctahedralGroup.BLOCK_ROT_X_90);
     public static final Map<Direction, VoxelShape> ANTIPROTONIC_NUCLEOSYNTHESIZER = Shapes.rotateHorizontal(VoxelShapeUtils.combine(
           box(0, 5, 0, 16, 8, 16),
           box(1, 3, 1, 15, 5, 15),

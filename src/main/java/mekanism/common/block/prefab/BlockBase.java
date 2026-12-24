@@ -6,10 +6,12 @@ import mekanism.api.text.TextComponentUtil;
 import mekanism.api.tier.BaseTier;
 import mekanism.common.block.BlockMekanism;
 import mekanism.common.block.attribute.Attribute;
+import mekanism.common.block.attribute.AttributeCustomInteractionShape;
 import mekanism.common.block.attribute.AttributeCustomShape;
 import mekanism.common.block.attribute.AttributeStateFacing;
 import mekanism.common.block.attribute.Attributes.AttributeCustomPathType;
 import mekanism.common.block.attribute.Attributes.AttributeCustomResistance;
+import mekanism.common.block.attribute.CustomShapeAttribute;
 import mekanism.common.block.interfaces.IColoredBlock;
 import mekanism.common.block.interfaces.IHasDescription;
 import mekanism.common.block.interfaces.ITypeBlock;
@@ -98,21 +100,34 @@ public class BlockBase<TYPE extends BlockType> extends BlockMekanism implements 
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         AttributeCustomShape customShape = type.get(AttributeCustomShape.class);
-        if (customShape != null) {
-            if (customShape.bounds().left().isPresent()) {
-                //If there is only one voxel shape for this model use it directly regardless of the direction it is facing
-                return customShape.bounds().left().get();
-            }
-            AttributeStateFacing attr = type.get(AttributeStateFacing.class);
-            if (attr == null) {
-                throw new IllegalStateException("AttributeStateFacing not found for a block with multiple custom shapes; " + this);
-            }
-            Map<Direction, VoxelShape> bounds = customShape.bounds().right().orElseThrow();
-            return Objects.requireNonNull(bounds.get(attr.getDirection(state)));
+        if (customShape == null) {
+            return super.getShape(state, level, pos, context);
         }
-        return super.getShape(state, world, pos, context);
+        return getShape(customShape, state);
+    }
+
+    @Override
+    protected VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        AttributeCustomInteractionShape customShape = type.get(AttributeCustomInteractionShape.class);
+        if (customShape == null) {
+            return super.getInteractionShape(state, level, pos);
+        }
+        return getShape(customShape, state);
+    }
+
+    private VoxelShape getShape(CustomShapeAttribute customShape, BlockState state) {
+        if (customShape.bounds().left().isPresent()) {
+            //If there is only one voxel shape for this model use it directly regardless of the direction it is facing
+            return customShape.bounds().left().get();
+        }
+        AttributeStateFacing attr = type.get(AttributeStateFacing.class);
+        if (attr == null) {
+            throw new IllegalStateException("AttributeStateFacing not found for a block with multiple custom shapes; " + this);
+        }
+        Map<Direction, VoxelShape> bounds = customShape.bounds().right().orElseThrow();
+        return Objects.requireNonNull(bounds.get(attr.getDirection(state)));
     }
 
     @Override

@@ -7,6 +7,7 @@ import java.util.Map;
 import mekanism.api.text.IHasTranslationKey;
 import mekanism.api.tier.ITier;
 import mekanism.common.block.attribute.Attribute;
+import mekanism.common.block.attribute.AttributeCustomInteractionShape;
 import mekanism.common.block.attribute.AttributeCustomShape;
 import mekanism.common.block.attribute.AttributeHasBounding;
 import mekanism.common.block.attribute.AttributeHasBounding.HandleBoundingBlock;
@@ -142,6 +143,22 @@ public class BlockType {
 
         public T withCustomShape(Map<Direction, VoxelShape> shape) {
             return with(new AttributeCustomShape(Either.right(shape)));
+        }
+
+        public T withCustomShape(VoxelShape shape, VoxelShape interactionShape) {
+            return withCustomShape(shape).with(new AttributeCustomInteractionShape(Either.left(interactionShape)));
+        }
+
+        public T withCustomShape(Map<Direction, VoxelShape> shape, Map<Direction, VoxelShape> interactionShape) {
+            return withCustomShape(shape).with(new AttributeCustomInteractionShape(Either.right(interactionShape)));
+        }
+
+        public T withCustomShape(Map<Direction, VoxelShape> shape, VoxelShape interactionShape) {
+            return withCustomShape(shape).with(new AttributeCustomInteractionShape(Either.left(interactionShape)));
+        }
+
+        public T withFullBlockInteraction() {
+            return with(AttributeCustomInteractionShape.FULL_BLOCK);
         }
 
         public T withLight(int light) {
