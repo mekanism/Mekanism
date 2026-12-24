@@ -25,10 +25,9 @@ properly/upgrade safely from one version to the next.
 ### Known Issues/Things that we haven't finished implementing yet ###
 - Docs for registering Chemicals
 - Updated docs for changes in recipe serialization
-- Rebalanced energy consumption and storage values for gear, and some misc blocks
-- Machines with energy that are broken display that they have more energy stored than their capacity
+- Rebalanced energy consumption and storage values for gear, and some misc blocks. For example lasers can't break blocks currently
+- Reworking our GUIs to fully support vanilla's new keyboard navigation and finally adding narrator support
 - Various feature requests that may require making breaking changes to some parts of the API
-- Fully adapting to vanilla's changes in relation to keyboard navigation
 
 
 # Discord #

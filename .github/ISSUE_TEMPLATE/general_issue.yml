@@ -24,16 +24,15 @@ body:
       label: Minecraft version
       description: What version of Minecraft are you using?
       options:
-        - 1.21.1 (Latest)
-        - 1.20.x or earlier (No longer being developed)
-        - 26.4 (Manually Compiled, specify git commit hash)
+        - 26.4 (Latest)
+        - 1.21.x or earlier (No longer being developed)
     validations:
       required: true
   - type: input
     attributes:
       label: NeoForge version
       description: What version of NeoForge are you using?
-      placeholder: e.g. 21.1.194
+      placeholder: e.g. 26.4.1.4-beta
     validations:
       required: true
   - type: dropdown
@@ -42,9 +41,8 @@ body:
       label: Mekanism version
       description: What version of Mekanism are you using?
       options:
-        - 10.7.20 (Latest)
-        - 10.7.19
-        - 10.7.18
+        - 10.8.0 (Latest)
+        - 10.7.20
         - Older
         - Current Dev Branch (Manually Compiled, specify git commit hash)
     validations:
