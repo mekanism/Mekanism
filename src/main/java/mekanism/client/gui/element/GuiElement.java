@@ -155,7 +155,12 @@ public abstract class GuiElement extends MekanismWidget implements ContainerEven
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        return ContainerEventHandler.super.mouseClicked(event, isDoubleClick) || super.mouseClicked(event, isDoubleClick);
+        if (ContainerEventHandler.super.mouseClicked(event, isDoubleClick)) {
+            return true;
+        }
+        //Mark the sub element as no longer focused if the click wasn't handled by it so that we can properly intercept window dragging and only allow dragging when not trying to drag a sub element
+        setFocused(null);
+        return super.mouseClicked(event, isDoubleClick);
     }
 
     //TODO - 26.4: Do we need to override mouseScrolled?

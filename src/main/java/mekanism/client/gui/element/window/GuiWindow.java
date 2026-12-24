@@ -93,7 +93,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
             if (canPin()) {
                 addChild(MekanismButton.iconBuilder(gui, _ -> togglePinned())
                       .bounds(getRelativeX() + 16, getRelativeY() + 6, PIN_WIDTH, 8)
-                      .toggleIcon(this::isPinned, PINNED, UNPINNED)
+                      .toggleIcon(this::isPinned, UNPINNED, PINNED)
                       .toggleTooltip(this::isPinned, MekanismLang.UNPIN, MekanismLang.PIN)
                       .build());
             }
@@ -177,7 +177,7 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
     @Override
     protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
         super.onDrag(event, deltaX, deltaY);
-        if (movingWindow) {
+        if (movingWindow && getFocused() == null) {
             int newDX = (int) Math.round(event.x() - dragX), newDY = (int) Math.round(event.y() - dragY);
             int changeX = Math.clamp(newDX - prevDX, -getX(), getGuiScaledWidth() - getRight());
             int changeY = Math.clamp(newDY - prevDY, -getY(), getGuiScaledHeight() - getBottom());
