@@ -319,8 +319,8 @@ public class Mekanism {
     }
 
     private void serverStarted(ServerStartedEvent event) {
-        QIOGlobalItemLookup.serverLoad(event.getServer());
         FrequencyControllerManager.serverLoad(event.getServer());
+        QIOGlobalItemLookup.serverLoad(event.getServer());
     }
 
     private void serverStopped(ServerStoppedEvent event) {
