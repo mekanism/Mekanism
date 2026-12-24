@@ -1082,7 +1082,7 @@ if (System.getenv('CURSEFORGE_KEY') != null || project.hasProperty('curseforgeKe
             setGenericCurseArtifactData(main, changelogFile)
             //Include the API jar as a secondary file to the main file
             //TODO - 26.4: Re-evaluate this, the latest version of CFG doesn't include https://github.com/Darkhax/CurseForgeGradle/commit/ae446d8b74d92a1741133e6b38171dccc426aef2
-            setGenericCurseArtifactData(withAdditionalFile(apiJar), changelogFile)
+            //withAdditionalFile(apiJar)
             //Add optional deps
             addOptional(
                     //Computers
