@@ -305,7 +305,7 @@ public class GeneralConfig extends BaseMekanismConfig {
         spsOutputTankCapacity = CachedLongValue.wrap(this, MekanismConfigTranslations.GENERAL_SPS_CAPACITY_OUTPUT.applyToBuilder(builder)
               .defineInRange("outputTankCapacity", FluidInstance.BUCKET_VOLUME, 1, Long.MAX_VALUE));
         spsEnergyPerInput = CachedLongValue.wrap(this, MekanismConfigTranslations.GENERAL_SPS_ENERGY_PER.applyToBuilder(builder)
-              .defineInRange("energyPerInput", 1_000_000, 0, Long.MAX_VALUE));
+              .defineInRange("energyPerInput", 4_000, 0, Long.MAX_VALUE));
         builder.pop();
 
         configSpec = builder.build();

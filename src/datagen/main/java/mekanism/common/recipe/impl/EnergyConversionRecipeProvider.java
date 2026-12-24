@@ -19,7 +19,7 @@ class EnergyConversionRecipeProvider extends BaseSubRecipeProvider {
     @Override
     public void addRecipes(RecipeOutput consumer) {
         String basePath = "energy_conversion/";
-        int redstoneEnergy = 10_000;
+        int redstoneEnergy = 5;
         addEnergyConversionRecipe(consumer, basePath, "redstone", Tags.Items.DUSTS_REDSTONE, redstoneEnergy);
         addEnergyConversionRecipe(consumer, basePath, "redstone_block", Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.item(), 9 * redstoneEnergy);
     }
