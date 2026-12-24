@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
@@ -135,17 +136,22 @@ public class TileEntityQIOExporter extends TileEntityQIOFilterHandler implements
     private Object2LongMap<ItemResource> getFilterEjectMap(QIOFrequency freq) {
         Object2LongMap<ItemResource> map = new Object2LongOpenHashMap<>();
         for (QIOFilter<?> filter : getFilterManager().getEnabledFilters()) {
-            if (filter instanceof QIOItemStackFilter itemFilter) {
-                ItemResource type = itemFilter.getItemType();
-                if (itemFilter.fuzzyMode) {
-                    map.putAll(freq.getStacksByItem(type.getItem()));
-                } else {
-                    map.put(type, freq.getStored(type));
+            switch (filter) {
+                case QIOItemStackFilter itemFilter -> {
+                    ItemResource type = itemFilter.getItemType();
+                    if (itemFilter.fuzzyMode) {
+                        map.putAll(freq.getStacksByItem(type.getItem()));
+                    } else {
+                        long stored = freq.getStored(type);
+                        if (stored > 0) {
+                            map.put(type, stored);
+                        }
+                    }
                 }
-            } else if (filter instanceof QIOTagFilter tagFilter) {
-                map.putAll(freq.getStacksByTagWildcard(tagFilter.getTagName()));
-            } else if (filter instanceof QIOModIDFilter modIDFilter) {
-                map.putAll(freq.getStacksByModIDWildcard(modIDFilter.getModID()));
+                case QIOTagFilter tagFilter -> map.putAll(freq.getStacksByTagWildcard(tagFilter.getTagName()));
+                case QIOModIDFilter modIDFilter -> map.putAll(freq.getStacksByModIDWildcard(modIDFilter.getModID()));
+                default -> {
+                }
             }
         }
         return map;
@@ -330,7 +336,9 @@ public class TileEntityQIOExporter extends TileEntityQIOFilterHandler implements
             Direction outputterSide = exporter.getOppositeDirection();
             Set<ItemResource> removedTypes = new HashSet<>();
             int amountRemoved = 0;
-            for (T obj : ejectMap) {
+            //noinspection ForLoopReplaceableByForEach - The backing collection uses the raw map for filterless ejecting, so could produce a CME (https://github.com/mekanism/Mekanism/issues/8697)
+            for (Iterator<T> iter = ejectMap.iterator(); iter.hasNext(); ) {
+                T obj = iter.next();
                 // break if we've reached our quota
                 if (amountRemoved == maxCount || removedTypes.size() == maxTypes) {
                     break;
@@ -339,8 +347,8 @@ public class TileEntityQIOExporter extends TileEntityQIOFilterHandler implements
                     continue;
                 }
                 try (Transaction transaction = Transaction.openRoot()) {
-                    ItemResource type = typeSupplier.apply(obj);
                     int amountToInsert = Math.min(maxCount - amountRemoved, Ints.saturatedCast(countSupplier.applyAsLong(obj)));
+                    ItemResource type = typeSupplier.apply(obj);
                     int toUse;
                     if (transporter == null) {
                         //Insert the item into the resource handler, allowing the handler to decide how it is split among slots
