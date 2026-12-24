@@ -11,6 +11,7 @@ import mekanism.api.SerializationConstants;
 import mekanism.api.functions.ConstantPredicates;
 import mekanism.api.resource.IResourceContainer;
 import mekanism.api.resource.LargeResourceStack;
+import mekanism.common.lib.transaction.TransactionHelper;
 import mekanism.common.lib.transmitter.ConnectionType;
 import mekanism.common.lib.transmitter.DynamicBufferedResourceNetwork;
 import mekanism.common.lib.transmitter.TransmissionType;
@@ -72,7 +73,10 @@ public abstract class BufferedResourceTransmitter<RESOURCE extends Resource, CON
     public void write(ValueOutput output) {
         super.write(output);
         if (hasTransmitterNetwork()) {
-            getTransmitterNetworkNN().validateSaveShares(getTransmitter(), getLevel(), null);
+            try (Transaction transaction = TransactionHelper.openTransactionSafe()) {
+                getTransmitterNetworkNN().validateSaveShares(getTransmitter(), getLevel(), transaction);
+                transaction.commit();
+            }
         }
         stackHelper.storeNonEmpty(output, SerializationConstants.STORED, saveShareJournal.saveShare);
     }

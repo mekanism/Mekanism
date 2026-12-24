@@ -1,4 +1,4 @@
-// 26.4.1	2026-12-20T20:46:44.949162	mekanism-global/Registries for Reloadable (mekanism[0]): [mekanism]
+// 26.4.1	2026-12-24T10:28:18.0374975	mekanism-global/Registries for Reloadable (mekanism[0]): [mekanism]
 cc0f85f030befc152798d57b040f40fe7b1e67be data/mekanism/advancement/advanced_control_circuit.json
 e00a71a74d7c77c23cd21bbb6af2460c9035af75 data/mekanism/advancement/advanced_qio_drive.json
 c6b503463ec0aa67902a2d9e498b907d2d1702aa data/mekanism/advancement/alarm.json
@@ -2669,8 +2669,8 @@ cf70c876ab8df2c5035740a50084dffb1471f0cf data/mekanism/recipe/dosimeter.json
 cd08adf94bab88f410d66d4ec2cbd15ed213688e data/mekanism/recipe/electrolytic_separator.json
 fde5a80ef027be30df852bd798c4c2dd5a44659d data/mekanism/recipe/elytra_unit.json
 84487dee339db00a2fe4548dd6a3e63fe4caaa1b data/mekanism/recipe/energized_smelter.json
-da9e5708b3a434ede65b01c3c43b4f6bffe7072a data/mekanism/recipe/energy_conversion/redstone.json
-ac5f45baac2e30508fd2811f0c85108ef730edc3 data/mekanism/recipe/energy_conversion/redstone_block.json
+654a5e05e03cc47adb9d87c474ecdc7f33377dd6 data/mekanism/recipe/energy_conversion/redstone.json
+b75b94f054743c84598069456cc72f0148cba090 data/mekanism/recipe/energy_conversion/redstone_block.json
 69ac77387e44fa2cbf2b59258e941dbd781446c7 data/mekanism/recipe/energy_cube/advanced.json
 7c935b2e9968c70630098f72149756d4d7020952 data/mekanism/recipe/energy_cube/basic.json
 14d1f401beef216b2116c05be7ef934e36b5ee12 data/mekanism/recipe/energy_cube/elite.json

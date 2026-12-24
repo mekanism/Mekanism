@@ -11,6 +11,7 @@ import mekanism.common.block.attribute.Attribute;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.capabilities.energy.BasicEnergyContainer;
 import mekanism.common.content.network.EnergyNetwork;
+import mekanism.common.lib.transaction.TransactionHelper;
 import mekanism.common.lib.transmitter.ConnectionType;
 import mekanism.common.lib.transmitter.TransmissionType;
 import mekanism.common.lib.transmitter.acceptor.AcceptorCache;
@@ -126,7 +127,10 @@ public class UniversalCable extends BufferedTransmitter<EnergyHandler, EnergyNet
     public void write(ValueOutput output) {
         super.write(output);
         if (hasTransmitterNetwork()) {
-            getTransmitterNetworkNN().validateSaveShares(this, getLevel(), null);
+            try (Transaction transaction = TransactionHelper.openTransactionSafe()) {
+                getTransmitterNetworkNN().validateSaveShares(this, getLevel(), transaction);
+                transaction.commit();
+            }
         }
         output.putLong(SerializationConstants.ENERGY, saveShareJournal.saveShare);
     }
