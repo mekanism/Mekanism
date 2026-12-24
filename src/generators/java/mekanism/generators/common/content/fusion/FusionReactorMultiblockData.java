@@ -557,7 +557,7 @@ public class FusionReactorMultiblockData extends MultiblockData {
                (energyPerFusionFuel * BURN_RATIO * (PLASMA_CASE_CONDUCTIVITY + k + caseAirConductivity) - PLASMA_CASE_CONDUCTIVITY * (k + caseAirConductivity));
     }
 
-    @ComputerMethod(nameOverride = "getPassiveGeneration")//todo - 26.4: decide if the computer method should be renamed
+    @ComputerMethod(nameOverride = "getPassiveGeneration")//TODO - 26.3: decide if the computer method should be renamed
     public long getMaxPassiveGeneration(boolean active) {
         double temperature = getMaxCasingTemperature(active);
 

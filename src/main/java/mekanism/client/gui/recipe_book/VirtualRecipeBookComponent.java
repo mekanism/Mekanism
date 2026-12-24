@@ -30,7 +30,6 @@ import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import net.neoforged.neoforge.client.recipebook.RecipeOverlayButtonCreator;
 import org.jspecify.annotations.Nullable;
 
-//TODO - 26.4: Double check nothing changed that might have broken this, the overlay, or the ghost slots
 public abstract class VirtualRecipeBookComponent<MENU extends RecipeBookMenu> extends RecipeBookComponent<MENU> implements IRecipeViewerIngredientHelper {
 
     private boolean initializing;

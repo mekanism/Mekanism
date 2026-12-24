@@ -178,12 +178,12 @@ public abstract class GuiElement extends MekanismWidget implements ContainerEven
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        return GuiUtils.checkChildren(children(), event, GuiEventListener::keyPressed) || super.keyPressed(event);
+        return ContainerEventHandler.super.keyPressed(event) || GuiUtils.checkChildren(children(), event, GuiEventListener::keyPressed);
     }
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return GuiUtils.checkChildrenChar(children(), event, GuiEventListener::charTyped) || super.charTyped(event);
+        return ContainerEventHandler.super.charTyped(event) ||GuiUtils.checkChildrenChar(children(), event, GuiEventListener::charTyped);
     }
 
     /// Override to ensure we also check that no window is blocking it
