@@ -74,7 +74,7 @@ dependencies {
 Add the following to your `gradle.properties` file (see [Maven](https://modmaven.dev/mekanism/Mekanism/) for the list of available versions):
 
 ```properties
-mekanism_version=1.21.1-10.7.15.80
+mekanism_version=26.4.1-10.8.0.89
 ```
 
 # Credits #
