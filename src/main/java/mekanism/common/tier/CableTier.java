@@ -26,10 +26,10 @@ import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.Nullable;
 
 public enum CableTier implements ITier, TooltipProvider {
-    BASIC(BaseTier.BASIC, 8_000L),
-    ADVANCED(BaseTier.ADVANCED, 128_000L),
-    ELITE(BaseTier.ELITE, 1_024_000L),
-    ULTIMATE(BaseTier.ULTIMATE, 8_192_000L);
+    BASIC(BaseTier.BASIC, 400),
+    ADVANCED(BaseTier.ADVANCED, 1_600),
+    ELITE(BaseTier.ELITE, 6_400),
+    ULTIMATE(BaseTier.ULTIMATE, 25_600);
 
     /// Cached value of [CableTier#values()].
     @Unmodifiable
