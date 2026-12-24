@@ -24,7 +24,7 @@ public class StorageConfig extends BaseMekanismConfig {
         teleporter = CachedLongValue.definedMin(this, builder, MekanismConfigTranslations.ENERGY_STORAGE_TELEPORTER, "teleporter",
               1_000L, 1);
         spsPort = CachedLongValue.definedMin(this, builder, MekanismConfigTranslations.ENERGY_STORAGE_SPS_PORT, "spsPort",
-              1_000_000_000L, 1);
+              400_000, 1);
 
         configSpec = builder.build();
     }
