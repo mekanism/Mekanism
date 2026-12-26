@@ -22,7 +22,7 @@ import java.util.function.Consumer
 
 plugins {
     id('org.ajoberstar.grgit.service')//Version declared in buildSrc
-    id('net.darkhax.curseforgegradle').version('1.3.33')
+    id('net.darkhax.curseforgegradle').version('1.3.37')
     id('com.modrinth.minotaur').version('2.10.0')
     id('java')
     id('eclipse')
@@ -1081,8 +1081,7 @@ if (System.getenv('CURSEFORGE_KEY') != null || project.hasProperty('curseforgeKe
         def mainCfUpload = task.upload(268560, jar) { main ->
             setGenericCurseArtifactData(main, changelogFile)
             //Include the API jar as a secondary file to the main file
-            //TODO - 26.4: Re-evaluate this, the latest version of CFG doesn't include https://github.com/Darkhax/CurseForgeGradle/commit/ae446d8b74d92a1741133e6b38171dccc426aef2
-            //withAdditionalFile(apiJar)
+            withAdditionalFile(apiJar)
             //Add optional deps
             addOptional(
                     //Computers
