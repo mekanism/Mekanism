@@ -22,7 +22,7 @@ public record PacketSyncSecurity(UUID playerUUID, String playerUsername, @Nullab
     public static final CustomPacketPayload.Type<PacketSyncSecurity> TYPE = new CustomPacketPayload.Type<>(Mekanism.rl("sync_security"));
     public static final StreamCodec<ByteBuf, PacketSyncSecurity> STREAM_CODEC = StreamCodec.composite(
           UUIDUtil.STREAM_CODEC, PacketSyncSecurity::playerUUID,
-          ByteBufCodecs.stringUtf8(PacketUtils.LAST_USERNAME_LENGTH), PacketSyncSecurity::playerUsername,
+          PacketUtils.LAST_USERNAME, PacketSyncSecurity::playerUsername,
           ByteBufCodecs.optional(SecurityData.STREAM_CODEC), packet -> Optional.ofNullable(packet.securityData),
           (uuid, name, data) -> new PacketSyncSecurity(uuid, name, data.orElse(null))
     );

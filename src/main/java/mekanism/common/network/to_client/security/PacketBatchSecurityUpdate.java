@@ -27,7 +27,7 @@ public record PacketBatchSecurityUpdate(Map<UUID, SecurityData> securityMap, Map
     public static final CustomPacketPayload.Type<PacketBatchSecurityUpdate> TYPE = new CustomPacketPayload.Type<>(Mekanism.rl("batch_security"));
     public static final StreamCodec<ByteBuf, PacketBatchSecurityUpdate> STREAM_CODEC = StreamCodec.composite(
           ByteBufCodecs.map(HashMap::new, UUIDUtil.STREAM_CODEC, SecurityData.STREAM_CODEC), PacketBatchSecurityUpdate::securityMap,
-          ByteBufCodecs.map(HashMap::new, UUIDUtil.STREAM_CODEC, ByteBufCodecs.stringUtf8(PacketUtils.LAST_USERNAME_LENGTH)), PacketBatchSecurityUpdate::uuidMap,
+          ByteBufCodecs.map(HashMap::new, UUIDUtil.STREAM_CODEC, PacketUtils.LAST_USERNAME), PacketBatchSecurityUpdate::uuidMap,
           PacketBatchSecurityUpdate::new
     );
 

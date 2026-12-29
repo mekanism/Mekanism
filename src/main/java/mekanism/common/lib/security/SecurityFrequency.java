@@ -38,10 +38,10 @@ public class SecurityFrequency extends Frequency {
     }));
     public static final StreamCodec<ByteBuf, SecurityFrequency> STREAM_CODEC = StreamCodec.composite(
           ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), freq -> Optional.ofNullable(freq.getOwner()),
-          ByteBufCodecs.stringUtf8(PacketUtils.LAST_USERNAME_LENGTH), SecurityFrequency::getOwnerName,
+          PacketUtils.LAST_USERNAME, SecurityFrequency::getOwnerName,
           SecurityMode.STREAM_CODEC, SecurityFrequency::getSecurity,
           ByteBufCodecs.BOOL, SecurityFrequency::isOverridden,
-          ByteBufCodecs.stringUtf8(PacketUtils.LAST_USERNAME_LENGTH).<HashList<String>>apply(buf -> ByteBufCodecs.collection(HashList::new, buf)), freq -> freq.trustedCache,
+          PacketUtils.LAST_USERNAME.apply(ByteBufCodecs.collection(HashList::new)), freq -> freq.trustedCache,
           (owner, ownerName, securityMode, override, trustedCache) -> {
               SecurityFrequency frequency = new SecurityFrequency(owner.orElse(null), ownerName, securityMode);
               frequency.override = override;

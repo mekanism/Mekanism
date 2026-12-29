@@ -23,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
@@ -49,7 +50,9 @@ public class PacketUtils {
     }
 
     //Note: This might be longer as if the name can't be found we have two characters plus an uuid (36)
-    public static final int LAST_USERNAME_LENGTH = Math.max(SharedConstants.MAX_PLAYER_NAME_LENGTH, 38);
+    private static final int LAST_USERNAME_LENGTH = Math.max(SharedConstants.MAX_PLAYER_NAME_LENGTH, 38);
+    /// Similar to [ByteBufCodecs#PLAYER_NAME]
+    public static final StreamCodec<ByteBuf, String> LAST_USERNAME = ByteBufCodecs.stringUtf8(LAST_USERNAME_LENGTH);
 
     public static final StreamCodec<ByteBuf, OptionalDouble> OPTIONAL_DOUBLE_STREAM_CODEC = new StreamCodec<>() {
         @Override

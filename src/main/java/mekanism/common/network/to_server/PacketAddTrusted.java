@@ -7,7 +7,6 @@ import mekanism.common.network.IMekanismPacket;
 import mekanism.common.network.PacketUtils;
 import mekanism.common.tile.TileEntitySecurityDesk;
 import mekanism.common.util.text.InputValidator;
-import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -20,7 +19,7 @@ public record PacketAddTrusted(BlockPos pos, String name) implements IMekanismPa
     public static final CustomPacketPayload.Type<PacketAddTrusted> TYPE = new CustomPacketPayload.Type<>(Mekanism.rl("add_trusted"));
     public static final StreamCodec<ByteBuf, PacketAddTrusted> STREAM_CODEC = StreamCodec.composite(
           BlockPos.STREAM_CODEC, PacketAddTrusted::pos,
-          ByteBufCodecs.stringUtf8(SharedConstants.MAX_PLAYER_NAME_LENGTH), PacketAddTrusted::name,
+          ByteBufCodecs.PLAYER_NAME, PacketAddTrusted::name,
           PacketAddTrusted::new
     );
 

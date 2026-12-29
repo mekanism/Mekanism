@@ -34,7 +34,7 @@ public abstract class Frequency implements IFrequency {
         return StreamCodec.composite(
               ByteBufCodecs.STRING_UTF8, Frequency::getName,
               ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), freq -> Optional.ofNullable(freq.getOwner()),
-              ByteBufCodecs.stringUtf8(PacketUtils.LAST_USERNAME_LENGTH), Frequency::getOwnerName,
+              PacketUtils.LAST_USERNAME, Frequency::getOwnerName,
               SecurityMode.STREAM_CODEC, Frequency::getSecurity,
               (name, owner, ownerName, security) -> constructor.create(name, owner.orElse(null), ownerName, security)
         );
