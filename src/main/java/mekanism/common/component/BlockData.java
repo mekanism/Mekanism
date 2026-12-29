@@ -67,7 +67,7 @@ public record BlockData(BlockState blockState, @Nullable CompoundTag blockEntity
     ).apply(instance, (state, tag) -> new BlockData(state, tag.orElse(null))));
     public static final StreamCodec<RegistryFriendlyByteBuf, BlockData> STREAM_CODEC = StreamCodec.composite(
           Block.BLOCK_STATE_REGISTRY_STREAM_CODEC, BlockData::blockState,
-          ByteBufCodecs.optional(ByteBufCodecs.TRUSTED_COMPOUND_TAG), data -> Optional.ofNullable(data.blockEntityTag()),
+          ByteBufCodecs.OPTIONAL_COMPOUND_TAG, data -> Optional.ofNullable(data.blockEntityTag()),
           (state, tag) -> new BlockData(state, tag.orElse(null))
     );
     private static final Component UNKNOWN = MekanismLang.UNKNOWN.translate();

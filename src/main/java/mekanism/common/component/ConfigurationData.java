@@ -27,7 +27,7 @@ public record ConfigurationData(@Nullable CompoundTag configuration) implements 
           configuration -> new ConfigurationData(configuration.orElse(null)),
           configuration -> Optional.ofNullable(configuration.configuration())
     );
-    public static final StreamCodec<ByteBuf, ConfigurationData> STREAM_CODEC = ByteBufCodecs.optional(ByteBufCodecs.TRUSTED_COMPOUND_TAG).map(
+    public static final StreamCodec<ByteBuf, ConfigurationData> STREAM_CODEC = ByteBufCodecs.OPTIONAL_COMPOUND_TAG.map(
           configuration -> new ConfigurationData(configuration.orElse(null)),
           configuration -> Optional.ofNullable(configuration.configuration())
     );

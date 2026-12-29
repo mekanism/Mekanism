@@ -26,10 +26,9 @@ public record PortableDashboardContents(List<LargeResourceStack<ItemResource>> c
     public static final Codec<PortableDashboardContents> CODEC = RecordCodecBuilder.create(instance -> instance.group(
           LargeResourceStack.ITEM_HELPER.orEmptyCodec().listOf(TOTAL_SLOTS, TOTAL_SLOTS).fieldOf(SerializationConstants.ITEMS).forGetter(PortableDashboardContents::contents)
     ).apply(instance, PortableDashboardContents::new));
-    public static final StreamCodec<RegistryFriendlyByteBuf, PortableDashboardContents> STREAM_CODEC =
-          ByteBufCodecs.<RegistryFriendlyByteBuf, LargeResourceStack<ItemResource>, List<LargeResourceStack<ItemResource>>>collection(
-                NonNullList::createWithCapacity, LargeResourceStack.ITEM_HELPER.streamCodec()
-          ).map(PortableDashboardContents::new, PortableDashboardContents::contents);
+    public static final StreamCodec<RegistryFriendlyByteBuf, PortableDashboardContents> STREAM_CODEC = LargeResourceStack.ITEM_HELPER.streamCodec()
+          .<List<LargeResourceStack<ItemResource>>>apply(ByteBufCodecs.collection(NonNullList::createWithCapacity))
+          .map(PortableDashboardContents::new, PortableDashboardContents::contents);
 
     public PortableDashboardContents {
         //Make the list unmodifiable to ensure we don't accidentally mutate it

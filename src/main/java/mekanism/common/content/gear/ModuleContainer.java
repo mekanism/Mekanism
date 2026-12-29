@@ -50,7 +50,7 @@ public record ModuleContainer(SequencedMap<ModuleData<?>, Module<?>> typedModule
           ItemEnchantments.CODEC.fieldOf(SerializationConstants.ENCHANTMENTS).forGetter(ModuleContainer::enchantments)
     ).apply(instance, ModuleContainer::create));
     public static final StreamCodec<RegistryFriendlyByteBuf, ModuleContainer> STREAM_CODEC = StreamCodec.composite(
-          Module.STREAM_CODEC.apply(streamCodec -> ByteBufCodecs.collection(ArrayList::new, streamCodec)), container -> container.typedModules().sequencedValues(),
+          Module.STREAM_CODEC.apply(ByteBufCodecs.collection(ArrayList::new)), container -> container.typedModules().sequencedValues(),
           ItemEnchantments.STREAM_CODEC, ModuleContainer::enchantments,
           ModuleContainer::create
     );
