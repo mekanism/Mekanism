@@ -27,7 +27,7 @@ public record AttachedEjector(List<Optional<EnumColor>> inputColors, boolean str
           EnumColor.CODEC.optionalFieldOf(SerializationConstants.TYPES).forGetter(AttachedEjector::outputColor)
     ).apply(instance, AttachedEjector::new));
     public static final StreamCodec<ByteBuf, AttachedEjector> STREAM_CODEC = StreamCodec.composite(
-          EnumColor.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(RelativeSide.VALUES.size())), AttachedEjector::inputColors,
+          EnumColor.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.fixedSizeList(RelativeSide.VALUES.size())), AttachedEjector::inputColors,
           ByteBufCodecs.BOOL, AttachedEjector::strictInput,
           EnumColor.OPTIONAL_STREAM_CODEC, AttachedEjector::outputColor,
           AttachedEjector::new
