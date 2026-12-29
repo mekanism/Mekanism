@@ -14,23 +14,23 @@ import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 /// Used for informing the server that an action including an item happened in a tile GUI
-public record PacketTileGuiInteractItem(GuiInteractionItem itemInteraction, BlockPos pos, ItemStack extraItem) implements IMekanismPacket {
+public record PacketTileGuiInteractItem(GuiInteractionItem itemInteraction, BlockPos pos, ItemResource extraItem) implements IMekanismPacket {
 
     public static final Type<PacketTileGuiInteractItem> TYPE = new Type<>(Mekanism.rl("tile_gui_interact_item"));
     public static final StreamCodec<RegistryFriendlyByteBuf, PacketTileGuiInteractItem> STREAM_CODEC = StreamCodec.composite(
           GuiInteractionItem.STREAM_CODEC, packet -> packet.itemInteraction,
           BlockPos.STREAM_CODEC, packet -> packet.pos,
-          ItemStack.OPTIONAL_STREAM_CODEC, packet -> packet.extraItem,
+          ItemResource.STREAM_CODEC, packet -> packet.extraItem,
           PacketTileGuiInteractItem::new
     );
 
-    public PacketTileGuiInteractItem(GuiInteractionItem interaction, BlockEntity tile, ItemStack stack) {
-        this(interaction, tile.getBlockPos(), stack);
+    public PacketTileGuiInteractItem(GuiInteractionItem interaction, BlockEntity tile, ItemResource itemType) {
+        this(interaction, tile.getBlockPos(), itemType);
     }
 
     @Override
@@ -47,27 +47,27 @@ public record PacketTileGuiInteractItem(GuiInteractionItem itemInteraction, Bloc
     }
 
     public enum GuiInteractionItem {
-        DIGITAL_MINER_INVERSE_REPLACE_ITEM((tile, _, stack) -> {
+        DIGITAL_MINER_INVERSE_REPLACE_ITEM((tile, _, itemType) -> {
             if (tile instanceof TileEntityDigitalMiner miner) {
-                miner.setInverseReplaceTarget(stack.getItem());
+                miner.setInverseReplaceTarget(itemType.getItem());
             }
         }),
-        QIO_REDSTONE_ADAPTER_STACK((tile, _, stack) -> {
+        QIO_REDSTONE_ADAPTER_STACK((tile, _, itemType) -> {
             if (tile instanceof TileEntityQIORedstoneAdapter redstoneAdapter) {
-                redstoneAdapter.handleStackChange(stack);
+                redstoneAdapter.handleStackChange(itemType);
             }
         });
 
         public static final EnumStreamCodec<GuiInteractionItem> STREAM_CODEC = ByteBufCodecs.enumCodec(GuiInteractionItem.class, GuiInteractionItem::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
-        private final TriConsumer<TileEntityMekanism, Player, ItemStack> consumerForTile;
+        private final TriConsumer<TileEntityMekanism, Player, ItemResource> consumerForTile;
 
-        GuiInteractionItem(TriConsumer<TileEntityMekanism, Player, ItemStack> consumerForTile) {
+        GuiInteractionItem(TriConsumer<TileEntityMekanism, Player, ItemResource> consumerForTile) {
             this.consumerForTile = consumerForTile;
         }
 
-        public void consume(TileEntityMekanism tile, Player player, ItemStack stack) {
-            consumerForTile.accept(tile, player, stack);
+        public void consume(TileEntityMekanism tile, Player player, ItemResource itemType) {
+            consumerForTile.accept(tile, player, itemType);
         }
     }
 }

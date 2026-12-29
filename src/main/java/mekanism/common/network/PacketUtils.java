@@ -68,7 +68,7 @@ public class PacketUtils {
         }
     };
 
-    public static void log(String logFormat, Object... params) {
+    public static void log(String logFormat, @Nullable Object... params) {
         //TODO: Add more logging for packets using this
         if (MekanismConfig.general.logPackets.get()) {
             Mekanism.logger.info(logFormat, params);

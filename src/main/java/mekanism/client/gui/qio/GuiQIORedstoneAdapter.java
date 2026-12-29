@@ -87,7 +87,7 @@ public class GuiQIORedstoneAdapter extends GuiMekanismTile<TileEntityQIORedstone
 
     private void updateStack(ItemStack stack) {
         //Note: Empty stack will be returned as empty by StackUtils#size, so we do not have to special case it
-        PacketUtils.sendToServer(new PacketTileGuiInteractItem(GuiInteractionItem.QIO_REDSTONE_ADAPTER_STACK, tile, stack.copyWithCount(1)));
+        PacketUtils.sendToServer(new PacketTileGuiInteractItem(GuiInteractionItem.QIO_REDSTONE_ADAPTER_STACK, tile, ItemResource.of(stack)));
     }
 
     private void setCount(GuiTextField text) {

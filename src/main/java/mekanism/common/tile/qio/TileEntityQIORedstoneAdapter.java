@@ -21,7 +21,6 @@ import net.minecraft.references.BlockItemIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.ExperimentalRedstoneUtils;
@@ -71,8 +70,8 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOComponent {
         return freq.getStored(itemType);
     }
 
-    public void handleStackChange(ItemStack stack) {
-        itemType = ItemResource.of(stack);
+    public void handleStackChange(ItemResource itemType) {
+        this.itemType = itemType;
         markForSave();
     }
 
@@ -225,7 +224,7 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOComponent {
     @ComputerMethod(requiresPublicSecurity = true)
     void clearTargetItem() throws ComputerException {
         validateSecurityIsPublic();
-        handleStackChange(ItemStack.EMPTY);
+        handleStackChange(ItemResource.EMPTY);
     }
 
     @ComputerMethod(requiresPublicSecurity = true)
@@ -235,7 +234,7 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOComponent {
         if (item.isEmpty() || item.get().is(BlockItemIds.AIR.item())) {
             throw new ComputerException("Target item '%s' could not be found. If you are trying to clear it consider using clearTargetItem instead.", itemName);
         }
-        handleStackChange(new ItemStack(item.get()));
+        handleStackChange(ItemResource.of(item.get()));
     }
 
     @ComputerMethod(requiresPublicSecurity = true)
