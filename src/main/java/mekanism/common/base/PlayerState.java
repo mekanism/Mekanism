@@ -72,7 +72,7 @@ public class PlayerState {
             }
         }
         PlayerExposure.resetPlayer(uuid);
-        if (clientPlayer != null) {
+        if (clientPlayer == null) {
             PacketDistributor.sendToAllPlayers(new PacketResetPlayerClient(uuid));
         }
     }
