@@ -5,7 +5,6 @@ import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
@@ -336,38 +335,42 @@ public class TileEntityQIOExporter extends TileEntityQIOFilterHandler implements
             Direction outputterSide = exporter.getOppositeDirection();
             Set<ItemResource> removedTypes = new HashSet<>();
             int amountRemoved = 0;
-            //noinspection ForLoopReplaceableByForEach - The backing collection uses the raw map for filterless ejecting, so could produce a CME (https://github.com/mekanism/Mekanism/issues/8697)
-            for (Iterator<T> iter = ejectMap.iterator(); iter.hasNext(); ) {
-                T obj = iter.next();
-                // break if we've reached our quota
-                if (amountRemoved == maxCount || removedTypes.size() == maxTypes) {
-                    break;
-                } else if (randomizeEject && random.nextDouble() > ejectChance) {
-                    // skip randomly based on our eject chance
-                    continue;
-                }
-                try (Transaction transaction = Transaction.openRoot()) {
-                    int amountToInsert = Math.min(maxCount - amountRemoved, Ints.saturatedCast(countSupplier.applyAsLong(obj)));
-                    ItemResource type = typeSupplier.apply(obj);
-                    int toUse;
-                    if (transporter == null) {
-                        //Insert the item into the resource handler, allowing the handler to decide how it is split among slots
-                        toUse = inventory.insert(type, amountToInsert, transaction);
-                    } else {
-                        //Note: We don't use transporter#insert as we already know the transporter is valid due to it having exposed a capability
-                        // We also can't just use the transporter's handler as we want to support round-robin
-                        toUse = transporter.insertUnchecked(level, exporter, outputterSide, type, amountToInsert, transaction, pathCalculator);
+            //Wrap the entire operation in a transaction to delay the root commit from happening until after we are done iterating,
+            // as we might be iterating the backing map https://github.com/mekanism/Mekanism/issues/8697
+            try (Transaction transaction = Transaction.openRoot()) {
+                for (T obj : ejectMap) {
+                    // break if we've reached our quota
+                    if (amountRemoved == maxCount || removedTypes.size() == maxTypes) {
+                        break;
+                    } else if (randomizeEject && random.nextDouble() > ejectChance) {
+                        // skip randomly based on our eject chance
+                        continue;
                     }
-                    //Try to remove the item from the frequency
-                    if (toUse > 0 && freq.removeByType(type, toUse, transaction) == toUse) {
-                        //If we were able to remove it all from the frequency (which theoretically should work as we started with the amount stored,
-                        // and don't have extraction rate limits): increase the counter of how much we have removed so far, and mark it as a removed type.
-                        // We also then commit the removal and sending so that the changes persist
-                        amountRemoved += toUse;
-                        removedTypes.add(type);
-                        transaction.commit();
+                    try (Transaction subTransaction = Transaction.open(transaction)) {
+                        int amountToInsert = Math.min(maxCount - amountRemoved, Ints.saturatedCast(countSupplier.applyAsLong(obj)));
+                        ItemResource type = typeSupplier.apply(obj);
+                        int toUse;
+                        if (transporter == null) {
+                            //Insert the item into the resource handler, allowing the handler to decide how it is split among slots
+                            toUse = inventory.insert(type, amountToInsert, subTransaction);
+                        } else {
+                            //Note: We don't use transporter#insert as we already know the transporter is valid due to it having exposed a capability
+                            // We also can't just use the transporter's handler as we want to support round-robin
+                            toUse = transporter.insertUnchecked(level, exporter, outputterSide, type, amountToInsert, subTransaction, pathCalculator);
+                        }
+                        //Try to remove the item from the frequency
+                        if (toUse > 0 && freq.removeByType(type, toUse, subTransaction) == toUse) {
+                            //If we were able to remove it all from the frequency (which theoretically should work as we started with the amount stored,
+                            // and don't have extraction rate limits): increase the counter of how much we have removed so far, and mark it as a removed type.
+                            // We also then commit the removal and sending so that the changes persist
+                            amountRemoved += toUse;
+                            removedTypes.add(type);
+                            subTransaction.commit();
+                        }
                     }
                 }
+                //Delay updating the frequency's backing data until after the entire operation is complete
+                transaction.commit();
             }
         }
     }

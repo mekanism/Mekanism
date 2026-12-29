@@ -96,28 +96,32 @@ public class TileEntityQIOImporter extends TileEntityQIOFilterHandler {
         int countAdded = 0;
         int typesAdded = 0;
 
-        for (int slot = slots - 1; slot >= 0; slot--) {
-            ItemResource type = inventory.getResource(slot);
-            if (type.isEmpty() || !seenTypes.add(type) || typesAdded == maxTypes || !canFilter.test(type)) {
-                // if the slot is empty, we have already seen the item type, we don't have room for another item type,
-                // or we can't filter this item type, skip
-                continue;
-            }
-            int extractable;
-            try (Transaction simulation = Transaction.openRoot()) {
-                extractable = inventory.extract(type, maxCount - countAdded, simulation);
-                if (extractable == 0) {//Nothing can be extracted, skip it
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (int slot = slots - 1; slot >= 0; slot--) {
+                ItemResource type = inventory.getResource(slot);
+                if (type.isEmpty() || !seenTypes.add(type) || typesAdded == maxTypes || !canFilter.test(type)) {
+                    // if the slot is empty, we have already seen the item type, we don't have room for another item type,
+                    // or we can't filter this item type, skip
                     continue;
                 }
-            }
-            try (Transaction transaction = Transaction.openRoot()) {
-                int inserted = freq.addItem(type, extractable, transaction);
-                if (inserted > 0 && inventory.extract(type, inserted, transaction) == inserted) {
-                    countAdded += inserted;
-                    typesAdded++;
-                    transaction.commit();
+                int extractable;
+                try (Transaction simulation = Transaction.open(transaction)) {
+                    extractable = inventory.extract(type, maxCount - countAdded, simulation);
+                    if (extractable == 0) {//Nothing can be extracted, skip it
+                        continue;
+                    }
+                }
+                try (Transaction subTransaction = Transaction.open(transaction)) {
+                    int inserted = freq.addItem(type, extractable, subTransaction);
+                    if (inserted > 0 && inventory.extract(type, inserted, subTransaction) == inserted) {
+                        countAdded += inserted;
+                        typesAdded++;
+                        subTransaction.commit();
+                    }
                 }
             }
+            //Delay updating the frequency's backing data until after the entire operation is complete
+            transaction.commit();
         }
     }
 
