@@ -2,19 +2,17 @@ package mekanism.api.recipes.book;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import java.util.function.IntFunction;
 import mekanism.api.recipes.MekanismRecipeTypes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter.Provider;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.references.BlockItemIds;
 import net.minecraft.references.ItemIds;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,8 +29,7 @@ public enum CrushingBookCategory implements MekanismBookCategory {
     MISC("misc", ItemIds.PRISMARINE_SHARD, MekanismBookCategory.createMekanismKey("dust_emerald"));
 
     public static final Codec<CrushingBookCategory> CODEC = StringRepresentable.fromEnum(CrushingBookCategory::values);
-    public static final IntFunction<CrushingBookCategory> BY_ID = ByIdMap.continuous(CrushingBookCategory::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, CrushingBookCategory> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, CrushingBookCategory::ordinal);
+    public static final EnumStreamCodec<CrushingBookCategory> STREAM_CODEC = ByteBufCodecs.enumCodec(CrushingBookCategory.class, CrushingBookCategory::ordinal);
 
     private final Holder<RecipeBookCategory> categoryHolder;
     private final Holder<Item> primaryIcon;

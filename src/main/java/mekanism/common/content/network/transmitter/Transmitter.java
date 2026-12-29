@@ -511,7 +511,7 @@ public abstract class Transmitter<ACCEPTOR, NETWORK extends DynamicNetwork<ACCEP
     private void readRawConnections(ValueInput input) {
         int[] raw = input.getIntArray(SerializationConstants.CONNECTION).orElse(MISSING_RAW_CONNECTIONS);
         for (int i = 0; i < raw.length && i < EnumUtils.DIRECTIONS.length; i++) {
-            setConnectionTypeRaw(EnumUtils.DIRECTIONS[i], ConnectionType.BY_ID.apply(raw[i]));
+            setConnectionTypeRaw(EnumUtils.DIRECTIONS[i], ConnectionType.STREAM_CODEC.byId(raw[i]));
         }
     }
 

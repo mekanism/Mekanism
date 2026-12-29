@@ -1,8 +1,6 @@
 package mekanism.common.util;
 
-import io.netty.buffer.ByteBuf;
 import java.util.List;
-import java.util.function.IntFunction;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.text.IHasTranslationKey;
 import mekanism.api.text.ILangEntry;
@@ -12,8 +10,7 @@ import mekanism.common.config.MekanismConfig;
 import mekanism.common.util.text.TextUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ByIdMap;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.common.TranslatableEnum;
 import org.jetbrains.annotations.Unmodifiable;
@@ -115,8 +112,7 @@ public class UnitDisplayUtils {
 
         @Unmodifiable
         public static final List<TemperatureUnit> VALUES = List.of(values());
-        public static final IntFunction<TemperatureUnit> BY_ID = ByIdMap.continuous(TemperatureUnit::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-        public static final StreamCodec<ByteBuf, TemperatureUnit> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, TemperatureUnit::ordinal);
+        public static final EnumStreamCodec<TemperatureUnit> STREAM_CODEC = ByteBufCodecs.enumCodec(TemperatureUnit.class, TemperatureUnit::ordinal);
 
         private final ILangEntry langEntry;
         private final ILangEntry shortName;
@@ -168,7 +164,7 @@ public class UnitDisplayUtils {
 
         @Override
         public TemperatureUnit byIndex(int index) {
-            return BY_ID.apply(index);
+            return STREAM_CODEC.byId(index);
         }
     }
 

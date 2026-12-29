@@ -1,14 +1,12 @@
 package mekanism.common.content.miner;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Reference2BooleanOpenHashMap;
 import java.util.BitSet;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.api.text.IHasTextComponent.IHasEnumNameTextComponent;
 import mekanism.api.text.ILangEntry;
 import mekanism.common.MekanismLang;
@@ -16,8 +14,7 @@ import mekanism.common.tile.machine.TileEntityDigitalMiner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ByIdMap;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -110,8 +107,7 @@ public class ThreadMinerSearch extends Thread {
         FINISHED(MekanismLang.MINER_READY);
 
         public static final Codec<State> CODEC = StringRepresentable.fromEnum(State::values);
-        public static final IntFunction<State> BY_ID = ByIdMap.continuous(State::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-        public static final StreamCodec<ByteBuf, State> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, State::ordinal);
+        public static final EnumStreamCodec<State> STREAM_CODEC = ByteBufCodecs.enumCodec(State.class, State::ordinal);
 
         private final String serializedName;
         private final ILangEntry langEntry;

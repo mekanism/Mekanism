@@ -1,11 +1,9 @@
 package mekanism.common.tier;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 import mekanism.api.text.EnumColor;
 import mekanism.api.tier.BaseTier;
 import mekanism.api.tier.ITier;
@@ -18,8 +16,7 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ByIdMap;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -37,8 +34,7 @@ public enum TransporterTier implements ITier, TooltipProvider {
     /// Cached value of [TransporterTier#values()].
     @Unmodifiable
     public static final List<TransporterTier> VALUES = List.of(values());
-    public static final IntFunction<TransporterTier> BY_ID = ByIdMap.continuous(TransporterTier::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, TransporterTier> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, TransporterTier::ordinal);
+    public static final EnumStreamCodec<TransporterTier> STREAM_CODEC = ByteBufCodecs.enumCodec(TransporterTier.class, TransporterTier::ordinal);
     public static final Codec<TransporterTier> CODEC = StringRepresentable.fromEnum(TransporterTier::values);
 
     private final String serializedName;

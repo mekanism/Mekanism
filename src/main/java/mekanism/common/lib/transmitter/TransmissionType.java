@@ -1,9 +1,7 @@
 package mekanism.common.lib.transmitter;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
-import java.util.function.IntFunction;
 import mekanism.api.text.IHasTranslationKey.IHasEnumNameTranslationKey;
 import mekanism.api.text.ILangEntry;
 import mekanism.common.Mekanism;
@@ -11,7 +9,7 @@ import mekanism.common.MekanismLang;
 import mekanism.common.content.network.transmitter.Transmitter;
 import mekanism.common.tile.transmitter.TileEntityTransmitter;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
@@ -28,8 +26,7 @@ public enum TransmissionType implements IHasEnumNameTranslationKey, StringRepres
     @Unmodifiable
     public static final List<TransmissionType> VALUES = List.of(values());
     public static final Codec<TransmissionType> CODEC = StringRepresentable.fromEnum(TransmissionType::values);
-    public static final IntFunction<TransmissionType> BY_ID = ByIdMap.continuous(TransmissionType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-    public static final StreamCodec<ByteBuf, TransmissionType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, TransmissionType::ordinal);
+    public static final EnumStreamCodec<TransmissionType> STREAM_CODEC = ByteBufCodecs.enumCodec(TransmissionType.class, TransmissionType::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
     private final String name;
     private final String transmission;

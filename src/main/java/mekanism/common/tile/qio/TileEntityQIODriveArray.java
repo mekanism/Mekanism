@@ -1,9 +1,7 @@
 package mekanism.common.tile.qio;
 
-import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.IntFunction;
 import mekanism.api.IContentsListener;
 import mekanism.api.SerializationConstants;
 import mekanism.api.inventory.IInventorySlot;
@@ -23,10 +21,9 @@ import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -113,7 +110,7 @@ public class TileEntityQIODriveArray extends TileEntityQIOComponent implements I
     @VisibleForTesting
     static DriveStatus getStatus(int slot, long status) {
         int statusOrdinal = getStatusOrdinal(slot, status);
-        return DriveStatus.BY_ID.apply(statusOrdinal);
+        return DriveStatus.STREAM_CODEC.byId(statusOrdinal);
     }
 
     public static int getStatusOrdinal(int slot, long status) {
@@ -225,8 +222,7 @@ public class TileEntityQIODriveArray extends TileEntityQIOComponent implements I
         /// Cached value of [DriveStatus#values()].
         @Unmodifiable
         public static final List<DriveStatus> VALUES = List.of(values());
-        public static final IntFunction<DriveStatus> BY_ID = ByIdMap.continuous(DriveStatus::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-        public static final StreamCodec<ByteBuf, DriveStatus> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, DriveStatus::ordinal);
+        public static final EnumStreamCodec<DriveStatus> STREAM_CODEC = ByteBufCodecs.enumCodec(DriveStatus.class, DriveStatus::ordinal);
 
         @Nullable
         private final Identifier model;

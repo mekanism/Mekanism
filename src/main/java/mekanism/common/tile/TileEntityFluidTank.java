@@ -37,8 +37,8 @@ import mekanism.common.tile.interfaces.IFluidContainerManager;
 import mekanism.common.upgrade.FluidTankUpgradeData;
 import mekanism.common.upgrade.IUpgradeData;
 import mekanism.common.util.MekanismUtils;
-import mekanism.common.util.ValueUtils;
 import mekanism.common.util.ResourceUtils;
+import mekanism.common.util.ValueUtils;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -294,7 +294,7 @@ public class TileEntityFluidTank extends TileEntityMekanism implements IConfigur
     @Override
     public void addContainerTrackers(MekanismContainer container) {
         super.addContainerTrackers(container);
-        container.track(SyncableEnum.create(ContainerEditMode.BY_ID, ContainerEditMode.BOTH, () -> editMode, value -> editMode = value));
+        container.track(SyncableEnum.create(ContainerEditMode.STREAM_CODEC, ContainerEditMode.BOTH, () -> editMode, value -> editMode = value));
     }
 
     @Override

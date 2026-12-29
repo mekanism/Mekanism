@@ -1,16 +1,14 @@
 package mekanism.api;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.api.text.APILang;
 import mekanism.api.text.IHasTranslationKey.IHasEnumNameTranslationKey;
 import mekanism.api.text.ILangEntry;
 import net.minecraft.core.Direction;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.Unmodifiable;
@@ -32,14 +30,10 @@ public enum RelativeSide implements IHasEnumNameTranslationKey, StringRepresenta
     ///
     /// @since 10.6.0
     public static final Codec<RelativeSide> CODEC = StringRepresentable.fromEnum(RelativeSide::values);
-    /// Gets a side by index, wrapping for out of bounds indices.
-    ///
-    /// @since 10.6.0
-    public static final IntFunction<RelativeSide> BY_ID = ByIdMap.continuous(RelativeSide::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
     /// Stream codec for syncing sides by index.
     ///
     /// @since 10.6.0
-    public static final StreamCodec<ByteBuf, RelativeSide> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, RelativeSide::ordinal);
+    public static final EnumStreamCodec<RelativeSide> STREAM_CODEC = ByteBufCodecs.enumCodec(RelativeSide.class, RelativeSide::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
     private final String serializedName;
     private final ILangEntry langEntry;

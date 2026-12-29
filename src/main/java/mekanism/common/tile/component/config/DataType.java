@@ -1,18 +1,15 @@
 package mekanism.common.tile.component.config;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.text.EnumColor;
 import mekanism.api.text.IHasTranslationKey.IHasEnumNameTranslationKey;
 import mekanism.api.text.ILangEntry;
 import mekanism.common.MekanismLang;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ByIdMap;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -33,8 +30,7 @@ public enum DataType implements IIncrementalEnum<DataType>, IHasEnumNameTranslat
     @Unmodifiable
     public static final List<DataType> VALUES = List.of(values());
     public static final Codec<DataType> CODEC = StringRepresentable.fromEnum(DataType::values);
-    public static final IntFunction<DataType> BY_ID = ByIdMap.continuous(DataType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, DataType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, DataType::ordinal);
+    public static final EnumStreamCodec<DataType> STREAM_CODEC = ByteBufCodecs.enumCodec(DataType.class, DataType::ordinal);
 
     private final String serializedName;
     private final EnumColor color;
@@ -62,7 +58,7 @@ public enum DataType implements IIncrementalEnum<DataType>, IHasEnumNameTranslat
 
     @Override
     public DataType byIndex(int index) {
-        return BY_ID.apply(index);
+        return STREAM_CODEC.byId(index);
     }
 
     public boolean canOutput() {

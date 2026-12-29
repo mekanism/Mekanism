@@ -1,16 +1,13 @@
 package mekanism.api.tier;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.api.SupportsColorMap;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.ApiStatus.Internal;
@@ -30,14 +27,10 @@ public enum BaseTier implements StringRepresentable, SupportsColorMap {
     /// @since 10.8.0
     @Unmodifiable
     public static final List<BaseTier> VALUES = List.of(values());
-    /// Gets a tier by index, wrapping for out of bounds indices.
-    ///
-    /// @since 10.6.0
-    public static final IntFunction<BaseTier> BY_ID = ByIdMap.continuous(BaseTier::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     /// Stream codec for syncing tiers by index.
     ///
     /// @since 10.6.0
-    public static final StreamCodec<ByteBuf, BaseTier> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, BaseTier::ordinal);
+    public static final EnumStreamCodec<BaseTier> STREAM_CODEC = ByteBufCodecs.enumCodec(BaseTier.class, BaseTier::ordinal);
 
     public static final Codec<BaseTier> CODEC = StringRepresentable.fromEnum(BaseTier::values);
 

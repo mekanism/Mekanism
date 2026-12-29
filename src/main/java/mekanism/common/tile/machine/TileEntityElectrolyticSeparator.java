@@ -383,8 +383,8 @@ public class TileEntityElectrolyticSeparator extends TileEntityExponentialMachin
     @Override
     public void addContainerTrackers(MekanismContainer container) {
         super.addContainerTrackers(container);
-        container.track(SyncableEnum.create(GasMode.BY_ID, GasMode.IDLE, () -> dumpLeft, value -> dumpLeft = value));
-        container.track(SyncableEnum.create(GasMode.BY_ID, GasMode.IDLE, () -> dumpRight, value -> dumpRight = value));
+        container.track(SyncableEnum.create(GasMode.STREAM_CODEC, GasMode.IDLE, () -> dumpLeft, value -> dumpLeft = value));
+        container.track(SyncableEnum.create(GasMode.STREAM_CODEC, GasMode.IDLE, () -> dumpRight, value -> dumpRight = value));
     }
 
     public boolean isMakingHydrogen() {

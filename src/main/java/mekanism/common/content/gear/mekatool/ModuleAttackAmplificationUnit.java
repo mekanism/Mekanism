@@ -1,10 +1,8 @@
 package mekanism.common.content.gear.mekatool;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.Locale;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 import mekanism.api.gear.ICustomModule;
 import mekanism.api.gear.IModule;
 import mekanism.api.gear.IModuleContainer;
@@ -17,7 +15,7 @@ import net.minecraft.core.TypedInstance;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
@@ -53,8 +51,7 @@ public record ModuleAttackAmplificationUnit(AttackDamage attackDamage) implement
         MAX(32);
 
         public static final Codec<AttackDamage> CODEC = StringRepresentable.fromEnum(AttackDamage::values);
-        public static final IntFunction<AttackDamage> BY_ID = ByIdMap.continuous(AttackDamage::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
-        public static final StreamCodec<ByteBuf, AttackDamage> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, AttackDamage::ordinal);
+        public static final EnumStreamCodec<AttackDamage> STREAM_CODEC = ByteBufCodecs.enumCodec(AttackDamage.class, AttackDamage::ordinal, ByIdMap.OutOfBoundsStrategy.CLAMP);
 
         private final String serializedName;
         private final int damage;

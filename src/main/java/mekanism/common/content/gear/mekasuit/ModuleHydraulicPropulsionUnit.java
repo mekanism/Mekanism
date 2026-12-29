@@ -1,9 +1,7 @@
 package mekanism.common.content.gear.mekasuit;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.api.gear.ICustomModule;
 import mekanism.api.gear.IModule;
 import mekanism.api.text.IHasTextComponent;
@@ -11,7 +9,7 @@ import mekanism.api.text.TextComponentUtil;
 import mekanism.common.Mekanism;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
@@ -41,8 +39,7 @@ public record ModuleHydraulicPropulsionUnit(JumpBoost jumpBoost, StepAssist step
         ULTRA(5);
 
         public static final Codec<JumpBoost> CODEC = StringRepresentable.fromEnum(JumpBoost::values);
-        public static final IntFunction<JumpBoost> BY_ID = ByIdMap.continuous(JumpBoost::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
-        public static final StreamCodec<ByteBuf, JumpBoost> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, JumpBoost::ordinal);
+        public static final EnumStreamCodec<JumpBoost> STREAM_CODEC = ByteBufCodecs.enumCodec(JumpBoost.class, JumpBoost::ordinal, ByIdMap.OutOfBoundsStrategy.CLAMP);
 
         private final String serializedName;
         private final float boost;
@@ -77,8 +74,7 @@ public record ModuleHydraulicPropulsionUnit(JumpBoost jumpBoost, StepAssist step
         ULTRA(2);
 
         public static final Codec<StepAssist> CODEC = StringRepresentable.fromEnum(StepAssist::values);
-        public static final IntFunction<StepAssist> BY_ID = ByIdMap.continuous(StepAssist::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
-        public static final StreamCodec<ByteBuf, StepAssist> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, StepAssist::ordinal);
+        public static final EnumStreamCodec<StepAssist> STREAM_CODEC = ByteBufCodecs.enumCodec(StepAssist.class, StepAssist::ordinal, ByIdMap.OutOfBoundsStrategy.CLAMP);
 
         private final String serializedName;
         private final float height;

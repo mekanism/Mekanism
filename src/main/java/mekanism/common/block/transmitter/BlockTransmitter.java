@@ -151,7 +151,7 @@ public abstract class BlockTransmitter<TILE extends TileEntityTransmitter> exten
                 //Unpack the ordinal of the connection type (shift so that significant bits are the two rightmost
                 // and then read those two bits
                 int index = (packed >> (side.ordinal() * 2)) & 0b11;
-                ConnectionType connectionType = ConnectionType.BY_ID.apply(index);
+                ConnectionType connectionType = ConnectionType.STREAM_CODEC.byId(index);
                 if (connectionType != ConnectionType.NONE) {
                     shapes.add(getSide(connectionType, side));
                 }

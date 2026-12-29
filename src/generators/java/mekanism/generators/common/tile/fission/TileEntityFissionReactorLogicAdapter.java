@@ -1,11 +1,9 @@
 package mekanism.generators.common.tile.fission;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.api.SerializationConstants;
 import mekanism.api.math.MathUtils;
 import mekanism.api.text.EnumColor;
@@ -31,9 +29,8 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -195,8 +192,8 @@ public class TileEntityFissionReactorLogicAdapter extends TileEntityFissionReact
     @Override
     public void addContainerTrackers(MekanismContainer container) {
         super.addContainerTrackers(container);
-        container.track(SyncableEnum.create(FissionReactorLogic.BY_ID, FissionReactorLogic.DISABLED, this::getMode, value -> logicType = value));
-        container.track(SyncableEnum.create(RedstoneStatus.BY_ID, RedstoneStatus.IDLE, () -> prevStatus, value -> prevStatus = value));
+        container.track(SyncableEnum.create(FissionReactorLogic.STREAM_CODEC, FissionReactorLogic.DISABLED, this::getMode, value -> logicType = value));
+        container.track(SyncableEnum.create(RedstoneStatus.STREAM_CODEC, RedstoneStatus.IDLE, () -> prevStatus, value -> prevStatus = value));
     }
 
     @Override
@@ -227,8 +224,7 @@ public class TileEntityFissionReactorLogicAdapter extends TileEntityFissionReact
         @Unmodifiable
         public static final List<FissionReactorLogic> VALUES = List.of(values());
         public static final Codec<FissionReactorLogic> CODEC = StringRepresentable.fromEnum(FissionReactorLogic::values);
-        public static final IntFunction<FissionReactorLogic> BY_ID = ByIdMap.continuous(FissionReactorLogic::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-        public static final StreamCodec<ByteBuf, FissionReactorLogic> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, FissionReactorLogic::ordinal);
+        public static final EnumStreamCodec<FissionReactorLogic> STREAM_CODEC = ByteBufCodecs.enumCodec(FissionReactorLogic.class, FissionReactorLogic::ordinal);
 
         private final ILangEntry name;
         protected final ILangEntry description;
@@ -275,8 +271,7 @@ public class TileEntityFissionReactorLogicAdapter extends TileEntityFissionReact
         OUTPUTTING(GeneratorsLang.REACTOR_LOGIC_OUTPUTTING),
         POWERED(GeneratorsLang.REACTOR_LOGIC_POWERED);
 
-        public static final IntFunction<RedstoneStatus> BY_ID = ByIdMap.continuous(RedstoneStatus::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-        public static final StreamCodec<ByteBuf, RedstoneStatus> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, RedstoneStatus::ordinal);
+        public static final EnumStreamCodec<RedstoneStatus> STREAM_CODEC = ByteBufCodecs.enumCodec(RedstoneStatus.class, RedstoneStatus::ordinal);
 
         private final ILangEntry name;
 

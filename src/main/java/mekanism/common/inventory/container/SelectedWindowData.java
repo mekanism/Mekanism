@@ -1,11 +1,9 @@
 package mekanism.common.inventory.container;
 
-import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.IntFunction;
 import mekanism.common.Mekanism;
 import mekanism.common.config.IConfigTranslation;
 import mekanism.common.config.MekanismConfig;
@@ -14,7 +12,7 @@ import mekanism.common.config.value.CachedIntValue;
 import mekanism.common.content.qio.IQIOCraftingWindowHolder;
 import mekanism.common.util.text.TextUtils;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.ByIdMap;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.Nullable;
@@ -102,8 +100,7 @@ public record SelectedWindowData(WindowType type, byte extraData) {
         /// Cached value of [WindowType#values()]
         @Unmodifiable
         public static final List<WindowType> VALUES = List.of(values());
-        public static final IntFunction<WindowType> BY_ID = ByIdMap.continuous(WindowType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, WindowType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, WindowType::ordinal);
+        public static final EnumStreamCodec<WindowType> STREAM_CODEC = ByteBufCodecs.enumCodec(WindowType.class, WindowType::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         /// @implNote This name needs to be lower case
         @Nullable

@@ -8,10 +8,9 @@ import java.util.List;
 import java.util.Objects;
 import mekanism.api.SerializationConstants;
 import mekanism.api.text.IHasTextComponent;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import org.jspecify.annotations.Nullable;
 
 /// Immutable class representing an enum based module config (name and enum value).
@@ -152,8 +151,8 @@ public class ModuleEnumConfig<TYPE extends Enum<TYPE> & IHasTextComponent> exten
     }
 
     @Override
-    public StreamCodec<FriendlyByteBuf, ModuleConfig<TYPE>> namedStreamCodec(Identifier name) {
-        return NeoForgeStreamCodecs.enumCodec(value.getDeclaringClass()).map(
+    public StreamCodec<ByteBuf, ModuleConfig<TYPE>> namedStreamCodec(Identifier name) {
+        return ByteBufCodecs.enumCodec(value.getDeclaringClass(), Enum::ordinal).map(
               value -> new ModuleEnumConfig<>(name, value, enumConstants),
               ModuleConfig::get
         );

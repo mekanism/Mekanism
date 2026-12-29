@@ -1,12 +1,10 @@
 package mekanism.common.content.gear.mekatool;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.Locale;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 import mekanism.api.gear.ICustomModule;
 import mekanism.api.gear.IModule;
 import mekanism.api.gear.IModuleContainer;
@@ -23,7 +21,7 @@ import net.minecraft.core.TypedInstance;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
@@ -113,8 +111,7 @@ public record ModuleBlastingUnit(BlastRadius blastRadius) implements ICustomModu
         EXTREME(4, MekanismLang.RADIAL_BLASTING_POWER_EXTREME, EnumColor.RED, "blasting_extreme");
 
         public static final Codec<BlastRadius> CODEC = StringRepresentable.fromEnum(BlastRadius::values);
-        public static final IntFunction<BlastRadius> BY_ID = ByIdMap.continuous(BlastRadius::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
-        public static final StreamCodec<ByteBuf, BlastRadius> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, BlastRadius::ordinal);
+        public static final EnumStreamCodec<BlastRadius> STREAM_CODEC = ByteBufCodecs.enumCodec(BlastRadius.class, BlastRadius::ordinal, ByIdMap.OutOfBoundsStrategy.CLAMP);
 
         private final String serializedName;
         private final int radius;

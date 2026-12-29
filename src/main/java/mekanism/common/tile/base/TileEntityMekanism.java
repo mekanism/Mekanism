@@ -929,7 +929,7 @@ public abstract class TileEntityMekanism extends CapabilityTileEntity implements
             component.trackForMainContainer(container);
         }
         if (supportsRedstone()) {
-            container.track(SyncableEnum.create(RedstoneControl.BY_ID, RedstoneControl.DISABLED, () -> controlType, value -> controlType = value));
+            container.track(SyncableEnum.create(RedstoneControl.STREAM_CODEC, RedstoneControl.DISABLED, () -> controlType, value -> controlType = value));
             container.track(SyncableBoolean.create(this::isPowered, value -> redstone = value));
             container.track(SyncableBoolean.create(this::wasPowered, value -> redstoneLastTick = value));
         }

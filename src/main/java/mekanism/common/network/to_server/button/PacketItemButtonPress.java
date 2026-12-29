@@ -2,7 +2,6 @@ package mekanism.common.network.to_server.button;
 
 import io.netty.buffer.ByteBuf;
 import java.util.function.BiFunction;
-import java.util.function.IntFunction;
 import mekanism.api.security.IItemSecurityUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
@@ -11,6 +10,7 @@ import mekanism.common.network.IMekanismPacket;
 import mekanism.common.registries.MekanismContainerTypes;
 import mekanism.common.util.ItemAccessUtils;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.ByIdMap;
@@ -57,8 +57,7 @@ public record PacketItemButtonPress(ClickedItemButton buttonClicked, Interaction
         }),
         QIO_FREQUENCY_SELECT((itemType, hand) -> MekanismContainerTypes.QIO_FREQUENCY_SELECT_ITEM.getProviderNoItemData(MekanismLang.QIO_FREQUENCY_SELECT, hand, itemType));
 
-        public static final IntFunction<ClickedItemButton> BY_ID = ByIdMap.continuous(ClickedItemButton::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, ClickedItemButton> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, ClickedItemButton::ordinal);
+        public static final EnumStreamCodec<ClickedItemButton> STREAM_CODEC = ByteBufCodecs.enumCodec(ClickedItemButton.class, ClickedItemButton::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         private final BiFunction<ItemResource, InteractionHand, @Nullable MenuProvider> providerFromItem;
 

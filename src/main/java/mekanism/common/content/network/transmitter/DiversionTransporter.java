@@ -1,10 +1,8 @@
 package mekanism.common.content.network.transmitter;
 
-import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.IntFunction;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.SerializationConstants;
 import mekanism.api.text.EnumColor;
@@ -18,8 +16,7 @@ import mekanism.common.util.EnumUtils;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ByIdMap;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -84,7 +81,7 @@ public class DiversionTransporter extends LogisticalTransporterBase {
         if (optionalModes.isPresent()) {
             int[] modeIndices = optionalModes.get();
             for (int i = 0; i < modeIndices.length && i < modes.length; i++) {
-                modes[i] = DiversionControl.BY_ID.apply(modeIndices[i]);
+                modes[i] = DiversionControl.STREAM_CODEC.byId(modeIndices[i]);
             }
         } else {
             Arrays.fill(modes, DiversionControl.DISABLED);
@@ -197,8 +194,7 @@ public class DiversionTransporter extends LogisticalTransporterBase {
 
         @Unmodifiable
         public static final List<DiversionControl> VALUES = List.of(values());
-        public static final IntFunction<DiversionControl> BY_ID = ByIdMap.continuous(DiversionControl::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-        public static final StreamCodec<ByteBuf, DiversionControl> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, DiversionControl::ordinal);
+        public static final EnumStreamCodec<DiversionControl> STREAM_CODEC = ByteBufCodecs.enumCodec(DiversionControl.class, DiversionControl::ordinal);
 
         private final ILangEntry langEntry;
 
@@ -218,7 +214,7 @@ public class DiversionTransporter extends LogisticalTransporterBase {
 
         @Override
         public DiversionControl byIndex(int index) {
-            return BY_ID.apply(index);
+            return STREAM_CODEC.byId(index);
         }
     }
 }

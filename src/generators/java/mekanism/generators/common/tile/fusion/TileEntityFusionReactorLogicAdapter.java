@@ -1,11 +1,9 @@
 package mekanism.generators.common.tile.fusion;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.api.SerializationConstants;
 import mekanism.api.text.EnumColor;
 import mekanism.api.text.IHasTranslationKey.IHasEnumNameTranslationKey;
@@ -28,9 +26,8 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -178,7 +175,7 @@ public class TileEntityFusionReactorLogicAdapter extends TileEntityFusionReactor
     @Override
     public void addContainerTrackers(MekanismContainer container) {
         super.addContainerTrackers(container);
-        container.track(SyncableEnum.create(FusionReactorLogic.BY_ID, FusionReactorLogic.DISABLED, this::getMode, value -> logicType = value));
+        container.track(SyncableEnum.create(FusionReactorLogic.STREAM_CODEC, FusionReactorLogic.DISABLED, this::getMode, value -> logicType = value));
         container.track(SyncableBoolean.create(this::isActiveCooled, value -> activeCooled = value));
         container.track(SyncableBoolean.create(() -> prevOutputting, value -> prevOutputting = value));
     }
@@ -202,8 +199,7 @@ public class TileEntityFusionReactorLogicAdapter extends TileEntityFusionReactor
         @Unmodifiable
         public static final List<FusionReactorLogic> VALUES = List.of(values());
         public static final Codec<FusionReactorLogic> CODEC = StringRepresentable.fromEnum(FusionReactorLogic::values);
-        public static final IntFunction<FusionReactorLogic> BY_ID = ByIdMap.continuous(FusionReactorLogic::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-        public static final StreamCodec<ByteBuf, FusionReactorLogic> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, FusionReactorLogic::ordinal);
+        public static final EnumStreamCodec<FusionReactorLogic> STREAM_CODEC = ByteBufCodecs.enumCodec(FusionReactorLogic.class, FusionReactorLogic::ordinal);
 
         private final ILangEntry name;
         private final ILangEntry description;

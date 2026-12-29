@@ -1,11 +1,9 @@
 package mekanism.common.item.interfaces;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.gear.config.IHasModeIcon;
@@ -22,9 +20,8 @@ import net.minecraft.core.TypedInstance;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -58,8 +55,7 @@ public interface IJetpackItem {
         @Unmodifiable
         public static final List<JetpackMode> VALUES = List.of(values());
         public static final Codec<JetpackMode> CODEC = StringRepresentable.fromEnum(JetpackMode::values);
-        public static final IntFunction<JetpackMode> BY_ID = ByIdMap.continuous(JetpackMode::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-        public static final StreamCodec<ByteBuf, JetpackMode> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, JetpackMode::ordinal);
+        public static final EnumStreamCodec<JetpackMode> STREAM_CODEC = ByteBufCodecs.enumCodec(JetpackMode.class, JetpackMode::ordinal);
 
         private final String serializedName;
         private final ILangEntry langEntry;
@@ -87,7 +83,7 @@ public interface IJetpackItem {
 
         @Override
         public JetpackMode byIndex(int index) {
-            return BY_ID.apply(index);
+            return STREAM_CODEC.byId(index);
         }
 
         public Identifier getHUDIcon() {

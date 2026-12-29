@@ -2,9 +2,7 @@ package mekanism.api.recipes.book;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import java.util.function.IntFunction;
 import mekanism.api.chemical.ChemicalIds;
 import mekanism.api.chemical.ChemicalResource;
 import mekanism.api.recipes.MekanismRecipeTypes;
@@ -12,9 +10,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter.Provider;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,8 +27,7 @@ public enum PigmentMixingBookCategory implements MekanismBookCategory {
     MISC("misc", "pigment_mixer", null);
 
     public static final Codec<PigmentMixingBookCategory> CODEC = StringRepresentable.fromEnum(PigmentMixingBookCategory::values);
-    public static final IntFunction<PigmentMixingBookCategory> BY_ID = ByIdMap.continuous(PigmentMixingBookCategory::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, PigmentMixingBookCategory> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, PigmentMixingBookCategory::ordinal);
+    public static final EnumStreamCodec<PigmentMixingBookCategory> STREAM_CODEC = ByteBufCodecs.enumCodec(PigmentMixingBookCategory.class, PigmentMixingBookCategory::ordinal);
 
     private final Holder<RecipeBookCategory> categoryHolder;
     private final Holder<Item> primaryIcon;

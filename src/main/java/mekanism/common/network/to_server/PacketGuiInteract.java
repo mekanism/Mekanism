@@ -1,7 +1,5 @@
 package mekanism.common.network.to_server;
 
-import io.netty.buffer.ByteBuf;
-import java.util.function.IntFunction;
 import mekanism.api.security.IBlockSecurityUtils;
 import mekanism.api.security.SecurityMode;
 import mekanism.common.Mekanism;
@@ -35,10 +33,10 @@ import mekanism.common.util.TransporterUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ByIdMap;
-import net.minecraft.util.ByIdMap.OutOfBoundsStrategy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -244,7 +242,7 @@ public record PacketGuiInteract(GuiInteraction interaction, BlockPos pos, int ex
 
         SECURITY_DESK_MODE((_, tile, _, extra) -> {
             if (tile instanceof TileEntitySecurityDesk desk) {
-                desk.setSecurityDeskMode(SecurityMode.BY_ID.apply(extra));
+                desk.setSecurityDeskMode(SecurityMode.STREAM_CODEC.byId(extra));
             }
         }),
 
@@ -362,8 +360,7 @@ public record PacketGuiInteract(GuiInteraction interaction, BlockPos pos, int ex
             }
         });
 
-        public static final IntFunction<GuiInteraction> BY_ID = ByIdMap.continuous(GuiInteraction::ordinal, values(), OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, GuiInteraction> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, GuiInteraction::ordinal);
+        public static final EnumStreamCodec<GuiInteraction> STREAM_CODEC = ByteBufCodecs.enumCodec(GuiInteraction.class, GuiInteraction::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         private final TileConsumer consumerForTile;
 

@@ -1,13 +1,11 @@
 package mekanism.common.integration.lookingat;
 
-import io.netty.buffer.ByteBuf;
 import java.util.List;
-import java.util.function.IntFunction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
-import net.minecraft.util.ByIdMap.OutOfBoundsStrategy;
 
 public enum LookingAtElementType {
     CHEMICAL(ChemicalElement.STREAM_CODEC),
@@ -15,8 +13,7 @@ public enum LookingAtElementType {
     FLUID(FluidElement.STREAM_CODEC),
     TEXT(TextElement.STREAM_CODEC);
 
-    public static final IntFunction<LookingAtElementType> BY_ID = ByIdMap.continuous(LookingAtElementType::ordinal, values(), OutOfBoundsStrategy.WRAP);
-    public static final StreamCodec<ByteBuf, LookingAtElementType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, LookingAtElementType::ordinal);
+    public static final EnumStreamCodec<LookingAtElementType> STREAM_CODEC = ByteBufCodecs.enumCodec(LookingAtElementType.class, LookingAtElementType::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ILookingAtElement> ELEMENT_STREAM_CODEC = STREAM_CODEC.<RegistryFriendlyByteBuf>cast().dispatch(
           LookingAtElementType::getType,

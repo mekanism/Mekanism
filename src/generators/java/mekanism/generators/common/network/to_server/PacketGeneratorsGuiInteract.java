@@ -1,7 +1,6 @@
 package mekanism.generators.common.network.to_server;
 
 import io.netty.buffer.ByteBuf;
-import java.util.function.IntFunction;
 import mekanism.api.functions.TriConsumer;
 import mekanism.common.network.IMekanismPacket;
 import mekanism.common.network.PacketUtils;
@@ -15,6 +14,7 @@ import mekanism.generators.common.tile.fusion.TileEntityFusionReactorLogicAdapte
 import mekanism.generators.common.tile.fusion.TileEntityFusionReactorLogicAdapter.FusionReactorLogic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.ByIdMap;
@@ -68,9 +68,9 @@ public record PacketGeneratorsGuiInteract(GeneratorsGuiInteraction interaction, 
         }),
         LOGIC_TYPE((tile, _, extra) -> {
             if (tile instanceof TileEntityFissionReactorLogicAdapter logicAdapter) {
-                logicAdapter.setLogicTypeFromPacket(FissionReactorLogic.BY_ID.apply((int) Math.round(extra)));
+                logicAdapter.setLogicTypeFromPacket(FissionReactorLogic.STREAM_CODEC.byId((int) Math.round(extra)));
             } else if (tile instanceof TileEntityFusionReactorLogicAdapter logicAdapter) {
-                logicAdapter.setLogicTypeFromPacket(FusionReactorLogic.BY_ID.apply((int) Math.round(extra)));
+                logicAdapter.setLogicTypeFromPacket(FusionReactorLogic.STREAM_CODEC.byId((int) Math.round(extra)));
             }
         }),
         FISSION_ACTIVE((tile, _, extra) -> {
@@ -79,8 +79,7 @@ public record PacketGeneratorsGuiInteract(GeneratorsGuiInteraction interaction, 
             }
         });
 
-        public static final IntFunction<GeneratorsGuiInteraction> BY_ID = ByIdMap.continuous(GeneratorsGuiInteraction::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, GeneratorsGuiInteraction> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, GeneratorsGuiInteraction::ordinal);
+        public static final EnumStreamCodec<GeneratorsGuiInteraction> STREAM_CODEC = ByteBufCodecs.enumCodec(GeneratorsGuiInteraction.class, GeneratorsGuiInteraction::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         private final TriConsumer<TileEntityMekanism, Player, Double> consumerForTile;
 

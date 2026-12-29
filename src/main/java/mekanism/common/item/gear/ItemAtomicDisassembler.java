@@ -1,7 +1,6 @@
 package mekanism.common.item.gear;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2BooleanMaps;
 import java.util.List;
@@ -12,7 +11,6 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
 import mekanism.api.IDisableableEnum;
 import mekanism.api.functions.ConstantPredicates;
@@ -52,11 +50,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -301,9 +298,8 @@ public class ItemAtomicDisassembler extends ItemEnergized implements IItemHUDPro
         //We only allow deserializing to enabled modes
         public static final Codec<DisassemblerMode> CODEC = StringRepresentable.fromEnum(DisassemblerMode::values)
               .xmap(mode -> mode.isEnabled() ? mode : NORMAL, Function.identity());
-        public static final IntFunction<DisassemblerMode> BY_ID = ByIdMap.continuous(DisassemblerMode::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         //Though we allow network handling to sync it whether it is enabled or not
-        public static final StreamCodec<ByteBuf, DisassemblerMode> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, DisassemblerMode::ordinal);
+        public static final EnumStreamCodec<DisassemblerMode> STREAM_CODEC = ByteBufCodecs.enumCodec(DisassemblerMode.class, DisassemblerMode::ordinal);
 
         private final String serializedName;
         private final BooleanSupplier checkEnabled;
@@ -330,7 +326,7 @@ public class ItemAtomicDisassembler extends ItemEnergized implements IItemHUDPro
 
         @Override
         public DisassemblerMode byIndex(int index) {
-            return BY_ID.apply(index);
+            return STREAM_CODEC.byId(index);
         }
 
         @Override

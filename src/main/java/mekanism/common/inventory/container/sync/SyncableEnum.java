@@ -5,6 +5,7 @@ import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import mekanism.common.network.to_client.container.property.IntPropertyData;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.codec.EnumStreamCodec;
 
 /// Version of [net.minecraft.world.inventory.DataSlot] for making it easier to handle enums
 public class SyncableEnum<ENUM extends Enum<ENUM>> implements ISyncableData {
@@ -12,6 +13,11 @@ public class SyncableEnum<ENUM extends Enum<ENUM>> implements ISyncableData {
     public static <ENUM extends Enum<ENUM>> SyncableEnum<ENUM> create(IntFunction<ENUM> decoder, ENUM defaultValue, Supplier<ENUM> getter,
           Consumer<ENUM> setter) {
         return new SyncableEnum<>(decoder, defaultValue, getter, setter);
+    }
+
+    public static <ENUM extends Enum<ENUM>> SyncableEnum<ENUM> create(EnumStreamCodec<ENUM> decoder, ENUM defaultValue, Supplier<ENUM> getter,
+          Consumer<ENUM> setter) {
+        return create(decoder::byId, defaultValue, getter, setter);
     }
 
     private final IntFunction<ENUM> decoder;

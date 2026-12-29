@@ -18,8 +18,8 @@ import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import org.jspecify.annotations.Nullable;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 public final class TransporterUtils {
 
@@ -31,7 +31,7 @@ public final class TransporterUtils {
         if (inputColor < 0) {
             return null;
         }
-        return EnumColor.BY_ID.apply(inputColor);
+        return EnumColor.STREAM_CODEC.byId(inputColor);
     }
 
     public static int getColorIndex(@Nullable EnumColor color) {

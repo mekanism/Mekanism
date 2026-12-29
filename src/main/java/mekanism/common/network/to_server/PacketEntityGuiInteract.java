@@ -1,7 +1,5 @@
 package mekanism.common.network.to_server;
 
-import io.netty.buffer.ByteBuf;
-import java.util.function.IntFunction;
 import mekanism.api.functions.TriConsumer;
 import mekanism.api.security.IEntitySecurityUtils;
 import mekanism.common.Mekanism;
@@ -13,10 +11,10 @@ import mekanism.common.lib.security.SecurityUtils;
 import mekanism.common.network.IMekanismPacket;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ByIdMap;
-import net.minecraft.util.ByIdMap.OutOfBoundsStrategy;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -90,8 +88,7 @@ public record PacketEntityGuiInteract(GuiInteractionEntity entityInteraction, in
         }),
         ;
 
-        public static final IntFunction<GuiInteractionEntity> BY_ID = ByIdMap.continuous(GuiInteractionEntity::ordinal, values(), OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, GuiInteractionEntity> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, GuiInteractionEntity::ordinal);
+        public static final EnumStreamCodec<GuiInteractionEntity> STREAM_CODEC = ByteBufCodecs.enumCodec(GuiInteractionEntity.class, GuiInteractionEntity::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         private final TriConsumer<Entity, Player, Integer> consumerForEntity;
 

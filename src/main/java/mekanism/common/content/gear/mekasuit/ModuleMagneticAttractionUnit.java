@@ -1,9 +1,7 @@
 package mekanism.common.content.gear.mekasuit;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.api.gear.ICustomModule;
 import mekanism.api.gear.IModule;
 import mekanism.api.text.IHasTextComponent;
@@ -15,7 +13,7 @@ import mekanism.common.network.to_client.PacketLightningRender;
 import mekanism.common.network.to_client.PacketLightningRender.LightningPreset;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
@@ -92,8 +90,7 @@ public record ModuleMagneticAttractionUnit(Range range) implements ICustomModule
         ULTRA(10);
 
         public static final Codec<Range> CODEC = StringRepresentable.fromEnum(Range::values);
-        public static final IntFunction<Range> BY_ID = ByIdMap.continuous(Range::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
-        public static final StreamCodec<ByteBuf, Range> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Range::ordinal);
+        public static final EnumStreamCodec<Range> STREAM_CODEC = ByteBufCodecs.enumCodec(Range.class, Range::ordinal, ByIdMap.OutOfBoundsStrategy.CLAMP);
 
         private final String serializedName;
         private final float range;

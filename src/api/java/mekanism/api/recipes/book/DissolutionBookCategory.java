@@ -2,9 +2,7 @@ package mekanism.api.recipes.book;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import java.util.function.IntFunction;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalIds;
 import mekanism.api.chemical.ChemicalResource;
@@ -13,9 +11,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter.Provider;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,8 +29,7 @@ public enum DissolutionBookCategory implements MekanismBookCategory {
     MISC("misc", "chemical_dissolution_chamber", null);
 
     public static final Codec<DissolutionBookCategory> CODEC = StringRepresentable.fromEnum(DissolutionBookCategory::values);
-    public static final IntFunction<DissolutionBookCategory> BY_ID = ByIdMap.continuous(DissolutionBookCategory::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, DissolutionBookCategory> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, DissolutionBookCategory::ordinal);
+    public static final EnumStreamCodec<DissolutionBookCategory> STREAM_CODEC = ByteBufCodecs.enumCodec(DissolutionBookCategory.class, DissolutionBookCategory::ordinal);
 
     private final Holder<RecipeBookCategory> categoryHolder;
     private final Holder<Item> primaryIcon;

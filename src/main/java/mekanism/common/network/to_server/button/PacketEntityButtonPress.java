@@ -2,13 +2,13 @@ package mekanism.common.network.to_server.button;
 
 import io.netty.buffer.ByteBuf;
 import java.util.function.Function;
-import java.util.function.IntFunction;
 import mekanism.api.security.IEntitySecurityUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.network.IMekanismPacket;
 import mekanism.common.registries.MekanismContainerTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.ByIdMap;
@@ -53,8 +53,7 @@ public record PacketEntityButtonPress(ClickedEntityButton buttonClicked, int ent
         ROBIT_REPAIR(entity -> MekanismContainerTypes.REPAIR_ROBIT.getProvider(MekanismLang.ROBIT_REPAIR, entity)),
         ROBIT_SMELTING(entity -> MekanismContainerTypes.SMELTING_ROBIT.getProvider(MekanismLang.ROBIT_SMELTING, entity));
 
-        public static final IntFunction<ClickedEntityButton> BY_ID = ByIdMap.continuous(ClickedEntityButton::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, ClickedEntityButton> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, ClickedEntityButton::ordinal);
+        public static final EnumStreamCodec<ClickedEntityButton> STREAM_CODEC = ByteBufCodecs.enumCodec(ClickedEntityButton.class, ClickedEntityButton::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         private final Function<Entity, @Nullable MenuProvider> providerFromEntity;
 

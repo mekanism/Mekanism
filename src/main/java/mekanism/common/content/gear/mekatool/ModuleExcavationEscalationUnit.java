@@ -1,13 +1,11 @@
 package mekanism.common.content.gear.mekatool;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.functions.ConstantPredicates;
@@ -29,7 +27,7 @@ import net.minecraft.core.TypedInstance;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
@@ -139,8 +137,7 @@ public record ModuleExcavationEscalationUnit(ExcavationMode excavationMode) impl
         @Unmodifiable
         public static final List<ExcavationMode> VALUES = List.of(values());
         public static final Codec<ExcavationMode> CODEC = StringRepresentable.fromEnum(ExcavationMode::values);
-        public static final IntFunction<ExcavationMode> BY_ID = ByIdMap.continuous(ExcavationMode::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
-        public static final StreamCodec<ByteBuf, ExcavationMode> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, ExcavationMode::ordinal);
+        public static final EnumStreamCodec<ExcavationMode> STREAM_CODEC = ByteBufCodecs.enumCodec(ExcavationMode.class, ExcavationMode::ordinal, ByIdMap.OutOfBoundsStrategy.CLAMP);
 
         private final IntSupplier energyUsage;
         private final String serializedName;
@@ -167,7 +164,7 @@ public record ModuleExcavationEscalationUnit(ExcavationMode excavationMode) impl
 
         @Override
         public ExcavationMode byIndex(int index) {
-            return BY_ID.apply(index);
+            return STREAM_CODEC.byId(index);
         }
 
         @Override

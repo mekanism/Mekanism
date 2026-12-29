@@ -1,8 +1,6 @@
 package mekanism.common.block.attribute;
 
-import io.netty.buffer.ByteBuf;
 import java.util.List;
-import java.util.function.IntFunction;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.text.EnumColor;
 import mekanism.api.text.IHasTextComponent.IHasEnumNameTextComponent;
@@ -10,7 +8,7 @@ import mekanism.api.text.ILangEntry;
 import mekanism.common.MekanismLang;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.Block;
@@ -48,8 +46,7 @@ public class AttributeStateBoilerValveMode implements AttributeState {
 
         @Unmodifiable
         public static final List<BoilerValveMode> VALUES = List.of(values());
-        public static final IntFunction<BoilerValveMode> BY_ID = ByIdMap.continuous(BoilerValveMode::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, BoilerValveMode> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, BoilerValveMode::ordinal);
+        public static final EnumStreamCodec<BoilerValveMode> STREAM_CODEC = ByteBufCodecs.enumCodec(BoilerValveMode.class, BoilerValveMode::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         private final String name;
         private final ILangEntry langEntry;
@@ -78,7 +75,7 @@ public class AttributeStateBoilerValveMode implements AttributeState {
 
         @Override
         public BoilerValveMode byIndex(int index) {
-            return BY_ID.apply(index);
+            return STREAM_CODEC.byId(index);
         }
     }
 }

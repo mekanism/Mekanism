@@ -52,11 +52,11 @@ public class PortableTeleporterContainer extends FrequencyItemContainer<Teleport
         //Relies on super being called first
         if (getLevel().isClientSide()) {
             //Client side sync handling
-            track(SyncableEnum.create(TeleporterStatus.BY_ID, TeleporterStatus.NO_FREQUENCY, this::getStatus, value -> status = value));
+            track(SyncableEnum.create(TeleporterStatus.STREAM_CODEC, TeleporterStatus.NO_FREQUENCY, this::getStatus, value -> status = value));
         } else {
             //Server side sync handling
             //Note: It is important these are in the same order as the client side trackers
-            track(SyncableEnum.create(TeleporterStatus.BY_ID, TeleporterStatus.NO_FREQUENCY, () -> {
+            track(SyncableEnum.create(TeleporterStatus.STREAM_CODEC, TeleporterStatus.NO_FREQUENCY, () -> {
                 TeleporterFrequency freq = getFrequencyFromStack();
                 if (freq == null) {
                     return TeleporterStatus.NO_FREQUENCY;

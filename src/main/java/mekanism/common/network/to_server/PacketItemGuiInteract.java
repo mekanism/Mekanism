@@ -1,7 +1,6 @@
 package mekanism.common.network.to_server;
 
 import io.netty.buffer.ByteBuf;
-import java.util.function.IntFunction;
 import mekanism.api.security.IItemSecurityUtils;
 import mekanism.common.Mekanism;
 import mekanism.common.lib.security.SecurityUtils;
@@ -9,6 +8,7 @@ import mekanism.common.network.IMekanismPacket;
 import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.util.ItemAccessUtils;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.ByIdMap;
@@ -56,8 +56,7 @@ public record PacketItemGuiInteract(ItemGuiInteraction interaction, InteractionH
         NEXT_SECURITY_MODE((itemAccess, player, _) -> SecurityUtils.get().incrementSecurityMode(player, IItemSecurityUtils.INSTANCE.securityCapability(itemAccess), null)),
         PREVIOUS_SECURITY_MODE((itemAccess, player, _) -> SecurityUtils.get().decrementSecurityMode(player, IItemSecurityUtils.INSTANCE.securityCapability(itemAccess), null));
 
-        public static final IntFunction<ItemGuiInteraction> BY_ID = ByIdMap.continuous(ItemGuiInteraction::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, ItemGuiInteraction> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, ItemGuiInteraction::ordinal);
+        public static final EnumStreamCodec<ItemGuiInteraction> STREAM_CODEC = ByteBufCodecs.enumCodec(ItemGuiInteraction.class, ItemGuiInteraction::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         private final ConsumerForItem consumerForItem;
 

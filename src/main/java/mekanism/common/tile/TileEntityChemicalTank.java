@@ -1,10 +1,8 @@
 package mekanism.common.tile;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.api.IContentsListener;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.SerializationConstants;
@@ -49,9 +47,8 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.inventory.Slot;
@@ -205,7 +202,7 @@ public class TileEntityChemicalTank extends TileEntityConfigurableMachine implem
     @Override
     public void addContainerTrackers(MekanismContainer container) {
         super.addContainerTrackers(container);
-        container.track(SyncableEnum.create(GasMode.BY_ID, GasMode.IDLE, () -> dumping, value -> dumping = value));
+        container.track(SyncableEnum.create(GasMode.STREAM_CODEC, GasMode.IDLE, () -> dumping, value -> dumping = value));
     }
 
     //Methods relating to IComputerTile
@@ -240,8 +237,7 @@ public class TileEntityChemicalTank extends TileEntityConfigurableMachine implem
         @Unmodifiable
         public static final List<GasMode> VALUES = List.of(values());
         public static final Codec<GasMode> CODEC = StringRepresentable.fromEnum(GasMode::values);
-        public static final IntFunction<GasMode> BY_ID = ByIdMap.continuous(GasMode::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-        public static final StreamCodec<ByteBuf, GasMode> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, GasMode::ordinal);
+        public static final EnumStreamCodec<GasMode> STREAM_CODEC = ByteBufCodecs.enumCodec(GasMode.class, GasMode::ordinal);
 
         private final String serializedName;
         private final ILangEntry langEntry;
@@ -263,7 +259,7 @@ public class TileEntityChemicalTank extends TileEntityConfigurableMachine implem
 
         @Override
         public GasMode byIndex(int index) {
-            return BY_ID.apply(index);
+            return STREAM_CODEC.byId(index);
         }
 
         @Override

@@ -2,9 +2,7 @@ package mekanism.api.recipes.book;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import java.util.function.IntFunction;
 import mekanism.api.chemical.ChemicalIds;
 import mekanism.api.chemical.ChemicalResource;
 import mekanism.api.recipes.MekanismRecipeTypes;
@@ -12,10 +10,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter.Provider;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.references.BlockItemIds;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,8 +28,7 @@ public enum ChemicalConversionBookCategory implements MekanismBookCategory {
     MISC("misc", BlockItemIds.RED_MUSHROOM.item(), MekanismBookCategory.createMekanismKey("enriched_diamond"));
 
     public static final Codec<ChemicalConversionBookCategory> CODEC = StringRepresentable.fromEnum(ChemicalConversionBookCategory::values);
-    public static final IntFunction<ChemicalConversionBookCategory> BY_ID = ByIdMap.continuous(ChemicalConversionBookCategory::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, ChemicalConversionBookCategory> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, ChemicalConversionBookCategory::ordinal);
+    public static final EnumStreamCodec<ChemicalConversionBookCategory> STREAM_CODEC = ByteBufCodecs.enumCodec(ChemicalConversionBookCategory.class, ChemicalConversionBookCategory::ordinal);
 
     private final Holder<RecipeBookCategory> categoryHolder;
     private final Holder<Item> primaryIcon;

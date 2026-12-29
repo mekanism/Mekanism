@@ -2,9 +2,7 @@ package mekanism.api.recipes.book;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import java.util.function.IntFunction;
 import mekanism.api.MekanismAPI;
 import mekanism.api.recipes.MekanismRecipeTypes;
 import net.minecraft.core.Holder;
@@ -12,11 +10,11 @@ import net.minecraft.core.HolderGetter.Provider;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.references.ItemIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -34,8 +32,7 @@ public enum LiquificationBookCategory implements MekanismBookCategory {
     MISC("misc", ItemIds.BREAD, null);
 
     public static final Codec<LiquificationBookCategory> CODEC = StringRepresentable.fromEnum(LiquificationBookCategory::values);
-    public static final IntFunction<LiquificationBookCategory> BY_ID = ByIdMap.continuous(LiquificationBookCategory::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, LiquificationBookCategory> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, LiquificationBookCategory::ordinal);
+    public static final EnumStreamCodec<LiquificationBookCategory> STREAM_CODEC = ByteBufCodecs.enumCodec(LiquificationBookCategory.class, LiquificationBookCategory::ordinal);
     private static final Holder<Fluid> PASTE = DeferredHolder.create(Registries.FLUID, Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "nutritional_paste"));
 
     private final Holder<RecipeBookCategory> categoryHolder;

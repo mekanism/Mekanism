@@ -1,11 +1,9 @@
 package mekanism.common.content.blocktype;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import mekanism.api.text.EnumColor;
 import mekanism.api.text.IHasTranslationKey.IHasEnumNameTranslationKey;
@@ -18,7 +16,7 @@ import mekanism.common.registries.MekanismBlocks;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -42,8 +40,7 @@ public enum FactoryType implements IHasEnumNameTranslationKey, StringRepresentab
     @Unmodifiable
     public static final List<FactoryType> VALUES = List.of(values());
     public static final Codec<FactoryType> CODEC = StringRepresentable.fromEnum(FactoryType::values);
-    public static final IntFunction<FactoryType> BY_ID = ByIdMap.continuous(FactoryType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-    public static final StreamCodec<ByteBuf, FactoryType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, FactoryType::ordinal);
+    public static final EnumStreamCodec<FactoryType> STREAM_CODEC = ByteBufCodecs.enumCodec(FactoryType.class, FactoryType::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
     private final String name;
     private final ILangEntry langEntry;

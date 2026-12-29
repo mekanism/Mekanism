@@ -2,10 +2,8 @@ package mekanism.common.tile.laser;
 
 import com.google.common.primitives.Ints;
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.api.IContentsListener;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.SerializationConstants;
@@ -34,9 +32,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Redstone;
@@ -253,7 +250,7 @@ public class TileEntityLaserAmplifier extends TileEntityLaserReceptor implements
         container.track(SyncableInt.create(this::getMinThreshold, value -> minThreshold = value));
         container.track(SyncableInt.create(this::getMaxThreshold, value -> maxThreshold = value));
         container.track(SyncableInt.create(this::getDelay, value -> delay = value));
-        container.track(SyncableEnum.create(RedstoneOutput.BY_ID, RedstoneOutput.OFF, this::getOutputMode, value -> outputMode = value));
+        container.track(SyncableEnum.create(RedstoneOutput.STREAM_CODEC, RedstoneOutput.OFF, this::getOutputMode, value -> outputMode = value));
     }
 
     //Methods relating to IComputerTile
@@ -296,8 +293,7 @@ public class TileEntityLaserAmplifier extends TileEntityLaserReceptor implements
         @Unmodifiable
         public static final List<RedstoneOutput> VALUES = List.of(values());
         public static final Codec<RedstoneOutput> CODEC = StringRepresentable.fromEnum(RedstoneOutput::values);
-        public static final IntFunction<RedstoneOutput> BY_ID = ByIdMap.continuous(RedstoneOutput::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-        public static final StreamCodec<ByteBuf, RedstoneOutput> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, RedstoneOutput::ordinal);
+        public static final EnumStreamCodec<RedstoneOutput> STREAM_CODEC = ByteBufCodecs.enumCodec(RedstoneOutput.class, RedstoneOutput::ordinal);
 
         private final String serializedName;
         private final ILangEntry langEntry;
@@ -319,7 +315,7 @@ public class TileEntityLaserAmplifier extends TileEntityLaserReceptor implements
 
         @Override
         public RedstoneOutput byIndex(int index) {
-            return BY_ID.apply(index);
+            return STREAM_CODEC.byId(index);
         }
 
         @Override

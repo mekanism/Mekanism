@@ -132,7 +132,7 @@ public class TileComponentSecurity implements ITileComponent {
 
     @Override
     public void trackForMainContainer(MekanismContainer container) {
-        container.track(SyncableEnum.create(SecurityMode.BY_ID, SecurityMode.PUBLIC, this::getMode, this::setMode));
+        container.track(SyncableEnum.create(SecurityMode.STREAM_CODEC, SecurityMode.PUBLIC, this::getMode, this::setMode));
     }
 
     @Override

@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.IntFunction;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.MekanismAPI;
 import mekanism.api.SupportsColorMap;
@@ -12,10 +11,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.material.MapColor;
@@ -54,14 +53,10 @@ public enum EnumColor implements IIncrementalEnum<EnumColor>, SupportsColorMap, 
     ///
     /// @since 10.6.0
     public static final Codec<EnumColor> CODEC = StringRepresentable.fromEnum(EnumColor::values);
-    /// Gets a color by index, zeroing to the first index for out of bound indices.
-    ///
-    /// @since 10.6.0
-    public static final IntFunction<EnumColor> BY_ID = ByIdMap.continuous(EnumColor::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     /// Stream codec for syncing colors by index.
     ///
     /// @since 10.6.0
-    public static final StreamCodec<ByteBuf, EnumColor> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, EnumColor::ordinal);
+    public static final EnumStreamCodec<EnumColor> STREAM_CODEC = ByteBufCodecs.enumCodec(EnumColor.class, EnumColor::ordinal);
     /// Stream codec for syncing optional colors by index.
     ///
     /// @since 10.6.0
@@ -141,7 +136,7 @@ public enum EnumColor implements IIncrementalEnum<EnumColor>, SupportsColorMap, 
 
     @Override
     public EnumColor byIndex(int index) {
-        return BY_ID.apply(index);
+        return STREAM_CODEC.byId(index);
     }
 
     @Internal

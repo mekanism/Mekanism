@@ -1,11 +1,8 @@
 package mekanism.api.tier;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
-import java.util.function.IntFunction;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ByIdMap;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.StringRepresentable;
 
 /// Enum representing the different tiers of alloys.
@@ -15,9 +12,7 @@ public enum AlloyTier implements ITier, IAlloyTier {
     ATOMIC("atomic", BaseTier.ULTIMATE);
 
     /// @since 10.8.0
-    public static final IntFunction<AlloyTier> BY_ID = ByIdMap.continuous(AlloyTier::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    /// @since 10.8.0
-    public static final StreamCodec<ByteBuf, AlloyTier> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, AlloyTier::ordinal);
+    public static final EnumStreamCodec<AlloyTier> STREAM_CODEC = ByteBufCodecs.enumCodec(AlloyTier.class, AlloyTier::ordinal);
     /// @since 10.8.0
     public static final Codec<AlloyTier> CODEC = StringRepresentable.fromEnum(AlloyTier::values);
 

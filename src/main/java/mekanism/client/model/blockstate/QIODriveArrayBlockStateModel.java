@@ -97,7 +97,7 @@ public record QIODriveArrayBlockStateModel(BlockStateModelPart basePart, BlockSt
                 BlockStateModelPart[] slotBakedParts = new BlockStateModelPart[DriveStatus.VALUES.size()];
                 slotToBakedDrive[slot] = slotBakedParts;
                 for (int statusOrdinal = 0; statusOrdinal < slotBakedParts.length; statusOrdinal++) {
-                    DriveStatus status = DriveStatus.BY_ID.apply(statusOrdinal);
+                    DriveStatus status = DriveStatus.STREAM_CODEC.byId(statusOrdinal);
                     Identifier statusModel = status.getModel();
                     if (statusModel == null) {
                         continue;

@@ -1,9 +1,7 @@
 package mekanism.common.network.to_client.container.property;
 
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import mekanism.api.chemical.ChemicalResource;
 import mekanism.api.resource.LargeResourceStack;
@@ -27,6 +25,7 @@ import mekanism.common.network.to_client.container.property.resource.ResourceSta
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.world.item.ItemStack;
@@ -54,8 +53,7 @@ public enum PropertyType {
     /// Cached value of [PropertyType#values()].
     @Unmodifiable
     public static final List<PropertyType> VALUES = List.of(values());
-    public static final IntFunction<PropertyType> BY_ID = ByIdMap.continuous(PropertyType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-    public static final StreamCodec<ByteBuf, PropertyType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, PropertyType::ordinal);
+    public static final EnumStreamCodec<PropertyType> STREAM_CODEC = ByteBufCodecs.enumCodec(PropertyType.class, PropertyType::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
     private final Class<?> type;
     @Nullable

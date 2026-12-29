@@ -14,7 +14,6 @@ import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 import mekanism.api.SerializationConstants;
 import mekanism.api.gear.ICustomModule;
 import mekanism.api.gear.IModule;
@@ -46,6 +45,7 @@ import net.minecraft.core.TypedInstance;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
@@ -200,8 +200,7 @@ public record ModuleVeinMiningUnit(boolean extended, ExcavationRange excavationR
         EXTREME(8);
 
         public static final Codec<ExcavationRange> CODEC = StringRepresentable.fromEnum(ExcavationRange::values);
-        public static final IntFunction<ExcavationRange> BY_ID = ByIdMap.continuous(ExcavationRange::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
-        public static final StreamCodec<ByteBuf, ExcavationRange> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, ExcavationRange::ordinal);
+        public static final EnumStreamCodec<ExcavationRange> STREAM_CODEC = ByteBufCodecs.enumCodec(ExcavationRange.class, ExcavationRange::ordinal, ByIdMap.OutOfBoundsStrategy.CLAMP);
 
         private final String serializedName;
         private final int range;

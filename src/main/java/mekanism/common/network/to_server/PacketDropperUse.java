@@ -2,17 +2,16 @@ package mekanism.common.network.to_server;
 
 import io.netty.buffer.ByteBuf;
 import java.util.List;
-import java.util.function.IntFunction;
 import mekanism.api.AutomationType;
 import mekanism.api.resource.IResourceContainer;
 import mekanism.api.tier.BaseTier;
 import mekanism.common.Mekanism;
 import mekanism.common.advancements.MekanismCriteriaTriggers;
 import mekanism.common.advancements.triggers.UseGaugeDropperTrigger.UseDropperAction;
-import mekanism.common.component.containers.type.ContainerType;
-import mekanism.common.component.containers.type.ResourceContainerType;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.capabilities.proxy.AutomatedResourceHandler;
+import mekanism.common.component.containers.type.ContainerType;
+import mekanism.common.component.containers.type.ResourceContainerType;
 import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.item.ItemGaugeDropper;
 import mekanism.common.lib.multiblock.MultiblockData;
@@ -22,6 +21,7 @@ import mekanism.common.tile.prefab.TileEntityMultiblock;
 import mekanism.common.util.ResourceUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -170,15 +170,13 @@ public record PacketDropperUse(DropperAction action, TankType tankType, int tank
         DRAIN_DROPPER,
         DUMP_TANK;
 
-        public static final IntFunction<DropperAction> BY_ID = ByIdMap.continuous(DropperAction::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, DropperAction> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, DropperAction::ordinal);
+        public static final EnumStreamCodec<DropperAction> STREAM_CODEC = ByteBufCodecs.enumCodec(DropperAction.class, DropperAction::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
     }
 
     public enum TankType {
         CHEMICAL_TANK,
         FLUID_TANK;
 
-        public static final IntFunction<TankType> BY_ID = ByIdMap.continuous(TankType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, TankType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, TankType::ordinal);
+        public static final EnumStreamCodec<TankType> STREAM_CODEC = ByteBufCodecs.enumCodec(TankType.class, TankType::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
     }
 }

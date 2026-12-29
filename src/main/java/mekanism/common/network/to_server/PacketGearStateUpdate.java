@@ -2,12 +2,12 @@ package mekanism.common.network.to_server;
 
 import io.netty.buffer.ByteBuf;
 import java.util.UUID;
-import java.util.function.IntFunction;
 import mekanism.common.Mekanism;
 import mekanism.common.network.IMekanismPacket;
 import mekanism.common.network.to_client.player_data.PacketPlayerData;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.ByIdMap;
@@ -47,7 +47,6 @@ public record PacketGearStateUpdate(GearType gearType, UUID uuid, boolean state)
         SCUBA_MASK,
         GRAVITATIONAL_MODULATOR;
 
-        public static final IntFunction<GearType> BY_ID = ByIdMap.continuous(GearType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, GearType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, GearType::ordinal);
+        public static final EnumStreamCodec<GearType> STREAM_CODEC = ByteBufCodecs.enumCodec(GearType.class, GearType::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
     }
 }

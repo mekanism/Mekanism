@@ -1,7 +1,6 @@
 package mekanism.common.network.to_server;
 
 import io.netty.buffer.ByteBuf;
-import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import mekanism.api.functions.ConstantPredicates;
@@ -12,6 +11,7 @@ import mekanism.common.inventory.container.ModuleTweakerContainer;
 import mekanism.common.network.IMekanismPacket;
 import mekanism.common.registries.MekanismContainerTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.ByIdMap;
@@ -43,8 +43,7 @@ public record PacketOpenGui(GuiType guiType) implements IMekanismPacket {
         MODULE_TWEAKER(() -> new ContainerProvider(MekanismLang.MODULE_TWEAKER, (id, inv, _) -> MekanismContainerTypes.MODULE_TWEAKER.get().create(id, inv)),
               ModuleTweakerContainer::hasTweakableItem);
 
-        public static final IntFunction<GuiType> BY_ID = ByIdMap.continuous(GuiType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, GuiType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, GuiType::ordinal);
+        public static final EnumStreamCodec<GuiType> STREAM_CODEC = ByteBufCodecs.enumCodec(GuiType.class, GuiType::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         private final Supplier<MenuProvider> containerSupplier;
         private final Predicate<Player> shouldOpenForPlayer;

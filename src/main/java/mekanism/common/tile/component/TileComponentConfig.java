@@ -297,7 +297,7 @@ public class TileComponentConfig implements ITileComponent, ISpecificContainerTr
                 int sides = RelativeSide.VALUES.size();
                 for (int i = 0; i < sideData.length && i < sides; i++) {
                     RelativeSide side = RelativeSide.VALUES.get(i);
-                    if (info.setDataType(DataType.BY_ID.apply(sideData[i]), side)) {
+                    if (info.setDataType(DataType.STREAM_CODEC.byId(sideData[i]), side)) {
                         onChange.accept(type, side);
                     }
                 }

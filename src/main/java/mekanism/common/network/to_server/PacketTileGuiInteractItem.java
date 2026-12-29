@@ -1,7 +1,5 @@
 package mekanism.common.network.to_server;
 
-import io.netty.buffer.ByteBuf;
-import java.util.function.IntFunction;
 import mekanism.api.functions.TriConsumer;
 import mekanism.common.Mekanism;
 import mekanism.common.network.IMekanismPacket;
@@ -12,9 +10,9 @@ import mekanism.common.tile.qio.TileEntityQIORedstoneAdapter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
-import net.minecraft.util.ByIdMap.OutOfBoundsStrategy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -60,8 +58,7 @@ public record PacketTileGuiInteractItem(GuiInteractionItem itemInteraction, Bloc
             }
         });
 
-        public static final IntFunction<GuiInteractionItem> BY_ID = ByIdMap.continuous(GuiInteractionItem::ordinal, values(), OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, GuiInteractionItem> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, GuiInteractionItem::ordinal);
+        public static final EnumStreamCodec<GuiInteractionItem> STREAM_CODEC = ByteBufCodecs.enumCodec(GuiInteractionItem.class, GuiInteractionItem::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         private final TriConsumer<TileEntityMekanism, Player, ItemStack> consumerForTile;
 

@@ -1,10 +1,8 @@
 package mekanism.api.security;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.text.APILang;
 import mekanism.api.text.EnumColor;
@@ -12,8 +10,7 @@ import mekanism.api.text.IHasTextComponent.IHasEnumNameTextComponent;
 import mekanism.api.text.ILangEntry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ByIdMap;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -37,14 +34,10 @@ public enum SecurityMode implements IIncrementalEnum<SecurityMode>, IHasEnumName
     ///
     /// @since 10.6.0
     public static final Codec<SecurityMode> CODEC = StringRepresentable.fromEnum(SecurityMode::values);
-    /// Gets a security mode by index, public for out of bounds indices.
-    ///
-    /// @since 10.6.0
-    public static final IntFunction<SecurityMode> BY_ID = ByIdMap.continuous(SecurityMode::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     /// Stream codec for syncing security modes by index.
     ///
     /// @since 10.6.0
-    public static final StreamCodec<ByteBuf, SecurityMode> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, SecurityMode::ordinal);
+    public static final EnumStreamCodec<SecurityMode> STREAM_CODEC = ByteBufCodecs.enumCodec(SecurityMode.class, SecurityMode::ordinal);
 
     private final String serializedName;
     private final ILangEntry langEntry;
@@ -68,7 +61,7 @@ public enum SecurityMode implements IIncrementalEnum<SecurityMode>, IHasEnumName
 
     @Override
     public SecurityMode byIndex(int index) {
-        return BY_ID.apply(index);
+        return STREAM_CODEC.byId(index);
     }
 
     @Override

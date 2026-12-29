@@ -2,7 +2,6 @@ package mekanism.common.tile;
 
 import com.google.common.primitives.Ints;
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.Long2ObjectArrayMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
@@ -16,7 +15,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
@@ -64,7 +62,7 @@ import net.minecraft.core.Direction.Plane;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.server.MinecraftServer;
@@ -684,7 +682,7 @@ public class TileEntityTeleporter extends TileEntityMekanism implements IChunkLo
     @Override
     public void addContainerTrackers(MekanismContainer container) {
         super.addContainerTrackers(container);
-        container.track(SyncableEnum.create(TeleporterStatus.BY_ID, TeleporterStatus.NO_FREQUENCY, () -> status, value -> status = value));
+        container.track(SyncableEnum.create(TeleporterStatus.STREAM_CODEC, TeleporterStatus.NO_FREQUENCY, () -> status, value -> status = value));
     }
 
     @Override
@@ -791,8 +789,7 @@ public class TileEntityTeleporter extends TileEntityMekanism implements IChunkLo
         READY(MekanismLang.TELEPORTER_READY, false);
 
         public static final Codec<TeleporterStatus> CODEC = StringRepresentable.fromEnum(TeleporterStatus::values);
-        public static final IntFunction<TeleporterStatus> BY_ID = ByIdMap.continuous(TeleporterStatus::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
-        public static final StreamCodec<ByteBuf, TeleporterStatus> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, TeleporterStatus::ordinal);
+        public static final EnumStreamCodec<TeleporterStatus> STREAM_CODEC = ByteBufCodecs.enumCodec(TeleporterStatus.class, TeleporterStatus::ordinal, ByIdMap.OutOfBoundsStrategy.CLAMP);
 
         private final String serializedName;
         private final boolean isError;

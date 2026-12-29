@@ -1,12 +1,10 @@
 package mekanism.common.content.transporter;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.function.IntFunction;
 import mekanism.api.SerializationConstants;
 import mekanism.api.resource.LargeResourceStack;
 import mekanism.api.text.EnumColor;
@@ -20,6 +18,7 @@ import mekanism.common.util.WorldUtils;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
@@ -330,8 +329,7 @@ public class TransporterStack {
         NONE;
 
         public static final Codec<Path> CODEC = StringRepresentable.fromEnum(Path::values);
-        public static final IntFunction<Path> BY_ID = ByIdMap.continuous(Path::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, Path> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Path::ordinal);
+        public static final EnumStreamCodec<Path> STREAM_CODEC = ByteBufCodecs.enumCodec(Path.class, Path::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         private final String serializedName;
 

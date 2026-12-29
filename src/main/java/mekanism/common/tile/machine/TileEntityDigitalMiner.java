@@ -1258,7 +1258,7 @@ public class TileEntityDigitalMiner extends TileEntityMekanism implements IChunk
         container.track(SyncableBoolean.create(this::isRunning, value -> running = value));
         container.track(SyncableBoolean.create(this::getSilkTouch, this::setSilkTouch));
         container.track(SyncableBoolean.create(this::hasXpContainment, value -> clientHasContainmentUpgrade = value));
-        container.track(SyncableEnum.create(State.BY_ID, State.IDLE, () -> searcher.state, value -> searcher.state = value));
+        container.track(SyncableEnum.create(State.STREAM_CODEC, State.IDLE, () -> searcher.state, value -> searcher.state = value));
         container.track(SyncableInt.create(this::getToMine, value -> cachedToMine = value));
         container.track(SyncableItemStack.create(() -> missingStack, value -> missingStack = value));
         container.track(SyncableBoolean.create(this::hasOverflow, value -> hasOverflow = value));

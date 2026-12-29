@@ -1,8 +1,6 @@
 package mekanism.generators.common.block.attribute;
 
-import io.netty.buffer.ByteBuf;
 import java.util.List;
-import java.util.function.IntFunction;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.text.EnumColor;
 import mekanism.api.text.IHasTextComponent.IHasEnumNameTextComponent;
@@ -12,7 +10,7 @@ import mekanism.common.block.attribute.AttributeState;
 import mekanism.generators.common.GeneratorsLang;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.Block;
@@ -50,8 +48,7 @@ public class AttributeStateFissionPortMode implements AttributeState {
 
         @Unmodifiable
         public static final List<FissionPortMode> VALUES = List.of(values());
-        public static final IntFunction<FissionPortMode> BY_ID = ByIdMap.continuous(FissionPortMode::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, FissionPortMode> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, FissionPortMode::ordinal);
+        public static final EnumStreamCodec<FissionPortMode> STREAM_CODEC = ByteBufCodecs.enumCodec(FissionPortMode.class, FissionPortMode::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         private final String name;
         private final ILangEntry langEntry;
@@ -80,7 +77,7 @@ public class AttributeStateFissionPortMode implements AttributeState {
 
         @Override
         public FissionPortMode byIndex(int index) {
-            return BY_ID.apply(index);
+            return STREAM_CODEC.byId(index);
         }
     }
 }

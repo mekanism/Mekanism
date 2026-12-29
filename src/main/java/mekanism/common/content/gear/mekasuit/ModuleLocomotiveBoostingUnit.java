@@ -1,10 +1,8 @@
 package mekanism.common.content.gear.mekasuit;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.gear.ICustomModule;
 import mekanism.api.gear.IModule;
@@ -16,7 +14,7 @@ import mekanism.common.MekanismLang;
 import mekanism.common.config.MekanismConfig;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
@@ -99,8 +97,7 @@ public record ModuleLocomotiveBoostingUnit(SprintBoost sprintBoost) implements I
         @Unmodifiable
         public static final List<SprintBoost> VALUES = List.of(values());
         public static final Codec<SprintBoost> CODEC = StringRepresentable.fromEnum(SprintBoost::values);
-        public static final IntFunction<SprintBoost> BY_ID = ByIdMap.continuous(SprintBoost::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
-        public static final StreamCodec<ByteBuf, SprintBoost> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, SprintBoost::ordinal);
+        public static final EnumStreamCodec<SprintBoost> STREAM_CODEC = ByteBufCodecs.enumCodec(SprintBoost.class, SprintBoost::ordinal, ByIdMap.OutOfBoundsStrategy.CLAMP);
 
         private final String serializedName;
         private final float boost;
@@ -119,7 +116,7 @@ public record ModuleLocomotiveBoostingUnit(SprintBoost sprintBoost) implements I
 
         @Override
         public SprintBoost byIndex(int index) {
-            return BY_ID.apply(index);
+            return STREAM_CODEC.byId(index);
         }
 
         @Override

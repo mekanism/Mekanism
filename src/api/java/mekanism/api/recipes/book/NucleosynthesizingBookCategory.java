@@ -2,18 +2,16 @@ package mekanism.api.recipes.book;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import java.util.function.IntFunction;
 import mekanism.api.recipes.MekanismRecipeTypes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter.Provider;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.references.ItemIds;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,8 +26,7 @@ public enum NucleosynthesizingBookCategory implements MekanismBookCategory {
     MISC("misc", MekanismBookCategory.createMekanismKey("pellet_antimatter"), ItemIds.HEART_OF_THE_SEA);
 
     public static final Codec<NucleosynthesizingBookCategory> CODEC = StringRepresentable.fromEnum(NucleosynthesizingBookCategory::values);
-    public static final IntFunction<NucleosynthesizingBookCategory> BY_ID = ByIdMap.continuous(NucleosynthesizingBookCategory::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, NucleosynthesizingBookCategory> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, NucleosynthesizingBookCategory::ordinal);
+    public static final EnumStreamCodec<NucleosynthesizingBookCategory> STREAM_CODEC = ByteBufCodecs.enumCodec(NucleosynthesizingBookCategory.class, NucleosynthesizingBookCategory::ordinal);
 
     private final Holder<RecipeBookCategory> categoryHolder;
     private final Holder<Item> primaryIcon;

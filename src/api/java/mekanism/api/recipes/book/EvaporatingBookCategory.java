@@ -2,9 +2,7 @@ package mekanism.api.recipes.book;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import java.util.function.IntFunction;
 import mekanism.api.MekanismAPI;
 import mekanism.api.recipes.MekanismRecipeTypes;
 import net.minecraft.core.Holder;
@@ -12,10 +10,10 @@ import net.minecraft.core.HolderGetter.Provider;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,8 +31,7 @@ public enum EvaporatingBookCategory implements MekanismBookCategory {
     MISC("misc", "thermal_evaporation_controller", null);
 
     public static final Codec<EvaporatingBookCategory> CODEC = StringRepresentable.fromEnum(EvaporatingBookCategory::values);
-    public static final IntFunction<EvaporatingBookCategory> BY_ID = ByIdMap.continuous(EvaporatingBookCategory::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, EvaporatingBookCategory> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, EvaporatingBookCategory::ordinal);
+    public static final EnumStreamCodec<EvaporatingBookCategory> STREAM_CODEC = ByteBufCodecs.enumCodec(EvaporatingBookCategory.class, EvaporatingBookCategory::ordinal);
     private static final Holder<Fluid> BRINE = DeferredHolder.create(Registries.FLUID, Identifier.fromNamespaceAndPath(MekanismAPI.MEKANISM_MODID, "brine"));
 
     private final Holder<RecipeBookCategory> categoryHolder;

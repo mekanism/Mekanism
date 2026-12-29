@@ -1,11 +1,9 @@
 package mekanism.common.tier;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 import mekanism.api.tier.BaseTier;
 import mekanism.common.MekanismLang;
 import mekanism.common.config.value.CachedIntValue;
@@ -13,8 +11,7 @@ import mekanism.common.config.value.CachedLongValue;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ByIdMap;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.TooltipFlag;
@@ -33,8 +30,7 @@ public enum ChemicalTankTier implements IStorageTier, TooltipProvider {
     /// Cached value of [ChemicalTankTier#values()].
     @Unmodifiable
     public static final List<ChemicalTankTier> VALUES = List.of(values());
-    public static final IntFunction<ChemicalTankTier> BY_ID = ByIdMap.continuous(ChemicalTankTier::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, ChemicalTankTier> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, ChemicalTankTier::ordinal);
+    public static final EnumStreamCodec<ChemicalTankTier> STREAM_CODEC = ByteBufCodecs.enumCodec(ChemicalTankTier.class, ChemicalTankTier::ordinal);
     public static final Codec<ChemicalTankTier> CODEC = StringRepresentable.fromEnum(ChemicalTankTier::values);
 
     private final String serializedName;

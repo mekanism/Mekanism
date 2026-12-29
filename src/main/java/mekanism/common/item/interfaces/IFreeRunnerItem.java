@@ -1,11 +1,9 @@
 package mekanism.common.item.interfaces;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import mekanism.api.IIncrementalEnum;
 import mekanism.api.text.EnumColor;
@@ -20,8 +18,7 @@ import net.minecraft.core.TypedInstance;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ByIdMap;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,8 +44,7 @@ public interface IFreeRunnerItem {
         @Unmodifiable
         public static final List<FreeRunnerMode> VALUES = List.of(values());
         public static final Codec<FreeRunnerMode> CODEC = StringRepresentable.fromEnum(FreeRunnerMode::values);
-        public static final IntFunction<FreeRunnerMode> BY_ID = ByIdMap.continuous(FreeRunnerMode::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-        public static final StreamCodec<ByteBuf, FreeRunnerMode> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, FreeRunnerMode::ordinal);
+        public static final EnumStreamCodec<FreeRunnerMode> STREAM_CODEC = ByteBufCodecs.enumCodec(FreeRunnerMode.class, FreeRunnerMode::ordinal);
 
         private final String serializedName;
         private final boolean preventsFallDamage;
@@ -84,7 +80,7 @@ public interface IFreeRunnerItem {
 
         @Override
         public FreeRunnerMode byIndex(int index) {
-            return BY_ID.apply(index);
+            return STREAM_CODEC.byId(index);
         }
 
         @Override

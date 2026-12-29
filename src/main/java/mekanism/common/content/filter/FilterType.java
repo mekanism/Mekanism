@@ -2,9 +2,7 @@ package mekanism.common.content.filter;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import io.netty.buffer.ByteBuf;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import mekanism.common.content.miner.MinerItemStackFilter;
 import mekanism.common.content.miner.MinerModIDFilter;
 import mekanism.common.content.miner.MinerTagFilter;
@@ -17,6 +15,7 @@ import mekanism.common.content.transporter.SorterModIDFilter;
 import mekanism.common.content.transporter.SorterTagFilter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
@@ -34,8 +33,7 @@ public enum FilterType implements StringRepresentable {
     QIO_TAG_FILTER(QIOTagFilter.CODEC, QIOTagFilter.STREAM_CODEC);
 
     public static final Codec<FilterType> CODEC = StringRepresentable.fromEnum(FilterType::values);
-    public static final IntFunction<FilterType> BY_ID = ByIdMap.continuous(FilterType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-    public static final StreamCodec<ByteBuf, FilterType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, FilterType::ordinal);
+    public static final EnumStreamCodec<FilterType> STREAM_CODEC = ByteBufCodecs.enumCodec(FilterType.class, FilterType::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
     private final StreamCodec<? super RegistryFriendlyByteBuf, ? extends IFilter<?>> streamCodec;
     private final MapCodec<? extends IFilter<?>> codec;

@@ -2,17 +2,15 @@ package mekanism.api.recipes.book;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import java.util.function.IntFunction;
 import mekanism.api.recipes.MekanismRecipeTypes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter.Provider;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,8 +25,7 @@ public enum PurifyingBookCategory implements MekanismBookCategory {
     MISC("misc", "clump_iron", null);
 
     public static final Codec<PurifyingBookCategory> CODEC = StringRepresentable.fromEnum(PurifyingBookCategory::values);
-    public static final IntFunction<PurifyingBookCategory> BY_ID = ByIdMap.continuous(PurifyingBookCategory::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-    public static final StreamCodec<ByteBuf, PurifyingBookCategory> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, PurifyingBookCategory::ordinal);
+    public static final EnumStreamCodec<PurifyingBookCategory> STREAM_CODEC = ByteBufCodecs.enumCodec(PurifyingBookCategory.class, PurifyingBookCategory::ordinal);
 
     private final Holder<RecipeBookCategory> categoryHolder;
     private final Holder<Item> primaryIcon;

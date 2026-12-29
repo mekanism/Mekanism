@@ -2,7 +2,6 @@ package mekanism.common.network.to_server.button;
 
 import io.netty.buffer.ByteBuf;
 import java.util.function.Function;
-import java.util.function.IntFunction;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.block.attribute.Attribute;
@@ -15,6 +14,7 @@ import mekanism.common.tile.multiblock.TileEntityBoilerCasing;
 import mekanism.common.tile.multiblock.TileEntityInductionCasing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.EnumStreamCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.ByIdMap;
@@ -77,8 +77,7 @@ public record PacketTileButtonPress(ClickedTileButton buttonClicked, BlockPos po
             return null;
         });
 
-        public static final IntFunction<ClickedTileButton> BY_ID = ByIdMap.continuous(ClickedTileButton::ordinal, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
-        public static final StreamCodec<ByteBuf, ClickedTileButton> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, ClickedTileButton::ordinal);
+        public static final EnumStreamCodec<ClickedTileButton> STREAM_CODEC = ByteBufCodecs.enumCodec(ClickedTileButton.class, ClickedTileButton::ordinal, ByIdMap.OutOfBoundsStrategy.WRAP);
 
         private final Function<TileEntityMekanism, @Nullable MenuProvider> providerFromTile;
 
