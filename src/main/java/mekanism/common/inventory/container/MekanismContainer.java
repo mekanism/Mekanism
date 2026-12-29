@@ -670,7 +670,7 @@ public abstract class MekanismContainer extends RecipeBookMenu implements ISecur
                 }
             }
             if (!dirtyData.isEmpty()) {
-                PacketDistributor.sendToPlayer(player, new PacketUpdateContainer((short) containerId, dirtyData));
+                PacketDistributor.sendToPlayer(player, new PacketUpdateContainer(containerId, dirtyData));
             }
         }
     }
@@ -695,7 +695,7 @@ public abstract class MekanismContainer extends RecipeBookMenu implements ISecur
                 dirtyData.add(data.getPropertyData(registryAccess, propertyIndex.apply(i), DirtyType.DIRTY));
             }
             if (!dirtyData.isEmpty()) {
-                PacketDistributor.sendToPlayer(player, new PacketUpdateContainer((short) containerId, dirtyData));
+                PacketDistributor.sendToPlayer(player, new PacketUpdateContainer(containerId, dirtyData));
             }
         }
     }

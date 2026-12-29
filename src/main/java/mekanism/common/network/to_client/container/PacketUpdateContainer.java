@@ -11,11 +11,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record PacketUpdateContainer(short windowId, List<PropertyData> data) implements IMekanismPacket {
+public record PacketUpdateContainer(int windowId, List<PropertyData> data) implements IMekanismPacket {
 
     public static final CustomPacketPayload.Type<PacketUpdateContainer> TYPE = new CustomPacketPayload.Type<>(Mekanism.rl("update_container"));
     public static final StreamCodec<RegistryFriendlyByteBuf, PacketUpdateContainer> STREAM_CODEC = StreamCodec.composite(
-          ByteBufCodecs.SHORT, PacketUpdateContainer::windowId,
+          ByteBufCodecs.CONTAINER_ID, PacketUpdateContainer::windowId,
           PropertyData.GENERIC_STREAM_CODEC.apply(ByteBufCodecs.list()), PacketUpdateContainer::data,
           PacketUpdateContainer::new
     );
