@@ -70,23 +70,4 @@ public record ChemicalStackTemplate(Holder<Chemical> chemical, @Range(from = 1, 
     public Holder<Chemical> typeHolder() {
         return chemical;
     }
-
-    /// A standard codec for chemical stack templates that always deserializes with a fixed amount.
-    ///
-    /// Chemical equivalent of [net.neoforged.neoforge.fluids.FluidStackTemplate#fixedAmountCodec(int)]
-    public static Codec<ChemicalStackTemplate> fixedAmountCodec(@Range(from = 1, to = Integer.MAX_VALUE) int amount) {
-        return Codec.lazyInitialized(() -> RecordCodecBuilder.create(i -> i.group(
-              CHEMICAL_HOLDER_CODEC.fieldOf(FIELD_ID).forGetter(ChemicalStackTemplate::chemical)
-        ).apply(i, holder -> new ChemicalStackTemplate(holder, amount))));
-    }
-
-    /// A standard stream codec for chemical stack templates that always deserializes with a fixed amount.
-    ///
-    /// Chemical equivalent of [net.neoforged.neoforge.fluids.FluidStackTemplate#fixedAmountStreamCodec(int)]
-    public static StreamCodec<RegistryFriendlyByteBuf, ChemicalStackTemplate> fixedAmountStreamCodec(@Range(from = 1, to = Integer.MAX_VALUE) int amount) {
-        return StreamCodec.composite(
-              CHEMICAL_HOLDER_STREAM_CODEC, ChemicalStackTemplate::chemical,
-              holder -> new ChemicalStackTemplate(holder, amount)
-        );
-    }
 }

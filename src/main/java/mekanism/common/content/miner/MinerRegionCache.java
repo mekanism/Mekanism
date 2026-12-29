@@ -16,6 +16,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -32,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
-/// Copy of PathNavigationRegion, but will force chunks to load as PathNavigationRegion won't do it (if anchor upgrade installed
+/// Copy of [PathNavigationRegion], but will force chunks to load as [PathNavigationRegion] won't do it (if anchor upgrade installed)
 public class MinerRegionCache implements CollisionGetter {
     private static final Logger LOGGER = LogUtils.getLogger();
     protected final int centerX;
@@ -105,7 +106,7 @@ public class MinerRegionCache implements CollisionGetter {
 
     @Override
     public BlockGetter getChunkForCollisions(int chunkX, int chunkZ) {
-        return this.getChunk(chunkX, chunkZ);
+        return getChunk(chunkX, chunkZ);
     }
 
     @Override
@@ -116,28 +117,26 @@ public class MinerRegionCache implements CollisionGetter {
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos pos) {
-        ChunkAccess chunkaccess = this.getChunk(pos);
-        return chunkaccess.getBlockEntity(pos);
+        ChunkAccess chunk = getChunk(pos);
+        return chunk.getBlockEntity(pos);
     }
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
-        if (this.isOutsideBuildHeight(pos)) {
+        if (isOutsideBuildHeight(pos)) {
             return Blocks.AIR.defaultBlockState();
-        } else {
-            ChunkAccess chunkaccess = this.getChunk(pos);
-            return chunkaccess.getBlockState(pos);
         }
+        ChunkAccess chunk = getChunk(pos);
+        return chunk.getBlockState(pos);
     }
 
     @Override
     public FluidState getFluidState(BlockPos pos) {
-        if (this.isOutsideBuildHeight(pos)) {
+        if (isOutsideBuildHeight(pos)) {
             return Fluids.EMPTY.defaultFluidState();
-        } else {
-            ChunkAccess chunkaccess = this.getChunk(pos);
-            return chunkaccess.getFluidState(pos);
         }
+        ChunkAccess chunk = getChunk(pos);
+        return chunk.getFluidState(pos);
     }
 
     @Override

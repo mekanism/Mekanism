@@ -24,9 +24,8 @@ import org.jspecify.annotations.Nullable;
 public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer {
 
     default boolean isValidFluid(FluidState state) {
-        Fluid fluid = state.getType();
         for (IFluidLogType possibleValue : getFluidLoggedProperty().getPossibleValues()) {
-            if (possibleValue.getFluid() == fluid) {
+            if (state.is(possibleValue.fluidKey())) {
                 return true;
             }
         }
@@ -43,15 +42,11 @@ public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer 
     }
 
     default FluidState getFluid(BlockState state) {
-        IFluidLogType fluidLogged = state.getValue(getFluidLoggedProperty());
-        if (!fluidLogged.isEmpty()) {
-            Fluid fluid = fluidLogged.getFluid();
-            if (fluid instanceof FlowingFluid) {
-                return ((FlowingFluid) fluid).getSource();
-            }
-            return fluid.defaultFluidState();
+        Fluid fluid = state.getValue(getFluidLoggedProperty()).getFluid();
+        if (fluid instanceof FlowingFluid) {//Note: We know this isn't empty
+            return ((FlowingFluid) fluid).getSource();
         }
-        return Fluids.EMPTY.defaultFluidState();
+        return fluid.defaultFluidState();
     }
 
     default int getFluidLightLevel(BlockState state) {
@@ -71,13 +66,17 @@ public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer 
         return state.getValue(getFluidLoggedProperty()).isEmpty() && fluidState.isSource() && isValidFluid(fluidState);
     }
 
-    default BlockState setState(BlockState state, Fluid fluid) {
+    default BlockState setEmptyState(BlockState state) {
+        return setState(state, Fluids.EMPTY.defaultFluidState());
+    }
+
+    default BlockState setState(BlockState state, FluidState fluid) {
         return setState(state, fluid, getFluidLoggedProperty());
     }
 
-    private static <T extends Enum<T> & StringRepresentable & IFluidLogType> BlockState setState(BlockState state, Fluid fluid, EnumProperty<T> property) {
+    private static <T extends Enum<T> & StringRepresentable & IFluidLogType> BlockState setState(BlockState state, FluidState fluid, EnumProperty<T> property) {
         for (T possibleValue : property.getPossibleValues()) {
-            if (possibleValue.getFluid() == fluid) {
+            if (fluid.is(possibleValue.fluidKey())) {
                 return state.setValue(property, possibleValue);
             }
         }
@@ -90,7 +89,7 @@ public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer 
         if (canPlaceLiquid(null, world, pos, state, fluidState)) {
             if (!world.isClientSide()) {
                 Fluid fluid = fluidState.getType();
-                world.setBlock(pos, setState(state, fluid), Block.UPDATE_ALL);
+                world.setBlock(pos, setState(state, fluidState), Block.UPDATE_ALL);
                 world.scheduleTick(pos, fluid, fluid.getTickDelay(world));
             }
             return true;
@@ -99,12 +98,12 @@ public interface IStateFluidLoggable extends BucketPickup, LiquidBlockContainer 
     }
 
     @Override
-    default ItemStack pickupBlock(@Nullable LivingEntity owner, LevelAccessor world, BlockPos pos, BlockState state) {
+    default ItemStack pickupBlock(@Nullable LivingEntity user, LevelAccessor level, BlockPos pos, BlockState state) {
         IFluidLogType fluidLogged = state.getValue(getFluidLoggedProperty());
         if (!fluidLogged.isEmpty()) {
-            ItemStack bucket = fluidLogged.getFluid().getBucket(world, pos, state.getFluidState());
+            ItemStack bucket = fluidLogged.getFluid().getBucket(level, pos, state.getFluidState());
             if (!bucket.isEmpty()) {
-                world.setBlock(pos, setState(state, Fluids.EMPTY), Block.UPDATE_ALL);
+                level.setBlock(pos, setEmptyState(state), Block.UPDATE_ALL);
                 return bucket;
             }
         }

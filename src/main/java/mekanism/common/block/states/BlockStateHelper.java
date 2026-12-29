@@ -22,7 +22,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
@@ -49,7 +48,7 @@ public class BlockStateHelper {
         Block block = state.getBlock();
         if (block instanceof IStateFluidLoggable fluidLoggable) {
             //Default the blocks to not being waterlogged, they have code to force waterlogging to true if being placed in water
-            state = fluidLoggable.setState(state, Fluids.EMPTY);
+            state = fluidLoggable.setEmptyState(state);
         } else if (block instanceof SimpleWaterloggedBlock) {
             state = state.setValue(BlockStateProperties.WATERLOGGED, false);
         }
@@ -112,7 +111,7 @@ public class BlockStateHelper {
         }
         if (state.getBlock() instanceof IStateFluidLoggable fluidLoggable) {
             FluidState fluidState = world.getFluidState(pos);
-            state = fluidLoggable.setState(state, fluidState.getType());
+            state = fluidLoggable.setState(state, fluidState);
         } else if (state.getBlock() instanceof SimpleWaterloggedBlock) {
             if (world.getFluidState(pos).is(FluidIds.WATER)) {
                 state = state.setValue(BlockStateProperties.WATERLOGGED, true);
@@ -143,7 +142,7 @@ public class BlockStateHelper {
             FluidState oldFluidState = oldState.getFluidState();
             if (!oldFluidState.isEmpty()) {
                 //Try to set the new state to the same as the old one had if the old one was not empty
-                newState = newFluidLoggable.setState(newState, oldFluidState.getType());
+                newState = newFluidLoggable.setState(newState, oldFluidState);
             }
         } else if (newBlock instanceof SimpleWaterloggedBlock && oldState.getFluidState().is(FluidIds.WATER)) {
             newState = newState.setValue(BlockStateProperties.WATERLOGGED, true);

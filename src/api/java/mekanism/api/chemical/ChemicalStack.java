@@ -93,17 +93,6 @@ public final class ChemicalStack implements SizedChemicalInstance {
         }
     };
 
-    /// A standard codec for chemical stacks that always deserializes with a fixed amount, and does not accept empty stacks.
-    ///
-    /// Chemical equivalent of [net.neoforged.neoforge.fluids.FluidStack#fixedAmountCodec(int)]
-    ///
-    /// @since 10.6.0
-    public static Codec<ChemicalStack> fixedAmountCodec(int amount) {
-        return RecordCodecBuilder.create(instance -> instance.group(
-              CHEMICAL_HOLDER_CODEC.fieldOf(FIELD_ID).forGetter(ChemicalStack::typeHolder)
-        ).apply(instance, holder -> new ChemicalStack(holder, amount)));
-    }
-
     @Nullable
     private final Holder<Chemical> chemical;
     private int amount;

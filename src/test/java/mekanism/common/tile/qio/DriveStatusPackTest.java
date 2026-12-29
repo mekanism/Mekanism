@@ -4,7 +4,7 @@ import mekanism.common.tile.qio.TileEntityQIODriveArray.DriveStatus;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class DriveStatusPackTest {
+class DriveStatusPackTest {
 
     @Test
     void testSimpleDriveStatus() {

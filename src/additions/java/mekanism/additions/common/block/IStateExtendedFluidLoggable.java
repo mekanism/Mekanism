@@ -54,7 +54,7 @@ public interface IStateExtendedFluidLoggable extends IStateFluidLoggable {
                 if (fluidState.is(FluidIds.WATER)) {
                     world.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, true), Block.UPDATE_ALL);
                 } else {
-                    world.setBlock(pos, setState(state, fluid), Block.UPDATE_ALL);
+                    world.setBlock(pos, setState(state, fluidState), Block.UPDATE_ALL);
                 }
                 world.scheduleTick(pos, fluid, fluid.getTickDelay(world));
             }

@@ -1,19 +1,20 @@
 package mekanism.additions.common.block;
 
 import mekanism.common.block.states.IFluidLogType;
-import net.minecraft.util.StringRepresentable;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.level.material.Fluids;
 
-public enum ExtendedFluidLogType implements IFluidLogType, StringRepresentable {
-    EMPTY("empty", Fluids.EMPTY),
-    LAVA("lava", Fluids.LAVA);
+public enum ExtendedFluidLogType implements IFluidLogType {
+    EMPTY(FluidIds.EMPTY, Fluids.EMPTY),
+    LAVA(FluidIds.LAVA, Fluids.LAVA);
 
-    private final String name;
+    private final ResourceKey<Fluid> fluidKey;
     private final Fluid fluid;
 
-    ExtendedFluidLogType(String name, Fluid fluid) {
-        this.name = name;
+    ExtendedFluidLogType(ResourceKey<Fluid> fluidKey, Fluid fluid) {
+        this.fluidKey = fluidKey;
         this.fluid = fluid;
     }
 
@@ -23,7 +24,7 @@ public enum ExtendedFluidLogType implements IFluidLogType, StringRepresentable {
     }
 
     @Override
-    public String getSerializedName() {
-        return name;
+    public ResourceKey<Fluid> fluidKey() {
+        return fluidKey;
     }
 }

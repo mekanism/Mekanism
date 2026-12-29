@@ -29,9 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jetbrains.annotations.UnknownNullability;
 import org.joml.Matrix3x2fStack;
@@ -65,16 +63,16 @@ public class GuiSeismicReader extends GuiMekanism<SeismicReaderContainer> {
             //Try to get the clone item stack as maybe it has one, though it might not have a corresponding block
             ItemStack stack = state.getCloneItemStack(p, level, false, player);
             if (stack.isEmpty()) {
-                Fluid fluid = Fluids.EMPTY;
-                if (block instanceof LiquidBlock liquidBlock) {
-                    fluid = liquidBlock.fluid;
-                } else if (block instanceof BubbleColumnBlock) {
-                    fluid = level.getFluidState(p).getType();
+                FluidResource fluidType = FluidResource.EMPTY;
+                if (block instanceof LiquidBlock || block instanceof BubbleColumnBlock) {
+                    FluidState fluidState = level.getFluidState(p);
+                    if (!fluidState.isEmpty()) {
+                        fluidType = fluidState.getFluidTypeFromLevel(level, p);
+                    }
                 }
-                if (fluid == Fluids.EMPTY) {
+                if (fluidType.isEmpty()) {
                     blockList.add(new BlockInfo<>(state, state, null));
                 } else {
-                    FluidResource fluidType = FluidResource.of(fluid);
                     blockList.add(new BlockInfo<>(state, fluidType, (graphics, f, x, y) -> {
                         TextureAtlasSprite texture = MekanismRenderer.getFluidTexture(f, FluidTextureType.STILL);
                         graphics.blitSprite(GuiPipeline.TEXTURED, texture, x, y, 16, 16, MekanismRenderer.color(f));
