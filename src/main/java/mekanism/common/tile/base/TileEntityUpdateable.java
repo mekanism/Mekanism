@@ -150,7 +150,7 @@ public abstract class TileEntityUpdateable extends BlockEntity implements ITileW
             try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(problemPath(), Mekanism.logger)) {
                 TagValueOutput output = TagValueOutput.createWithContext(reporter, level.registryAccess());
                 writeReducedUpdatedTag(output);
-                PacketUtils.sendToAllTracking(new PacketUpdateTile(getBlockPos(), output.buildResult()), tracking);
+                PacketUtils.sendToAllTracking(new PacketUpdateTile(getBlockPos(), getType(), output.buildResult()), tracking);
             }
         }
     }
