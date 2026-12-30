@@ -12,8 +12,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class GuiMekaSuitHelmetOptions extends GuiWindow {
 
-    public GuiMekaSuitHelmetOptions(IGuiWrapper gui, int x, int y) {
-        super(gui, x, y, 140, 140, WindowType.MEKA_SUIT_HELMET);
+    public GuiMekaSuitHelmetOptions(IGuiWrapper gui) {
+        super(gui, 140, 140, WindowType.MEKA_SUIT_HELMET);
         interactionStrategy = InteractionStrategy.NONE;
         addChild(new GuiColorPickerSlot(gui, getRelativeX() + 12, getRelativeY() + 32, false, HUDColor.REGULAR::getColor, rgb -> {
             MekanismConfig.client.hudColor.set(rgb);

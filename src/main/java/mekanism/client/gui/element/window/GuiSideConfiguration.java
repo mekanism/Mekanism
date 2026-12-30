@@ -46,8 +46,8 @@ public class GuiSideConfiguration<TILE extends TileEntityMekanism & ISideConfigu
     private final TILE tile;
     private TransmissionType currentType;
 
-    public GuiSideConfiguration(IGuiWrapper gui, int x, int y, TILE tile, SelectedWindowData windowData) {
-        super(gui, x, y, 156, 135, windowData);
+    public GuiSideConfiguration(IGuiWrapper gui, TILE tile, SelectedWindowData windowData) {
+        super(gui, 156, 135, windowData);
         if (windowData.type() != WindowType.SIDE_CONFIG) {
             throw new IllegalArgumentException("Side configs must have a side config window type");
         }

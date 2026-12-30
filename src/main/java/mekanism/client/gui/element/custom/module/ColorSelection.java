@@ -108,8 +108,7 @@ class ColorSelection extends MiniElement<Integer> {
                     previewReset = () -> armorPreview.resetToDefault(slot);
                 }
             }
-            parent.gui().addWindow(new GuiColorWindow(parent.gui(), (parent.getGuiWidth() - 160) / 2, (parent.getGuiHeight() - 120) / 2, supportsAlpha,
-                              getColor(), this::setData, armorPreview, updatePreviewColor, previewReset));
+            parent.gui().addWindow(new GuiColorWindow(parent.gui(), supportsAlpha, getColor(), this::setData, armorPreview, updatePreviewColor, previewReset));
         }
     }
 }

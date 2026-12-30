@@ -21,8 +21,8 @@ public class GuiRobitSkinSelect extends GuiWindow {
     private final GuiRobitSkinSelectScroll selection;
     private final EntityRobit robit;
 
-    public GuiRobitSkinSelect(GuiRobitMain gui, int x, int y, EntityRobit robit) {
-        super(gui, x, y, 168, 190, WindowType.SKIN_SELECT);
+    public GuiRobitSkinSelect(GuiRobitMain gui, EntityRobit robit) {
+        super(gui, 168, 190, WindowType.SKIN_SELECT);
         this.robit = robit;
         selection = addChild(new GuiRobitSkinSelectScroll(gui(), getRelativeX() + 6, getRelativeY() + 18, this.robit, () -> gui.getMenu().getUnlockedSkins()));
         addChild(MekanismButton.builder(gui, MekanismLang.BUTTON_CANCEL, this::close)

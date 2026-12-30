@@ -54,8 +54,8 @@ public abstract class GuiFilter<FILTER extends IFilter<FILTER>, TILE extends Til
     protected GuiSequencedSlotDisplay slotDisplay;
     private int ticker;
 
-    protected GuiFilter(IGuiWrapper gui, int x, int y, int width, int height, Component filterName, TILE tile, @Nullable FILTER origFilter) {
-        super(gui, x, y, width, height, SelectedWindowData.UNSPECIFIED);
+    protected GuiFilter(IGuiWrapper gui, int width, int height, Component filterName, TILE tile, @Nullable FILTER origFilter) {
+        super(gui, width, height, SelectedWindowData.UNSPECIFIED);
         this.tile = tile;
         this.origFilter = origFilter;
         this.filterName = filterName;

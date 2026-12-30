@@ -18,8 +18,8 @@ public abstract class GuiTextFilter<FILTER extends IFilter<FILTER>, TILE extends
     @Nullable
     protected GuiTextField text;
 
-    protected GuiTextFilter(IGuiWrapper gui, int x, int y, int width, int height, Component filterName, TILE tile, @Nullable FILTER origFilter) {
-        super(gui, x, y, width, height, filterName, tile, origFilter);
+    protected GuiTextFilter(IGuiWrapper gui, int width, int height, Component filterName, TILE tile, @Nullable FILTER origFilter) {
+        super(gui, width, height, filterName, tile, origFilter);
     }
 
     @Override

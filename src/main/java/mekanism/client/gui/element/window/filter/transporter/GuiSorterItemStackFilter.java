@@ -15,11 +15,11 @@ import org.jspecify.annotations.Nullable;
 public class GuiSorterItemStackFilter extends GuiItemStackFilter<SorterItemStackFilter, TileEntityLogisticalSorter> implements GuiSorterFilterHelper {
 
     public static GuiSorterItemStackFilter create(IGuiWrapper gui, TileEntityLogisticalSorter tile) {
-        return new GuiSorterItemStackFilter(gui, (gui.getImageWidth() - SORTER_FILTER_WIDTH) / 2, 30, tile, null);
+        return new GuiSorterItemStackFilter(gui, tile, null);
     }
 
     public static GuiSorterItemStackFilter edit(IGuiWrapper gui, TileEntityLogisticalSorter tile, SorterItemStackFilter filter) {
-        return new GuiSorterItemStackFilter(gui, (gui.getImageWidth() - SORTER_FILTER_WIDTH) / 2, 30, tile, filter);
+        return new GuiSorterItemStackFilter(gui, tile, filter);
     }
 
     @Nullable
@@ -27,8 +27,8 @@ public class GuiSorterItemStackFilter extends GuiItemStackFilter<SorterItemStack
     @Nullable
     private GuiTextField maxField;
 
-    private GuiSorterItemStackFilter(IGuiWrapper gui, int x, int y, TileEntityLogisticalSorter tile, @Nullable SorterItemStackFilter origFilter) {
-        super(gui, x, y, SORTER_FILTER_WIDTH, 90, tile, origFilter);
+    private GuiSorterItemStackFilter(IGuiWrapper gui, TileEntityLogisticalSorter tile, @Nullable SorterItemStackFilter origFilter) {
+        super(gui, SORTER_FILTER_WIDTH, 90, tile, origFilter);
     }
 
     @Override

@@ -23,15 +23,15 @@ public class GuiOredictionificatorFilter extends GuiTextFilter<Oredictionificato
     private static final int WIDTH = 162;
 
     public static GuiOredictionificatorFilter create(IGuiWrapper gui, TileEntityOredictionificator tile) {
-        return new GuiOredictionificatorFilter(gui, (gui.getImageWidth() - WIDTH) / 2, 15, tile, null);
+        return new GuiOredictionificatorFilter(gui, tile, null);
     }
 
     public static GuiOredictionificatorFilter edit(IGuiWrapper gui, TileEntityOredictionificator tile, OredictionificatorItemFilter filter) {
-        return new GuiOredictionificatorFilter(gui, (gui.getImageWidth() - WIDTH) / 2, 15, tile, filter);
+        return new GuiOredictionificatorFilter(gui, tile, filter);
     }
 
-    private GuiOredictionificatorFilter(IGuiWrapper gui, int x, int y, TileEntityOredictionificator tile, @Nullable OredictionificatorItemFilter origFilter) {
-        super(gui, x, y, WIDTH, 100, MekanismLang.OREDICTIONIFICATOR_FILTER.translate(), tile, origFilter);
+    private GuiOredictionificatorFilter(IGuiWrapper gui, TileEntityOredictionificator tile, @Nullable OredictionificatorItemFilter origFilter) {
+        super(gui, WIDTH, 100, MekanismLang.OREDICTIONIFICATOR_FILTER.translate(), tile, origFilter);
     }
 
     @Override

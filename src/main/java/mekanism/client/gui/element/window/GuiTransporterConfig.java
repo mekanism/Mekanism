@@ -31,8 +31,8 @@ public class GuiTransporterConfig<TILE extends TileEntityMekanism & ISideConfigu
 
     private final TILE tile;
 
-    public GuiTransporterConfig(IGuiWrapper gui, int x, int y, TILE tile, SelectedWindowData windowData) {
-        super(gui, x, y, 156, 119, windowData);
+    public GuiTransporterConfig(IGuiWrapper gui, TILE tile, SelectedWindowData windowData) {
+        super(gui, 156, 119, windowData);
         if (windowData.type() != WindowType.TRANSPORTER_CONFIG) {
             throw new IllegalArgumentException("Transporter configs must have a transporter config window type");
         }

@@ -25,14 +25,11 @@ import org.jspecify.annotations.Nullable;
 public class GuiRecipeBookWindow extends GuiWindow implements IRecipeViewerIngredientHelper {
 
     private static final int Y_OFFSET = 10;
-    //Account for the width of the tabs
-    public static final int WIDTH_WITH_TABS = RecipeBookComponent.IMAGE_WIDTH + 30;
-    public static final int HEIGHT = RecipeBookComponent.IMAGE_HEIGHT + Y_OFFSET;
 
     private final VirtualRecipeBookComponent<?> recipeBook;
 
-    public GuiRecipeBookWindow(IGuiWrapper gui, int x, int y, VirtualRecipeBookComponent<?> recipeBook, SelectedWindowData windowData) {
-        super(gui, x, y, RecipeBookComponent.IMAGE_WIDTH, HEIGHT, windowData);
+    public GuiRecipeBookWindow(IGuiWrapper gui, VirtualRecipeBookComponent<?> recipeBook, SelectedWindowData windowData) {
+        super(gui, RecipeBookComponent.IMAGE_WIDTH, RecipeBookComponent.IMAGE_HEIGHT + Y_OFFSET, windowData);
         interactionStrategy = InteractionStrategy.ALL;
         this.recipeBook = recipeBook;
         if (!isPinned() && this.recipeBook.isVisibleAccordingToBookData()) {

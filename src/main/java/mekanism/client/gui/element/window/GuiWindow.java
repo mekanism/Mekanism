@@ -61,11 +61,11 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         return Minecraft.getInstance().getWindow().getGuiScaledHeight();
     }
 
-    private static int calculateTarget(int lastPosition, int start, int size, int scaledSize, int defaultValue) {
+    private static int calculateTarget(int lastPosition, int start, int guiSize, int size, int scaledSize) {
         if (lastPosition == Integer.MAX_VALUE) {
-            return defaultValue;
+            return (guiSize - size) / 2;
         } else if (start + lastPosition < 0) {
-            //If our x position would be off the screen, then we shift it to as close as we can go
+            //If our position would be off the screen, then we shift it to as close as we can go
             return -start;
         } else if (start + lastPosition + size > scaledSize) {
             //If our window's end would be off the screen shift it to be as close as we can go
@@ -74,14 +74,14 @@ public class GuiWindow extends GuiElement implements IGUIWindow, Updatable {
         return lastPosition;
     }
 
-    public GuiWindow(IGuiWrapper gui, int x, int y, int width, int height, WindowType windowType) {
-        this(gui, x, y, width, height, windowType == WindowType.UNSPECIFIED ? SelectedWindowData.UNSPECIFIED : new SelectedWindowData(windowType));
+    public GuiWindow(IGuiWrapper gui, int width, int height, WindowType windowType) {
+        this(gui, width, height, windowType == WindowType.UNSPECIFIED ? SelectedWindowData.UNSPECIFIED : new SelectedWindowData(windowType));
     }
 
-    public GuiWindow(IGuiWrapper gui, int x, int y, int width, int height, SelectedWindowData windowData) {
+    public GuiWindow(IGuiWrapper gui, int width, int height, SelectedWindowData windowData) {
         WindowPosition lastPosition = windowData.getLastPosition();
-        int targetX = calculateTarget(lastPosition.x(), gui.getLeftPos(), width, getGuiScaledWidth(), x);
-        int targetY = calculateTarget(lastPosition.y(), gui.getTopPos(), height, getGuiScaledHeight(), y);
+        int targetX = calculateTarget(lastPosition.x(), gui.getLeftPos(), gui.getImageWidth(), width, getGuiScaledWidth());
+        int targetY = calculateTarget(lastPosition.y(), gui.getTopPos(), gui.getImageHeight(), height, getGuiScaledHeight());
         this.pinned = lastPosition.pinned();
         this.windowData = windowData;
         super(gui, targetX, targetY, width, height);

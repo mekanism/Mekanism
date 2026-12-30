@@ -14,8 +14,8 @@ public class GuiRobitRename extends GuiWindow {
 
     private final EntityRobit robit;
 
-    public GuiRobitRename(IGuiWrapper gui, int x, int y, EntityRobit robit) {
-        super(gui, x, y, 172, 58, WindowType.RENAME);
+    public GuiRobitRename(IGuiWrapper gui, EntityRobit robit) {
+        super(gui, 172, 58, WindowType.RENAME);
         this.robit = robit;
         GuiTextField nameChangeField = addChild(new GuiTextField(gui, this, getRelativeX() + 21, getRelativeY() + 17, width - 42, 12))
               .setEnterHandler(this::changeName)

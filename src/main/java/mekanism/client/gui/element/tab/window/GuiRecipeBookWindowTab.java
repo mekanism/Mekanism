@@ -31,7 +31,7 @@ public class GuiRecipeBookWindowTab extends GuiWindowCreatorTab<VirtualRecipeBoo
 
     @Override
     protected GuiWindow createWindow(SelectedWindowData windowData) {
-        return new GuiRecipeBookWindow(gui(), (getGuiWidth() - GuiRecipeBookWindow.WIDTH_WITH_TABS) / 2, GuiRecipeBookWindow.HEIGHT, dataSource, windowData);
+        return new GuiRecipeBookWindow(gui(), dataSource, windowData);
     }
 
     @Override

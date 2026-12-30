@@ -55,13 +55,13 @@ public class GuiColorWindow extends GuiWindow {
     private float value = 0.5F;
     private float alpha = 1;
 
-    public GuiColorWindow(IGuiWrapper gui, int x, int y, boolean handlesAlpha, Color initialColor, IntConsumer callback) {
-        this(gui, x, y, handlesAlpha, initialColor, callback, null, null, null);
+    public GuiColorWindow(IGuiWrapper gui, boolean handlesAlpha, Color initialColor, IntConsumer callback) {
+        this(gui, handlesAlpha, initialColor, callback, null, null, null);
     }
 
-    public GuiColorWindow(IGuiWrapper gui, int x, int y, boolean handlesAlpha, Color initialColor, IntConsumer callback, @Nullable Supplier<? extends LivingEntityRenderState> armorPreview,
+    public GuiColorWindow(IGuiWrapper gui, boolean handlesAlpha, Color initialColor, IntConsumer callback, @Nullable Supplier<? extends LivingEntityRenderState> armorPreview,
           @Nullable IntConsumer updatePreviewColor, @Nullable Runnable previewReset) {
-        super(gui, x, y, (handlesAlpha ? 184 : 158) + (armorPreview == null ? 0 : 83), handlesAlpha ? 152 : 140, WindowType.COLOR);
+        super(gui, (handlesAlpha ? 184 : 158) + (armorPreview == null ? 0 : 83), handlesAlpha ? 152 : 140, WindowType.COLOR);
         interactionStrategy = InteractionStrategy.NONE;
         this.handlesAlpha = handlesAlpha;
         this.updatePreviewColor = updatePreviewColor;

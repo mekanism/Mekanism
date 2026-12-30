@@ -79,12 +79,12 @@ public class GuiRobitMain extends GuiMekanism<MainRobitContainer> {
               .icon(Mekanism.rl("button/home"))
               .tooltip(MekanismLang.ROBIT_TELEPORT)
               .build());
-        renameButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> openWindow(new GuiRobitRename(this, 27, 16, robit), () -> renameButton))
+        renameButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> openWindow(new GuiRobitRename(this, robit), () -> renameButton))
               .squareBounds(6, 35, 18)
               .icon(Mekanism.rl("button/rename"))
               .tooltip(MekanismLang.ROBIT_RENAME)
               .build());
-        skinButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> openWindow(new GuiRobitSkinSelect(this, 4, -12, robit), () -> skinButton))
+        skinButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> openWindow(new GuiRobitSkinSelect(this, robit), () -> skinButton))
               .squareBounds(6, 54, 18)
               .icon(Mekanism.rl("button/skin"))
               .tooltip(MekanismLang.ROBIT_SKIN_SELECT)

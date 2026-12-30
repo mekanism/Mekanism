@@ -11,11 +11,11 @@ import org.jspecify.annotations.Nullable;
 public class GuiSorterTagFilter extends GuiTagFilter<SorterTagFilter, TileEntityLogisticalSorter> implements GuiSorterFilterHelper {
 
     public static GuiSorterTagFilter create(IGuiWrapper gui, TileEntityLogisticalSorter tile) {
-        return new GuiSorterTagFilter(gui, (gui.getImageWidth() - SORTER_FILTER_WIDTH) / 2, 30, tile, null);
+        return new GuiSorterTagFilter(gui, tile, null);
     }
 
     public static GuiSorterTagFilter edit(IGuiWrapper gui, TileEntityLogisticalSorter tile, SorterTagFilter filter) {
-        return new GuiSorterTagFilter(gui, (gui.getImageWidth() - SORTER_FILTER_WIDTH) / 2, 30, tile, filter);
+        return new GuiSorterTagFilter(gui, tile, filter);
     }
 
     @Nullable
@@ -23,8 +23,8 @@ public class GuiSorterTagFilter extends GuiTagFilter<SorterTagFilter, TileEntity
     @Nullable
     private GuiTextField maxField;
 
-    private GuiSorterTagFilter(IGuiWrapper gui, int x, int y, TileEntityLogisticalSorter tile, @Nullable SorterTagFilter origFilter) {
-        super(gui, x, y, SORTER_FILTER_WIDTH, 90, tile, origFilter);
+    private GuiSorterTagFilter(IGuiWrapper gui, TileEntityLogisticalSorter tile, @Nullable SorterTagFilter origFilter) {
+        super(gui, SORTER_FILTER_WIDTH, 90, tile, origFilter);
     }
 
     @Override

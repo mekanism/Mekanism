@@ -42,8 +42,8 @@ public class GuiUpgradeWindow extends GuiWindow {
 
     private long msSelected;
 
-    public GuiUpgradeWindow(IGuiWrapper gui, int x, int y, TileEntityMekanism tile, SelectedWindowData windowData) {
-        super(gui, x, y, 198, 76 + Math.max(18, 12 * GuiSupportedUpgrades.calculateNeededRows(gui)), windowData);
+    public GuiUpgradeWindow(IGuiWrapper gui, TileEntityMekanism tile, SelectedWindowData windowData) {
+        super(gui, 198, 76 + Math.max(18, 12 * GuiSupportedUpgrades.calculateNeededRows(gui)), windowData);
         if (windowData.type() != WindowType.UPGRADE) {
             throw new IllegalArgumentException("Upgrade windows must have an upgrade window type");
         }

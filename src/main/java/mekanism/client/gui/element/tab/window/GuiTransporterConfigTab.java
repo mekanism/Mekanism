@@ -28,7 +28,7 @@ public class GuiTransporterConfigTab<TILE extends TileEntityMekanism & ISideConf
 
     @Override
     protected GuiWindow createWindow(SelectedWindowData windowData) {
-        return new GuiTransporterConfig<>(gui(), (getGuiWidth() - 156) / 2, 15, dataSource, windowData);
+        return new GuiTransporterConfig<>(gui(), dataSource, windowData);
     }
 
     @Override

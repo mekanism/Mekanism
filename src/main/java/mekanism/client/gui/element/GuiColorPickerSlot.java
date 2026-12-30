@@ -52,7 +52,7 @@ public class GuiColorPickerSlot extends MekanismWidget {
 
     @Override
     public void onClick(MouseButtonEvent event, boolean isDoubleClick) {
-        gui().addWindow(new GuiColorWindow(gui(), (getGuiWidth() - 160) / 2, (getGuiHeight() - 120) / 2, handlesAlpha, supplier.get(), consumer));
+        gui().addWindow(new GuiColorWindow(gui(), handlesAlpha, supplier.get(), consumer));
     }
 
     @Override

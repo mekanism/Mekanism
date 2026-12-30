@@ -19,8 +19,8 @@ public class GuiCraftingWindow extends GuiWindow {
 
     private final byte index;
 
-    public GuiCraftingWindow(IGuiWrapper gui, int x, int y, QIOItemViewerContainer container, SelectedWindowData windowData) {
-        super(gui, x, y, 124, 80, windowData);
+    public GuiCraftingWindow(IGuiWrapper gui, QIOItemViewerContainer container, SelectedWindowData windowData) {
+        super(gui, 124, 80, windowData);
         if (windowData.type() != WindowType.CRAFTING) {
             throw new IllegalArgumentException("Crafting windows must have a crafting window type");
         } else if (windowData.extraData() >= IQIOCraftingWindowHolder.MAX_CRAFTING_WINDOWS) {

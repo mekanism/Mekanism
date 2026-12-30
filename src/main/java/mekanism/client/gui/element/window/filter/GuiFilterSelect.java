@@ -19,7 +19,7 @@ public abstract class GuiFilterSelect<TILE extends TileEntityMekanism & ITileFil
     protected final TILE tile;
 
     protected GuiFilterSelect(IGuiWrapper gui, TILE tile, int filterCount) {
-        super(gui, (gui.getImageWidth() - 152) / 2, 20, 152, 30 + filterCount * FILTER_HEIGHT, SelectedWindowData.UNSPECIFIED);
+        super(gui, 152, 30 + filterCount * FILTER_HEIGHT, SelectedWindowData.UNSPECIFIED);
         this.tile = tile;
         int buttonY = getRelativeY() + 19;
         buttonY = addFilterButton(buttonY, MekanismLang.BUTTON_ITEMSTACK_FILTER, getItemStackFilterCreator());

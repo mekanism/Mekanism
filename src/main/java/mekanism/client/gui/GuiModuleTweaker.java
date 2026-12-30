@@ -109,7 +109,7 @@ public class GuiModuleTweaker extends GuiMekanism<ModuleTweakerContainer> {
     }
 
     private void openOptions() {
-        addWindow(new GuiMekaSuitHelmetOptions(this, (imageWidth - 140) / 2, (imageHeight - 140) / 2));
+        addWindow(new GuiMekaSuitHelmetOptions(this));
     }
 
     @Override

@@ -109,6 +109,6 @@ public class GuiCraftingWindowTab extends GuiWindowCreatorTab<@Nullable Void, Gu
     @Override
     protected GuiWindow createWindow(SelectedWindowData windowData) {
         openWindows[windowData.extraData()] = true;
-        return new GuiCraftingWindow(gui(), (getGuiWidth() - 124) / 2, 15, container, windowData);
+        return new GuiCraftingWindow(gui(), container, windowData);
     }
 }
