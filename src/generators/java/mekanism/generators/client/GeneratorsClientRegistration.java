@@ -1,6 +1,5 @@
 package mekanism.generators.client;
 
-import mekanism.api.gear.IClientModuleHelper;
 import mekanism.client.ClientRegistrationUtil;
 import mekanism.generators.client.model.GeneratorsModelCache;
 import mekanism.generators.client.model.ModelTurbine;
@@ -8,13 +7,10 @@ import mekanism.generators.client.render.RenderWindGenerator;
 import mekanism.generators.common.MekanismGenerators;
 import mekanism.generators.common.registries.GeneratorsBlocks;
 import mekanism.generators.common.registries.GeneratorsFluids;
-import mekanism.generators.common.registries.GeneratorsModules;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
@@ -25,13 +21,6 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 public class GeneratorsClientRegistration {
 
     private GeneratorsClientRegistration() {
-    }
-
-    @SubscribeEvent
-    public static void init(FMLClientSetupEvent event) {
-        IClientModuleHelper moduleHelper = IClientModuleHelper.INSTANCE;
-        moduleHelper.addMekaSuitModuleModels(MekanismGenerators.rl("entity/mekasuit_modules"));
-        moduleHelper.addMekaSuitModuleModelSpec("solar_helmet", GeneratorsModules.SOLAR_RECHARGING_UNIT, EquipmentSlot.HEAD);
     }
 
     @SubscribeEvent

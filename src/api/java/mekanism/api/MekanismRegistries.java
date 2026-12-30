@@ -13,6 +13,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 
@@ -21,14 +22,13 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
 ///
 /// Vanilla's registries can be found in [BuiltInRegistries], and their keys in [Registries].
 ///
-/// Neo's registries can be found in [net.neoforged.neoforge.registries.NeoForgeRegistries].
+/// Neo's registries can be found in [NeoForgeRegistries].
 ///
 /// @since 10.8.0
 public class MekanismRegistries {
 
     private MekanismRegistries() {
     }
-
 
     /// Gets the Registry for [Chemical] serializers.
     ///

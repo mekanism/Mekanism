@@ -3,6 +3,8 @@ package mekanism.client;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.UUID;
+import mekanism.api.MekanismClientRegistries;
+import mekanism.client.model.MekaSuitModuleModelCallback;
 import mekanism.client.model.robit.RobitSkinManager;
 import mekanism.client.recipe_viewer.RVTransferUtils;
 import mekanism.client.registries.MekanismBlockEntityRenderers;
@@ -11,6 +13,7 @@ import mekanism.client.registries.MekanismConditionalItemModelPropertyTypes;
 import mekanism.client.registries.MekanismEntityRenderers;
 import mekanism.client.registries.MekanismItemModelTypes;
 import mekanism.client.registries.MekanismItemTintSourceTypes;
+import mekanism.client.registries.MekanismMekaSuitModuleModels;
 import mekanism.client.registries.MekanismMenuScreens;
 import mekanism.client.registries.MekanismModelLoaders;
 import mekanism.client.registries.MekanismParticleProviders;
@@ -46,6 +49,8 @@ import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.modlist.ModDisplayInfo;
+import net.neoforged.neoforge.client.registries.ModifyClientRegistriesEvent;
+import net.neoforged.neoforge.client.registries.NewClientRegistryEvent;
 import org.jspecify.annotations.Nullable;
 
 @Mod(value = Mekanism.MODID, dist = Dist.CLIENT)
@@ -63,12 +68,15 @@ public class MekanismClient {
         modEventBus.register(TransmitterContentsManager.class);
         modEventBus.register(RobitSpriteUploader.class);
         modEventBus.register(RobitSkinManager.class);
+        modEventBus.addListener(NewClientRegistryEvent.class, this::registerRegistries);
+        modEventBus.addListener(ModifyClientRegistriesEvent.class, this::modifyRegistries);
         MekanismBlockEntityRenderers.RENDERERS.register(modEventBus);
         MekanismBlockStateModels.MODELS.register(modEventBus);
         MekanismConditionalItemModelPropertyTypes.PROPERTY_TYPES.register(modEventBus);
         MekanismEntityRenderers.RENDERERS.register(modEventBus);
         MekanismItemModelTypes.MODEL_TYPES.register(modEventBus);
         MekanismItemTintSourceTypes.TINT_SOURCE_TYPES.register(modEventBus);
+        MekanismMekaSuitModuleModels.MODELS.register(modEventBus);
         MekanismMenuScreens.SCREENS.register(modEventBus);
         MekanismModelLoaders.LOADERS.register(modEventBus);
         MekanismParticleProviders.PROVIDERS.register(modEventBus);
@@ -89,6 +97,14 @@ public class MekanismClient {
                 Mekanism.keyMap.update(playerUUID, type, down);
             }
         }
+    }
+
+    private void registerRegistries(NewClientRegistryEvent event) {
+        event.register(MekanismClientRegistries.MEKA_SUIT_MODULE_MODEL);
+    }
+
+    private void modifyRegistries(ModifyClientRegistriesEvent event) {
+        event.getRegistry(MekanismClientRegistries.Keys.MEKA_SUIT_MODULE_MODEL).addCallback(MekaSuitModuleModelCallback.INSTANCE);
     }
 
     /// Reset things that aren't needed between levels or would leak

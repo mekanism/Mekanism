@@ -2,7 +2,6 @@ package mekanism.client;
 
 import com.google.common.reflect.TypeToken;
 import mekanism.api.chemical.ChemicalStack;
-import mekanism.api.gear.IClientModuleHelper;
 import mekanism.api.gear.IModuleHelper;
 import mekanism.api.recipes.book.MekanismBookCategory;
 import mekanism.api.recipes.ingredients.chemical.display.ChemicalStackContentsFactory;
@@ -71,7 +70,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -110,11 +108,6 @@ public class ClientRegistration {
         NeoForge.EVENT_BUS.register(new ClientTickHandler());
         NeoForge.EVENT_BUS.register(new RenderTickHandler());
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PlaySoundEvent.class, SoundHandler::onTilePlaySound);
-        IClientModuleHelper moduleHelper = IClientModuleHelper.INSTANCE;
-        moduleHelper.addMekaSuitModuleModels(Mekanism.rl("entity/mekasuit_modules"));
-        moduleHelper.addMekaSuitModuleModelSpec("jetpack", MekanismModules.JETPACK_UNIT, EquipmentSlot.CHEST);
-        moduleHelper.addMekaSuitModuleModelSpec("modulator", MekanismModules.GRAVITATIONAL_MODULATING_UNIT, EquipmentSlot.CHEST);
-        moduleHelper.addMekaSuitModuleModelSpec("elytra", MekanismModules.ELYTRA_UNIT, EquipmentSlot.CHEST, state -> state.isFallFlying);
     }
 
     @SubscribeEvent

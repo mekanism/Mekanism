@@ -16,7 +16,7 @@ public class MekanismAPI {
     }
 
     /// The version of the api classes - may not always match the mod's version
-    public static final String API_VERSION = "10.8.0";
+    public static final String API_VERSION = "10.8.1";
     /// Mekanism's Mod ID
     public static final String MEKANISM_MODID = "mekanism";
     /// Mekanism Additions' Mod ID

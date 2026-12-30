@@ -22,12 +22,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import mekanism.api.MekanismRegistries;
 import mekanism.api.gear.IModule;
 import mekanism.api.gear.IModuleContainer;
 import mekanism.api.gear.IModuleHelper;
+import mekanism.api.gear.MekaSuitModuleModel;
 import mekanism.api.gear.ModuleData;
 import mekanism.client.model.BaseModelCache.OBJModelData;
 import mekanism.client.model.MekanismModelCache;
@@ -60,7 +63,9 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Holder.Reference;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.LightCoordsUtil;
@@ -317,7 +322,7 @@ public class MekaSuitArmor implements ICustomArmor, ISpecialGear {
                             overrides.put(spec.processOverrideName(name), new OverrideData(modelData, name));
                         }
                         // if this armor unit controls rendering of this module
-                        if (type == spec.slotType) {
+                        if (spec.is(type)) {
                             // then add the part as one we will need to add to render, this way we can ensure
                             // we respect any overrides that might be in a later model part
                             matchedParts.add(name);
@@ -380,7 +385,7 @@ public class MekaSuitArmor implements ICustomArmor, ISpecialGear {
 
         Map<ModelPos, PartData> armorQuads = new EnumMap<>(ModelPos.class);
         for (ModelPos pos : ModelPos.VALUES) {
-            for (OBJModelData modelData : MekanismModelCache.INSTANCE.MEKASUIT_MODULES) {
+            for (ModuleOBJModelData modelData : MekanismModelCache.INSTANCE.MEKASUIT_MODULES) {
                 parseTransparency(modelData, pos, armorQuads, specialQuadsToRender.getOrDefault(modelData, Collections.emptyMap()));
             }
             parseTransparency(MekanismModelCache.INSTANCE.MEKASUIT, pos, armorQuads, armorQuadsToRender);
@@ -502,19 +507,27 @@ public class MekaSuitArmor implements ICustomArmor, ISpecialGear {
         }
     }
 
-    private record ModuleModelSpec(ModuleData<?> module, EquipmentSlot slotType, String name, Predicate<HumanoidRenderState> isActive) {
+    private record ModuleModelSpec(ResourceKey<MekaSuitModuleModel> key, MekaSuitModuleModel model) {
 
         /// Score closest to zero is considered best, negative one for no match at all.
         public int score(String name) {
-            return name.indexOf(this.name + "_");
+            return name.indexOf(name() + "_");
+        }
+
+        public String name() {
+            return model.name();
         }
 
         public boolean isActive(HumanoidRenderState state) {
-            return isActive.test(state);
+            return model.isActive().test(state);
+        }
+
+        public boolean is(EquipmentSlot type) {
+            return model.slotType() == type;
         }
 
         public String processOverrideName(String part) {
-            return MekaSuitArmor.processOverrideName(part, name);
+            return MekaSuitArmor.processOverrideName(part, name());
         }
     }
 
@@ -522,10 +535,11 @@ public class MekaSuitArmor implements ICustomArmor, ISpecialGear {
         return part.replaceFirst(OVERRIDDEN_TAG, "").replaceFirst(name + "_", "");
     }
 
-    /// Call via [mekanism.api.gear.IClientModuleHelper#addMekaSuitModuleModelSpec(String, Holder, EquipmentSlot, Predicate)].
     @Internal
-    public static void registerModule(String name, Holder<ModuleData<?>> moduleData, EquipmentSlot slotType, Predicate<HumanoidRenderState> isActive) {
-        moduleModelSpec.put(slotType, moduleData, new ModuleModelSpec(moduleData.value(), slotType, name, isActive));
+    public static void registerModule(ResourceKey<MekaSuitModuleModel> key, MekaSuitModuleModel model) {
+        Optional<Reference<ModuleData<?>>> module = MekanismRegistries.MODULES.get(key.identifier());
+        //Note: The module should always be present here as this happens after the initial validation callback
+        moduleModelSpec.put(model.slotType(), module.orElseThrow(), new ModuleModelSpec(key, model));
     }
 
     private static ItemStack getItemBySlot(HumanoidRenderState state, EquipmentSlot slot) {
@@ -601,7 +615,7 @@ public class MekaSuitArmor implements ICustomArmor, ISpecialGear {
                 }
                 if (matchingSpec != null) {
                     SpecData specData = specParts.computeIfAbsent(matchingSpec, _ -> new SpecData(new HashSet<>(), new HashSet<>()));
-                    if (name.contains(INACTIVE_TAG + matchingSpec.name + "_")) {
+                    if (name.contains(INACTIVE_TAG + matchingSpec.name() + "_")) {
                         specData.inactive().add(name);
                     } else {
                         specData.active().add(name);

@@ -1,9 +1,12 @@
 package mekanism.client.model;
 
+import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import mekanism.api.gear.MekaSuitModuleModel;
 import mekanism.client.render.armor.MekaSuitArmor;
 import mekanism.client.render.armor.MekaSuitArmor.ModuleOBJModelData;
 import mekanism.common.Mekanism;
@@ -12,6 +15,7 @@ import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.ModelEvent.BakingCompleted;
 import net.neoforged.neoforge.client.model.obj.ObjGeometry;
+import org.jetbrains.annotations.ApiStatus.Internal;
 import org.jetbrains.annotations.UnmodifiableView;
 import org.jspecify.annotations.Nullable;
 
@@ -26,9 +30,9 @@ public class MekanismModelCache extends BaseModelCache {
     private Set<String> overrideRightMekaToolParts = Collections.emptySet();
 
     public final OBJModelData MEKASUIT = registerOBJ("entity/mekasuit");
-    private final Set<ModuleOBJModelData> mekaSuitModules = new HashSet<>();
+    private final Map<Identifier, ModuleOBJModelData> mekaSuitModules = new HashMap<>();
     @UnmodifiableView
-    public final Set<ModuleOBJModelData> MEKASUIT_MODULES = Collections.unmodifiableSet(mekaSuitModules);
+    public final Collection<ModuleOBJModelData> MEKASUIT_MODULES = Collections.unmodifiableCollection(mekaSuitModules.values());
 
     public final BlockStateModelPartHelper ALARM_BULB = registerJSON("block/industrial_alarm_active_bulb");
     public final BlockStateModelPartHelper ENERGY_CORE = registerJSON("block/energy_core");
@@ -68,11 +72,9 @@ public class MekanismModelCache extends BaseModelCache {
         callbacks.add(callback);
     }
 
-    /// Call via [mekanism.api.gear.IClientModuleHelper#addMekaSuitModuleModels(Identifier)].
-    public ModuleOBJModelData registerMekaSuitModuleModel(Identifier rl) {
-        ModuleOBJModelData data = register(rl, ModuleOBJModelData::new);
-        mekaSuitModules.add(data);
-        return data;
+    @Internal
+    void registerMekaSuitModuleModel(MekaSuitModuleModel model) {
+        mekaSuitModules.computeIfAbsent(model.location(), id -> register(id, ModuleOBJModelData::new));
     }
 
     private Set<String> calculateOverrideMekaToolParts(@Nullable ResolvedModel model) {
