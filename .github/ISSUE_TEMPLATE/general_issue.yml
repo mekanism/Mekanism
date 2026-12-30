@@ -24,7 +24,7 @@ body:
       label: Minecraft version
       description: What version of Minecraft are you using?
       options:
-        - 26.4 (Latest)
+        - 26.4.x (Latest)
         - 1.21.x or earlier (No longer being developed)
     validations:
       required: true
@@ -41,7 +41,8 @@ body:
       label: Mekanism version
       description: What version of Mekanism are you using?
       options:
-        - 10.8.0 (Latest)
+        - 10.8.1 (Latest)
+        - 10.8.0
         - 10.7.20
         - Older
         - Current Dev Branch (Manually Compiled, specify git commit hash)
