@@ -1,6 +1,7 @@
 {
-  "parent": "block/cube_all",
+  "parent": "mekanism:block/template/cube_all_led",
   "textures": {
-    "all": "mekanismgenerators:block/fission_reactor_port_output_waste"
+    "all": "mekanismgenerators:block/fission_reactor_port_output_waste",
+    "led": "mekanismgenerators:block/fission_reactor_port_output_waste_led"
   }
 }

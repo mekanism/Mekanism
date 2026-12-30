@@ -47,11 +47,10 @@ public class GeneratorsAthenaProvider extends BaseAthenaModelProvider {
 
         addSimpleConnected(GeneratorsBlocks.FISSION_REACTOR_CASING, GeneratorTags.Blocks.CT_FISSION, BlockingMode.OCCUPIED);
         addSimpleConnected(GeneratorsBlocks.FISSION_REACTOR_LOGIC_ADAPTER, GeneratorTags.Blocks.CT_FISSION, BlockingMode.OCCUPIED);
-        //TODO: LEDs
-        addBasicMultivariant(GeneratorsBlocks.FISSION_REACTOR_PORT, AttributeStateFissionPortMode.modeProperty, ImmutableMap.of(
-              FissionPortMode.INPUT, "fission_reactor_port_input",
-              FissionPortMode.OUTPUT_COOLANT, "fission_reactor_port_output_coolant",
-              FissionPortMode.OUTPUT_WASTE, "fission_reactor_port_output_waste"
+        addMultiLayerMultivariant(GeneratorsBlocks.FISSION_REACTOR_PORT, AttributeStateFissionPortMode.modeProperty, ImmutableMap.of(
+              FissionPortMode.INPUT, MultiLayerTexture.simpleLed("fission_reactor_port_input"),
+              FissionPortMode.OUTPUT_COOLANT, MultiLayerTexture.simpleLed("fission_reactor_port_output_coolant"),
+              FissionPortMode.OUTPUT_WASTE, MultiLayerTexture.simpleLed("fission_reactor_port_output_waste")
         ), GeneratorTags.Blocks.CT_FISSION, BlockingMode.OCCUPIED);
     }
 

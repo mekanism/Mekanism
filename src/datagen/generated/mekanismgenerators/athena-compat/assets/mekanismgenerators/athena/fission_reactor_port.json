@@ -2,55 +2,100 @@
   "athena:loader": "athena:variants",
   "variants": {
     "mode=input": {
-      "athena:loader": "athena:ctm",
-      "connect_to": {
-        "type": "tag",
-        "tag": "mekanismgenerators:connected_texture_connection/fission"
-      },
-      "ctm_blocking_mode": "occupied",
-      "ctm_textures": {
-        "default": {
-          "center": "mekanismgenerators:athena/ctm/fission_reactor_port_input/center",
-          "empty": "mekanismgenerators:athena/ctm/fission_reactor_port_input/empty",
-          "horizontal": "mekanismgenerators:athena/ctm/fission_reactor_port_input/horizontal",
-          "particle": "mekanismgenerators:block/fission_reactor_port_input",
-          "vertical": "mekanismgenerators:athena/ctm/fission_reactor_port_input/vertical"
+      "athena:loader": "athena:composite",
+      "models": [
+        {
+          "athena:loader": "athena:ctm",
+          "connect_to": {
+            "type": "tag",
+            "tag": "mekanismgenerators:connected_texture_connection/fission"
+          },
+          "ctm_blocking_mode": "occupied",
+          "ctm_textures": {
+            "default": {
+              "center": "mekanismgenerators:athena/ctm/fission_reactor_port_input/center",
+              "empty": "mekanismgenerators:athena/ctm/fission_reactor_port_input/empty",
+              "horizontal": "mekanismgenerators:athena/ctm/fission_reactor_port_input/horizontal",
+              "particle": "mekanismgenerators:block/fission_reactor_port_input",
+              "vertical": "mekanismgenerators:athena/ctm/fission_reactor_port_input/vertical"
+            }
+          }
+        },
+        {
+          "athena:loader": "athena:ctm",
+          "connect_to": {
+            "type": "false"
+          },
+          "ctm_textures": {
+            "default": "mekanismgenerators:block/fission_reactor_port_input_led"
+          },
+          "light_emission": 15
         }
-      }
+      ]
     },
     "mode=output_coolant": {
-      "athena:loader": "athena:ctm",
-      "connect_to": {
-        "type": "tag",
-        "tag": "mekanismgenerators:connected_texture_connection/fission"
-      },
-      "ctm_blocking_mode": "occupied",
-      "ctm_textures": {
-        "default": {
-          "center": "mekanismgenerators:athena/ctm/fission_reactor_port_output_coolant/center",
-          "empty": "mekanismgenerators:athena/ctm/fission_reactor_port_output_coolant/empty",
-          "horizontal": "mekanismgenerators:athena/ctm/fission_reactor_port_output_coolant/horizontal",
-          "particle": "mekanismgenerators:block/fission_reactor_port_output_coolant",
-          "vertical": "mekanismgenerators:athena/ctm/fission_reactor_port_output_coolant/vertical"
+      "athena:loader": "athena:composite",
+      "models": [
+        {
+          "athena:loader": "athena:ctm",
+          "connect_to": {
+            "type": "tag",
+            "tag": "mekanismgenerators:connected_texture_connection/fission"
+          },
+          "ctm_blocking_mode": "occupied",
+          "ctm_textures": {
+            "default": {
+              "center": "mekanismgenerators:athena/ctm/fission_reactor_port_output_coolant/center",
+              "empty": "mekanismgenerators:athena/ctm/fission_reactor_port_output_coolant/empty",
+              "horizontal": "mekanismgenerators:athena/ctm/fission_reactor_port_output_coolant/horizontal",
+              "particle": "mekanismgenerators:block/fission_reactor_port_output_coolant",
+              "vertical": "mekanismgenerators:athena/ctm/fission_reactor_port_output_coolant/vertical"
+            }
+          }
+        },
+        {
+          "athena:loader": "athena:ctm",
+          "connect_to": {
+            "type": "false"
+          },
+          "ctm_textures": {
+            "default": "mekanismgenerators:block/fission_reactor_port_output_coolant_led"
+          },
+          "light_emission": 15
         }
-      }
+      ]
     },
     "mode=output_waste": {
-      "athena:loader": "athena:ctm",
-      "connect_to": {
-        "type": "tag",
-        "tag": "mekanismgenerators:connected_texture_connection/fission"
-      },
-      "ctm_blocking_mode": "occupied",
-      "ctm_textures": {
-        "default": {
-          "center": "mekanismgenerators:athena/ctm/fission_reactor_port_output_waste/center",
-          "empty": "mekanismgenerators:athena/ctm/fission_reactor_port_output_waste/empty",
-          "horizontal": "mekanismgenerators:athena/ctm/fission_reactor_port_output_waste/horizontal",
-          "particle": "mekanismgenerators:block/fission_reactor_port_output_waste",
-          "vertical": "mekanismgenerators:athena/ctm/fission_reactor_port_output_waste/vertical"
+      "athena:loader": "athena:composite",
+      "models": [
+        {
+          "athena:loader": "athena:ctm",
+          "connect_to": {
+            "type": "tag",
+            "tag": "mekanismgenerators:connected_texture_connection/fission"
+          },
+          "ctm_blocking_mode": "occupied",
+          "ctm_textures": {
+            "default": {
+              "center": "mekanismgenerators:athena/ctm/fission_reactor_port_output_waste/center",
+              "empty": "mekanismgenerators:athena/ctm/fission_reactor_port_output_waste/empty",
+              "horizontal": "mekanismgenerators:athena/ctm/fission_reactor_port_output_waste/horizontal",
+              "particle": "mekanismgenerators:block/fission_reactor_port_output_waste",
+              "vertical": "mekanismgenerators:athena/ctm/fission_reactor_port_output_waste/vertical"
+            }
+          }
+        },
+        {
+          "athena:loader": "athena:ctm",
+          "connect_to": {
+            "type": "false"
+          },
+          "ctm_textures": {
+            "default": "mekanismgenerators:block/fission_reactor_port_output_waste_led"
+          },
+          "light_emission": 15
         }
-      }
+      ]
     }
   }
 }
