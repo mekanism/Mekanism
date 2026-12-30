@@ -108,7 +108,7 @@ public class GuiSecurityDesk extends GuiMekanismTile<TileEntitySecurityDesk, Mek
         trustedButton = addRenderableWidget(MekanismButton.iconBuilder(this, _ -> {
                   PacketUtils.sendToServer(new PacketGuiInteract(GuiInteraction.SECURITY_DESK_MODE, tile, SecurityMode.TRUSTED.ordinal()));
                   updateButtons();
-              }).bounds(95, 113, 40, 166)
+              }).bounds(95, 113, 40, 16)
               .icon(Mekanism.rl("security/button_trusted"))
               .tooltip(MekanismLang.TRUSTED_MODE)
               .build());
