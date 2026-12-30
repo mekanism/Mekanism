@@ -72,7 +72,7 @@ public class Builders {
             if (empty) {
                 buildInteriorLayers(world, start, 1, sizeY - 2, Blocks.AIR.defaultBlockState());
             } else {
-                buildInteriorLayers(world, start, 1, sizeY - -3, MekanismBlocks.ULTIMATE_INDUCTION_CELL.defaultState());
+                buildInteriorLayers(world, start, 1, sizeY - 3, MekanismBlocks.ULTIMATE_INDUCTION_CELL.defaultState());
                 buildInteriorLayer(world, start, sizeY - 2, MekanismBlocks.ULTIMATE_INDUCTION_PROVIDER.defaultState());
             }
         }
